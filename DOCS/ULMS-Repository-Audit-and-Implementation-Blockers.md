@@ -12,7 +12,7 @@ The repository is a starter workspace plus requirements and architecture documen
 
 ## Inventory and review coverage
 
-The recursive Git tree reported **86 tracked files**: 55 documentation files (DOC-073 through DOC-122 plus the documentation index and four baseline/audit documents) and 30 application/configuration/workspace files. The 50 numbered documents were individually inspected. The root/workspace manifests, CI workflow, API and web source/configuration, tenant guard/filter helpers and tests, and repository README were inspected. This is a repository-source audit, not a runtime or deployed-environment audit.
+The recursive Git tree reported **86 tracked files**: 55 documentation files (DOC-073 through DOC-122 plus the documentation index and four baseline/audit documents) and 31 application/configuration/workspace files. The 50 numbered documents were individually inspected. The root/workspace manifests, CI workflow, API and web source/configuration, tenant guard/filter helpers and tests, and repository README were inspected. This is a repository-source audit, not a runtime or deployed-environment audit.
 
 ## Confirmed fixes made during this pass
 
