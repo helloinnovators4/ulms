@@ -33,7 +33,7 @@ Do not commit credentials or production connection strings. The URI is never inc
 
 The wrapper protects the supported collection operations from accidental omission of a tenant predicate. It also prevents a tenant-scoped update from changing record ownership. The database service does not expose the raw `Db` handle.
 
-This phase alone did not implement authentication or membership. The subsequent Phase 02 implementation adds provider-neutral OIDC JWT verification and active tenant membership checks, but the identity provider is not configured, the guards are not applied to tenant routes, RBAC/ABAC is absent, and the repository factory still accepts a tenant ID string. No tenant-owned API routes have been enabled.
+This phase alone did not implement authentication or membership. The subsequent Phase 02 implementation adds provider-neutral OIDC JWT verification and active tenant membership checks, but the identity provider is not configured, the guards are not applied to tenant routes, RBAC/ABAC is absent, and the repository factory now requires an established request-scoped tenant context (implemented in Phase 04). No tenant-owned API routes have been enabled.
 
 Before tenant data endpoints are enabled, implement and test:
 
@@ -41,7 +41,7 @@ Before tenant data endpoints are enabled, implement and test:
 2. Implement login/session/revocation/MFA lifecycle as required by the selected identity provider.
 3. Apply the authentication and tenant membership guards to protected routes and create trusted request-scoped context.
 4. Implement deny-by-default RBAC/ABAC and resource-level authorization.
-5. Change repository construction to accept only trusted context, not an arbitrary string.
+5. [Implemented in Phase 04] Change repository construction to accept only trusted context, not an arbitrary string.
 6. Tenant-safe aggregation/join patterns, unique indexes, references, migrations, workers, events, caches, search, object storage, exports, analytics, and platform support operations.
 7. Cross-tenant adversarial integration tests against a real MongoDB replica set.
 
