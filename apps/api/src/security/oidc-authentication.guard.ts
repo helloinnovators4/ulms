@@ -28,8 +28,11 @@ export class OidcAuthenticationGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedApiRequest>();
     request.user = undefined;
+    request.tenantId = undefined;
+    request.membershipId = undefined;
+    request.roleIds = undefined;
 
-    const authorization = request.headers.authorization;
+    const authorization = request.headers?.authorization;
     if (typeof authorization !== 'string') {
       throw new UnauthorizedException('A bearer access token is required');
     }
