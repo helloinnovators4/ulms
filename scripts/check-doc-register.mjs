@@ -103,7 +103,7 @@ for (const [index, row] of requirements.entries()) {
   const [traceId, legacyTraceId, sourceId, legacySourceId, section, sourceLine, statement, ...statuses] = row;
   const legacyNumber = Number((legacySourceId ?? '').slice(4));
   const expectedSourceId = legacyNumber <= 16 ? legacySourceId : 'SUPP-' + legacySourceId;
-  const traceSuffix = (legacyTraceId ?? '').replace(/^DOC-\\d{3}/, '');
+  const traceSuffix = (legacyTraceId ?? '').replace(/^DOC-\d{3}/, '');
   if (!/^(DOC|SUPP-DOC)-\\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid reconciled requirement trace ID at CSV data row ' + (index + 2));
   if (requirementTraceIds.has(traceId)) errors.push('Duplicate reconciled requirement trace ID: ' + traceId);
   requirementTraceIds.add(traceId);
