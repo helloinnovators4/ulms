@@ -35,7 +35,7 @@ The guard does not return tenant-existence or membership-specific detail to the 
 
 The Phase 08 migration 202611280003 is preserved unchanged. A new ordered additive migration 202611290001 preflights existing platform audit records and upgrades the existing collection validator to allow only the new event action and four bounded reason codes. It retains the existing event ID/time/actor indexes and is registered after 202611280003 in the explicit migration runner. No automatic migration is run at API startup; run pnpm db:migrate under the separately governed migration identity before enabling dependent routes.
 
-Unit tests cover valid selection, invalid/missing/multi-valued tenant input, missing verified actor, no active membership, duplicate/invalid membership, database lookup failure, audit persistence failure, request-context clearing, generic errors, and exclusion of the requested tenant identifier from event arguments. CI is still required to verify lint, typecheck, docs integrity, tests, and build on the final branch head.
+Unit tests cover valid selection, invalid/missing/multi-valued tenant input, missing verified actor, no active membership, duplicate/invalid membership, database lookup failure, audit persistence failure, request-context clearing, generic errors, and exclusion of the requested tenant identifier from event arguments. GitHub Actions run 46191324364 passed dependency installation, docs integrity, lint, typecheck, tests, and build on the implementation head cited above.
 
 ## 5. Remaining controls and limitations
 
