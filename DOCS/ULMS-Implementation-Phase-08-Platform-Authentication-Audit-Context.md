@@ -29,7 +29,7 @@ The platform collection is intentionally limited to authentication events. It is
 | `authentication.succeeded` | Verified JWT subject | `SUCCESS` | Signature, issuer, audience, expiry and required claims pass verification, then audit insert succeeds |
 | `authentication.failed` | None | `FAILURE` | Missing token, malformed authorization header, or verifier-rejected token |
 
-OIDC configuration errors and verifier/JWKS infrastructure failures are not intentionally relabelled as invalid credentials by this guard; non-authentication verifier errors propagate. A failure to persist either event fails closed. Event completeness depends on the authentication guard being attached to the route; this phase does not globally apply it or enable protected routes.
+OIDC configuration errors and recognized JWKS availability, rate-limit, and timeout errors propagate as service-unavailable failures rather than invalid credentials. Token/signature/expiry rejection is recorded as an authentication failure. A failure to persist either event fails closed. Event completeness depends on the authentication guard being attached to the route; this phase does not globally apply it or enable protected routes.
 
 ## 4. Operational and security boundaries
 
