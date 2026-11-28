@@ -53,7 +53,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  getDatabase(): Db {
+  private requireDatabase(): Db {
     if (!this.database) {
       throw new ServiceUnavailableException('Database is not configured or ready');
     }
@@ -67,7 +67,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) {
       throw new Error('Invalid tenant collection name');
     }
-    const collection: Collection<T> = this.getDatabase().collection<T>(collectionName);
+    const collection: Collection<T> = this.requireDatabase().collection<T>(collectionName);
     return new TenantScopedCollection(collection, verifiedTenantId);
   }
 
