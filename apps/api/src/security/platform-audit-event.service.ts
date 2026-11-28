@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { AuthenticationFailureCode, PlatformAuditEvent } from './platform-audit-event.types';
+import { createPlatformAuditIntegrityHash } from './platform-audit-event-integrity';
 
 const FAILURE_CODES: readonly AuthenticationFailureCode[] = [
   'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
@@ -36,16 +37,9 @@ export class PlatformAuditEventService {
 
   private async append(input: Omit<PlatformAuditEvent, 'schemaVersion' | 'eventId' | 'occurredAt' | 'integrityHash'>): Promise<void> {
     const payload = Object.freeze({ schemaVersion: 1 as const, eventId: randomUUID(), occurredAt: new Date(), ...input });
-    const canonical = JSON.stringify({
-      schemaVersion: payload.schemaVersion, eventId: payload.eventId,
-      occurredAt: payload.occurredAt.toISOString(), action: payload.action, outcome: payload.outcome,
-      ...(payload.actorId === undefined ? {} : { actorId: payload.actorId }),
-      ...(payload.reasonCode === undefined ? {} : { reasonCode: payload.reasonCode }),
-      ...(payload.requestId === undefined ? {} : { requestId: payload.requestId }),
-    });
     const event: PlatformAuditEvent = Object.freeze({
       ...payload,
-      integrityHash: createHash('sha256').update(canonical, 'utf8').digest('hex'),
+      integrityHash: createPlatformAuditIntegrityHash(payload),
     });
     await this.database.appendPlatformAuditEvent(event);
   }
