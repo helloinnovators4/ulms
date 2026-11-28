@@ -59,8 +59,9 @@ describe('AuthorizationGuard', () => {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: { visibility: 'private' } },
     };
-    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext()).canActivate(makeContext(request)))
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), audit).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: 'authorization.denied', outcome: 'DENIED' }));
     expect(authz.isAllowed).toHaveBeenCalledWith(expect.objectContaining({
       action: 'course.read',
       subject: { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['role-1'] },
