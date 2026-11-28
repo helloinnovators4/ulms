@@ -62,3 +62,10 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 ## Completion rule
 
 “NO OMISSION” means every requirement and gap is assigned to a closure item, has an accountable owner, and is either verified with evidence or explicitly dispositioned as deferred/rejected with approval. It does not mean claiming that unimplemented capabilities are complete. This register is an execution control and must be updated as work proceeds.
+
+
+## Verified repository controls
+
+| Control | Evidence | Result | Scope limit |
+|---|---|---|---|
+| Documentation register integrity check | [CI run 46168178635](https://github.com/helloinnovators4/ulms/actions/runs/46168178635); `scripts/check-doc-register.mjs`; `pnpm docs:check` | **PASS** | Verifies unique and complete DOC-001–DOC-122 headings in the consolidated master, plus presence and index links for DOC-073–DOC-122. It does not verify requirement-level extraction, implementation, or acceptance. |
