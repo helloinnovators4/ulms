@@ -49,8 +49,9 @@ export class AuthorizationGuard implements CanActivate {
       request.tenantId === this.tenantContext.tenantId &&
       request.membershipId === this.tenantContext.membershipId &&
       Array.isArray(request.roleIds);
+    const trustedTenantId = contextMatches ? this.tenantContext.tenantId : undefined;
     const resourceMatches = !!resource && resource.type === required.resourceType &&
-      resource.tenantId === this.tenantContext.tenantId &&
+      resource.tenantId === trustedTenantId &&
       typeof resource.id === 'string' && !!resource.id.trim();
 
     if (!contextMatches || !resource || !resourceMatches) {
