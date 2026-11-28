@@ -3,6 +3,8 @@ import { AuthenticatedApiRequest } from './oidc-authentication.guard';
 import { TenantMembershipService } from './tenant-membership.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
+import { PlatformAuditEventService } from './platform-audit-event.service';
+import { MembershipSelectionFailureCode } from './platform-audit-event.types';
 
 @Injectable()
 export class TenantContextGuard implements CanActivate {
@@ -10,6 +12,7 @@ export class TenantContextGuard implements CanActivate {
     private readonly memberships: TenantMembershipService,
     private readonly tenantContext: TenantRequestContext,
     private readonly auditEvents: AuditEventService,
+    private readonly platformAudit: PlatformAuditEventService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -18,25 +21,38 @@ export class TenantContextGuard implements CanActivate {
     request.membershipId = undefined;
     request.roleIds = undefined;
     this.tenantContext.clear();
-    const actorId = request.user?.sub;
+
+    const actorId = typeof request.user?.sub === 'string' &&
+      request.user.sub.trim().length > 0 && request.user.sub.trim().length <= 256 ? request.user.sub.trim() : undefined;
     const requestedTenant = request.headers?.['x-tenant-id'];
-    if (typeof actorId !== 'string' || !actorId.trim() ||
-      typeof requestedTenant !== 'string' || !requestedTenant.trim() || requestedTenant.length > 128) {
-      throw new UnauthorizedException('Verified identity and a single requested tenant are required');
+    const requestId = typeof request.id === 'string' && request.id.trim().length > 0 &&
+      request.id.trim().length <= 128 ? request.id.trim() : undefined;
+
+    if (!actorId || typeof requestedTenant !== 'string' || !requestedTenant.trim() || requestedTenant.trim().length > 128) {
+      await this.recordMembershipFailure('REQUEST_INVALID', actorId, requestId);
+      throw new UnauthorizedException('Verified identity and a single active tenant membership are required');
     }
+
     const tenantId = requestedTenant.trim();
-    const membership = await this.memberships.findActiveMembership(actorId, tenantId);
-    if (!membership) throw new UnauthorizedException('Active membership in the requested tenant is required');
+    let selection;
+    try {
+      selection = await this.memberships.findActiveMembershipResult(actorId, tenantId);
+    } catch {
+      await this.recordMembershipFailure('MEMBERSHIP_LOOKUP_UNAVAILABLE', actorId, requestId);
+      throw new ServiceUnavailableException('Tenant membership selection is temporarily unavailable');
+    }
+    if (!selection.ok) {
+      await this.recordMembershipFailure(selection.reasonCode, actorId, requestId);
+      throw new UnauthorizedException('Verified identity and a single active tenant membership are required');
+    }
+
     this.tenantContext.establishVerifiedMembership({
-      actorId, tenantId, membershipId: membership.membershipId, roleIds: membership.roleIds,
+      actorId, tenantId, membershipId: selection.membership.membershipId, roleIds: selection.membership.roleIds,
     });
     try {
       await this.auditEvents.append({
-        action: 'tenant.membership.selected',
-        resourceType: 'tenant_membership',
-        resourceId: membership.membershipId,
-        outcome: 'SUCCESS',
-        requestId: request.id,
+        action: 'tenant.membership.selected', resourceType: 'tenant_membership',
+        resourceId: selection.membership.membershipId, outcome: 'SUCCESS', requestId,
       });
     } catch {
       this.tenantContext.clear();
@@ -46,5 +62,14 @@ export class TenantContextGuard implements CanActivate {
     request.membershipId = this.tenantContext.membershipId;
     request.roleIds = [...this.tenantContext.roleIds];
     return true;
+  }
+
+  private async recordMembershipFailure(reasonCode: MembershipSelectionFailureCode, verifiedActorId?: string, requestId?: string): Promise<void> {
+    try {
+      await this.platformAudit.recordTenantMembershipSelectionFailure(reasonCode, verifiedActorId, requestId);
+    } catch {
+      this.tenantContext.clear();
+      throw new ServiceUnavailableException('Security audit evidence could not be persisted');
+    }
   }
 }
