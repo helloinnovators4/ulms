@@ -11,9 +11,9 @@
 - Added strict field bounds and outcome validation. The event contract deliberately excludes arbitrary payload/metadata fields, credentials, bearer tokens, request bodies, and free-form sensitive data.
 - Added a dedicated `MongoDatabaseService.appendTenantAuditEvent` operation. It verifies that event attribution exactly matches the trusted context and exposes only MongoDB `insertOne` for audit events; no audit update/delete method or raw collection is exposed.
 - Added deterministic SHA-256 integrity digest creation and verification over canonical event fields. This detects accidental or unauthorized record changes when verified against the stored digest.
-- Added versioned migration `202611280002` creating/upgrading `tenant_audit_events` with strict JSON Schema validation, unique event IDs, tenant/time and tenant/actor/time indexes, and preflight of existing records before strict validator changes.
+- Added versioned migration `202611280002` creating/upgrading `tenant_audit_events` with strict JSON Schema validation, unique event IDs, tenant/time and tenant/actor/time indexes, and preflight of existing records and duplicate event identifiers before strict validator/index enforcement.
 - Registered and exported the audit service as a request-scoped dependency through its `TenantRequestContext` dependency.
-- Added tests for trusted attribution, no-context denial, invalid field rejection, digest verification/tamper detection, audit schema creation, existing-record preflight, and migration runner registration.
+- Added tests for trusted attribution, no-context denial, invalid field rejection, digest verification/tamper detection, audit schema creation, existing-record preflight, duplicate event ID preflight, and migration runner registration.
 
 ## 2. Event contract and integrity boundary
 
