@@ -84,16 +84,23 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
+    const authSuccess = event?.action === 'authentication.succeeded' &&
+      event.outcome === 'SUCCESS' && typeof event.actorId === 'string' &&
+      !!event.actorId.trim() && event.actorId.length <= 256 && event.reasonCode === undefined;
+    const authFailure = event?.action === 'authentication.failed' &&
+      event.outcome === 'FAILURE' && event.actorId === undefined &&
+      ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode ?? '');
+    const membershipFailure = event?.action === 'tenant.membership_selection.failed' &&
+      event.outcome === 'FAILURE' && typeof event.actorId === 'string' &&
+      !!event.actorId.trim() && event.actorId.length <= 256 &&
+      ['MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
+        'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode ?? '');
     if (!event || !/^[0-9a-f-]{36}$/i.test(event.eventId) ||
       !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) ||
       !/^[a-f0-9]{64}$/.test(event.integrityHash) ||
-      !['authentication.succeeded', 'authentication.failed'].includes(event.action) ||
-      (event.action === 'authentication.succeeded' && (event.outcome !== 'SUCCESS' ||
-        typeof event.actorId !== 'string' || !event.actorId.trim() || event.actorId.length > 256 || event.reasonCode !== undefined)) ||
-      (event.action === 'authentication.failed' && (event.outcome !== 'FAILURE' || event.actorId !== undefined ||
-        !['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode ?? ''))) ||
+      !(authSuccess || authFailure || membershipFailure) ||
       (event.requestId !== undefined && (typeof event.requestId !== 'string' || !event.requestId.trim() || event.requestId.length > 128))) {
-      throw new Error('Platform audit event violates the authentication evidence contract');
+      throw new Error('Platform audit event violates the platform security evidence contract');
     }
     const collection: Collection<PlatformAuditEvent> =
       this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events');
