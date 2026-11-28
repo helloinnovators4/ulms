@@ -68,7 +68,6 @@ export async function applyTenantAuditSchemaMigration(db: Db): Promise<void> {
     validationAction: 'error',
   });
 
-  const events = db.collection(TENANT_AUDIT_COLLECTION);
   await events.createIndex({ eventId: 1 }, { name: 'tenant_audit_event_id_unique', unique: true });
   await events.createIndex({ tenantId: 1, occurredAt: -1 }, { name: 'tenant_audit_tenant_time' });
   await events.createIndex({ tenantId: 1, actorId: 1, occurredAt: -1 }, { name: 'tenant_audit_actor_time' });
