@@ -18,6 +18,46 @@ for (const line of master.split(/\r?\n/)) {
   const m = line.match(/^\|\s*(DOC-\d{3})\s*\|\s*([^|]+)\s*\|$/);
   if (m) register.set(m[1], m[2].trim());
 }
+function parseCsv(source) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        field += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ',') {
+      row.push(field);
+      field = '';
+    } else if (char === '\n') {
+      row.push(field.replace(/\r$/, ''));
+      rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += char;
+    }
+  }
+
+  if (quoted) throw new Error('Unterminated quoted field in source CSV');
+  if (field.length > 0 || row.length > 0) {
+    row.push(field.replace(/\r$/, ''));
+    rows.push(row);
+  }
+  return rows;
+}
+
 const errors = [];
 for (const id of canonicalIds) {
   if (!register.has(id)) errors.push('Missing canonical register row: ' + id);
@@ -47,6 +87,41 @@ if (!closure.includes('all 106 supplemental detailed source sections')) errors.p
 const crosswalkRows = crosswalk.split(/\r?\n/).filter(line => /^\| DOC-\d{3} \|/.test(line));
 if (crosswalkRows.length !== 106) errors.push('Expected 106 source-ID crosswalk rows; found ' + crosswalkRows.length);
 if (!crosswalk.includes('Canonical detailed specifications DOC-017–DOC-122 remain OPEN')) errors.push('Canonical detail gaps are not explicitly recorded');
+const requirementRows = parseCsv(readFileSync(join(docsDir, 'ULMS-Source-Requirement-Traceability.csv'), 'utf8'));
+const coverageRows = parseCsv(readFileSync(join(docsDir, 'ULMS-Source-Extraction-Coverage.csv'), 'utf8'));
+const requirementHeader = ['Trace ID', 'Source DOC', 'Source section', 'Source line', 'Source statement (verbatim)', 'Design status', 'Implementation status', 'Test status', 'Acceptance evidence status'];
+if (JSON.stringify(requirementRows[0]) !== JSON.stringify(requirementHeader)) errors.push('Source requirement traceability CSV header does not match the governed schema');
+const requirements = requirementRows.slice(1).filter(row => row.length > 1);
+const traceIds = new Set();
+const allowedStatuses = new Set(['OPEN', 'IN PROGRESS', 'VERIFIED', 'BLOCKED', 'DECISION REQUIRED']);
+for (const [index, row] of requirements.entries()) {
+  const [traceId, sourceDoc, section, sourceLine, statement, ...statuses] = row;
+  if (!/^DOC-\\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid requirement trace ID at CSV data row ' + (index + 2));
+  if (traceIds.has(traceId)) errors.push('Duplicate requirement trace ID: ' + traceId);
+  traceIds.add(traceId);
+  if (!canonicalIds.includes(sourceDoc)) errors.push('Requirement references unknown canonical source document: ' + sourceDoc);
+  if (!section?.trim() || !Number.isInteger(Number(sourceLine)) || Number(sourceLine) < 1 || !statement?.trim()) errors.push('Incomplete source provenance at CSV data row ' + (index + 2));
+  if (statuses.length !== 4 || statuses.some(status => !allowedStatuses.has(status))) errors.push('Invalid lifecycle status fields at CSV data row ' + (index + 2));
+}
+if (JSON.stringify(coverageRows[0]) !== JSON.stringify(['Source DOC', 'Extracted statement count', 'Coverage status', 'Next action'])) errors.push('Source extraction coverage CSV header does not match the governed schema');
+const coverage = coverageRows.slice(1).filter(row => row.length > 1);
+const coverageIds = new Set();
+let extractedTotal = 0;
+for (const [index, row] of coverage.entries()) {
+  const [sourceDoc, countText, coverageStatus, nextAction] = row;
+  const count = Number(countText);
+  if (!canonicalIds.includes(sourceDoc)) errors.push('Coverage references unknown canonical source document: ' + sourceDoc);
+  if (coverageIds.has(sourceDoc)) errors.push('Duplicate source coverage row: ' + sourceDoc);
+  coverageIds.add(sourceDoc);
+  if (!Number.isInteger(count) || count < 0) errors.push('Invalid extraction count at coverage row ' + (index + 2));
+  else extractedTotal += count;
+  if (count === 0 && (coverageStatus !== 'NO_MATCHING_EXPLICIT_LIST_IN_SCANNED_SECTIONS' || nextAction !== 'MANUAL_DECOMPOSITION_REQUIRED')) errors.push('Zero-extraction source lacks an explicit manual-decomposition action: ' + sourceDoc);
+  if (count > 0 && coverageStatus !== 'EXTRACTED') errors.push('Non-zero extraction row is not marked EXTRACTED: ' + sourceDoc);
+}
+if (coverageIds.size !== 122 || canonicalIds.some(id => !coverageIds.has(id))) errors.push('Source extraction coverage must contain exactly one row for every canonical DOC-001–DOC-122');
+if (requirements.length !== traceIds.size) errors.push('Requirement traceability rows are not uniquely identified');
+if (extractedTotal !== requirements.length) errors.push('Extraction coverage total (' + extractedTotal + ') does not equal requirement traceability row count (' + requirements.length + ')');
+
 if (errors.length) {
   process.stderr.write('Documentation integrity check failed:\n- ' + errors.join('\n- ') + '\n');
   process.exitCode = 1;
