@@ -1,13 +1,9 @@
 import { MongoClient } from 'mongodb';
-import { resolveMongoDatabaseName } from './mongo-database-config';
+import { resolveMongoDatabaseName, resolveMongoMigrationUri } from './mongo-database-config';
 import { runSchemaMigrations } from './schema-migration-runner';
 
 async function migrate(): Promise<void> {
-  const uri = process.env.MONGODB_URI?.trim();
-  if (!uri) throw new Error('MONGODB_URI is required to run database migrations');
-  if (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://')) {
-    throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
-  }
+  const uri = resolveMongoMigrationUri(process.env.MONGODB_MIGRATION_URI);
 
   const databaseName = resolveMongoDatabaseName(uri, process.env.MONGODB_DATABASE);
   const client = new MongoClient(uri, {
