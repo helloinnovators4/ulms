@@ -28,9 +28,15 @@ export class TenantMembershipService {
     const normalizedTenantId = tenantId.trim();
     if (!normalizedActorId || !normalizedTenantId) return null;
 
-    const membership = await this.database
+    const matches = await this.database
       .tenantCollection<TenantMembershipDocument>('tenant_memberships', normalizedTenantId)
-      .findOne({ actorId: normalizedActorId, status: 'ACTIVE' });
+      .find({ actorId: normalizedActorId, status: 'ACTIVE' })
+      .limit(2)
+      .toArray();
+
+    // Multiple active rows are an integrity violation; deny rather than choose arbitrarily.
+    if (matches.length !== 1) return null;
+    const membership = matches[0];
 
     if (
       !membership ||
