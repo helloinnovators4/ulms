@@ -6,6 +6,13 @@ import {
 import jwt, { GetPublicKeyOrSecret, JwtPayload } from 'jsonwebtoken';
 import jwksClient from 'jwks-rsa';
 
+export function isJwksAvailabilityError(error: unknown): boolean {
+  const errorName = typeof error === 'object' && error !== null && 'name' in error
+    ? String((error as { name?: unknown }).name)
+    : '';
+  return ['JwksError', 'JwksRateLimitError', 'JwksTimeoutError'].includes(errorName);
+}
+
 @Injectable()
 export class OidcJwtVerificationService {
   private keyClient?: ReturnType<typeof jwksClient>;
@@ -80,10 +87,7 @@ export class OidcJwtVerificationService {
         },
         (error, decoded) => {
           if (error) {
-            const errorName = typeof error === 'object' && error !== null && 'name' in error
-              ? String((error as { name?: unknown }).name)
-              : '';
-            if (['JwksError', 'JwksRateLimitError', 'JwksTimeoutError'].includes(errorName)) {
+            if (isJwksAvailabilityError(error)) {
               reject(new ServiceUnavailableException('OIDC signing keys are temporarily unavailable'));
             } else {
               reject(new UnauthorizedException('Bearer token is invalid or expired'));
