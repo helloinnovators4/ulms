@@ -346,15 +346,15 @@ Device platform
 
 Device registration, offline access, synchronization, device policies
 
-MAC
+MAC — Master Admin Console
 
-Institution-configurable module and application composition
+Privileged platform-level administration for tenant provisioning and lifecycle, platform configuration, security and access policies, integrations, infrastructure, and ecosystem governance.
 
-MAD
+MAD — Master Admin Dashboard
 
-Module development, extension packaging, and delivery
+Centralized operational visibility into platform health and availability, tenant activity and usage, service performance, resource utilization, financial and operational metrics, alerts, and trends.
 
-MAC and MAD are retained as requested ecosystem components. Their exact meanings and boundaries should be confirmed before implementation; the architecture must not assume proprietary product definitions that have not been supplied.
+MAC controls and configures the platform; MAD reports on its operational state. Both use shared platform services, authorization policies, audit infrastructure, and the tenant-management domain. They are core platform interfaces, not university-level administration tools. Tenant provisioning through MAC should be reflected in MAD through onboarding progress, resource consumption, service health, and operational status. Institution administrators do not automatically receive platform access.
 
 4. Multi-tenancy and global deployment
 ULMS must support multiple institutions sharing the platform without compromising institutional autonomy.
@@ -678,7 +678,7 @@ Operate
 
 Monitor health, usage, permissions, upgrades, and failures.
 
-The MAC and MAD ecosystem should ultimately provide the mechanisms for composing applications and developing modules. Until their intended specifications are defined, these responsibilities should be represented through generic module and extension contracts.
+Module composition, extension packaging, and delivery belong to the module/extension governance and developer-platform capabilities; they are not the meanings of MAC or MAD. MAC is the privileged platform control plane, while MAD is the operational dashboard. Both must enforce server-side authorization, tenant-aware visibility, and audited privileged actions.
 
 6.3 AI Gateway and governed agents
 The AI Gateway should centralize model access, credentials, usage limits, policy enforcement, and cost accounting.
@@ -1071,7 +1071,7 @@ Whether ULMS is initially intended for one university or a commercial platform s
 
 Whether the first release must include university administration and finance or focus on the core learning platform.
 
-Whether MAC and MAD are existing products with defined specifications or new ULMS components to be designed.
+MAC and MAD are defined as core ULMS platform components: Master Admin Console and Master Admin Dashboard. Remaining implementation decisions include the exact privileged role catalogue, metric definitions, approval thresholds, and permitted support visibility.
 
 Which institution, academic system, and regulatory jurisdiction will serve as the initial deployment target.
 
