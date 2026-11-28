@@ -2,6 +2,7 @@ import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthorizationService } from './authorization.service';
 import { AuthorizationGuard } from './authorization.guard';
+import { TenantRequestContext } from './tenant-request-context';
 
 describe('AuthorizationGuard', () => {
   const makeContext = (request: unknown) => ({
@@ -13,7 +14,7 @@ describe('AuthorizationGuard', () => {
   it('denies routes without explicit permission metadata', async () => {
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) } as unknown as Reflector;
     const authz = { isAllowed: jest.fn() } as unknown as AuthorizationService;
-    await expect(new AuthorizationGuard(reflector, authz).canActivate(makeContext({}))).rejects.toThrow(ForbiddenException);
+    await expect(new AuthorizationGuard(reflector, authz, new TenantRequestContext()).canActivate(makeContext({}))).rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
   it('rejects missing membership and cross-tenant resource context', async () => {
