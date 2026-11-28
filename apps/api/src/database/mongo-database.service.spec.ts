@@ -1,4 +1,5 @@
 import { MongoDatabaseService } from './mongo-database.service';
+import { TenantRequestContext } from '../security/tenant-request-context';
 
 describe('MongoDatabaseService configuration', () => {
   const originalUri = process.env.MONGODB_URI;
@@ -21,7 +22,8 @@ describe('MongoDatabaseService configuration', () => {
     await service.onModuleInit();
     expect(service.isReady).toBe(false);
     await expect(service.checkReady()).resolves.toBe(false);
-    expect(() => service.tenantCollection('records', 'tenant-a')).toThrow('Database is not configured or ready');
+    const context = new TenantRequestContext();
+    expect(() => service.tenantCollection('records', context)).toThrow('Verified tenant request context is not established');
   });
 
   it('requires a database URI in production', async () => {
