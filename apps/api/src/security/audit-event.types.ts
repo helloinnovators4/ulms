@@ -6,7 +6,6 @@ export interface AppendTenantAuditEventInput {
   resourceId?: string;
   outcome: AuditOutcome;
   requestId?: string;
-  occurredAt?: Date;
 }
 
 export interface TenantAuditEvent {
