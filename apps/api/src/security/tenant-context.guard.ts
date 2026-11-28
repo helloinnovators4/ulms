@@ -38,7 +38,7 @@ export class TenantContextGuard implements CanActivate {
     }
 
     const tenantId = requestedTenant.trim();
-    let membership;
+    let membership: Awaited<ReturnType<TenantMembershipService['findActiveMembership']>>;
     try {
       membership = await this.memberships.findActiveMembership(actorId, tenantId);
     } catch {
