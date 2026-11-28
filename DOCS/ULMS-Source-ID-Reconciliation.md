@@ -149,3 +149,25 @@ The reconciliation resolves identifier ambiguity and inventories every crosswalk
 ## 6. No-omission rule
 
 Every supplied document and requirement must remain identifiable, preserved, cross-referenced, assigned a status, and either verified with evidence or explicitly marked OPEN, BLOCKED, DECISION REQUIRED, DEFERRED, or NOT APPLICABLE with authorized rationale. No missing specification may be fabricated to make the register appear complete.
+
+
+## 7. Requirement extraction coverage — quantified limitations
+
+The committed source extraction artifacts contain **733 verbatim list statements across 110 document IDs**. The coverage CSV contains 122 document rows, of which 12 have zero captured list statements:
+
+- DOC-001
+- DOC-002
+- DOC-003
+- DOC-005
+- DOC-006
+- DOC-008
+- DOC-009
+- DOC-010
+- DOC-013
+- DOC-014
+- DOC-015
+- DOC-016
+
+A zero count means the extraction method found no matching list under the scanned requirement/acceptance headings; it does **not** mean that the document has no requirements. Those 12 documents require manual review and decomposition. The other 110 documents also require manual decomposition: the coverage artifact marks manual decomposition as required, and verbatim list capture does not establish atomicity, completeness, priority, ownership, testability, or implementation traceability.
+
+All 733 trace rows currently show design, implementation, test, and acceptance-evidence status as OPEN. These rows are source statements, not proof that all requirements have been decomposed or verified.
