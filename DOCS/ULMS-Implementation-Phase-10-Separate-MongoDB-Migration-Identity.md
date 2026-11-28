@@ -1,6 +1,6 @@
 # Implementation Phase 10 — Separate MongoDB Migration Identity
 
-**Status:** Implemented on branch; CI verification pending.  
+**Status:** Implemented on branch; GitHub Actions [run 46189894260](https://github.com/helloinnovators4/ulms/actions/runs/46189894260) passed install, docs:check, lint, typecheck, tests, and build on commit `f502e6cd53c49fe0e9b730c4f5fde07b96e88fd0`.  
 **Requirement alignment:** Partial CL-008, CL-026, SUPP-DOC-100, and SUPP-DOC-117.  
 **Prerequisite:** Explicit versioned migration runner and production MongoDB runtime foundation.
 
@@ -15,7 +15,7 @@ The migration CLI previously reused `MONGODB_URI`, the same connection setting u
 - The migration CLI never falls back to `MONGODB_URI`.
 - `MONGODB_DATABASE` selects the target database for both identities, unless a safe database path is included in the respective URI.
 - The environment template, runtime guide, and root README describe the split.
-- Unit tests cover missing migration URI, supported MongoDB schemes, and rejection of unsupported schemes.
+- Unit tests cover missing migration URI, supported MongoDB schemes, and rejection of unsupported schemes. GitHub Actions run 46189894260 passed the complete repository pipeline on the implementation commit.
 
 ## 3. Required production deployment controls
 
