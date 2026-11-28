@@ -1,8 +1,9 @@
-import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException, ServiceUnavailableException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthorizationService } from './authorization.service';
 import { AuthorizationGuard } from './authorization.guard';
 import { TenantRequestContext } from './tenant-request-context';
+import { AuditEventService } from './audit-event.service';
 
 describe('AuthorizationGuard', () => {
   const makeContext = (request: unknown) => ({
@@ -13,6 +14,7 @@ describe('AuthorizationGuard', () => {
   const reflectorFor = () => ({ getAllAndOverride: jest.fn().mockReturnValue({
     action: 'course.read', resourceType: 'course',
   }) }) as unknown as Reflector;
+  const auditMock = () => ({ append: jest.fn().mockResolvedValue(undefined) }) as unknown as AuditEventService;
   const establishedContext = () => {
     const context = new TenantRequestContext();
     context.establishVerifiedMembership({
@@ -24,7 +26,7 @@ describe('AuthorizationGuard', () => {
   it('denies routes without explicit permission metadata', async () => {
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) } as unknown as Reflector;
     const authz = { isAllowed: jest.fn() } as unknown as AuthorizationService;
-    await expect(new AuthorizationGuard(reflector, authz, new TenantRequestContext()).canActivate(makeContext({})))
+    await expect(new AuthorizationGuard(reflector, authz, new TenantRequestContext(), auditMock()).canActivate(makeContext({})))
       .rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
@@ -34,9 +36,9 @@ describe('AuthorizationGuard', () => {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-b', type: 'course', id: 'course-1', attributes: {} },
     };
-    await expect(new AuthorizationGuard(reflectorFor(), authz, new TenantRequestContext()).canActivate(makeContext(request)))
+    await expect(new AuthorizationGuard(reflectorFor(), authz, new TenantRequestContext(), auditMock()).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
-    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext()).canActivate(makeContext(request)))
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock()).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
@@ -52,6 +54,7 @@ describe('AuthorizationGuard', () => {
   });
   it('delegates a valid resource decision using trusted context and denies when policy denies', async () => {
     const authz = { isAllowed: jest.fn().mockResolvedValue(false) } as unknown as AuthorizationService;
+    const audit = auditMock();
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: { visibility: 'private' } },
@@ -63,5 +66,16 @@ describe('AuthorizationGuard', () => {
       subject: { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['role-1'] },
       context: expect.objectContaining({ tenantId: 'tenant-a' }),
     }));
+  });
+
+  it('fails closed when a decision cannot be durably audited', async () => {
+    const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
+    const audit = { append: jest.fn().mockRejectedValue(new Error('database unavailable')) } as unknown as AuditEventService;
+    const request = {
+      user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
+      authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
+    };
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), audit).canActivate(makeContext(request)))
+      .rejects.toThrow(ServiceUnavailableException);
   });
 });
