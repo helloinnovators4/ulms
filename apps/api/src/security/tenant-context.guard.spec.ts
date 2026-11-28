@@ -1,6 +1,7 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { TenantMembershipService } from './tenant-membership.service';
 import { TenantContextGuard } from './tenant-context.guard';
+import { TenantRequestContext } from './tenant-request-context';
 
 describe('TenantContextGuard', () => {
   const makeContext = (request: unknown) => ({
@@ -14,7 +15,8 @@ describe('TenantContextGuard', () => {
         roleIds: ['student'],
       }),
     } as unknown as TenantMembershipService;
-    const guard = new TenantContextGuard(memberships);
+    const tenantContext = new TenantRequestContext();
+    const guard = new TenantContextGuard(memberships, tenantContext);
     const request: {
       headers: { 'x-tenant-id': string };
       user: { sub: string; tenantId: string };
@@ -31,6 +33,9 @@ describe('TenantContextGuard', () => {
     expect(request.tenantId).toBe('tenant-a');
     expect(request.membershipId).toBe('membership-1');
     expect(request.roleIds).toEqual(['student']);
+    expect(tenantContext.isEstablished).toBe(true);
+    expect(tenantContext.tenantId).toBe('tenant-a');
+    expect(tenantContext.actorId).toBe('actor-1');
   });
 
   it.each([
@@ -41,7 +46,7 @@ describe('TenantContextGuard', () => {
     { headers: { 'x-tenant-id': 'x'.repeat(129) }, user: { sub: 'actor-1' } },
   ])('rejects requests without a verified identity and single tenant: %p', async (request) => {
     const memberships = { findActiveMembership: jest.fn() } as unknown as TenantMembershipService;
-    const guard = new TenantContextGuard(memberships);
+    const guard = new TenantContextGuard(memberships, new TenantRequestContext());
     await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
     expect(memberships.findActiveMembership).not.toHaveBeenCalled();
   });
@@ -50,11 +55,14 @@ describe('TenantContextGuard', () => {
     const memberships = {
       findActiveMembership: jest.fn().mockResolvedValue(null),
     } as unknown as TenantMembershipService;
-    const guard = new TenantContextGuard(memberships);
+    const tenantContext = new TenantRequestContext();
+    tenantContext.establishVerifiedMembership({ actorId: 'stale-actor', tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] });
+    const guard = new TenantContextGuard(memberships, tenantContext);
     const request = { headers: { 'x-tenant-id': 'tenant-b' }, user: { sub: 'actor-1' }, tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] };
     await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
     expect(request.tenantId).toBeUndefined();
     expect(request.membershipId).toBeUndefined();
     expect(request.roleIds).toBeUndefined();
+    expect(tenantContext.isEstablished).toBe(false);
   });
 });
