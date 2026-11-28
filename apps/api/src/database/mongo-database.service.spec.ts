@@ -1,5 +1,7 @@
 import { MongoDatabaseService } from './mongo-database.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
+import { PlatformAuditEvent } from '../security/platform-audit-event.types';
+import { Db } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
   const originalUri = process.env.MONGODB_URI;
@@ -57,5 +59,43 @@ describe('MongoDatabaseService configuration', () => {
     await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow(
       'MONGODB_DATABASE or a safe database name in MONGODB_URI is required',
     );
+  });
+});
+
+
+describe('MongoDatabaseService platform audit write boundary', () => {
+  const makeEvent = (overrides: Partial<PlatformAuditEvent> = {}): PlatformAuditEvent => ({
+    schemaVersion: 1,
+    eventId: '123e4567-e89b-42d3-a456-426614174000',
+    occurredAt: new Date(),
+    action: 'authentication.succeeded',
+    outcome: 'SUCCESS',
+    actorId: 'actor-1',
+    integrityHash: 'a'.repeat(64),
+    ...overrides,
+  });
+
+  it('inserts valid platform authentication evidence into the separate platform collection', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const event = makeEvent();
+    await database.appendPlatformAuditEvent(event);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+  });
+
+  it('rejects inconsistent platform event attribution before writing', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    await expect(database.appendPlatformAuditEvent(makeEvent({
+      action: 'authentication.failed', outcome: 'FAILURE', actorId: 'unverified',
+      reasonCode: 'INVALID_OR_EXPIRED_TOKEN',
+    }))).rejects.toThrow('violates the authentication evidence contract');
+    expect(insertOne).not.toHaveBeenCalled();
   });
 });
