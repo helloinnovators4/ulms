@@ -150,4 +150,4 @@ Branch: `implementation/tenant-membership-schema-migrations-2026-11-28` (depende
 - Added unit tests for migration creation, legacy preflight, duplicate detection, index configuration, migration history/idempotency, and database-name validation.
 - Updated README, documentation index, Phases 01/02/04, and architecture/threat-model descriptions to distinguish membership-specific migration coverage from still-missing domain-wide governance.
 
-CI verification pending. No live MongoDB server, replica-set index build, migration concurrency, backup/restore, or production rollout has been exercised. The migration is not yet run against any institution's database. No tenant business routes are enabled.
+GitHub Actions [run 46184646853](https://github.com/helloinnovators4/ulms/actions/runs/46184646853) passed install, docs:check, lint, typecheck, tests, and build on commit `9eb3425c8383905e7eb5c82df15b93fb3b7191b8`. No live MongoDB server, replica-set index build, migration concurrency, backup/restore, or production rollout has been exercised. The migration is not yet run against any institution's database. No tenant business routes are enabled.
