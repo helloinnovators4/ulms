@@ -1,6 +1,6 @@
 # Implementation Phase 04 — Trusted Request-Scoped Tenant Context
 
-**Status:** Implemented on branch `implementation/trusted-request-tenant-context-2026-11-28`; CI verification pending.
+**Status:** Implemented; GitHub Actions CI passed on commit `74d54b3197c21b4013eda8c982d8ede347044d50` in [run 46183762731](https://github.com/helloinnovators4/ulms/actions/runs/46183762731) (install, docs:check, lint, typecheck, tests, build).
 **Prerequisites:** Phase 01 MongoDB foundation, Phase 02 OIDC identity and membership, Phase 03 deny-by-default authorization.
 **Scope:** Remove arbitrary tenant-ID strings from tenant repository construction and bind tenant-scoped access to verified per-request membership context.
 
@@ -37,7 +37,7 @@ No tenant-owned routes are enabled by this phase. No global guards are enabled. 
 
 ## 4. Tests and verification boundaries
 
-Unit tests cover context establishment, immutable role snapshots, clearing, access before establishment, stale context removal, membership integrity, request/resource tenant agreement, and repository factory refusal without trusted context. They do not prove actual NestJS request-scope isolation under concurrent requests, MongoDB membership query behavior against a live database, OIDC interoperability, or full HTTP guard ordering. These require integration tests.
+Unit tests cover context establishment, immutable role snapshots, clearing, access before establishment, stale context removal, membership integrity, request/resource tenant agreement, and repository factory refusal without trusted context. GitHub Actions run 46183762731 passed dependency installation, docs:check, lint, typecheck, tests, and build. They do not prove actual NestJS request-scope isolation under concurrent requests, MongoDB membership query behavior against a live database, OIDC interoperability, or full HTTP guard ordering. These require integration tests.
 
 ## 5. Explicitly outstanding
 
