@@ -48,7 +48,7 @@ describe('AuthorizationGuard', () => {
       user: { sub: 'actor-2' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
     };
-    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext()).canActivate(makeContext(request)))
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock()).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
