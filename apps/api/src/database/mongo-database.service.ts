@@ -16,6 +16,16 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return this.database !== undefined;
   }
 
+  async checkReady(): Promise<boolean> {
+    if (!this.database) return false;
+    try {
+      await this.database.command({ ping: 1 });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async onModuleInit(): Promise<void> {
     const uri = process.env.MONGODB_URI?.trim();
     if (!uri) {
