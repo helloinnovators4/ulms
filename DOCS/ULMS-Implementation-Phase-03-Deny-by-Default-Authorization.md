@@ -1,6 +1,6 @@
 # Implementation Phase 03 — Deny-by-Default Authorization Foundation
 
-**Status:** Implementation branch created; CI verification pending. This phase provides an authorization engine and opt-in NestJS guard. It does not define or grant institution-specific roles or permissions.
+**Status:** Implemented; GitHub Actions CI passed on commit `883769ea95ed5587040ee63c05583fb70536899c` in [run 46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) (install, docs:check, lint, typecheck, tests, build). This phase provides an authorization engine and opt-in NestJS guard. It does not define or grant institution-specific roles or permissions.
 
 ## 1. Delivered
 
@@ -31,7 +31,7 @@ The guard is deliberately opt-in and no tenant-owned route is enabled by this ph
 
 ## 4. Verification and limitations
 
-Unit tests exercise policy decisions with mocked policy sources. They do not establish correctness of a production policy store, resource loader, MongoDB integration, OIDC provider integration, or end-to-end route ordering. No institutional grants are seeded. No global authorization guard is enabled. This phase is not production readiness.
+CI run 46183053713 passed dependency installation, docs:check, lint, typecheck, tests, and build. Unit tests exercise policy decisions with mocked policy sources. They do not establish correctness of a production policy store, resource loader, MongoDB integration, OIDC provider integration, or end-to-end route ordering. No institutional grants are seeded. No global authorization guard is enabled. This phase is not production readiness.
 
 ## 5. Required next work
 
