@@ -47,6 +47,13 @@ describe('JWKS availability error classification', () => {
 
   it.each(['JsonWebTokenError', 'TokenExpiredError', 'SigningKeyNotFoundError', 'Error'])(
     'does not classify %s as a JWKS availability failure',
-    (name) => expect(isJwksAvailabilityError({ name })).toBe(false),
+    (name) => expect(isJwksAvailabilityError({ name, message: 'invalid token' })).toBe(false),
   );
+
+  it('recognizes a JWKS outage marker preserved inside jsonwebtoken callback wrapping', () => {
+    expect(isJwksAvailabilityError({
+      name: 'JsonWebTokenError',
+      message: 'error in secret or public key callback: ULMS_JWKS_UNAVAILABLE: request timed out',
+    })).toBe(true);
+  });
 });
