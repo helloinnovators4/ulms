@@ -3,7 +3,7 @@
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
-**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, and `implementation/deny-by-default-authorization-2026-11-28`.  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, and `implementation/tenant-membership-schema-migrations-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
 **Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
 
@@ -54,14 +54,14 @@ The workflow runs install with `--no-frozen-lockfile`, and no `pnpm-lock.yaml` i
 
 - Tailwind CSS and a shared design-token/component system are absent.
 - PWA manifest, service worker, IndexedDB, offline sync, and device bridge are absent.
-- MongoDB native replica-set operations, transactions, migrations, controlled indexes, and transactional outbox are absent.
+- An explicit versioned migration runner, strict `tenant_memberships` schema validation, and tenant-local membership uniqueness/lookup indexes are implemented. Domain-wide schemas, migrations, controlled indexes, MongoDB replica-set transactions, and transactional outbox remain absent.
 - REST/OpenAPI contracts, WebSockets, durable workers/events, and provider adapters are absent.
 - MAC (Master Admin Console), MAD (Master Admin Dashboard), Cloud & Hosting OS, AI Gateway, governed agents, marketplace, partner/developer platforms, and SDKs are not implemented.
 - Production hosting, object storage, monitoring, backups, restore/DR, and operational runbooks are not configured.
 
 ### P1 — Verification depth is insufficient
 
-The repository has a few unit tests for health/configuration/tenant helper behavior and now one frontend shell render test. There are no verified integration, contract, end-to-end, tenant-isolation, authorization, migration, accessibility, performance, recovery, or security tests. The API health endpoint is liveness-only and does not verify dependencies.
+The repository has a few unit tests for health/configuration/tenant helper behavior and now one frontend shell render test. There are unit tests for the tenant-membership migration plan and index/schema preflight, but no verified live MongoDB migration, replica-set, contract, end-to-end, tenant-isolation, authorization, accessibility, performance, recovery, or security integration tests. The API health endpoint is liveness-only and does not verify dependencies.
 
 ### P2 — Architecture and delivery decisions remain open
 
@@ -71,7 +71,7 @@ The requirements documents correctly leave important choices unresolved, includi
 
 1. Establish a reproducible toolchain: generate/commit pnpm lockfile, run lint/typecheck/tests/build, and repair all resulting failures.
 2. Implement authentication/session management and verified tenant membership; add deny-by-default RBAC/ABAC.
-3. Implement MongoDB connection/configuration, migration/index governance, tenant-owned repositories, and isolation tests for every operation type.
+3. Extend the Phase 05 versioned migration/index governance beyond `tenant_memberships`; implement tenant-owned repositories and live isolation/migration tests for every operation type.
 4. Add durable audit and security/operational telemetry.
 5. Deliver a vertical slice: institution structure → term → course offering → enrollment → learner/instructor course experience.
 6. Add assessment, grading, communications, integrations, offline/device, MAC/MAD, AI/agents, marketplace, and hosting platform only behind their documented controls and acceptance gates.
@@ -97,7 +97,7 @@ Unit tests cover tenant filter composition, conflicting client tenant filters, i
 
 The follow-on implementation branch adds provider-neutral JWT verification configured by `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URI`. It permits RS256/ES256 only, validates issuer/audience/expiry/subject, uses JWKS caching/rate limiting/timeout, and requires HTTPS outside localhost development. A bearer guard clears pre-existing request identity and populates it only after successful verification. Tenant selection is requested through `X-Tenant-ID`; access is granted only after a tenant-scoped active membership lookup verifies status, role-ID structure, and optional validity dates.
 
-The identity provider is not selected or provisioned. The guards are registered but are not globally applied and no tenant routes are enabled. RBAC/ABAC, resource-level authorization, login/session/revocation/MFA flows, membership schema/index/migration governance, and live issuer/database integration tests remain outstanding. A membership role ID is context, not an authorization grant. CI passed on implementation commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [workflow run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189): install, docs:check, lint, typecheck, tests, and build.
+The identity provider is not selected or provisioned. The guards are registered but are not globally applied and no tenant routes are enabled. RBAC/ABAC, resource-level authorization, login/session/revocation/MFA flows, domain-wide schema/index/migration governance beyond the tenant-membership collection, and live issuer/database integration tests remain outstanding. A membership role ID is context, not an authorization grant. CI passed on implementation commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [workflow run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189): install, docs:check, lint, typecheck, tests, and build.
 
 
 ## Current implementation acceptance snapshot — 2026-11-28
@@ -135,3 +135,19 @@ Branch: `implementation/trusted-request-tenant-context-2026-11-28` (dependent on
 - No tenant-owned routes are enabled. Policy source remains empty and deny-by-default. No institution-specific roles or MAC/MAD privileges are invented.
 
 GitHub Actions run [46183762731](https://github.com/helloinnovators4/ulms/actions/runs/46183762731) passed install, docs:check, lint, typecheck, tests, and build on commit `74d54b3197c21b4013eda8c982d8ede347044d50`. Live OIDC, MongoDB replica-set, concurrent request-scope, route-ordering, and cross-tenant integration tests remain outstanding.
+
+
+## Implementation update — Phase 05 tenant-membership schema and migrations
+
+Branch: `implementation/tenant-membership-schema-migrations-2026-11-28` (dependent on Phase 04 / PR #5).
+
+- Added shared MongoDB database-name validation for application and migration processes.
+- Added explicit `pnpm db:migrate` command; schema changes are not run implicitly during API startup.
+- Added migration history with a unique version key and migration `202611280001`.
+- Added strict JSON Schema validation for tenant membership records and preflight checks for malformed legacy records.
+- Added preflight detection for duplicate active memberships per tenant/actor and duplicate membership IDs within a tenant; no records are automatically deleted, merged, or rewritten.
+- Added tenant/actor/status lookup index, unique tenant/membership index, and unique partial active-membership index.
+- Added unit tests for migration creation, legacy preflight, duplicate detection, index configuration, migration history/idempotency, and database-name validation.
+- Updated README, documentation index, Phases 01/02/04, and architecture/threat-model descriptions to distinguish membership-specific migration coverage from still-missing domain-wide governance.
+
+CI verification pending. No live MongoDB server, replica-set index build, migration concurrency, backup/restore, or production rollout has been exercised. The migration is not yet run against any institution's database. No tenant business routes are enabled.
