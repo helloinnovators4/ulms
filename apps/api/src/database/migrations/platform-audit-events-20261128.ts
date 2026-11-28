@@ -19,6 +19,24 @@ const validator = {
       requestId: { bsonType: 'string', minLength: 1, maxLength: 128 },
       integrityHash: { bsonType: 'string', pattern: '^[a-f0-9]{64}$' },
     },
+    oneOf: [
+      {
+        required: ['action', 'outcome', 'actorId'],
+        properties: {
+          action: { enum: ['authentication.succeeded'] },
+          outcome: { enum: ['SUCCESS'] },
+        },
+        not: { required: ['reasonCode'] },
+      },
+      {
+        required: ['action', 'outcome', 'reasonCode'],
+        properties: {
+          action: { enum: ['authentication.failed'] },
+          outcome: { enum: ['FAILURE'] },
+        },
+        not: { required: ['actorId'] },
+      },
+    ],
     additionalProperties: false,
   },
 };
