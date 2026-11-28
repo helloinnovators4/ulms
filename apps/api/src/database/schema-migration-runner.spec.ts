@@ -98,10 +98,14 @@ describe('tenant membership schema migration', () => {
   });
 
   it('blocks duplicate tenant-local membership identifiers before creating indexes', async () => {
-    const { db, memberships } = makeDatabase({
-      collectionExists: true,
-      duplicates: [{ _id: { tenantId: 'tenant-a', membershipId: 'membership-1' }, count: 2 }],
-    });
+    const { db, memberships } = makeDatabase({ collectionExists: true });
+    memberships.aggregate
+      .mockReturnValueOnce({ toArray: jest.fn().mockResolvedValue([]) })
+      .mockReturnValueOnce({
+        toArray: jest.fn().mockResolvedValue([
+          { _id: { tenantId: 'tenant-a', membershipId: 'membership-1' }, count: 2 },
+        ]),
+      });
     await expect(applyTenantMembershipSchemaMigration(db)).rejects.toThrow(
       'duplicate membership identifier within a tenant',
     );
