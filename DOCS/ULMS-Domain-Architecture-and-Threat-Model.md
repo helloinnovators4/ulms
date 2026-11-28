@@ -145,6 +145,12 @@ Controls must cover query/update predicates; tenant-local uniqueness; same-tenan
 - Store large files in object storage; MongoDB stores metadata, access policy, integrity hashes, and lifecycle references.
 - Never log secrets or unnecessary sensitive content.
 
+### Implemented repository boundary (implementation phase 01)
+
+The API now has a NestJS-managed MongoDB client lifecycle and a restricted `TenantScopedCollection` wrapper. The wrapper enforces tenant predicates on its supported read/write/delete operations, stamps tenant IDs during insert, rejects tenant-ownership mutation and replacement updates, and does not expose aggregation, bulk, or raw collection methods. The database service keeps its raw `Db` handle private. The health endpoint separates process liveness from MongoDB readiness; production startup requires `MONGODB_URI`.
+
+**Important limitation:** the current `TenantContextGuard` still reads `request.user.tenantId`; there is no authentication strategy or active-membership verification yet. The scoped repository accepts a value explicitly named `verifiedTenantId`, but the system does not yet prove that caller value is authenticated. Therefore, the wrapper is a data-access safety primitive, not complete tenant isolation. Do not expose tenant-owned routes until authentication, active membership, authorization, and trusted context propagation are implemented. Aggregation, bulk operations, migrations, worker execution, caches, object storage, exports, and analytics need separate tenant controls before use.
+
 ## 6. Threat model
 
 ### Assets
