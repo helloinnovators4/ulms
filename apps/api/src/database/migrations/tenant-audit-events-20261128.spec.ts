@@ -8,6 +8,7 @@ function makeDatabase(options?: { exists?: boolean; invalid?: boolean }) {
   const events = {
     findOne: jest.fn().mockResolvedValue(options?.invalid ? { _id: 'invalid' } : null),
     createIndex: jest.fn().mockResolvedValue('audit-index'),
+    aggregate: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([]) }),
   };
   const db = {
     listCollections: jest.fn().mockReturnValue({
@@ -24,6 +25,7 @@ describe('tenant audit schema migration', () => {
   it('creates a strict validated audit collection and query indexes', async () => {
     const { db, events } = makeDatabase();
     const createCollection = (db as unknown as { createCollection: jest.Mock }).createCollection;
+    const command = (db as unknown as { command: jest.Mock }).command;
     await applyTenantAuditSchemaMigration(db);
     expect(createCollection).toHaveBeenCalledWith(
       TENANT_AUDIT_COLLECTION,
@@ -33,6 +35,7 @@ describe('tenant audit schema migration', () => {
         validator: expect.objectContaining({ $jsonSchema: expect.any(Object) }),
       }),
     );
+    expect(command).toHaveBeenCalledWith(expect.objectContaining({ collMod: TENANT_AUDIT_COLLECTION }));
     expect(events.createIndex).toHaveBeenCalledTimes(3);
     expect(events.createIndex).toHaveBeenCalledWith(
       { eventId: 1 }, expect.objectContaining({ unique: true }),
@@ -55,6 +58,17 @@ describe('tenant audit schema migration', () => {
       validationLevel: 'strict',
       validationAction: 'error',
     }));
+  });
+
+  it('blocks duplicate event identifiers before installing unique indexes', async () => {
+    const { db, events } = makeDatabase();
+    events.aggregate.mockReturnValue({
+      toArray: jest.fn().mockResolvedValue([{ _id: 'duplicate-event', count: 2 }]),
+    });
+    await expect(applyTenantAuditSchemaMigration(db)).rejects.toThrow(
+      'duplicate event identifiers detected',
+    );
+    expect(events.createIndex).not.toHaveBeenCalled();
   });
 
   it('blocks malformed existing audit data without changing it', async () => {
