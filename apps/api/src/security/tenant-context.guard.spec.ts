@@ -16,7 +16,9 @@ describe('TenantContextGuard', () => {
   });
 
   it('trims whitespace around authenticated tenant identity', () => {
-    const request = { user: { tenantId: ' tenant-123 ' } };
+    const request: { user: { tenantId: string }; tenantId?: string } = {
+      user: { tenantId: ' tenant-123 ' },
+    };
     expect(guard.canActivate(makeContext(request))).toBe(true);
     expect(request.tenantId).toBe('tenant-123');
   });
