@@ -93,7 +93,8 @@ This is a logical diagram, not a deployment topology. Modules may be deployed to
 | AI Gateway & Agents | Model routing, policy, tool grants, budgets, run records | Authority to bypass domain APIs |
 | Marketplace | Listings, package versions, reviews, entitlements | Uncontrolled code execution |
 | Partner & Developer Platform | Partner/app registrations, credentials, scopes, quotas, SDK/API lifecycle | Implicit tenant access |
-| MAC/MAD | Platform admin workflows, operational views, support grants | Unlogged unrestricted access |
+| MAC — Master Admin Console | Privileged platform control plane: tenant provisioning/lifecycle, platform configuration, security/access policies, integrations, infrastructure, and ecosystem governance | Institution-admin privilege inheritance; unapproved or unaudited high-impact actions |
+| MAD — Master Admin Dashboard | Tenant-aware operational visibility: platform health, tenant activity, service performance, resource utilization, financial/operational metrics, alerts, and trends | Cross-tenant disclosure through summaries, drill-downs, exports, logs, or alerts |
 
 **Boundary rule:** domains own their writes. Other domains use explicit APIs, events, or authorized read models rather than directly modifying another domain's collections.
 
