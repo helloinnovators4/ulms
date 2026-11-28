@@ -11,6 +11,7 @@ const auditValidator = {
       'membershipId', 'action', 'resourceType', 'outcome', 'integrityHash',
     ],
     properties: {
+      _id: { bsonType: 'objectId' },
       schemaVersion: { bsonType: 'int', enum: [1] },
       eventId: { bsonType: 'string', minLength: 36, maxLength: 36 },
       occurredAt: { bsonType: 'date' },
