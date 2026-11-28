@@ -38,7 +38,7 @@ No item is marked VERIFIED in this initial register because this file records th
 | CL-018 | P2 | AI/agent governance | Approved data-use boundaries, provider governance, tool permissions, human approval, evaluation, monitoring, incident handling and disablement controls | CL-008, policy approval | DECISION REQUIRED |
 | CL-019 | P2 | Accessibility, localization, and offline safety | Numeric accessibility acceptance, locale/time rules, offline data policy, sync conflict behavior, logout/account-switch cleanup, server validation for official records | CL-001, CL-002, CL-009 | OPEN |
 | CL-020 | P2 | Service lifecycle and ownership | Named accountable roles for product, academic, engineering, security, privacy, data, operations and support; review cadence, deprecation/export/archive procedures | Governance approval | DECISION REQUIRED |
-| CL-021 | P0 | Source/document consistency sweep | Cross-reference all 122 canonical DOC documents and all 106 supplemental source sections; record every contradiction/ambiguity with source ID, canonical ID (where applicable), disposition, and linked change; rerun after edits | CL-001, CL-002, CL-023 | OPEN |
+| CL-021 | P0 | Source/document consistency sweep | Cross-reference all 122 canonical DOC documents and all 106 supplemental source sections; record every contradiction/ambiguity with source ID, canonical ID (where applicable), disposition, and linked change; rerun after edits | CL-001, CL-002 | OPEN |
 | CL-022 | P0 | Acceptance and release decision | Evidence-based go/no-go with approvers, unresolved risks, exceptions, rollback readiness and explicit scope | CL-007, CL-008, CL-013–CL-015, CL-020–CL-021 | BLOCKED |
 
 ## Immediate repository baseline
