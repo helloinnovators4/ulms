@@ -29,9 +29,14 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
     }
 
-    const parsed = new URL(uri);
-    const databaseName = process.env.MONGODB_DATABASE?.trim() || parsed.pathname.replace(/^\//, '');
-    if (!databaseName || /[\\/."$*<>:|?\u0000]/.test(databaseName)) {
+    let parsed: URL;
+    try {
+      parsed = new URL(uri);
+    } catch {
+      throw new Error('MONGODB_URI is invalid');
+    }
+    const databaseName = process.env.MONGODB_DATABASE?.trim() || parsed.pathname.replace(/^\\//, '');
+    if (!databaseName || /[\\\\/."$*<>:|?]/.test(databaseName) || databaseName.includes(String.fromCharCode(0))) {
       throw new Error('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
     }
 
