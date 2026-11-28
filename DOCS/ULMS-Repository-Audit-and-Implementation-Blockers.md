@@ -173,3 +173,10 @@ Branch `implementation/platform-authentication-audit-2026-11-28` adds a platform
 The request identity is attached only after successful-authentication evidence is persisted. Failure to persist success or failure evidence returns service unavailable and prevents the guard from continuing. Recognized JWKS availability/rate-limit/timeout failures are distinguished from invalid credentials and propagate as service-unavailable errors. The platform audit service is registered in the API module and migration runner; migration remains explicit.
 
 The event digest is unkeyed SHA-256, not a signature or administrator-resistant tamper control. Runtime insert-only database privileges, separate migration credentials, platform audit query/read/export controls, retention/legal hold, SIEM/alerting, privileged MAC/MAD event coverage, failed membership-selection evidence, and live database/identity-provider tests remain outstanding. The OIDC guard is opt-in and no protected tenant routes are enabled. This is partial CL-003 / CL-008 / SUPP-DOC-095 evidence; no production-readiness claim is made.
+
+
+## Phase 09 implementation update — failed tenant membership selection audit
+
+Branch `implementation/failed-tenant-selection-audit-2026-11-28` adds platform-scoped failure evidence after OIDC authentication for missing/malformed tenant selectors, unavailable membership, and membership lookup outages. Events attribute only the verified JWT subject and include a bounded reason code and safe request correlation ID. Caller-controlled tenant selector values and tenant identifiers are excluded. Membership denial remains externally generic to prevent tenant enumeration; lookup infrastructure failure returns service unavailable. Failure evidence is synchronously persisted and failure to persist it fails closed.
+
+The platform schema is expanded through new migration `202611280004`; existing migration `202611280003` remains immutable. Tests cover guard behavior, event contract, privacy exclusions, schema evolution, and migration registration. Final CI verification is pending. This does not complete CL-008 or platform/MAC/MAD audit coverage.
