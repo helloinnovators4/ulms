@@ -15,7 +15,13 @@ describe('TenantContextGuard', () => {
     expect(request.tenantId).toBe('tenant-123');
   });
 
-  it('trims whitespace around authenticated tenant identity', () => {\n    const request = { user: { tenantId: ' tenant-123 ' } };\n    expect(guard.canActivate(makeContext(request))).toBe(true);\n    expect(request.tenantId).toBe('tenant-123');\n  });\n\n  it('rejects missing tenant identity even if a client supplied a tenant field', () => {
+  it('trims whitespace around authenticated tenant identity', () => {
+    const request = { user: { tenantId: ' tenant-123 ' } };
+    expect(guard.canActivate(makeContext(request))).toBe(true);
+    expect(request.tenantId).toBe('tenant-123');
+  });
+
+  it('rejects missing tenant identity even if a client supplied a tenant field', () => {
     const request = { tenantId: 'client-controlled' };
     expect(() => guard.canActivate(makeContext(request))).toThrow(
       UnauthorizedException,
