@@ -11,6 +11,7 @@ import {
   UpdateFilter,
   UpdateOptions,
   UpdateResult,
+  WithId,
 } from 'mongodb';
 
 export interface TenantDocument extends Document {
@@ -64,7 +65,7 @@ export class TenantScopedCollection<T extends TenantDocument> {
     return { $and: [filter, { tenantId: this.tenantId }] } as Filter<T>;
   }
 
-  find(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): FindCursor<T> {
+  find(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): FindCursor<WithId<T>> {
     return this.collection.find(this.scope(filter), options);
   }
 
