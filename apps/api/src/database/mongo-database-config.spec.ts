@@ -7,7 +7,7 @@ describe('resolveMongoDatabaseName', () => {
   it('uses the URI database path when no override is supplied', () => {
     expect(resolveMongoDatabaseName('mongodb://localhost:27017/ulms')).toBe('ulms');
   });
-  it.each(['', 'bad/name', 'bad\\name', 'bad.name', 'bad$name', 'bad?name'])(
+  it.each(['', 'bad/name', `bad${String.fromCharCode(92)}name`, 'bad.name', 'bad$name', 'bad?name'])(
     'rejects unsafe database names: %s',
     (name) => {
       expect(() => resolveMongoDatabaseName('mongodb://localhost:27017', name)).toThrow(
