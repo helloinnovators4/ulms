@@ -13,9 +13,13 @@ export function withTenantScope<T extends TenantScopedFilter>(
     throw new Error('A non-empty authenticated tenantId is required');
   }
 
-  if (filter.tenantId !== undefined && filter.tenantId !== tenantId) {
+  const normalizedTenantId = tenantId.trim();
+  if (
+    filter.tenantId !== undefined &&
+    filter.tenantId !== normalizedTenantId
+  ) {
     throw new Error('Filter tenantId conflicts with authenticated tenant scope');
   }
 
-  return { ...filter, tenantId };
+  return { ...filter, tenantId: normalizedTenantId };
 }
