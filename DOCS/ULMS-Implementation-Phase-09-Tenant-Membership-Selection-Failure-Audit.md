@@ -1,6 +1,6 @@
 # Implementation Phase 09 — Tenant Membership Selection Failure Audit
 
-**Status:** Implementation branch created; CI verification and review pending. This phase is not complete until its exact head passes all repository gates.
+**Status:** Implementation implemented in PR #13; CI passed on commit `c6a3c42dfceb7aa8f2e2c52ef31c50f7f42f0077` (run [46190975436](https://github.com/helloinnovators4/ulms/actions/runs/46190975436)). The additive migration correction is undergoing a fresh CI run; review and live operational evidence remain outstanding.
 **Prerequisites:** Phase 06 tenant audit evidence, Phase 07 tenant security-event instrumentation, and Phase 08 platform authentication audit context.
 **Requirement alignment:** Partial evidence for CL-008 and SUPP-DOC-095. This does not close the full audit, identity, privacy, or tenant-isolation requirements.
 
@@ -33,7 +33,7 @@ The guard does not return tenant-existence or membership-specific detail to the 
 
 ## 4. Schema and test coverage
 
-The existing explicit platform audit migration 202611280003 is extended to allow only the new event action and four bounded reason codes, while retaining strict validation and the existing event ID/time/actor indexes. No automatic migration is run at API startup; run pnpm db:migrate under the separately governed migration identity before enabling dependent routes.
+The Phase 08 migration 202611280003 is preserved unchanged. A new ordered additive migration 202611290001 preflights existing platform audit records and upgrades the existing collection validator to allow only the new event action and four bounded reason codes. It retains the existing event ID/time/actor indexes and is registered after 202611280003 in the explicit migration runner. No automatic migration is run at API startup; run pnpm db:migrate under the separately governed migration identity before enabling dependent routes.
 
 Unit tests cover valid selection, invalid/missing/multi-valued tenant input, missing verified actor, no active membership, duplicate/invalid membership, database lookup failure, audit persistence failure, request-context clearing, generic errors, and exclusion of the requested tenant identifier from event arguments. CI is still required to verify lint, typecheck, docs integrity, tests, and build on the final branch head.
 
