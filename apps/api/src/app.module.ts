@@ -1,4 +1,5 @@
 import { Controller, Get, Module } from '@nestjs/common';
+import { TenantContextGuard } from './security/tenant-context.guard';
 
 @Controller('health')
 export class HealthController {
@@ -8,5 +9,9 @@ export class HealthController {
   }
 }
 
-@Module({ controllers: [HealthController] })
+@Module({
+  controllers: [HealthController],
+  providers: [TenantContextGuard],
+  exports: [TenantContextGuard],
+})
 export class AppModule {}
