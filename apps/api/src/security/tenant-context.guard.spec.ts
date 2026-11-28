@@ -51,7 +51,10 @@ describe('TenantContextGuard', () => {
       findActiveMembership: jest.fn().mockResolvedValue(null),
     } as unknown as TenantMembershipService;
     const guard = new TenantContextGuard(memberships);
-    const request = { headers: { 'x-tenant-id': 'tenant-b' }, user: { sub: 'actor-1' } };
+    const request = { headers: { 'x-tenant-id': 'tenant-b' }, user: { sub: 'actor-1' }, tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] };
     await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
+    expect(request.tenantId).toBeUndefined();
+    expect(request.membershipId).toBeUndefined();
+    expect(request.roleIds).toBeUndefined();
   });
 });
