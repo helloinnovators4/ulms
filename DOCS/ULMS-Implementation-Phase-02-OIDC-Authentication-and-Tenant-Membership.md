@@ -1,6 +1,6 @@
 # Implementation Phase 02 — OIDC Authentication and Tenant Membership
 
-**Status:** Code implemented; CI passed on commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [run 46177408862](https://github.com/helloinnovators4/ulms/actions/runs/46177408862).  
+**Status:** Code implemented; CI passed on commit `d254064f570aaffb53c8d0ca7cd8cab21ad2bcb4` in [run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189).  
 **Identity-provider decision:** Provider-neutral OIDC/JWT configuration. No specific identity provider, tenant, client, issuer, or credential has been selected or provisioned.  
 **Prerequisite:** Phase 01 tenant-safe MongoDB foundation.
 
@@ -60,6 +60,6 @@ Do not expose tenant-owned API routes until a real OIDC provider is configured, 
 
 ## 5. Verification
 
-GitHub Actions run 46177408862 passed install, documentation integrity, lint, typecheck, tests, and build. A real test issuer and MongoDB replica-set integration environment are still required for end-to-end verification.
+GitHub Actions run 46177603189 passed install, documentation integrity, lint, typecheck, tests, and build. A real test issuer and MongoDB replica-set integration environment are still required for end-to-end verification.
 
 **Acceptance status:** Authentication and membership boundary code present; CI and live-provider/database verification pending. Not production-ready.
