@@ -53,6 +53,11 @@ This directory contains the supplied documentation baseline for documents 073 th
 - [DOC-121 — Quality Assurance, Acceptance, and Readiness Gates](DOC-121.md)
 - [DOC-122 — Service Lifecycle, Governance, and Continuous Improvement](DOC-122.md)
 
+## Master documentation pack
+
+- [Consolidated Master Documentation Programme (DOC-001–DOC-122)](ULMS-Master-Documentation-Programme.md)
+- [Master Documentation Audit and Closure Findings](ULMS-Master-Documentation-Audit.md)
+
 ## Architecture and audit documents
 
 - [ULMS Architecture Baseline](ULMS-Architecture-Baseline.md)
