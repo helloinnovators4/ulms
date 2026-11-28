@@ -40,3 +40,8 @@ CI run 46183053713 passed dependency installation, docs:check, lint, typecheck, 
 3. Implement versioned persistent policy storage, administrative approval/audit, cache invalidation, and policy decision observability.
 4. Add route-level resource loaders and integration tests proving guard order and tenant isolation.
 5. Add adversarial cross-tenant, privilege escalation, delegation, revocation, and concurrent policy-change tests before enabling tenant routes.
+
+
+## Follow-on implementation — Phase 04 trusted request-scoped tenant context
+
+Phase 04 replaces arbitrary tenant-ID strings in `MongoDatabaseService.tenantCollection` with a NestJS request-scoped `TenantRequestContext` established only after OIDC identity and active membership verification. The membership-selection path is a dedicated read-only query constrained by verified actor, requested tenant, and ACTIVE status; it is not a generic repository factory. The authorization guard now checks the same context against request snapshots and resource tenant. No tenant routes are enabled. See [Phase 04 implementation record](ULMS-Implementation-Phase-04-Trusted-Request-Scoped-Tenant-Context.md). CI verification for Phase 04 is pending.
