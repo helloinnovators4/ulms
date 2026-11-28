@@ -58,7 +58,7 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Date | CL ID | Commit / PR | Verification evidence | Status change |
 |---|---|---|---|---|
 | — | — | — | Initial register; no implementation evidence recorded in this file | — |
-| 2026-11-28 | CL-023 / CL-024 | PR [#1](https://github.com/helloinnovators4/ulms/pull/1), commit `c2bd441c073f9aa52ab6ffe15b55281882c82577` | Reconciled 733 extracted statements and 122 coverage rows to `DOC-001`–`DOC-016` plus `SUPP-DOC-017`–`SUPP-DOC-122`; preserved every legacy trace/source ID; source-level audit confirmed 733 unique statements, coverage totals of 733, and 12 zero-extraction sources assigned manual decomposition. CI checker now validates namespace mapping and per-source count equality; execution on this commit remains unconfirmed. | Partial evidence only; CL-021 and CL-023 remain IN PROGRESS; CL-024 remains OPEN. No closure or production-readiness claim. |
+| 2026-11-28 | CL-023 / CL-024 | PR [#1](https://github.com/helloinnovators4/ulms/pull/1), latest audit commit `aa347dc9f38ef2f37867933d5e5af182f68a20b6` | Reconciled 733 extracted statements and 122 coverage rows to `DOC-001`–`DOC-016` plus `SUPP-DOC-017`–`SUPP-DOC-122`; preserved every legacy trace/source ID; source-level validation confirmed 733 unique reconciled trace IDs, 122 unique coverage rows, exact per-source count equality, and 12 zero-extraction sources assigned manual decomposition. CI checker now enforces namespace mapping and provenance invariants; execution on the latest commit remains unconfirmed. | Partial evidence only; CL-021 and CL-023 remain IN PROGRESS; CL-024 remains OPEN. No closure or production-readiness claim. |
 
 ## Completion rule
 
