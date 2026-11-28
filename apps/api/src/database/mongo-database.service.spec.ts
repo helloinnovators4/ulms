@@ -56,39 +56,9 @@ describe('MongoDatabaseService configuration', () => {
     await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
   });
 
-  it('rejects platform audit records whose digest does not match the event payload', async () => {
-    const insertOne = jest.fn();
-    const database = withDatabase(insertOne);
-    await expect(database.appendPlatformAuditEvent(makeEvent({ actorId: 'tampered-actor' })))
-      .resolves.toBeUndefined();
-    const invalid = { ...makeEvent(), actorId: 'changed-after-hash' };
-    await expect(database.appendPlatformAuditEvent(invalid)).rejects.toThrow('platform security evidence contract');
-    expect(insertOne).toHaveBeenCalledTimes(1);
-  });
-
-  it('requires valid tenant audit integrity evidence in addition to trusted attribution', async () => {
-    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
-    const database = withDatabase(insertOne);
-    const context = new TenantRequestContext();
-    context.establishVerifiedMembership({
-      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: [],
-    });
-    const payload: TenantAuditEventPayload = {
-      schemaVersion: 1, eventId: '123e4567-e89b-42d3-a456-426614174001',
-      occurredAt: new Date(), tenantId: 'tenant-a', actorId: 'actor-1',
-      membershipId: 'membership-1', action: 'record.created', resourceType: 'record',
-      outcome: 'SUCCESS',
-    };
-    const event = { ...payload, integrityHash: createAuditIntegrityHash(payload) };
-    await database.appendTenantAuditEvent(event, context);
-    await expect(database.appendTenantAuditEvent({ ...event, action: 'record.deleted' }, context))
-      .rejects.toThrow('verified request context');
-    expect(insertOne).toHaveBeenCalledTimes(1);
-  });
-
   it('does not expose MongoDB URI credentials when the connection fails', async () => {
-    const originalUri = process.env.MONGODB_URI;
-    const originalNodeEnv = process.env.NODE_ENV;
+    const savedUri = process.env.MONGODB_URI;
+    const savedNodeEnv = process.env.NODE_ENV;
     process.env.MONGODB_URI = 'mongodb://sensitive-user:sensitive-password@localhost:27017/ulms';
     process.env.NODE_ENV = 'test';
     const connect = jest.spyOn(MongoClient.prototype, 'connect').mockRejectedValue(new Error('sensitive-password leaked by driver'));
@@ -104,16 +74,16 @@ describe('MongoDatabaseService configuration', () => {
     } finally {
       connect.mockRestore();
       close.mockRestore();
-      if (originalUri === undefined) delete process.env.MONGODB_URI;
-      else process.env.MONGODB_URI = originalUri;
-      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
-      else process.env.NODE_ENV = originalNodeEnv;
+      if (savedUri === undefined) delete process.env.MONGODB_URI;
+      else process.env.MONGODB_URI = savedUri;
+      if (savedNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = savedNodeEnv;
     }
   });
 });
 
-describe('MongoDatabaseService platform audit write boundary', () => {
-  const makeEvent = (overrides: Partial<PlatformAuditEvent> = {}): PlatformAuditEvent => {
+describe('MongoDatabaseService audit write boundaries', () => {
+  const makePlatformEvent = (overrides: Partial<PlatformAuditEvent> = {}): PlatformAuditEvent => {
     const payload = {
       schemaVersion: 1 as const,
       eventId: '123e4567-e89b-42d3-a456-426614174000',
@@ -137,7 +107,7 @@ describe('MongoDatabaseService platform audit write boundary', () => {
   it('inserts valid platform authentication evidence into the separate platform collection', async () => {
     const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
     const database = withDatabase(insertOne);
-    const event = makeEvent();
+    const event = makePlatformEvent();
     await database.appendPlatformAuditEvent(event);
     expect(insertOne).toHaveBeenCalledWith({ ...event });
   });
@@ -145,7 +115,7 @@ describe('MongoDatabaseService platform audit write boundary', () => {
   it('inserts failed tenant selection evidence with verified actor attribution only', async () => {
     const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
     const database = withDatabase(insertOne);
-    const event = makeEvent({
+    const event = makePlatformEvent({
       action: 'tenant.membership_selection.failed', outcome: 'FAILURE',
       reasonCode: 'MEMBERSHIP_NOT_AVAILABLE',
     });
@@ -153,17 +123,46 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     expect(insertOne).toHaveBeenCalledWith({ ...event });
   });
 
-  it('rejects inconsistent or unverified attribution before writing', async () => {
+  it('rejects platform audit records whose digest does not match the event payload', async () => {
     const insertOne = jest.fn();
     const database = withDatabase(insertOne);
-    await expect(database.appendPlatformAuditEvent(makeEvent({
+    const valid = makePlatformEvent();
+    const invalid = { ...valid, actorId: 'changed-after-hash' };
+    await expect(database.appendPlatformAuditEvent(invalid)).rejects.toThrow('platform security evidence contract');
+    expect(insertOne).not.toHaveBeenCalled();
+  });
+
+  it('rejects inconsistent or unverified platform attribution before writing', async () => {
+    const insertOne = jest.fn();
+    const database = withDatabase(insertOne);
+    await expect(database.appendPlatformAuditEvent(makePlatformEvent({
       action: 'authentication.failed', outcome: 'FAILURE', actorId: 'unverified',
       reasonCode: 'INVALID_OR_EXPIRED_TOKEN',
-    }))).rejects.toThrow('violates the platform security evidence contract');
-    await expect(database.appendPlatformAuditEvent(makeEvent({
+    }))).rejects.toThrow('platform security evidence contract');
+    await expect(database.appendPlatformAuditEvent(makePlatformEvent({
       action: 'tenant.membership_selection.failed', outcome: 'FAILURE',
       actorId: undefined, reasonCode: 'MEMBERSHIP_NOT_AVAILABLE',
-    }))).rejects.toThrow('violates the platform security evidence contract');
+    }))).rejects.toThrow('platform security evidence contract');
     expect(insertOne).not.toHaveBeenCalled();
+  });
+
+  it('requires valid tenant audit integrity evidence in addition to trusted attribution', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = withDatabase(insertOne);
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: [],
+    });
+    const payload: TenantAuditEventPayload = {
+      schemaVersion: 1, eventId: '123e4567-e89b-42d3-a456-426614174001',
+      occurredAt: new Date(), tenantId: 'tenant-a', actorId: 'actor-1',
+      membershipId: 'membership-1', action: 'record.created', resourceType: 'record',
+      outcome: 'SUCCESS',
+    };
+    const event = { ...payload, integrityHash: createAuditIntegrityHash(payload) };
+    await database.appendTenantAuditEvent(event, context);
+    await expect(database.appendTenantAuditEvent({ ...event, action: 'record.deleted' }, context))
+      .rejects.toThrow('verified request context');
+    expect(insertOne).toHaveBeenCalledTimes(1);
   });
 });
