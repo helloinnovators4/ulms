@@ -58,6 +58,7 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Date | CL ID | Commit / PR | Verification evidence | Status change |
 |---|---|---|---|---|
 | — | — | — | Initial register; no implementation evidence recorded in this file | — |
+| 2026-11-28 | CL-023 | PR [#1](https://github.com/helloinnovators4/ulms/pull/1), commit `b26550305152979fb7ada36e42a4c7893833888b` | Repository-source audit confirmed 122 canonical traceability rows, 106 supplemental crosswalk rows, 733 unique extracted statement IDs, 122 unique coverage rows summing to 733, and 12 zero-extraction IDs explicitly assigned manual decomposition. The CI checker was extended to enforce these invariants; execution on this commit is still pending. | Partial evidence only; CL-021 and CL-023 remain IN PROGRESS; CL-024 remains OPEN. No closure or production-readiness claim. |
 
 ## Completion rule
 
