@@ -33,7 +33,12 @@ describe('audit event integrity', () => {
     expect(verifyAuditIntegrity({ ...event, occurredAt: new Date('2026-11-29T12:00:00.000Z') })).toBe(false);
   });
 
-  it('rejects malformed integrity digests', () => {
+  it('rejects malformed digests and malformed event data without throwing', () => {
     expect(verifyAuditIntegrity({ ...payload, integrityHash: 'invalid' })).toBe(false);
+    expect(verifyAuditIntegrity({
+      ...payload,
+      occurredAt: new Date('invalid'),
+      integrityHash: createAuditIntegrityHash(payload),
+    })).toBe(false);
   });
 });
