@@ -148,3 +148,9 @@ The inventory contains 122 unique document IDs, DOC-001 through DOC-122. The sou
 ## Required next action
 
 For each DOC row, extract every atomic requirement and acceptance criterion into a requirement-level register. Do not infer that a document is complete from its title or presence. Add requirement IDs, owners, priority, dependencies, decision links, code paths, tests, and acceptance evidence; then update the status columns from OPEN only with reviewable evidence.
+
+## Source extraction status (initial pass)
+
+An initial source-preserving extraction produced 733 list statements from 110 of 122 documents. The 12 documents with no matching list under the scanned requirement/acceptance/success/test-criteria sections are explicitly listed in `ULMS-Source-Extraction-Coverage.csv`; they are **not** considered requirement-free or complete. Narrative requirements, tables, cross-document duplicates, and atomicity still require manual review. Every extracted statement remains OPEN for design, implementation, testing, and acceptance evidence. This extraction is a triage artifact, not a complete or approved requirement baseline.
+
+Artifacts: [statement traceability CSV](ULMS-Source-Requirement-Traceability.csv) · [122-document coverage CSV](ULMS-Source-Extraction-Coverage.csv).
