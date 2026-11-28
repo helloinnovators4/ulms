@@ -18,6 +18,12 @@ async function migrate(): Promise<void> {
 
   try {
     await client.connect();
+  } catch {
+    await client.close().catch(() => undefined);
+    throw new Error('ULMS migration runner could not connect to MongoDB; verify database availability and configuration');
+  }
+
+  try {
     const applied = await runSchemaMigrations(client.db(databaseName));
     const message = applied.length
       ? `Applied ULMS schema migrations: ${applied.join(', ')}`
