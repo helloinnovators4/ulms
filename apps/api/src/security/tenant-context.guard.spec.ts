@@ -15,7 +15,13 @@ describe('TenantContextGuard', () => {
       }),
     } as unknown as TenantMembershipService;
     const guard = new TenantContextGuard(memberships);
-    const request = {
+    const request: {
+      headers: { 'x-tenant-id': string };
+      user: { sub: string; tenantId: string };
+      tenantId?: string;
+      membershipId?: string;
+      roleIds?: string[];
+    } = {
       headers: { 'x-tenant-id': ' tenant-a ' },
       user: { sub: 'actor-1', tenantId: 'untrusted-claim-tenant' },
       tenantId: 'client-supplied',
