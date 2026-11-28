@@ -7,7 +7,7 @@
     "build": "nest build",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "jest --passWithNoTests"
+    "test": "jest --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
