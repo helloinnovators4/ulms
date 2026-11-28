@@ -39,9 +39,9 @@ Before tenant data endpoints are enabled, implement and test:
 
 1. Configure and integration-test the institution-selected OIDC provider, issuer, audience, JWKS endpoint, key rotation, and token lifecycle.
 2. Implement login/session/revocation/MFA lifecycle as required by the selected identity provider.
-3. Apply the authentication and tenant membership guards to protected routes and create trusted request-scoped context.
+3. Apply the authentication, tenant membership, and authorization guards in order to protected routes only after resource loaders and route-level integration tests are complete.
 4. Implement deny-by-default RBAC/ABAC and resource-level authorization.
-5. [Implemented in Phase 04] Change repository construction to accept only trusted context, not an arbitrary string.
+5. [Implemented in Phase 04] Tenant repository construction now accepts only established trusted context, not an arbitrary string.
 6. Tenant-safe aggregation/join patterns, unique indexes, references, migrations, workers, events, caches, search, object storage, exports, analytics, and platform support operations.
 7. Cross-tenant adversarial integration tests against a real MongoDB replica set.
 
