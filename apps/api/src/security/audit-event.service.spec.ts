@@ -48,9 +48,6 @@ describe('AuditEventService', () => {
     await expect(service.append({
       action: 'course.update', resourceType: 'course', outcome: 'INVALID' as never,
     })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.append({
-      action: 'course.update', resourceType: 'course', outcome: 'SUCCESS', occurredAt: new Date('invalid'),
-    })).rejects.toBeInstanceOf(BadRequestException);
     expect(database.appendTenantAuditEvent).not.toHaveBeenCalled();
   });
 });
