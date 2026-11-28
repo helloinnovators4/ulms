@@ -17,8 +17,8 @@ export class HealthController {
   }
 
   @Get('ready')
-  readiness() {
-    if (!this.database.isReady) {
+  async readiness() {
+    if (!(await this.database.checkReady())) {
       throw new ServiceUnavailableException('ULMS database is not ready');
     }
     return { status: 'ready', service: 'ulms-api', dependencies: { mongodb: 'ready' } };
