@@ -83,5 +83,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 ## Requirement extraction artifacts
 
-- [Source requirement and acceptance-criteria traceability (CSV)](ULMS-Source-Requirement-Traceability.csv) — 733 initially extracted list statements, verbatim, with source document/section/line and open design, implementation, test, and evidence statuses; this is not complete requirement decomposition.
-- [Source extraction coverage (CSV)](ULMS-Source-Extraction-Coverage.csv) — coverage row for all 122 document IDs; explicitly flags documents with no matching list under scanned requirement/acceptance headings.
+- [Source requirement and acceptance-criteria traceability (CSV)](ULMS-Source-Requirement-Traceability.csv) — 733 initially extracted list statements, verbatim, with reconciled source IDs (`DOC-001`–`DOC-016` and `SUPP-DOC-017`–`SUPP-DOC-122`), preserved legacy IDs, section/line provenance, and open design, implementation, test, and evidence statuses; this is not complete requirement decomposition.
+- [Source extraction coverage (CSV)](ULMS-Source-Extraction-Coverage.csv) — coverage row for all 122 reconciled source IDs; preserves legacy IDs, explicitly flags documents with no matching list under scanned requirement/acceptance headings, and must reconcile exactly to the extracted-statement counts.
