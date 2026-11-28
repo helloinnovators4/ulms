@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
-**Audited branch:** default branch, `main` at commit `6841af712e0a0f292b42ea50e29dd0fb9a1e34a4` at inventory time  
+**Audited branch:** default branch, `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` at inventory time  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, and implementation-vs-requirement gap analysis.  
 **Verification:** Source inspection only. No checkout/build/test execution was available from the repository connection.
 
@@ -23,6 +23,7 @@ The recursive Git tree reported **86 tracked files**: 55 documentation files (DO
 - Declared Jest types explicitly for API test compilation.
 - Corrected the audit inventory arithmetic (86 total = 55 documentation + 31 application/configuration/workspace files).
 - Normalized authenticated tenant IDs in the tenant-filter helper and added a regression test for surrounding whitespace.
+- Used the GitHub Actions typecheck failure to find and fix a missing request type annotation in the tenant guard test. The workflow for `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` subsequently completed successfully: install, lint, typecheck, tests, and build all passed.
 
 These changes were committed, but no CI result or local test execution is available in this audit. Their correctness remains unverified by execution.
 
@@ -42,7 +43,7 @@ The tenant guard trusts only `request.user.tenantId`, but no authentication stra
 
 ### P1 — CI and dependency reproducibility remain incomplete
 
-The workflow runs install with `--no-frozen-lockfile`, and no `pnpm-lock.yaml` is tracked. Dependency resolution is therefore not reproducible from a committed lockfile. CI also lacks dependency/security scanning, accessibility checks, integration/contract tests, and release/deployment gates. The new lint/test workflow has not been executed; current GitHub status lookup returned no checks.
+The workflow runs install with `--no-frozen-lockfile`, and no `pnpm-lock.yaml` is tracked. Dependency resolution is therefore not reproducible from a committed lockfile. CI also lacks dependency/security scanning, accessibility checks, integration/contract tests, and release/deployment gates. The workflow has now executed successfully on `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (install, lint, typecheck, tests, and build passed). CI still uses `--no-frozen-lockfile` because no lockfile is committed, so dependency resolution is not yet reproducible.
 
 **Disposition:** Generate and commit a lockfile from a runnable pnpm environment, then require frozen installs and verify CI. Add security checks and domain-level test suites before release.
 
@@ -75,7 +76,7 @@ The requirements documents correctly leave important choices unresolved, includi
 
 ## Audit limitations
 
-The GitHub connection allowed repository inventory and file reads/commits, but not a local checkout or shell execution. No dependency installation, build, test, vulnerability scan, database exercise, browser test, or deployed-infrastructure verification was performed. GitHub status lookup returned no checks for the inspected commit. Findings above distinguish source-observed absence from unexecuted behavior; no claim is made that all runtime defects have been discovered or fixed.
+The GitHub connection allowed repository inventory, file reads/commits, and GitHub Actions status/log inspection, but not a local checkout or shell execution. GitHub Actions ran dependency installation, lint, typecheck, tests, and build successfully for the commit above. No vulnerability scan, database exercise, browser test, or deployed-infrastructure verification was performed. Findings above distinguish source-observed absence from unexecuted behavior; no claim is made that all runtime defects have been discovered or fixed.
 
 ## Acceptance status
 
