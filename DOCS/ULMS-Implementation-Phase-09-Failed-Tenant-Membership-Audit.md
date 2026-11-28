@@ -1,6 +1,6 @@
 # Implementation Phase 09 — Failed Tenant Membership Selection Audit
 
-**Status:** Implemented on branch; final CI verification pending.  
+**Status:** Implemented on branch; GitHub Actions [run 46189695836](https://github.com/helloinnovators4/ulms/actions/runs/46189695836) passed install, docs:check, lint, typecheck, tests, and build on commit `46b26b3cf74cacff80ec767eadd42c1d1c091743`.  
 **Requirement alignment:** Partial evidence for CL-008, CL-025, and SUPP-DOC-095.  
 **Prerequisites:** Phase 06 tenant audit foundation, Phase 07 tenant security-event instrumentation, and Phase 08 platform authentication audit.
 
@@ -29,4 +29,4 @@ Migration `202611280004` expands the platform audit schema using preflight plus 
 
 ## 5. Verification and limits
 
-Unit tests cover missing and malformed selectors, generic no-membership denial, database lookup failure, audit persistence failure, verified/unverified actor attribution, privacy exclusions, migration preflight, schema expansion, and migration registration. Final CI must pass on the branch head before merge. No live MongoDB, concurrent HTTP request-scope, identity-provider, database-role, retention, external WORM, or production deployment test is claimed. CL-008 remains BLOCKED and the platform audit programme remains incomplete.
+Unit tests cover missing and malformed selectors, generic no-membership denial, database lookup failure, audit persistence failure, verified/unverified actor attribution, privacy exclusions, migration preflight, schema expansion, and migration registration. Latest-head CI passed on commit `46b26b3cf74cacff80ec767eadd42c1d1c091743` in run 46189695836. Re-run the full pipeline after any subsequent source change. No live MongoDB, concurrent HTTP request-scope, identity-provider, database-role, retention, external WORM, or production deployment test is claimed. CL-008 remains BLOCKED and the platform audit programme remains incomplete.
