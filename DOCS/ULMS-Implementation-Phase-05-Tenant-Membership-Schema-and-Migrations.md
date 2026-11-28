@@ -1,6 +1,6 @@
 # Implementation Phase 05 — Tenant Membership Schema and Migration Governance
 
-**Status:** Implemented on branch `implementation/tenant-membership-schema-migrations-2026-11-28`; CI verification pending.
+**Status:** Implemented; GitHub Actions [run 46184646853](https://github.com/helloinnovators4/ulms/actions/runs/46184646853) passed install, docs:check, lint, typecheck, tests, and build on commit `9eb3425c8383905e7eb5c82df15b93fb3b7191b8`.
 **Prerequisites:** Phase 01 MongoDB foundation, Phase 02 OIDC membership boundary, Phase 03 deny-by-default authorization, Phase 04 trusted request-scoped tenant context.
 **Scope:** Establish versioned, explicit, repeatable MongoDB schema migration for tenant membership records; enforce membership invariants and indexes without silently rewriting legacy data.
 
@@ -63,7 +63,7 @@ Do not run this migration against production until backup/restore, change approv
 
 ## 6. Verification boundaries and outstanding work
 
-Unit tests validate the migration plan and command wiring at source level. They do not exercise a real MongoDB server, duplicate-key/index-build behavior, MongoDB server-version compatibility, replica-set rollout, concurrent migration processes, or production backup/restore. Add MongoDB replica-set integration tests before production use.
+GitHub Actions run [46184646853](https://github.com/helloinnovators4/ulms/actions/runs/46184646853) passed dependency installation, docs:check, lint, typecheck, tests, and build. Unit tests validate the migration plan and command wiring at source level. They do not exercise a real MongoDB server, duplicate-key/index-build behavior, MongoDB server-version compatibility, replica-set rollout, concurrent migration processes, or production backup/restore. Add MongoDB replica-set integration tests before production use.
 
 Still outstanding:
 - Migration governance for all domain collections and future schema versions.
@@ -73,4 +73,4 @@ Still outstanding:
 - Operational rollback/forward-fix runbooks for every future migration.
 - Live migration verification against representative legacy data and a production-like replica set.
 
-**Acceptance status:** Versioned tenant-membership migration and database-level constraints implemented; CI and live MongoDB integration verification pending. Not production-ready.
+**Acceptance status:** Versioned tenant-membership migration and database-level constraints implemented; repository CI passed. Live MongoDB integration verification remains pending. Not production-ready.
