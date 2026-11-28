@@ -2,32 +2,46 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
-const masterPath = join(root, 'DOCS', 'ULMS-Master-Documentation-Programme.md');
-const master = readFileSync(masterPath, 'utf8');
-const ids = [...master.matchAll(/^#{1,4}\s+(DOC-\d{3})\s+[—–-]/gm)].map((match) => match[1]);
-const unique = new Set(ids);
-const expected = Array.from({ length: 122 }, (_, index) => `DOC-${String(index + 1).padStart(3, '0')}`);
-const missing = expected.filter((id) => !unique.has(id));
-const duplicates = [...unique].filter((id) => ids.filter((found) => found === id).length > 1);
-const outOfRange = [...unique].filter((id) => !expected.includes(id));
-
 const docsDir = join(root, 'DOCS');
+const master = readFileSync(join(docsDir, 'ULMS-Master-Documentation-Programme.md'), 'utf8');
 const readme = readFileSync(join(docsDir, 'README.md'), 'utf8');
-const missingStandalone = Array.from({ length: 50 }, (_, index) => `DOC-${String(index + 73).padStart(3, '0')}.md`)
-  .filter((name) => !readdirSync(docsDir).includes(name));
-const missingIndexLinks = Array.from({ length: 50 }, (_, index) => `DOC-${String(index + 73).padStart(3, '0')}.md`)
-  .filter((name) => !readme.includes(`(${name})`));
-
+const crosswalk = readFileSync(join(docsDir, 'ULMS-Source-ID-Reconciliation.md'), 'utf8');
+const files = readdirSync(docsDir);
+const canonicalIds = Array.from({ length: 122 }, (_, i) => `DOC-${String(i + 1).padStart(3, '0')}`);
+const headings = [...master.matchAll(/^#{1,4}\\s+(DOC-\\d{3})\\s+[—–-]\\s+(.+)$/gm)].map(m => ({ id: m[1], title: m[2].trim() }));
+const counts = new Map();
+for (const h of headings) counts.set(h.id, (counts.get(h.id) ?? 0) + 1);
+const register = new Map();
+for (const line of master.split(/\\r?\\n/)) {
+  const m = line.match(/^\\|\\s*(DOC-\\d{3})\\s*\\|\\s*([^|]+)\\s*\\|$/);
+  if (m) register.set(m[1], m[2].trim());
+}
 const errors = [];
-if (missing.length) errors.push(`Missing master headings: ${missing.join(', ')}`);
-if (duplicates.length) errors.push(`Duplicate master headings: ${duplicates.join(', ')}`);
-if (outOfRange.length) errors.push(`Unexpected document IDs: ${outOfRange.join(', ')}`);
-if (missingStandalone.length) errors.push(`Missing standalone DOC-073–122 files: ${missingStandalone.join(', ')}`);
-if (missingIndexLinks.length) errors.push(`Missing DOCS index links: ${missingIndexLinks.join(', ')}`);
-
+for (const id of canonicalIds) {
+  if (!register.has(id)) errors.push(`Missing canonical register row: ${id}`);
+  if (counts.get(id) !== 1) errors.push(`Expected exactly one master heading for ${id}; found ${counts.get(id) ?? 0}`);
+}
+for (const h of headings) {
+  if (Number(h.id.slice(4)) <= 72 && register.get(h.id) !== h.title) {
+    errors.push(`Canonical title mismatch for ${h.id}: register="${register.get(h.id)}", heading="${h.title}"`);
+  }
+}
+for (let n = 73; n <= 122; n++) {
+  const id = `DOC-${String(n).padStart(3, '0')}`;
+  const title = register.get(id);
+  const escaped = title.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');
+  if (!new RegExp(`\\| ${id} \\| ${escaped} \\| SUPP-${id} \\|`).test(crosswalk)) {
+    errors.push(`Missing or mismatched crosswalk entry for canonical ${id}`);
+  }
+  if (!files.includes(`${id}.md`)) errors.push(`Missing legacy supplemental source file ${id}.md`);
+  if (!readme.includes(`(DOC-${n}.md)`) || !readme.includes(`SUPP-${id}`)) errors.push(`Missing supplemental index entry for SUPP-${id}`);
+}
+if (!crosswalk.includes('canonical detailed content for DOC-073–DOC-122') || !crosswalk.includes('No-omission rule')) {
+  errors.push('Reconciliation must explicitly state canonical gaps and no-omission policy');
+}
 if (errors.length) {
-  process.stderr.write(`Documentation register check failed:\n- ${errors.join('\n- ')}\n`);
+  process.stderr.write(`Documentation integrity check failed:\\n- ${errors.join('\\n- ')}\\n`);
   process.exitCode = 1;
 } else {
-  process.stdout.write('Documentation register check passed: DOC-001–122 headings are unique and complete; DOC-073–122 standalone files and index links are present.\n');
+  process.stdout.write('Documentation integrity check passed: canonical register inventory, DOC-001–DOC-072 title alignment, 50 supplemental source files, and all 50 canonical/supplemental crosswalk entries are present. Canonical DOC-073–DOC-122 specification completeness is not certified.\\n');
 }

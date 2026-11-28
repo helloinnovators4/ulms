@@ -69,3 +69,12 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Control | Evidence | Result | Scope limit |
 |---|---|---|---|
 | Documentation register integrity check | [CI run 46168178635](https://github.com/helloinnovators4/ulms/actions/runs/46168178635); `scripts/check-doc-register.mjs`; `pnpm docs:check` | **PASS** | Verifies unique and complete DOC-001–DOC-122 headings in the consolidated master, plus presence and index links for DOC-073–DOC-122. It does not verify requirement-level extraction, implementation, or acceptance. |
+
+
+## Additional source-integrity work package
+
+| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
+|---|---|---|---|---|---|
+| CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Approved 50-row crosswalk; canonical DOC-073–122 detailed specifications authored or explicitly dispositioned; supplemental source material preserved; index and CI checks prevent recurrence | CL-001, CL-007, CL-021 | IN PROGRESS |
+
+The crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Identifier ambiguity is documented; canonical DOC-073–DOC-122 detailed specifications remain OPEN.

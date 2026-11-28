@@ -53,3 +53,10 @@ No specific contradictory requirement pair is asserted in this report without a 
 ## Audit disposition
 
 **Status: baseline consolidated; specification closure required.** The source is organized enough to serve as the master documentation baseline, but it does not establish production readiness or prove that the described capabilities exist in the repository implementation.
+
+
+## Critical source-ID reconciliation addendum — 2026-11-28
+
+The chronological master register and the separate “Remaining Documentation Pack — DOC-073–DOC-122” reuse the same identifiers for different titles and subject matter. The second series is supplemental source material, not the canonical DOC-073–DOC-122 specifications.
+
+The repository index now explicitly labels the second series SUPP-DOC-073–SUPP-DOC-122 and records the full 50-row crosswalk in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Existing standalone filenames are retained as legacy source paths; their contents are not discarded. Canonical DOC-073–DOC-122 detailed specifications remain OPEN pending authoring or approved reconciliation. This correction supersedes any implication that a unique-heading count alone proves canonical document completeness.
