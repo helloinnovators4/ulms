@@ -46,6 +46,7 @@ export class OidcJwtVerificationService {
       cache: true,
       rateLimit: true,
       jwksRequestsPerMinute: 10,
+      timeout: 5000,
     });
 
     const getKey: GetPublicKeyOrSecret = (header, callback) => {
@@ -53,7 +54,12 @@ export class OidcJwtVerificationService {
         callback(new Error('JWT signing key ID is missing'));
         return;
       }
-      this.keyClient?.getSigningKey(header.kid, (error, key) => {
+      const client = this.keyClient;
+      if (!client) {
+        callback(new Error('JWKS client is unavailable'));
+        return;
+      }
+      client.getSigningKey(header.kid, (error, key) => {
         if (error || !key) {
           callback(error ?? new Error('JWT signing key was not found'));
           return;
@@ -81,7 +87,8 @@ export class OidcJwtVerificationService {
           if (
             typeof claims.sub !== 'string' ||
             claims.sub.trim().length === 0 ||
-            typeof claims.exp !== 'number'
+            typeof claims.exp !== 'number' ||
+            (Array.isArray(claims.aud) && claims.aud.length > 1 && claims.azp !== audience)
           ) {
             reject(new UnauthorizedException('Bearer token lacks required subject or expiry claims'));
             return;
