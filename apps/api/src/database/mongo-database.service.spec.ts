@@ -20,7 +20,7 @@ describe('MongoDatabaseService configuration', () => {
     const service = new MongoDatabaseService();
     await service.onModuleInit();
     expect(service.isReady).toBe(false);
-    expect(() => service.getDatabase()).toThrow('Database is not configured or ready');
+    expect(() => service.tenantCollection('records', 'tenant-a')).toThrow('Database is not configured or ready');
   });
 
   it('requires a database URI in production', async () => {
