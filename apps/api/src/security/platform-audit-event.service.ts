@@ -1,11 +1,19 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
-import { AuthenticationFailureCode, PlatformAuditEvent } from './platform-audit-event.types';
+import {
+  AuthenticationFailureCode,
+  PlatformAuditEvent,
+  TenantMembershipFailureCode,
+} from './platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from './platform-audit-event-integrity';
 
-const FAILURE_CODES: readonly AuthenticationFailureCode[] = [
+const AUTHENTICATION_FAILURE_CODES: readonly AuthenticationFailureCode[] = [
   'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
+];
+const MEMBERSHIP_FAILURE_CODES: readonly TenantMembershipFailureCode[] = [
+  'MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
+  'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
 ];
 
 @Injectable()
@@ -21,9 +29,27 @@ export class PlatformAuditEventService {
   }
 
   async recordAuthenticationFailure(reasonCode: AuthenticationFailureCode, requestId?: string): Promise<void> {
-    if (!FAILURE_CODES.includes(reasonCode)) throw new BadRequestException('Unsupported authentication failure code');
+    if (!AUTHENTICATION_FAILURE_CODES.includes(reasonCode)) {
+      throw new BadRequestException('Unsupported authentication failure code');
+    }
     await this.append({
       action: 'authentication.failed', outcome: 'FAILURE', reasonCode,
+      ...(requestId === undefined ? {} : { requestId: this.bounded(requestId, 'request identifier', 128) }),
+    });
+  }
+
+  async recordTenantMembershipSelectionFailure(
+    actorId: string,
+    reasonCode: TenantMembershipFailureCode,
+    requestId?: string,
+  ): Promise<void> {
+    const actor = this.bounded(actorId, 'verified actor identifier', 256);
+    if (!MEMBERSHIP_FAILURE_CODES.includes(reasonCode)) {
+      throw new BadRequestException('Unsupported tenant membership failure code');
+    }
+    await this.append({
+      action: 'tenant.membership_selection.failed', outcome: 'FAILURE',
+      actorId: actor, reasonCode,
       ...(requestId === undefined ? {} : { requestId: this.bounded(requestId, 'request identifier', 128) }),
     });
   }
