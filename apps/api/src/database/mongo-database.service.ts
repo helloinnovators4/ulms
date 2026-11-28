@@ -45,7 +45,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       throw new Error('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
     }
 
-    let client: MongoClient;
+    let client: MongoClient | undefined;
     try {
       client = new MongoClient(uri, {
         appName: 'ulms-api',
@@ -56,7 +56,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       this.client = client;
       this.database = client.db(databaseName);
     } catch (error) {
-      await client.close().catch(() => undefined);
+      if (client) await client.close().catch(() => undefined);
       throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration', {
         cause: error,
       });
