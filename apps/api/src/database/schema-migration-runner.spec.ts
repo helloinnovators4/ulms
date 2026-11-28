@@ -5,6 +5,7 @@ import {
   TENANT_MEMBERSHIPS_COLLECTION,
 } from './migrations/tenant-memberships-20261128';
 import { runSchemaMigrations } from './schema-migration-runner';
+import { TENANT_AUDIT_MIGRATION_VERSION, TENANT_AUDIT_COLLECTION } from './migrations/tenant-audit-events-20261128';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -120,9 +121,16 @@ describe('tenant membership schema migration', () => {
 
   it('records a migration only after successful application and skips recorded versions', async () => {
     const first = makeDatabase();
-    await expect(runSchemaMigrations(first.db)).resolves.toEqual([TENANT_MEMBERSHIP_MIGRATION_VERSION]);
+    await expect(runSchemaMigrations(first.db)).resolves.toEqual([
+      TENANT_MEMBERSHIP_MIGRATION_VERSION,
+      TENANT_AUDIT_MIGRATION_VERSION,
+    ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
+      appliedAt: expect.any(Date),
+    });
+    expect(first.history.insertOne).toHaveBeenCalledWith({
+      version: TENANT_AUDIT_MIGRATION_VERSION,
       appliedAt: expect.any(Date),
     });
 
