@@ -1,6 +1,6 @@
 # Implementation Phase 11 — Request-Scoped Tenant Isolation Verification
 
-**Status:** Test implementation on branch; CI verification pending.  
+**Status:** Implemented on branch; GitHub Actions [run 46190307988](https://github.com/helloinnovators4/ulms/actions/runs/46190307988) passed install, docs:check, lint, typecheck, tests, and build on commit `b87c6bf73cf00b0e253de6e07eeec0eb563caf41`.  
 **Requirement alignment:** Partial CL-004, CL-015, and CL-027.
 
 ## 1. Gap
