@@ -199,3 +199,8 @@ The Phase 09 platform audit extension is recorded above and in the Phase 09 impl
 ## Separate migration identity implementation — Phase 10
 
 The migration CLI now requires `MONGODB_MIGRATION_URI` and no longer reuses the API runtime `MONGODB_URI`. The runtime and migration connection identities are explicitly documented separately in `.env.example`, the API runtime guide, and the repository README. This is a code/configuration separation control, not database privilege enforcement. The deployment must still provision distinct MongoDB principals and prove that runtime credentials cannot update/remove audit evidence; no live role verification is claimed. CL-026 tracks this remaining work.
+
+
+## Request-scope isolation verification — Phase 11
+
+The prior audit identified that unit tests alone did not prove NestJS request-scoped context isolation under concurrent HTTP requests. Phase 11 adds a Fastify/Nest HTTP-level concurrency test with deliberately interleaved requests and distinct actor/tenant/membership/role values, using the actual request-scoped context and tenant guard. The test uses test identity and mocked dependencies; it does not substitute for live OIDC/MongoDB, multi-process, production load, or full tenant-route tests. CL-027 tracks the remaining integration evidence.
