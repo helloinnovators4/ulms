@@ -2,9 +2,10 @@
 
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
-**Audited branch:** default branch, `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` at inventory time  
-**Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, and implementation-vs-requirement gap analysis.  
-**Verification:** Source inspection only. No checkout/build/test execution was available from the repository connection.
+**Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28` and `implementation/oidc-auth-tenant-membership-2026-11-28`.  
+**Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
+**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46177408862](https://github.com/helloinnovators4/ulms/actions/runs/46177408862), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
 
 ## Executive result
 
