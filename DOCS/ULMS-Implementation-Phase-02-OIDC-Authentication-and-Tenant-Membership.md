@@ -13,8 +13,11 @@
 - Support signing-key rotation through JWKS key lookup by kid.
 - Require HTTPS for issuer and JWKS endpoints in production; allow HTTP only for localhost development.
 - Add a deny-by-default bearer authentication guard. It clears any previous request identity before verification and populates request.user only from verified claims.
+- Remove the superseded HS256-only guard and its tests to prevent competing authentication mechanisms.
+- Remove the standalone tenant-filter helper superseded by the restricted MongoDB tenant-scoped collection boundary.
 - Treat X-Tenant-ID as a requested tenant, not proof of access.
 - Add tenant-scoped active membership lookup using tenant_memberships, verifying status, membership identifier, role ID structure, and optional validity dates.
+- Deny ambiguous duplicate active membership records instead of selecting one arbitrarily.
 - Populate tenant, membership, and role context only after active membership verification.
 - Register the verifier, authentication guard, membership service, and tenant context guard in NestJS.
 - Add unit tests for missing/malformed bearer tokens, failed verification, missing OIDC configuration, HTTPS enforcement, tenant membership, validity windows, and tenant-context selection.
