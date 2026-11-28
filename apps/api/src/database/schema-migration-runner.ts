@@ -3,6 +3,10 @@ import {
   applyTenantMembershipSchemaMigration,
   TENANT_MEMBERSHIP_MIGRATION_VERSION,
 } from './migrations/tenant-memberships-20261128';
+import {
+  applyTenantAuditSchemaMigration,
+  TENANT_AUDIT_MIGRATION_VERSION,
+} from './migrations/tenant-audit-events-20261128';
 
 interface SchemaMigrationRecord extends Document {
   version: string;
@@ -22,6 +26,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   const migrations = [{
     version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
     apply: () => applyTenantMembershipSchemaMigration(db),
+  }, {
+    version: TENANT_AUDIT_MIGRATION_VERSION,
+    apply: () => applyTenantAuditSchemaMigration(db),
   }];
 
   for (const migration of migrations) {
