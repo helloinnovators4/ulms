@@ -87,6 +87,8 @@ describe('TenantContextGuard', () => {
     const request = { headers: { 'x-tenant-id': 'tenant-a' }, user: { sub: 'actor-1' } };
     await expect(guard.canActivate(makeContext(request))).rejects.toThrow(ServiceUnavailableException);
     expect(tenantContext.isEstablished).toBe(false);
-    expect(request).not.toHaveProperty('tenantId');
+    expect(request).toHaveProperty('tenantId', undefined);
+    expect(request).toHaveProperty('membershipId', undefined);
+    expect(request).toHaveProperty('roleIds', undefined);
   });
 });
