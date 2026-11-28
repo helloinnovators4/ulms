@@ -46,7 +46,7 @@ No item is marked VERIFIED in this initial register because this file records th
 The repository is a starter foundation, not a production ULMS. The following are known implementation gaps and must remain visible until evidenced as complete:
 
 - JWT verification utility exists, but it is not a complete identity provider, token issuer, user/session lookup, revocation system, or end-to-end authentication flow.
-- The API has no demonstrated production database integration, reviewed schema/migrations/repositories, or complete academic domain workflows.
+- The API has a MongoDB connection foundation and a versioned tenant-membership schema migration with strict validation and tenant-local indexes; it still has no demonstrated production database integration, domain-wide reviewed schemas/migrations/repositories, or complete academic domain workflows.
 - MAC/MAD definitions are documented; the actual privileged console, operational dashboard, authorization boundaries, data feeds, and tests are not demonstrated as implemented.
 - CI checks are not a substitute for domain, tenant-isolation, security, recovery, accessibility, or end-to-end acceptance evidence.
 - No production deployment, infrastructure ownership, service objectives, backup/restore rehearsal, or release approval is asserted by this register.
@@ -59,6 +59,7 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 |---|---|---|---|---|
 | — | — | — | Initial register; no implementation evidence recorded in this file | — |
 | 2026-11-28 | CL-023 / CL-024 | PR [#1](https://github.com/helloinnovators4/ulms/pull/1), verified commit `30dc47ab499d5d5e8d66ac73a7508ffbb7be84c9`; [CI run 46175321373](https://github.com/helloinnovators4/ulms/actions/runs/46175321373) | Reconciled 733 extracted statements and 122 coverage rows to `DOC-001`–`DOC-016` plus `SUPP-DOC-017`–`SUPP-DOC-122`; preserved every legacy trace/source ID; source-level validation confirmed 733 unique reconciled trace IDs, 122 unique coverage rows, exact per-source count equality, and 12 zero-extraction sources assigned manual decomposition. CI passed install, docs:check, lint, typecheck, tests, and build. | Partial evidence only; CL-021 and CL-023 remain IN PROGRESS; CL-024 remains OPEN. CI does not establish semantic completeness, implementation acceptance, or production readiness. |
+| 2026-11-28 | CL-005 (partial) | PR #6, branch `implementation/tenant-membership-schema-migrations-2026-11-28`; CI pending | Adds migration `202611280001`, strict `tenant_memberships` JSON Schema validation, malformed/duplicate legacy-data preflight, tenant-local unique and lookup indexes, explicit migration history/CLI, and unit tests. | CL-005 remains BLOCKED overall. Evidence covers membership schema only; no other domain schemas, live MongoDB migration, replica-set behavior, migration approval/backup/restore, or production data remediation is verified. |
 
 ## Completion rule
 
@@ -89,3 +90,10 @@ The 106-row crosswalk in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-
 | CL-024 | P0 | Complete source requirement decomposition | Manually review all 122 canonical document entries and all 106 supplemental detailed source sections; resolve the 12 zero-extraction source IDs; validate all 733 captured statements; create atomic requirement IDs, priority, owner, dependencies, testable acceptance criteria, canonical/supplemental mapping, design/code/test/evidence links, and approved dispositions | CL-001, CL-007, CL-021, CL-023 | OPEN |
 
 The 12 zero-extraction source IDs and the 733-statement baseline are recorded in [Source Extraction Coverage](ULMS-Source-Extraction-Coverage.csv) and [Source Requirement Traceability](ULMS-Source-Requirement-Traceability.csv). Zero extraction is a review gap, not evidence of zero requirements. CL-024 must preserve source IDs and map supplemental requirements to canonical documents without overwriting provenance.
+
+
+## Phase 05 — tenant-membership schema evidence (partial CL-005)
+
+The Phase 05 implementation branch adds an explicit migration command (`pnpm db:migrate`) and migration `202611280001`. It creates or upgrades `tenant_memberships` with strict JSON Schema validation; checks legacy membership records and duplicate active memberships / tenant-local membership IDs before enforcing indexes; adds the tenant/actor/status lookup index and unique membership indexes; and records successful migration versions in `schema_migrations`.
+
+This is partial evidence for CL-005 only. It does not close the domain-wide data model, migration/index governance, transactions/outbox, tenant references, replica-set tests, migration approval, backup/restore, or production data-remediation requirements. CL-005 remains BLOCKED pending its full dependency set and approved architecture decisions. CI and live MongoDB verification are pending.
