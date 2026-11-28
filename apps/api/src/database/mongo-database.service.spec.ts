@@ -1,0 +1,50 @@
+import { MongoDatabaseService } from './mongo-database.service';
+
+describe('MongoDatabaseService configuration', () => {
+  const originalUri = process.env.MONGODB_URI;
+  const originalDatabase = process.env.MONGODB_DATABASE;
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  afterEach(() => {
+    if (originalUri === undefined) delete process.env.MONGODB_URI;
+    else process.env.MONGODB_URI = originalUri;
+    if (originalDatabase === undefined) delete process.env.MONGODB_DATABASE;
+    else process.env.MONGODB_DATABASE = originalDatabase;
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
+  });
+
+  it('allows local development to start without a database but remains unready', async () => {
+    delete process.env.MONGODB_URI;
+    process.env.NODE_ENV = 'test';
+    const service = new MongoDatabaseService();
+    await service.onModuleInit();
+    expect(service.isReady).toBe(false);
+    expect(() => service.getDatabase()).toThrow('Database is not configured or ready');
+  });
+
+  it('requires a database URI in production', async () => {
+    delete process.env.MONGODB_URI;
+    process.env.NODE_ENV = 'production';
+    await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow(
+      'MONGODB_URI is required in production',
+    );
+  });
+
+  it('rejects unsupported URI schemes', async () => {
+    process.env.MONGODB_URI = 'https://example.invalid/database';
+    process.env.NODE_ENV = 'test';
+    await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow(
+      'MONGODB_URI must use mongodb:// or mongodb+srv://',
+    );
+  });
+
+  it('requires an explicit database name', async () => {
+    process.env.MONGODB_URI = 'mongodb://localhost:27017';
+    delete process.env.MONGODB_DATABASE;
+    process.env.NODE_ENV = 'test';
+    await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow(
+      'MONGODB_DATABASE or a safe database name in MONGODB_URI is required',
+    );
+  });
+});
