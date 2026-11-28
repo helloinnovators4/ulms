@@ -37,14 +37,14 @@ The institution must select and provision an identity provider, register the ULM
 
 The initial membership lookup expects documents in the tenant-scoped tenant_memberships collection with:
 
-- tenantId — enforced by the scoped MongoDB collection wrapper.
+- tenantId — explicitly included in the dedicated pre-context membership-selection query alongside the verified actor ID and ACTIVE status.
 - actorId — verified JWT subject.
 - membershipId — stable membership identifier.
 - status — ACTIVE, SUSPENDED, or REVOKED.
 - roleIds — array of role identifiers; an empty array is valid and grants no roles.
 - Optional validFrom and validUntil BSON dates.
 
-The request's X-Tenant-ID is only a selection request. The membership lookup is always scoped to that tenant and actor. Suspended, revoked, absent, malformed, not-yet-valid, and expired memberships are rejected.
+The request's X-Tenant-ID is only a selection request. Phase 04 implements the lookup as a dedicated read-only query scoped to the requested tenant and verified actor; it limits candidates to two and rejects duplicate active memberships. Suspended, revoked, absent, malformed, not-yet-valid, and expired memberships are rejected.
 
 ## 4. Critical limitations
 
