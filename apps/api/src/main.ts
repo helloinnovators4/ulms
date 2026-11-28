@@ -27,4 +27,8 @@ async function bootstrap() {
   await app.listen(port, host);
 }
 
-void bootstrap();
+void bootstrap().catch((error: unknown) => {
+  const message = error instanceof Error ? error.stack ?? error.message : String(error);
+  process.stderr.write(`ULMS API startup failed: ${message}\n`);
+  process.exitCode = 1;
+});
