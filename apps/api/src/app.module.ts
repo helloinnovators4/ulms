@@ -13,6 +13,7 @@ import { TenantContextGuard } from './security/tenant-context.guard';
 import { TenantMembershipService } from './security/tenant-membership.service';
 import { TenantRequestContext } from './security/tenant-request-context';
 import { AuditEventService } from './security/audit-event.service';
+import { PlatformAuditEventService } from './security/platform-audit-event.service';
 
 @Controller('health')
 export class HealthController {
@@ -42,6 +43,7 @@ export class HealthController {
     TenantContextGuard,
     TenantRequestContext,
     AuditEventService,
+    PlatformAuditEventService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -54,6 +56,7 @@ export class HealthController {
     TenantContextGuard,
     TenantRequestContext,
     AuditEventService,
+    PlatformAuditEventService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
