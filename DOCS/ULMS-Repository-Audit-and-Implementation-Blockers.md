@@ -26,7 +26,7 @@ The recursive Git tree reported **86 tracked files**: 55 documentation files (DO
 - Used the GitHub Actions typecheck failure to find and fix a missing request type annotation in the tenant guard test.
 - Added explicit API bootstrap rejection handling: startup failures now emit a diagnostic and set a nonzero process exit code.
 
-The workflow for `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` passed install, lint, typecheck, tests, and build. The docs-only follow-up at `c5f6680fd28013bab929f9b2b340aad11e840cd9` also passed CI. A later startup-error-handling fix at `363b7bc9b56c72e4ca4b5d2e075aca9079403305` passed install, lint, typecheck, tests, and build in [workflow run 46160890437](https://github.com/helloinnovators4/ulms/actions/runs/46160890437).
+The workflow for `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` passed install, lint, typecheck, tests, and build. The audit refresh at `d18142c40290e15232fe2bb22ac6537a45979eee` passed CI in [workflow run 46160997485](https://github.com/helloinnovators4/ulms/actions/runs/46160997485). A later startup-error-handling fix at `363b7bc9b56c72e4ca4b5d2e075aca9079403305` passed install, lint, typecheck, tests, and build in [workflow run 46160890437](https://github.com/helloinnovators4/ulms/actions/runs/46160890437).
 
 ## Findings
 
@@ -44,7 +44,7 @@ The tenant guard trusts only `request.user.tenantId`, but no authentication stra
 
 ### P1 — CI and dependency reproducibility remain incomplete
 
-The workflow runs install with `--no-frozen-lockfile`, and no `pnpm-lock.yaml` is tracked. Dependency resolution is therefore not reproducible from a committed lockfile. CI also lacks dependency/security scanning, accessibility checks, integration/contract tests, and release/deployment gates. The workflow passed on `363b7bc9b56c72e4ca4b5d2e075aca9079403305` (install, lint, typecheck, tests, and build passed). CI still uses `--no-frozen-lockfile` because no lockfile is committed, so dependency resolution is not yet reproducible.
+The workflow runs install with `--no-frozen-lockfile`, and no `pnpm-lock.yaml` is tracked. Dependency resolution is therefore not reproducible from a committed lockfile. CI also lacks dependency/security scanning, accessibility checks, integration/contract tests, and release/deployment gates. The workflow passed on `363b7bc9b56c72e4ca4b5d2e075aca9079403305`, and the audit-refresh commit `d18142c40290e15232fe2bb22ac6537a45979eee` also passed CI. CI still uses `--no-frozen-lockfile` because no lockfile is committed, so dependency resolution is not yet reproducible.
 
 **Disposition:** Generate and commit a lockfile from a runnable pnpm environment, then require frozen installs and verify CI. Add security checks and domain-level test suites before release.
 
@@ -77,7 +77,7 @@ The requirements documents correctly leave important choices unresolved, includi
 
 ## Audit limitations
 
-The GitHub connection allowed repository inventory, file reads/commits, and GitHub Actions status/log inspection, but not a local checkout or shell execution. GitHub Actions ran dependency installation, lint, typecheck, tests, and build successfully for commit `363b7bc9b56c72e4ca4b5d2e075aca9079403305`. No vulnerability scan, database exercise, browser test, or deployed-infrastructure verification was performed. Findings above distinguish source-observed absence from unexecuted behavior; no claim is made that all runtime defects have been discovered or fixed.
+The GitHub connection allowed repository inventory, file reads/commits, and GitHub Actions status/log inspection, but not a local checkout or shell execution. GitHub Actions ran dependency installation, lint, typecheck, tests, and build successfully for commits `363b7bc9b56c72e4ca4b5d2e075aca9079403305` and `d18142c40290e15232fe2bb22ac6537a45979eee`. No vulnerability scan, database exercise, browser test, or deployed-infrastructure verification was performed. Findings above distinguish source-observed absence from unexecuted behavior; no claim is made that all runtime defects have been discovered or fixed.
 
 ## Acceptance status
 
