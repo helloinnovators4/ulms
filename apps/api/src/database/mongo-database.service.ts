@@ -7,6 +7,7 @@ import {
 import { Collection, Db, MongoClient } from 'mongodb';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
+import { resolveMongoDatabaseName } from './mongo-database-config';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -45,21 +46,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
     }
 
-    let parsed: URL;
-    try {
-      parsed = new URL(uri);
-    } catch {
-      throw new Error('MONGODB_URI is invalid');
-    }
-    const databaseName = process.env.MONGODB_DATABASE?.trim() || parsed.pathname.slice(1);
-    const invalidDatabaseCharacters = ['/', '\\', '.', '"', '$', '*', '<', '>', ':', '|', '?'];
-    if (
-      !databaseName ||
-      invalidDatabaseCharacters.some((character) => databaseName.includes(character)) ||
-      databaseName.includes(String.fromCharCode(0))
-    ) {
-      throw new Error('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
-    }
+    const databaseName = resolveMongoDatabaseName(uri, process.env.MONGODB_DATABASE);
 
     let client: MongoClient | undefined;
     try {
