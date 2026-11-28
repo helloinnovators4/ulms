@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -8,7 +9,11 @@ import { readHost, readPort } from './runtime-config';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ bodyLimit: 1_048_576 }),
+    new FastifyAdapter({
+      bodyLimit: 1_048_576,
+      requestIdHeader: false,
+      genReqId: () => randomUUID(),
+    }),
   );
 
   app.setGlobalPrefix('api');
