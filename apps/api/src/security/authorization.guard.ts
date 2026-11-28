@@ -32,6 +32,14 @@ export class AuthorizationGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthorizationApiRequest>();
     if (!required || typeof required.action !== 'string' || !required.action.trim() ||
       typeof required.resourceType !== 'string' || !required.resourceType.trim()) {
+      if (this.tenantContext.isEstablished) {
+        await this.record({
+          action: 'authorization.requirement_missing',
+          resourceType: 'authorization',
+          outcome: 'DENIED',
+          requestId: request.id,
+        });
+      }
       throw new ForbiddenException('No explicit authorization requirement is defined');
     }
 
