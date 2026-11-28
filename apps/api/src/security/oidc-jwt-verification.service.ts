@@ -1,0 +1,94 @@
+import {
+  Injectable,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import jwt, { GetPublicKeyOrSecret, JwtPayload } from 'jsonwebtoken';
+import jwksClient from 'jwks-rsa';
+
+@Injectable()
+export class OidcJwtVerificationService {
+  private keyClient?: ReturnType<typeof jwksClient>;
+
+  async verify(token: string): Promise<JwtPayload & { sub: string; exp: number }> {
+    const issuer = process.env.OIDC_ISSUER?.trim();
+    const audience = process.env.OIDC_AUDIENCE?.trim();
+    const jwksUri = process.env.OIDC_JWKS_URI?.trim();
+
+    if (!issuer || !audience || !jwksUri) {
+      throw new ServiceUnavailableException(
+        'OIDC_ISSUER, OIDC_AUDIENCE, and OIDC_JWKS_URI must be configured before protected routes are used',
+      );
+    }
+
+    let issuerUrl: URL;
+    let jwksUrl: URL;
+    try {
+      issuerUrl = new URL(issuer);
+      jwksUrl = new URL(jwksUri);
+    } catch {
+      throw new ServiceUnavailableException('OIDC issuer or JWKS URL is invalid');
+    }
+
+    const allowLocalHttp =
+      process.env.NODE_ENV !== 'production' &&
+      issuerUrl.hostname === 'localhost' &&
+      jwksUrl.hostname === 'localhost';
+    if (
+      (issuerUrl.protocol !== 'https:' || jwksUrl.protocol !== 'https:') &&
+      !(allowLocalHttp && issuerUrl.protocol === 'http:' && jwksUrl.protocol === 'http:')
+    ) {
+      throw new ServiceUnavailableException('OIDC issuer and JWKS endpoints must use HTTPS');
+    }
+
+    this.keyClient ??= jwksClient({
+      jwksUri,
+      cache: true,
+      rateLimit: true,
+      jwksRequestsPerMinute: 10,
+    });
+
+    const getKey: GetPublicKeyOrSecret = (header, callback) => {
+      if (!header.kid) {
+        callback(new Error('JWT signing key ID is missing'));
+        return;
+      }
+      this.keyClient?.getSigningKey(header.kid, (error, key) => {
+        if (error || !key) {
+          callback(error ?? new Error('JWT signing key was not found'));
+          return;
+        }
+        callback(null, key.getPublicKey());
+      });
+    };
+
+    return new Promise((resolve, reject) => {
+      jwt.verify(
+        token,
+        getKey,
+        {
+          algorithms: ['RS256', 'ES256'],
+          issuer,
+          audience,
+          clockTolerance: 5,
+        },
+        (error, decoded) => {
+          if (error || typeof decoded !== 'object' || decoded === null) {
+            reject(new UnauthorizedException('Bearer token is invalid or expired'));
+            return;
+          }
+          const claims = decoded as JwtPayload;
+          if (
+            typeof claims.sub !== 'string' ||
+            claims.sub.trim().length === 0 ||
+            typeof claims.exp !== 'number'
+          ) {
+            reject(new UnauthorizedException('Bearer token lacks required subject or expiry claims'));
+            return;
+          }
+          resolve({ ...claims, sub: claims.sub.trim(), exp: claims.exp });
+        },
+      );
+    });
+  }
+}
