@@ -1,4 +1,4 @@
-const INVALID_DATABASE_CHARACTERS = ['/', '\\\\', '.', '"', '$', '*', '<', '>', ':', '|', '?'];
+const INVALID_DATABASE_CHARACTERS = ['/', String.fromCharCode(92), '.', '"', '$', '*', '<', '>', ':', '|', '?'];
 
 export function resolveMongoDatabaseName(uri: string, configuredName?: string): string {
   let parsed: URL;
