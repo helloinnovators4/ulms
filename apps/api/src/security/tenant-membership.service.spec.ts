@@ -4,15 +4,19 @@ import { TenantMembershipService } from './tenant-membership.service';
 describe('TenantMembershipService', () => {
   const now = Date.now();
   const makeService = (membership: unknown) => {
-    const findOne = jest.fn().mockResolvedValue(membership);
+    const toArray = jest.fn().mockResolvedValue(
+      membership === null || membership === undefined ? [] : Array.isArray(membership) ? membership : [membership],
+    );
+    const cursor = { limit: jest.fn().mockReturnThis(), toArray };
+    const find = jest.fn().mockReturnValue(cursor);
     const database = {
-      tenantCollection: jest.fn().mockReturnValue({ findOne }),
+      tenantCollection: jest.fn().mockReturnValue({ find }),
     } as unknown as MongoDatabaseService;
-    return { service: new TenantMembershipService(database), database, findOne };
+    return { service: new TenantMembershipService(database), database, find, cursor, toArray };
   };
 
   it('queries membership inside the requested tenant scope', async () => {
-    const { service, database, findOne } = makeService({
+    const { service, database, find, cursor } = makeService({
       tenantId: 'tenant-a',
       actorId: 'actor-1',
       membershipId: 'membership-1',
@@ -24,7 +28,8 @@ describe('TenantMembershipService', () => {
       roleIds: ['student'],
     });
     expect(database.tenantCollection).toHaveBeenCalledWith('tenant_memberships', 'tenant-a');
-    expect(findOne).toHaveBeenCalledWith({ actorId: 'actor-1', status: 'ACTIVE' });
+    expect(find).toHaveBeenCalledWith({ actorId: 'actor-1', status: 'ACTIVE' });
+    expect(cursor.limit).toHaveBeenCalledWith(2);
   });
 
   it.each([
@@ -36,6 +41,15 @@ describe('TenantMembershipService', () => {
   ])('rejects absent or malformed memberships: %p', async (membership) => {
     const { service } = makeService(membership);
     await expect(service.findActiveMembership('actor-1', 'tenant-a')).resolves.toBeNull();
+  });
+
+  it('rejects duplicate active memberships instead of selecting an arbitrary record', async () => {
+    const { service, cursor } = makeService([
+      { membershipId: 'm1', roleIds: ['student'] },
+      { membershipId: 'm2', roleIds: ['administrator'] },
+    ]);
+    await expect(service.findActiveMembership('actor-1', 'tenant-a')).resolves.toBeNull();
+    expect(cursor.limit).toHaveBeenCalledWith(2);
   });
 
   it('rejects memberships that have not started or have expired', async () => {
@@ -54,7 +68,7 @@ describe('TenantMembershipService', () => {
   });
 
   it('rejects invalid date fields and blank identity or tenant values', async () => {
-    const { service, findOne } = makeService({
+    const { service, find } = makeService({
       membershipId: 'm1',
       roleIds: [],
       validUntil: 'not-a-date',
@@ -62,6 +76,6 @@ describe('TenantMembershipService', () => {
     await expect(service.findActiveMembership('actor-1', 'tenant-a')).resolves.toBeNull();
     await expect(service.findActiveMembership(' ', 'tenant-a')).resolves.toBeNull();
     await expect(service.findActiveMembership('actor-1', ' ')).resolves.toBeNull();
-    expect(findOne).toHaveBeenCalledTimes(1);
+    expect(find).toHaveBeenCalledTimes(1);
   });
 });
