@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "pnpm --parallel --filter @ulms/web --filter @ulms/api dev",
     "build": "pnpm -r build",
-    "lint": "eslint .",
+    "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test"
   },
