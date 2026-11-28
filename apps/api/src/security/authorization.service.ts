@@ -3,12 +3,13 @@ import {
   AuthorizationDecisionInput,
   AuthorizationPolicyRule,
   AttributeCondition,
+  AuthorizationDecisionInput,
 } from './authorization.types';
 
 /** The default provider returns no grants; approved institutional policy is required. */
 @Injectable()
 export class AuthorizationPolicySource {
-  async getPolicies(): Promise<readonly AuthorizationPolicyRule[]> {
+  async getPolicies(_input: AuthorizationDecisionInput): Promise<readonly AuthorizationPolicyRule[]> {
     return [];
   }
 }
