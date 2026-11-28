@@ -1,6 +1,6 @@
 # Implementation Phase 04 — Trusted Request-Scoped Tenant Context
 
-**Status:** Implemented; GitHub Actions CI passed on commit `74d54b3197c21b4013eda8c982d8ede347044d50` in [run 46183762731](https://github.com/helloinnovators4/ulms/actions/runs/46183762731) (install, docs:check, lint, typecheck, tests, build).
+**Status:** Implemented; GitHub Actions CI passed on the Phase 04 branch in [run 46183832108](https://github.com/helloinnovators4/ulms/actions/runs/46183832108) (install, docs:check, lint, typecheck, tests, build).
 **Prerequisites:** Phase 01 MongoDB foundation, Phase 02 OIDC identity and membership, Phase 03 deny-by-default authorization.
 **Scope:** Remove arbitrary tenant-ID strings from tenant repository construction and bind tenant-scoped access to verified per-request membership context.
 
@@ -42,11 +42,11 @@ Unit tests cover context establishment, immutable role snapshots, clearing, acce
 ## 5. Explicitly outstanding
 
 - Verify request-scoped provider isolation under concurrent HTTP requests in a NestJS/Fastify integration test.
-- Add MongoDB replica-set tests for membership lookup, duplicate memberships, indexes, and tenant isolation.
+- [Partially implemented in Phase 05] Add the tenant-membership schema, duplicate preflight, and unique indexes. MongoDB replica-set tests for membership lookup, index enforcement, migrations, and tenant isolation remain outstanding.
 - Complete resource loaders and apply ordered guards to a minimal reviewed route only after policy governance exists.
 - Implement approved institutional role/permission catalogue and MAC/MAD privileged access and separation-of-duties controls from canonical requirements.
 - Propagate tenant context securely to workers/events, caches, object storage, search, exports, and analytics.
 - Implement governed policy persistence, audit, approvals, revocation, and cache invalidation.
 - Complete adversarial penetration and production deployment verification.
 
-**Acceptance status:** Trusted request-context and repository-factory contract implemented; CI and live integration verification pending. Not production-ready.
+**Acceptance status:** Trusted request-context and repository-factory contract implemented; Phase 04 CI passed. Live integration verification remains pending. Not production-ready.
