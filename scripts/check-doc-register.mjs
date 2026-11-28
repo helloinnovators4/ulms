@@ -96,7 +96,7 @@ const requirementTraceIds = new Set();
 const allowedStatuses = new Set(['OPEN', 'IN PROGRESS', 'VERIFIED', 'BLOCKED', 'DECISION REQUIRED']);
 for (const [index, row] of requirements.entries()) {
   const [traceId, sourceDoc, section, sourceLine, statement, ...statuses] = row;
-  if (!/^DOC-\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid requirement trace ID at CSV data row ' + (index + 2));
+  if (!/^DOC-\d{3}-(REQ|ACC)-\d{4}$/.test(traceId ?? '')) errors.push('Invalid requirement trace ID at CSV data row ' + (index + 2));
   if (requirementTraceIds.has(traceId)) errors.push('Duplicate requirement trace ID: ' + traceId);
   requirementTraceIds.add(traceId);
   if (!canonicalIds.includes(sourceDoc)) errors.push('Requirement references unknown canonical source document: ' + sourceDoc);
