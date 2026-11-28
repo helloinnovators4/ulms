@@ -20,6 +20,7 @@ describe('MongoDatabaseService configuration', () => {
     const service = new MongoDatabaseService();
     await service.onModuleInit();
     expect(service.isReady).toBe(false);
+    await expect(service.checkReady()).resolves.toBe(false);
     expect(() => service.tenantCollection('records', 'tenant-a')).toThrow('Database is not configured or ready');
   });
 
