@@ -17,3 +17,14 @@ export function resolveMongoDatabaseName(uri: string, configuredName?: string): 
   }
   return databaseName;
 }
+
+export function resolveMongoMigrationUri(value?: string): string {
+  const uri = value?.trim();
+  if (!uri) {
+    throw new Error('MONGODB_MIGRATION_URI is required to run database migrations');
+  }
+  if (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://')) {
+    throw new Error('MONGODB_MIGRATION_URI must use mongodb:// or mongodb+srv://');
+  }
+  return uri;
+}
