@@ -92,8 +92,18 @@ The 106-row crosswalk in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-
 The 12 zero-extraction source IDs and the 733-statement baseline are recorded in [Source Extraction Coverage](ULMS-Source-Extraction-Coverage.csv) and [Source Requirement Traceability](ULMS-Source-Requirement-Traceability.csv). Zero extraction is a review gap, not evidence of zero requirements. CL-024 must preserve source IDs and map supplemental requirements to canonical documents without overwriting provenance.
 
 
-## Phase 05 — tenant-membership schema evidence (partial CL-005)
+## Phase 06 — tenant audit evidence (partial CL-008 / SUPP-DOC-095)
 
 The Phase 05 implementation branch adds an explicit migration command (`pnpm db:migrate`) and migration `202611280001`. It creates or upgrades `tenant_memberships` with strict JSON Schema validation; checks legacy membership records and duplicate active memberships / tenant-local membership IDs before enforcing indexes; adds the tenant/actor/status lookup index and unique membership indexes; and records successful migration versions in `schema_migrations`.
 
 This is partial evidence for CL-005 only. It does not close the domain-wide data model, migration/index governance, transactions/outbox, tenant references, replica-set tests, migration approval, backup/restore, or production data-remediation requirements. CL-005 remains BLOCKED pending its full dependency set and approved architecture decisions. Repository CI passed in run 46184646853. Live MongoDB verification remains pending.
+
+
+Phase 06 branch `implementation/append-only-audit-evidence-2026-11-28` adds:
+- Trusted tenant/actor/membership attribution from request-scoped verified context.
+- Server-generated event ID and timestamp; bounded action/resource/outcome fields; optional request correlation.
+- A single application persistence method that validates attribution and inserts into `tenant_audit_events`; no application update/delete method.
+- SHA-256 canonical event digest and verifier; strict schema migration `202611280002`; unique event and tenant/time indexes.
+- Unit tests for trusted attribution, input rejection, integrity verification/tamper detection, migration schema and legacy-data preflight.
+
+This is partial evidence only. It does not automatically instrument existing domain/authentication/authorization/admin actions, cover platform/MAC/MAD audit, provide read/export/access auditing, implement retention/legal hold or reason codes, enforce database privilege separation, use keyed/external immutable tamper evidence, or atomically couple domain writes to audit events. SHA-256 is an unkeyed digest, not tamper-proof. CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN pending complete coverage and approved governance. CI and live MongoDB privilege/integration tests are pending.
