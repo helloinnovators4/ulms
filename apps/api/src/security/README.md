@@ -59,3 +59,6 @@ After OIDC verification, tenant-selection failures are recorded in the platform 
 Failure evidence is synchronously persisted. If the platform audit write fails, the guard fails closed with service unavailable. An unverified or missing actor is never attributed. The existing successful membership event remains tenant-scoped and is emitted only after a valid trusted context is established. Migration `202611280004` expands the platform audit schema without rewriting the already-versioned authentication migration `202611280003`; it preflights legacy records before applying the stricter validator. Run `pnpm db:migrate` before deploying this code to any environment that invokes tenant selection.
 
 This phase adds unit coverage for missing/malformed selectors, no active membership (including inactive/expired/duplicate cases collapsed to a generic external result), membership lookup outages, audit persistence outages, verified/unverified actor attribution, schema evolution, and migration registration. Unit tests do not replace live MongoDB, HTTP concurrency, or production privilege tests.
+
+
+Fastify request correlation IDs are generated server-side with `randomUUID()`; client-supplied request-ID headers are disabled so audit correlation values cannot be chosen or overwritten by callers.
