@@ -134,4 +134,4 @@ Branch: `implementation/trusted-request-tenant-context-2026-11-28` (dependent on
 - Updated API security guide and implementation records; added context lifecycle and guard tests.
 - No tenant-owned routes are enabled. Policy source remains empty and deny-by-default. No institution-specific roles or MAC/MAD privileges are invented.
 
-CI verification pending. Live OIDC, MongoDB replica-set, concurrent request-scope, route-ordering, and cross-tenant integration tests remain outstanding.
+GitHub Actions run [46183762731](https://github.com/helloinnovators4/ulms/actions/runs/46183762731) passed install, docs:check, lint, typecheck, tests, and build on commit `74d54b3197c21b4013eda8c982d8ede347044d50`. Live OIDC, MongoDB replica-set, concurrent request-scope, route-ordering, and cross-tenant integration tests remain outstanding.
