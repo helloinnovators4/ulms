@@ -1,6 +1,6 @@
 # Implementation Phase 01 — Tenant-Safe MongoDB Foundation
 
-**Status:** Implemented in this branch; CI verification pending.  
+**Status:** Implemented; GitHub Actions CI passed on commit `56d44c6cef1f8fbfb1f5f1a148b3071471cdef49` in [run 46176316155](https://github.com/helloinnovators4/ulms/actions/runs/46176316155).  
 **Branch:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`  
 **Scope:** Native MongoDB connection lifecycle, restricted tenant-scoped collection access, liveness/readiness semantics, and unit tests.
 
@@ -59,6 +59,6 @@ These are tracked as subsequent implementation work; absence is explicit rather 
 
 ## 5. Verification
 
-The implementation adds unit tests and is wired into the existing API test/build pipeline. GitHub Actions must pass dependency installation, documentation checks, lint, typecheck, tests, and builds before this phase is considered CI-verified. No live database, replica-set transaction, cross-tenant integration, deployment, backup, or disaster-recovery test is claimed by these unit tests.
+The implementation adds unit tests and is wired into the existing API test/build pipeline. GitHub Actions run 46176316155 passed dependency installation, documentation checks, lint, typecheck, tests, and builds. No live database, replica-set transaction, cross-tenant integration, deployment, backup, or disaster-recovery test is claimed by these unit tests.
 
 **Acceptance status:** Code implementation present; CI and live-database verification pending. Not production-ready.
