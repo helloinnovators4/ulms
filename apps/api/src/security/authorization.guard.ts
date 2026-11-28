@@ -1,9 +1,10 @@
-import { CanActivate, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, SetMetadata } from '@nestjs/common';
+import { CanActivate, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, ServiceUnavailableException, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthenticatedApiRequest } from './oidc-authentication.guard';
 import { AuthorizationService } from './authorization.service';
 import { AuthorizationResource } from './authorization.types';
 import { TenantRequestContext } from './tenant-request-context';
+import { AuditEventService } from './audit-event.service';
 
 const REQUIRED_PERMISSION = 'ulms:required-permission';
 export interface RequiredPermission { action: string; resourceType: string; }
@@ -21,24 +22,41 @@ export class AuthorizationGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly authorization: AuthorizationService,
     private readonly tenantContext: TenantRequestContext,
+    private readonly auditEvents: AuditEventService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const required = this.reflector.getAllAndOverride<RequiredPermission | undefined>(
       REQUIRED_PERMISSION, [context.getHandler(), context.getClass()],
     );
+    const request = context.switchToHttp().getRequest<AuthorizationApiRequest>();
     if (!required || typeof required.action !== 'string' || !required.action.trim() ||
       typeof required.resourceType !== 'string' || !required.resourceType.trim()) {
       throw new ForbiddenException('No explicit authorization requirement is defined');
     }
-    const request = context.switchToHttp().getRequest<AuthorizationApiRequest>();
+
     const resource = request.authorizationResource;
-    if (!this.tenantContext.isEstablished || request.user?.sub !== this.tenantContext.actorId ||
-      request.tenantId !== this.tenantContext.tenantId || request.membershipId !== this.tenantContext.membershipId ||
-      !Array.isArray(request.roleIds) || resource?.type !== required.resourceType ||
-      resource.tenantId !== this.tenantContext.tenantId) {
+    const contextMatches = this.tenantContext.isEstablished &&
+      request.user?.sub === this.tenantContext.actorId &&
+      request.tenantId === this.tenantContext.tenantId &&
+      request.membershipId === this.tenantContext.membershipId &&
+      Array.isArray(request.roleIds);
+    const resourceMatches = resource?.type === required.resourceType &&
+      resource.tenantId === this.tenantContext.tenantId &&
+      typeof resource.id === 'string' && !!resource.id.trim();
+
+    if (!contextMatches || !resourceMatches) {
+      if (this.tenantContext.isEstablished) {
+        await this.record({
+          action: 'authorization.context_mismatch',
+          resourceType: 'authorization',
+          outcome: 'DENIED',
+          requestId: request.id,
+        });
+      }
       throw new ForbiddenException('Verified tenant membership and a tenant-scoped resource are required');
     }
+
     const allowed = await this.authorization.isAllowed({
       action: required.action,
       subject: { actorId: this.tenantContext.actorId, membershipId: this.tenantContext.membershipId,
@@ -46,7 +64,26 @@ export class AuthorizationGuard implements CanActivate {
       context: { tenantId: this.tenantContext.tenantId, requestId: request.id },
       resource,
     });
+
+    await this.record({
+      action: allowed ? 'authorization.allowed' : 'authorization.denied',
+      resourceType: required.resourceType,
+      resourceId: resource.id,
+      outcome: allowed ? 'SUCCESS' : 'DENIED',
+      requestId: request.id,
+    });
     if (!allowed) throw new ForbiddenException('The requested action is not authorized');
     return true;
+  }
+
+  private async record(input: {
+    action: string; resourceType: string; resourceId?: string;
+    outcome: 'SUCCESS' | 'DENIED'; requestId?: string;
+  }): Promise<void> {
+    try {
+      await this.auditEvents.append(input);
+    } catch {
+      throw new ServiceUnavailableException('Security audit evidence could not be persisted');
+    }
   }
 }
