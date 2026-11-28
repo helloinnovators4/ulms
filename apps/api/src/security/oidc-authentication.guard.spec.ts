@@ -54,6 +54,16 @@ describe('OidcAuthenticationGuard', () => {
     expect(audit.recordAuthenticationFailure).toHaveBeenCalledWith('INVALID_OR_EXPIRED_TOKEN', undefined);
   });
 
+  it('does not classify identity-provider outages as invalid credentials', async () => {
+    const verifier = { verify: jest.fn().mockRejectedValue(new ServiceUnavailableException('JWKS unavailable')) } as unknown as OidcJwtVerificationService;
+    const audit = makeAudit();
+    const request = { headers: { authorization: `Bearer ${token}` } };
+    await expect(new OidcAuthenticationGuard(verifier, audit).canActivate(makeContext(request)))
+      .rejects.toThrow(ServiceUnavailableException);
+    expect(audit.recordAuthenticationFailure).not.toHaveBeenCalled();
+    expect(request).toHaveProperty('user', undefined);
+  });
+
   it('does not establish identity if successful-authentication evidence cannot be persisted', async () => {
     const verifier = { verify: jest.fn().mockResolvedValue(identity) } as unknown as OidcJwtVerificationService;
     const audit = {
