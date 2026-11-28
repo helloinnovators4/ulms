@@ -8,7 +8,7 @@
 
 ## Executive result
 
-The repository is a starter workspace plus requirements and architecture documentation. It is **not** a complete University Learning Management System and must not be deployed as one. The existing requirements baseline names 69 original requirements, while DOC-073 through DOC-122 provide 50 detailed requirement documents. The implementation currently contains a small React shell and a minimal NestJS API with health/configuration/security helper code; it does not implement the academic, tenant, identity, authorization, persistence, integration, admin, AI, offline, or operational product domains.
+The repository is a starter workspace plus requirements and architecture documentation. It is **not** a complete University Learning Management System and must not be deployed as one. The existing requirements baseline names 69 original requirements, while DOC-073 through DOC-122 provide 50 detailed requirement documents. The implementation currently contains a small React shell and a NestJS API foundation. The implementation branch adds MongoDB connection lifecycle management, a restricted tenant-scoped collection wrapper, and database-aware readiness. It still does not implement verified authentication/membership, RBAC/ABAC, domain persistence models, academic workflows, integrations, admin, AI, offline, or production operations.
 
 ## Inventory and review coverage
 
@@ -32,15 +32,15 @@ The workflow for `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` passed install, lint
 
 ### P0 — Product is not implemented
 
-The React UI is a single foundation screen. The API exposes a health endpoint and contains helper code, not a complete application. No MongoDB driver, connection lifecycle, schema/index/migration layer, tenant-aware repositories, authentication provider, session management, MFA, RBAC/ABAC policy engine, audit store, academic domain services, or domain API routes are present in the inspected source tree.
+The React UI is a single foundation screen. The API exposes a health endpoint and contains helper code, not a complete application. The implementation branch now includes the MongoDB driver, connection lifecycle, and a restricted tenant-scoped collection wrapper for find/findOne/count/insertOne/updateOne/deleteOne. Schema/index/migration governance, transaction/outbox support, tenant membership verification, authentication/session management, MFA, RBAC/ABAC, audit persistence, academic domain services, and domain API routes remain absent.
 
 **Disposition:** Do not expose tenant data routes or describe the system as functional, secure, complete, or production-ready.
 
 ### P0 — Tenant isolation is not enforced end-to-end
 
-The tenant guard trusts only `request.user.tenantId`, but no authentication strategy currently populates that identity. The filter helper adds a top-level tenant predicate for simple filters only; it does not cover aggregation pipelines, updates, deletes, bulk operations, or direct collection access. There is no repository layer to enforce its use.
+The tenant guard still trusts `request.user.tenantId`, and no authentication strategy or active-membership verifier currently populates that identity. The implementation branch adds a restricted collection wrapper that composes every supported filter with an immutable tenant predicate, stamps tenant IDs on insert, prevents tenant mutation/replacement updates, and omits aggregate/bulk/raw collection methods. It does not yet provide a complete application-wide repository boundary: any code granted the database service can request a scoped wrapper with a supplied tenant ID, and no authenticated tenant context currently proves that ID. Do not expose tenant routes until verified identity, active membership, authorization, and mandatory scoped repository construction are implemented.
 
-**Disposition:** Keep tenant data endpoints absent until verified identity, membership authorization, tenant-aware repositories, and cross-tenant tests exist.
+**Disposition:** Keep tenant data endpoints absent until a verified authentication strategy and active-membership authorization produce the tenant context consumed by the scoped repository. Add negative tests for every operation, aggregation/join, worker, export, and administrative path before domain routes are enabled.
 
 ### P1 — CI and dependency reproducibility remain incomplete
 
@@ -82,3 +82,10 @@ The GitHub connection allowed repository inventory, file reads/commits, and GitH
 ## Acceptance status
 
 **Overall: NOT COMPLETE / NOT PRODUCTION READY.** The work completed in this pass improves testability and CI configuration, but does not close the product, security, persistence, or operational blockers listed above.
+
+
+## Implementation update — tenant-safe MongoDB foundation
+
+The implementation branch `implementation/tenant-safe-mongodb-foundation-2026-11-28` adds the native MongoDB driver, NestJS-managed connection lifecycle, production startup failure when `MONGODB_URI` is absent, safe database-name validation, shutdown cleanup, and a database-aware readiness endpoint separate from liveness. It adds a restricted tenant-scoped collection wrapper for `find`, `findOne`, `countDocuments`, `insertOne`, `updateOne`, and `deleteOne`; the raw MongoDB handle is private. Tenant predicates are composed with caller filters using `$and`; inserts stamp the verified tenant; update operations cannot replace or mutate tenant ownership. Aggregation, bulk writes, and unscoped operations are deliberately not exposed through this wrapper.
+
+Unit tests cover tenant filter composition, conflicting client tenant filters, insert stamping, tenant mutation attempts, replacement updates, unavailable database behavior, and liveness/readiness semantics. These are code-level controls only. The implementation does not yet provide an authentication strategy, active membership verification, RBAC/ABAC, a tenant-context provider, production database provisioning, migrations/index governance, transactions/outbox, or end-to-end tenant isolation. Therefore, no tenant data route is enabled and no claim of complete tenant isolation or production readiness is made. CI execution is pending for this implementation branch.
