@@ -79,7 +79,18 @@ export class OidcJwtVerificationService {
           clockTolerance: 5,
         },
         (error, decoded) => {
-          if (error || typeof decoded !== 'object' || decoded === null) {
+          if (error) {
+            const errorName = typeof error === 'object' && error !== null && 'name' in error
+              ? String((error as { name?: unknown }).name)
+              : '';
+            if (['JwksError', 'JwksRateLimitError', 'JwksTimeoutError'].includes(errorName)) {
+              reject(new ServiceUnavailableException('OIDC signing keys are temporarily unavailable'));
+            } else {
+              reject(new UnauthorizedException('Bearer token is invalid or expired'));
+            }
+            return;
+          }
+          if (typeof decoded !== 'object' || decoded === null) {
             reject(new UnauthorizedException('Bearer token is invalid or expired'));
             return;
           }
