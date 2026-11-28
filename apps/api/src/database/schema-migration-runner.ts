@@ -7,6 +7,10 @@ import {
   applyTenantAuditSchemaMigration,
   TENANT_AUDIT_MIGRATION_VERSION,
 } from './migrations/tenant-audit-events-20261128';
+import {
+  applyPlatformAuditSchemaMigration,
+  PLATFORM_AUDIT_MIGRATION_VERSION,
+} from './migrations/platform-audit-events-20261128';
 
 interface SchemaMigrationRecord extends Document {
   version: string;
@@ -29,6 +33,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: TENANT_AUDIT_MIGRATION_VERSION,
     apply: () => applyTenantAuditSchemaMigration(db),
+  }, {
+    version: PLATFORM_AUDIT_MIGRATION_VERSION,
+    apply: () => applyPlatformAuditSchemaMigration(db),
   }];
 
   for (const migration of migrations) {
