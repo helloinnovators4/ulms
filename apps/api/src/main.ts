@@ -10,6 +10,7 @@ async function bootstrap() {
     new FastifyAdapter(),
   );
   app.setGlobalPrefix('api');
+  app.enableShutdownHooks();
   const port = readPort(process.env.PORT);
   const host = readHost(process.env.HOST);
   await app.listen(port, host);
