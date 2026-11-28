@@ -92,13 +92,13 @@ const coverageRows = parseCsv(readFileSync(join(docsDir, 'ULMS-Source-Extraction
 const requirementHeader = ['Trace ID', 'Source DOC', 'Source section', 'Source line', 'Source statement (verbatim)', 'Design status', 'Implementation status', 'Test status', 'Acceptance evidence status'];
 if (JSON.stringify(requirementRows[0]) !== JSON.stringify(requirementHeader)) errors.push('Source requirement traceability CSV header does not match the governed schema');
 const requirements = requirementRows.slice(1).filter(row => row.length > 1);
-const traceIds = new Set();
+const requirementTraceIds = new Set();
 const allowedStatuses = new Set(['OPEN', 'IN PROGRESS', 'VERIFIED', 'BLOCKED', 'DECISION REQUIRED']);
 for (const [index, row] of requirements.entries()) {
   const [traceId, sourceDoc, section, sourceLine, statement, ...statuses] = row;
-  if (!/^DOC-\\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid requirement trace ID at CSV data row ' + (index + 2));
-  if (traceIds.has(traceId)) errors.push('Duplicate requirement trace ID: ' + traceId);
-  traceIds.add(traceId);
+  if (!/^DOC-\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid requirement trace ID at CSV data row ' + (index + 2));
+  if (requirementTraceIds.has(traceId)) errors.push('Duplicate requirement trace ID: ' + traceId);
+  requirementTraceIds.add(traceId);
   if (!canonicalIds.includes(sourceDoc)) errors.push('Requirement references unknown canonical source document: ' + sourceDoc);
   if (!section?.trim() || !Number.isInteger(Number(sourceLine)) || Number(sourceLine) < 1 || !statement?.trim()) errors.push('Incomplete source provenance at CSV data row ' + (index + 2));
   if (statuses.length !== 4 || statuses.some(status => !allowedStatuses.has(status))) errors.push('Invalid lifecycle status fields at CSV data row ' + (index + 2));
@@ -119,7 +119,7 @@ for (const [index, row] of coverage.entries()) {
   if (count > 0 && coverageStatus !== 'EXTRACTED') errors.push('Non-zero extraction row is not marked EXTRACTED: ' + sourceDoc);
 }
 if (coverageIds.size !== 122 || canonicalIds.some(id => !coverageIds.has(id))) errors.push('Source extraction coverage must contain exactly one row for every canonical DOC-001–DOC-122');
-if (requirements.length !== traceIds.size) errors.push('Requirement traceability rows are not uniquely identified');
+if (requirements.length !== requirementTraceIds.size) errors.push('Requirement traceability rows are not uniquely identified');
 if (extractedTotal !== requirements.length) errors.push('Extraction coverage total (' + extractedTotal + ') does not equal requirement traceability row count (' + requirements.length + ')');
 
 if (errors.length) {
