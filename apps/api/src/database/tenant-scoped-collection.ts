@@ -1,0 +1,101 @@
+import {
+  Collection,
+  DeleteOptions,
+  DeleteResult,
+  Document,
+  Filter,
+  FindCursor,
+  FindOptions,
+  InsertOneResult,
+  OptionalUnlessRequiredId,
+  UpdateFilter,
+  UpdateOptions,
+  UpdateResult,
+} from 'mongodb';
+
+export interface TenantDocument extends Document {
+  tenantId: string;
+}
+
+function assertTenantId(tenantId: string): string {
+  if (typeof tenantId !== 'string' || tenantId.trim().length === 0) {
+    throw new Error('A verified, non-empty tenant ID is required');
+  }
+  return tenantId.trim();
+}
+
+function isTenantPath(path: string): boolean {
+  return path.split('.')[0] === 'tenantId';
+}
+
+function assertTenantImmutable(update: UpdateFilter<TenantDocument>): void {
+  for ( (const [operator, values] of Object.entries(update)) ) {
+    if (!operator.startsWith('$')) {
+      throw new Error('Replacement updates are not supported by tenant-scoped collections');
+    }
+    if (values && typeof values === 'object') {
+      for (const [path, value] of Object.entries(values)) {
+        if (isTenantPath(path)) {
+          throw new Error('Tenant ownership cannot be changed by an update');
+        }
+        if (operator === '$rename' && typeof value === 'string' && isTenantPath(value)) {
+          throw new Error('Tenant ownership cannot be renamed by an update');
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Restricted MongoDB access for one verified tenant.
+ *
+ * The underlying Collection is intentionally private. This wrapper exposes
+ * only operations that can enforce tenant predicates; aggregation, bulk,
+ * replacement, and raw collection access must use separately reviewed APIs.
+ */
+export class TenantScopedCollection<T extends TenantDocument> {
+  private readonly tenantId: string;
+
+  constructor(private readonly collection: Collection<T>, tenantId: string) {
+    this.tenantId = assertTenantId(tenantId);
+  }
+
+  private scope(filter: Filter<T> = {} as Filter<T>): Filter<T> {
+    return { $and: [filter, { tenantId: this.tenantId }] } as Filter<T>;
+  }
+
+  find(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): FindCursor<T> {
+    return this.collection.find(this.scope(filter), options);
+  }
+
+  findOne(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): Promise<T | null> {
+    return this.collection.findOne(this.scope(filter), options);
+  }
+
+  countDocuments(filter: Filter<T> = {} as Filter<T>): Promise<number> {
+    return this.collection.countDocuments(this.scope(filter));
+  }
+
+  async insertOne(document: OptionalUnlessRequiredId<T>): Promise<InsertOneResult<T>> {
+    const suppliedTenant = (document as Partial<TenantDocument>).tenantId;
+    if (suppliedTenant !== undefined && suppliedTenant !== this.tenantId) {
+      throw new Error('Document tenant does not match the verified tenant context');
+    }
+    return this.collection.insertOne(
+      { ...document, tenantId: this.tenantId } as OptionalUnlessRequiredId<T>,
+    );
+  }
+
+  updateOne(
+    filter: Filter<T>,
+    update: UpdateFilter<T>,
+    options?: UpdateOptions,
+  ): Promise<UpdateResult<T>> {
+    assertTenantImmutable(update as UpdateFilter<TenantDocument>);
+    return this.collection.updateOne(this.scope(filter), update, options);
+  }
+
+  deleteOne(filter: Filter<T>, options?: DeleteOptions): Promise<DeleteResult> {
+    return this.collection.deleteOne(this.scope(filter), options);
+  }
+}
