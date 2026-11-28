@@ -1,6 +1,6 @@
 # Implementation Phase 07 — Tenant Security-Event Instrumentation
 
-**Status:** Implemented on branch `implementation/security-event-instrumentation-2026-11-28`; final CI verification pending.
+**Status:** Implemented; GitHub Actions [run 46186664275](https://github.com/helloinnovators4/ulms/actions/runs/46186664275) passed install, docs:check, lint, typecheck, tests, and build on commit `088104782ea21ea8bc6a42d7d08156878bd81d96`.
 **Prerequisites:** Phases 01–06, including trusted request-scoped tenant context and the tenant audit-event append boundary.
 **Requirement alignment:** Partial implementation evidence for CL-008 and SUPP-DOC-095. Full CL-021/CL-024 requirement decomposition and institutional audit policy approval remain outstanding.
 
@@ -40,6 +40,6 @@ This fail-closed behavior can reduce availability when the audit database is una
 
 Phase 07 relies on Phase 06's unkeyed SHA-256 digest and insert-only application boundary. It does not make the collection immutable against database administrators. Runtime MongoDB update/remove privilege denial, migration/runtime role separation, effective privilege tests, HMAC/key custody, hash chaining, external WORM storage, independent verification, retention, legal hold, and audit review remain outstanding.
 
-No live OIDC, MongoDB replica-set, concurrency, request-scope isolation, database privilege, failure-injection, penetration, or production deployment test has been performed. CI unit tests do not prove production audit completeness.
+No live OIDC, MongoDB replica-set, concurrency, request-scope isolation, database privilege, failure-injection, penetration, or production deployment test has been performed. CI run 46186664275 passed all six repository checks; unit tests do not prove production audit completeness.
 
 **Acceptance status:** Selected tenant membership and authorization guard decisions are synchronously instrumented and fail closed on evidence persistence failure. CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN. Not production-ready.
