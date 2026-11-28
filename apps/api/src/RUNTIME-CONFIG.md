@@ -11,11 +11,12 @@ The API reads `PORT`, `HOST`, and `NODE_ENV` at startup.
 
 ## MongoDB
 
-- `MONGODB_URI` accepts `mongodb://` or `mongodb+srv://`.
-- `MONGODB_DATABASE` explicitly selects the database; a safe database name may alternatively be included in the URI.
-- Production startup fails when `MONGODB_URI` is absent. Readiness performs a live MongoDB ping.
-- Schema migrations do not run during API startup. Apply them explicitly with `pnpm db:migrate` using an operator-controlled migration identity after approved backup/change procedures.
-- Runtime database credentials must be separately scoped from migration credentials. The repository does not provision or verify MongoDB roles; audit collections still require effective update/remove denial.
+- `MONGODB_URI` accepts `mongodb://` or `mongodb+srv://` and is used only by the API runtime.
+- `MONGODB_MIGRATION_URI` is a separate required connection string used only by `pnpm db:migrate`; the migration CLI never falls back to `MONGODB_URI`.
+- `MONGODB_DATABASE` explicitly selects the database for both identities; a safe database name may alternatively be included in each URI.
+- Production API startup fails when `MONGODB_URI` is absent. Readiness performs a live MongoDB ping.
+- Schema migrations do not run during API startup. Apply them explicitly with `pnpm db:migrate` using the migration identity after approved backup/change procedures.
+- Production must use distinct database principals: runtime credentials should be denied update/remove on both audit collections; migration credentials should be provisioned only for controlled migration windows and must not be present in the API runtime environment. The repository separates the connection configuration but does not provision or verify MongoDB roles.
 
 ## OIDC
 
