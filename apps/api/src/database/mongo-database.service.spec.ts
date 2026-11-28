@@ -86,6 +86,21 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     expect(insertOne).toHaveBeenCalledWith({ ...event });
   });
 
+  it('accepts bounded membership-selection failure evidence with optional verified actor attribution', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const event = makeEvent({
+      action: 'tenant.membership_selection.failed',
+      outcome: 'FAILURE',
+      reasonCode: 'NO_ACTIVE_MEMBERSHIP',
+    } as unknown as Partial<PlatformAuditEvent>);
+    await database.appendPlatformAuditEvent(event);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+  });
+
   it('rejects inconsistent platform event attribution before writing', async () => {
     const insertOne = jest.fn();
     const database = new MongoDatabaseService();
