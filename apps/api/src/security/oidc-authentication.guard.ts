@@ -27,19 +27,20 @@ export class OidcAuthenticationGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedApiRequest>();
+    request.user = undefined;
+
     const authorization = request.headers.authorization;
     if (typeof authorization !== 'string') {
       throw new UnauthorizedException('A bearer access token is required');
     }
 
-    const match = /^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i.exec(
+    const match = /^Bearer ([A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+)$/i.exec(
       authorization.trim(),
     );
     if (!match) {
       throw new UnauthorizedException('Authorization must contain one bearer JWT');
     }
 
-    request.user = undefined;
     request.user = await this.verifier.verify(match[1]);
     return true;
   }
