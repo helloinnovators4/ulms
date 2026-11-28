@@ -265,3 +265,10 @@ The API now has a request-scoped TenantRequestContext containing the verified ac
 ### Implemented tenant-membership schema and migration foundation (phase 05)
 
 The database now includes an explicit versioned migration runner and a tenant-membership migration (`202611280001`). It creates or upgrades `tenant_memberships` with strict MongoDB JSON Schema validation, preflights existing records before enforcing the validator, rejects duplicate active memberships and tenant-local membership identifiers, and creates tenant/actor/status lookup and unique indexes. Migration history is recorded only after successful application. Run `pnpm db:migrate` explicitly; API startup does not mutate database schema. This is the first domain-specific migration only, not a complete migration/index governance system. No live MongoDB replica-set migration test or production backup/restore rehearsal has yet been completed.
+
+
+## Implemented tenant audit evidence foundation (phase 06)
+
+The repository now contains a tenant-scoped audit append foundation. Events derive actor, tenant, and membership from the verified request context; IDs and timestamps are server-generated; event fields are bounded; and MongoDB persistence exposes only an attribution-checked insert operation. Migration `202611280002` adds strict schema validation and tenant/time indexes. A canonical SHA-256 digest can detect event changes when verified.
+
+This is not a claim of immutable or complete audit. The digest is unkeyed and can be recomputed by an actor able to rewrite the database. Application-level insert-only APIs do not enforce MongoDB update/remove denial. Runtime DB privilege separation, automatic instrumentation of high-risk actions, platform/MAC/MAD audit, read/export/access logging, retention/legal hold, external WORM/HMAC/hash-chain evidence, and transactional outbox coupling remain outstanding. No tenant routes are enabled.
