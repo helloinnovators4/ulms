@@ -1,51 +1,80 @@
-# ULMS Repository Audit — Implementation Blockers
+# ULMS Repository Audit and Implementation Blockers
 
-**Status:** Documentation baseline present; application implementation not yet available for code-level repair.
-**Repository:** helloinnovators4/ulms
-**Audit basis:** Repository paths checked during this audit: `DOCS/README.md` exists; root `package.json` and root `README.md` returned not found. This is a bounded repository-path check, not a complete clone/build/test audit.
+**Audit date:** 2026-11-28  
+**Repository:** `helloinnovators4/ulms`  
+**Audited branch:** default branch, `main` at commit `72b3354d664d09223c6225542c3af31ccbc55474` at inventory time  
+**Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, and implementation-vs-requirement gap analysis.  
+**Verification:** Source inspection only. No checkout/build/test execution was available from the repository connection.
 
-## Finding
+## Executive result
 
-The repository currently exposes a substantial requirements and architecture documentation baseline, including the DOC-073–DOC-122 index and the architecture, traceability, and domain/security documents recorded in the project history. The inspected root paths do not expose an application manifest or root project README. Therefore, there is no verifiable React/NestJS/MongoDB implementation in the inspected paths to fix, build, or test.
+The repository is a starter workspace plus requirements and architecture documentation. It is **not** a complete University Learning Management System and must not be deployed as one. The existing requirements baseline names 69 original requirements, while DOC-073 through DOC-122 provide 50 detailed requirement documents. The implementation currently contains a small React shell and a minimal NestJS API with health/configuration/security helper code; it does not implement the academic, tenant, identity, authorization, persistence, integration, admin, AI, offline, or operational product domains.
 
-**Disposition:** Do not mark the ULMS implementation as fixed, complete, production-ready, or secure based on documentation alone.
+## Inventory and review coverage
 
-## Required next gates
+The recursive Git tree reported **85 tracked files**: 55 documentation files (DOC-073 through DOC-122 plus the documentation index and four baseline/audit documents) and 30 application/configuration/workspace files. The 50 numbered documents were individually inspected. The root/workspace manifests, CI workflow, API and web source/configuration, tenant guard/filter helpers and tests, and repository README were inspected. This is a repository-source audit, not a runtime or deployed-environment audit.
 
-1. **Establish the implementation workspace**
-   - Add or identify the actual source repository/worktree and its default branch.
-   - Confirm whether this repository is intended to be documentation-only or the monorepo for implementation.
-   - Preserve the existing documentation baseline; do not overwrite source requirements with inferred behavior.
+## Confirmed fixes made during this pass
 
-2. **Create a reproducible project skeleton**
-   - Define workspace/package manager and pinned runtime versions.
-   - Add root scripts for install, lint, typecheck, unit tests, integration tests, and build.
-   - Establish separate frontend, backend, shared-contract, and worker packages only where justified by domain boundaries.
-   - Add environment examples containing placeholders only; never commit credentials or production secrets.
+- Replaced the web package's placeholder test command with Vitest and added a React render test for the existing shell.
+- Extracted the shell into `apps/web/src/App.tsx` so it can be tested without bootstrapping the browser entry point.
+- Updated CI to run workspace lint, typecheck, all workspace tests, and builds.
+- Replaced the workspace lint alias with an ESLint command and added a flat configuration for TypeScript, browser, Node, and test globals.
+- Declared Jest types explicitly for API test compilation.
 
-3. **Enforce the first safety invariants before feature work**
-   - Tenant context must be established server-side from authenticated identity and verified membership, never trusted from client-supplied tenant identifiers alone.
-   - Every tenant-owned read/write path must be tenant-scoped and covered by cross-tenant denial tests.
-   - Authorization must be checked server-side for each operation; UI visibility is not authorization.
-   - Privileged MAC actions require explicit privilege boundaries, strong authentication, audit evidence, and safe failure behavior.
-   - Secrets, tokens, and sensitive learner data must not appear in logs, fixtures, or committed configuration.
+These changes were committed, but no CI result or local test execution is available in this audit. Their correctness remains unverified by execution.
 
-4. **Build in verifiable vertical slices**
-   - Slice 1: workspace, CI, configuration validation, health/readiness, structured logging, and test harness.
-   - Slice 2: tenant lifecycle, identity/session integration, authorization policy, audit trail, and isolation tests.
-   - Slice 3: institution/academic structure and the first end-to-end learner workflow.
-   - Slice 4: course delivery, assessment, gradebook, and controlled integrations.
-   - Add offline sync, AI/agents, marketplace, hosting orchestration, and device bridge only after threat controls, ownership, contracts, and operational tests exist.
+## Findings
 
-5. **Use explicit exit criteria**
-   - Required checks pass in CI: formatting/lint, typecheck, unit and integration tests, build, dependency/security scanning, and migration validation.
-   - Tenant isolation, authorization denial, audit completeness, recovery, and accessibility checks are automated where feasible.
-   - Production deployment remains blocked until operational ownership, monitoring, backup/restore, incident response, and rollback are demonstrated.
+### P0 — Product is not implemented
 
-## What this audit does not establish
+The React UI is a single foundation screen. The API exposes a health endpoint and contains helper code, not a complete application. No MongoDB driver, connection lifecycle, schema/index/migration layer, tenant-aware repositories, authentication provider, session management, MFA, RBAC/ABAC policy engine, audit store, academic domain services, or domain API routes are present in the inspected source tree.
 
-This audit did not clone the repository, inspect every path, run a build, execute tests, or verify deployed infrastructure. It does not identify or repair source-code defects. Those tasks require the implementation files and a runnable environment. No product behavior or requirement is silently invented here.
+**Disposition:** Do not expose tenant data routes or describe the system as functional, secure, complete, or production-ready.
 
-## Immediate handoff
+### P0 — Tenant isolation is not enforced end-to-end
 
-Provide or identify the implementation repository/worktree containing the React, TypeScript, Vite, NestJS, and MongoDB source. Once that source is available, the next autonomous pass should inventory files and CI, run existing checks, reproduce failures, repair the highest-risk blockers first, and report each change with its test evidence.
+The tenant guard trusts only `request.user.tenantId`, but no authentication strategy currently populates that identity. The filter helper adds a top-level tenant predicate for simple filters only; it does not cover aggregation pipelines, updates, deletes, bulk operations, or direct collection access. There is no repository layer to enforce its use.
+
+**Disposition:** Keep tenant data endpoints absent until verified identity, membership authorization, tenant-aware repositories, and cross-tenant tests exist.
+
+### P1 — CI and dependency reproducibility remain incomplete
+
+The workflow runs install with `--no-frozen-lockfile`, and no `pnpm-lock.yaml` is tracked. Dependency resolution is therefore not reproducible from a committed lockfile. CI also lacks dependency/security scanning, accessibility checks, integration/contract tests, and release/deployment gates. The new lint/test workflow has not been executed; current GitHub status lookup returned no checks.
+
+**Disposition:** Generate and commit a lockfile from a runnable pnpm environment, then require frozen installs and verify CI. Add security checks and domain-level test suites before release.
+
+### P1 — Explicit stack and product requirements are missing
+
+- Tailwind CSS and a shared design-token/component system are absent.
+- PWA manifest, service worker, IndexedDB, offline sync, and device bridge are absent.
+- MongoDB native replica-set operations, transactions, migrations, controlled indexes, and transactional outbox are absent.
+- REST/OpenAPI contracts, WebSockets, durable workers/events, and provider adapters are absent.
+- MAC (Master Admin Console), MAD (Master Admin Dashboard), Cloud & Hosting OS, AI Gateway, governed agents, marketplace, partner/developer platforms, and SDKs are not implemented.
+- Production hosting, object storage, monitoring, backups, restore/DR, and operational runbooks are not configured.
+
+### P1 — Verification depth is insufficient
+
+The repository has a few unit tests for health/configuration/tenant helper behavior and now one frontend shell render test. There are no verified integration, contract, end-to-end, tenant-isolation, authorization, migration, accessibility, performance, recovery, or security tests. The API health endpoint is liveness-only and does not verify dependencies.
+
+### P2 — Architecture and delivery decisions remain open
+
+The requirements documents correctly leave important choices unresolved, including identity provider, tenant storage model, event transport, queue, object storage, search/analytics, hosting topology, supported locales, data residency, retention, and RPO/RTO. Institution-specific academic rules, jurisdictional obligations, scale, and budget are also not established. These must be decided explicitly rather than guessed.
+
+## Required implementation order
+
+1. Establish a reproducible toolchain: generate/commit pnpm lockfile, run lint/typecheck/tests/build, and repair all resulting failures.
+2. Implement authentication/session management and verified tenant membership; add deny-by-default RBAC/ABAC.
+3. Implement MongoDB connection/configuration, migration/index governance, tenant-owned repositories, and isolation tests for every operation type.
+4. Add durable audit and security/operational telemetry.
+5. Deliver a vertical slice: institution structure → term → course offering → enrollment → learner/instructor course experience.
+6. Add assessment, grading, communications, integrations, offline/device, MAC/MAD, AI/agents, marketplace, and hosting platform only behind their documented controls and acceptance gates.
+7. Verify deployment, backups/restores, recovery, performance, accessibility, security, and operational ownership before production.
+
+## Audit limitations
+
+The GitHub connection allowed repository inventory and file reads/commits, but not a local checkout or shell execution. No dependency installation, build, test, vulnerability scan, database exercise, browser test, or deployed-infrastructure verification was performed. GitHub status lookup returned no checks for the inspected commit. Findings above distinguish source-observed absence from unexecuted behavior; no claim is made that all runtime defects have been discovered or fixed.
+
+## Acceptance status
+
+**Overall: NOT COMPLETE / NOT PRODUCTION READY.** The work completed in this pass improves testability and CI configuration, but does not close the product, security, persistence, or operational blockers listed above.
