@@ -87,3 +87,12 @@ The crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source
 | CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Complete 106-row crosswalk for DOC-017–DOC-122; all supplemental content preserved under SUPP-DOC IDs; canonical DOC-017–122 detailed specifications authored or explicitly dispositioned; index and CI checks prevent recurrence | CL-001, CL-007, CL-021 | IN PROGRESS |
 
 The 106-row crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). This supersedes the earlier 50-document scope. Canonical DOC-017–DOC-122 detailed specifications remain OPEN.
+
+
+## Requirement extraction and decomposition work package
+
+| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
+|---|---|---|---|---|---|
+| CL-024 | P0 | Complete source requirement decomposition | Manually review all 122 canonical source documents; resolve the 12 zero-extraction documents; validate all 733 captured statements; create atomic requirement IDs, priority, owner, dependencies, testable acceptance criteria, canonical/supplemental mapping, design/code/test/evidence links, and approved dispositions | CL-001, CL-007, CL-021, CL-023 | OPEN |
+
+The 12 zero-extraction document IDs and the 733-statement baseline are recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Zero extraction is a review gap, not evidence of zero requirements.
