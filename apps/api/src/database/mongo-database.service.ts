@@ -1,0 +1,80 @@
+import {
+  Injectable,
+  OnModuleDestroy,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { Collection, Db, MongoClient } from 'mongodb';
+import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
+
+@Injectable()
+export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
+  private client?: MongoClient;
+  private database?: Db;
+
+  get isReady(): boolean {
+    return this.database !== undefined;
+  }
+
+  async onModuleInit(): Promise<void> {
+    const uri = process.env.MONGODB_URI?.trim();
+    if (!uri) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('MONGODB_URI is required in production');
+      }
+      return;
+    }
+
+    if (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://')) {
+      throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
+    }
+
+    const parsed = new URL(uri);
+    const databaseName = process.env.MONGODB_DATABASE?.trim() || parsed.pathname.replace(/^\//, '');
+    if (!databaseName || /[\\/."$*<>:|?\u0000]/.test(databaseName)) {
+      throw new Error('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
+    }
+
+    const client = new MongoClient(uri, {
+      appName: 'ulms-api',
+      retryWrites: true,
+      serverSelectionTimeoutMS: 5000,
+    });
+
+    try {
+      await client.connect();
+      this.client = client;
+      this.database = client.db(databaseName);
+    } catch (error) {
+      await client.close().catch(() => undefined);
+      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration', {
+        cause: error,
+      });
+    }
+  }
+
+  getDatabase(): Db {
+    if (!this.database) {
+      throw new ServiceUnavailableException('Database is not configured or ready');
+    }
+    return this.database;
+  }
+
+  tenantCollection<T extends TenantDocument>(
+    collectionName: string,
+    verifiedTenantId: string,
+  ): TenantScopedCollection<T> {
+    if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) {
+      throw new Error('Invalid tenant collection name');
+    }
+    const collection: Collection<T> = this.getDatabase().collection<T>(collectionName);
+    return new TenantScopedCollection(collection, verifiedTenantId);
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    const client = this.client;
+    this.client = undefined;
+    this.database = undefined;
+    if (client) await client.close();
+  }
+}
