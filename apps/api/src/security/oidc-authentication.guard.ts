@@ -14,6 +14,7 @@ export interface VerifiedIdentity extends JwtPayload {
 
 export interface AuthenticatedApiRequest {
   headers: Record<string, string | string[] | undefined>;
+  id?: string;
   user?: VerifiedIdentity;
   tenantId?: string;
   membershipId?: string;
