@@ -17,7 +17,7 @@ The platform collection is intentionally limited to authentication events. It is
 - Records `authentication.succeeded` only after OIDC verification succeeds. Actor attribution is the verified JWT subject.
 - Records authentication failures for missing bearer token, malformed authorization header, and invalid/expired token.
 - Failed authentication events deliberately contain no actor ID because the presented identity has not been verified. Raw tokens, authorization header contents, JWT claims, request bodies, IP addresses, and arbitrary metadata are never stored.
-- Uses server-generated event IDs/timestamps and a SHA-256 digest over canonical fields. This digest is unkeyed and does not protect against a database administrator rewriting both the event and digest.
+- Uses server-generated event IDs/timestamps and a SHA-256 digest over canonical fields, with a separate verifier and tamper-detection tests. This digest is unkeyed and does not protect against a database administrator rewriting both the event and digest.
 - Successful identity is placed on the request only after the success event is durably inserted. If success or failure evidence cannot be persisted, the guard returns service unavailable and does not continue authentication.
 - Registers the platform audit service in the Nest application module and migration in the explicit `pnpm db:migrate` runner.
 - Adds unit tests for success/failure attribution, bounded inputs, migration preflight/indexes, migration registration, and fail-closed guard behavior.
