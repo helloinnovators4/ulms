@@ -1,7 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { PlatformAuditEvent } from './platform-audit-event.types';
 
-export type PlatformAuditEventPayload = Omit<PlatformAuditEvent, 'integrityHash'>;
+type PlatformAuditEventPayload = PlatformAuditEvent extends infer T
+  ? T extends PlatformAuditEvent ? Omit<T, 'integrityHash'> : never
+  : never;
 
 function canonicalPayload(event: PlatformAuditEventPayload): string {
   return JSON.stringify({
@@ -23,8 +25,7 @@ export function createPlatformAuditIntegrityHash(event: PlatformAuditEventPayloa
 
 export function verifyPlatformAuditIntegrity(event: PlatformAuditEvent): boolean {
   try {
-    if (!event || !(event.occurredAt instanceof Date) ||
-      !Number.isFinite(event.occurredAt.getTime()) ||
+    if (!event || !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) ||
       typeof event.integrityHash !== 'string' || !/^[a-f0-9]{64}$/.test(event.integrityHash)) return false;
     const expected = Buffer.from(createPlatformAuditIntegrityHash(event), 'hex');
     const actual = Buffer.from(event.integrityHash, 'hex');
