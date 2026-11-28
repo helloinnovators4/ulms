@@ -17,6 +17,9 @@ export class TenantContextGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedApiRequest>();
+    request.tenantId = undefined;
+    request.membershipId = undefined;
+    request.roleIds = undefined;
     const actorId = request.user?.sub;
     const requestedTenant = request.headers?.['x-tenant-id'];
 
