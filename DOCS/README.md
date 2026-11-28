@@ -53,6 +53,10 @@ This directory contains the supplied documentation baseline for documents 073 th
 - [DOC-121 — Quality Assurance, Acceptance, and Readiness Gates](DOC-121.md)
 - [DOC-122 — Service Lifecycle, Governance, and Continuous Improvement](DOC-122.md)
 
+## Execution control
+
+- [Execution Closure Register — work packages, dependencies, statuses, and evidence rules](ULMS-Execution-Closure-Register.md)
+
 ## Master documentation pack
 
 - [Consolidated Master Documentation Programme (DOC-001–DOC-122)](ULMS-Master-Documentation-Programme.md)
