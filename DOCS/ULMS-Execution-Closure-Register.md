@@ -1,0 +1,64 @@
+# ULMS Execution Closure Register
+
+**Status:** Active closure backlog; not a declaration of completion  
+**Authority:** DOC-001–DOC-122 consolidated pack, Master Documentation Audit, Repository Audit and Implementation Blockers, and Audit Closure and Delivery Plan.  
+**Rule:** Work is complete only when its acceptance evidence is linked here. A document existing is not proof that its capability is implemented.
+
+## Status vocabulary
+
+- **OPEN** — work has not been demonstrated complete.
+- **DECISION REQUIRED** — authorized product/architecture owner must decide; do not guess.
+- **BLOCKED** — cannot safely proceed until the listed dependency is resolved.
+- **IN PROGRESS** — active implementation with evidence to be added.
+- **VERIFIED** — acceptance criteria passed and evidence linked.
+
+No item is marked VERIFIED in this initial register because this file records the starting closure state.
+
+## Work packages
+
+| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
+|---|---|---|---|---|---|
+| CL-001 | P0 | Canonical glossary and scope | Approved glossary; measurable definitions for autonomous operation, tenant boundary, platform vs institution authority; all conflicting usages inventoried and corrected | Product/architecture approval | DECISION REQUIRED |
+| CL-002 | P0 | Architecture decision register | ADRs for identity provider, tenant isolation/storage model, database, event/queue, object storage, search/analytics, hosting, residency/locales, retention, RPO/RTO; owner, rationale, consequences, revisit trigger per ADR | Authorized decision owners | DECISION REQUIRED |
+| CL-003 | P0 | Identity and session architecture | Approved identity/session flows, service identities, MFA/privileged access policy, token issuer/rotation/revocation, account recovery, session lifecycle; threat review | CL-002 | BLOCKED |
+| CL-004 | P0 | Tenant and authorization model | Tenant boundary and data classification; platform-vs-institution roles; RBAC/ABAC rules; cross-tenant negative tests; privileged MAC policy and MAD tenant-aware visibility | CL-001, CL-002 | BLOCKED |
+| CL-005 | P0 | Data model and migration baseline | Reviewed entity schemas, indexes, constraints, migration strategy, data ownership, retention/deletion, tenant keys and migration tests | CL-002, CL-004 | BLOCKED |
+| CL-006 | P0 | API and service contracts | Versioned API specs, error conventions, auth requirements, idempotency, pagination, rate limits, contract tests | CL-003–CL-005 | BLOCKED |
+| CL-007 | P0 | Requirement traceability | Requirement → design → code → tests → defects → acceptance evidence → approver mapping; no unowned critical requirement | DOC-001–122 content stabilized | OPEN |
+| CL-008 | P0 | Security/privacy control implementation | Threat/control mapping; secrets handling, audit trails, privacy/consent, data access/export/deletion, vulnerability and dependency policy; test evidence | CL-003–CL-006 | BLOCKED |
+| CL-009 | P1 | Core academic domain vertical slice | Select and approve first end-to-end academic workflow; schema, API, UI, authorization, audit, tests, and operational behavior shipped together | CL-004–CL-006; product priority | DECISION REQUIRED |
+| CL-010 | P1 | MAC platform administration | Platform-only privileged route and UI; tenant provisioning/lifecycle and policy/config operations; approval gates; immutable audit evidence; deny institution-admin access tests | CL-003–CL-008 | BLOCKED |
+| CL-011 | P1 | MAD operational dashboard | Service/tenant health, onboarding status, resource and operational metrics, alerting; aggregation and tenant visibility controls; no unauthorized tenant data exposure tests | CL-004, CL-008, telemetry decisions | BLOCKED |
+| CL-012 | P1 | Observability and operations | SLOs with numeric targets/windows; logs/metrics/traces; alerts; runbooks; incident response; service ownership; capacity and cost monitoring | CL-002 | DECISION REQUIRED |
+| CL-013 | P1 | Backup, recovery, and continuity | Approved RPO/RTO, backup encryption/access, restore rehearsal, failover and recovery evidence, accountable owners | CL-002, CL-005, CL-012 | BLOCKED |
+| CL-014 | P1 | CI/CD and release gates | Build/test/security/accessibility gates; migration safety; environment separation; deployment approval; rollback test; release evidence record | CL-007, CL-008, CL-012 | OPEN |
+| CL-015 | P1 | Test strategy and quality evidence | Unit, integration, contract, E2E, tenant-isolation, accessibility, security, performance, resilience, migration and restore tests; defect severity/retest rules | CL-004–CL-006, CL-009 | OPEN |
+| CL-016 | P1 | Hosting and infrastructure | Approved hosting per workload, network/TLS/domain boundaries, IaC, scaling, provider limits/exit, cost ownership, operational owners | CL-002, CL-012 | DECISION REQUIRED |
+| CL-017 | P2 | Integration and extension governance | Provider/extension trust boundaries, scopes, lifecycle, review, versioning, sandboxing, revocation, audit and compatibility evidence | CL-002, CL-008 | OPEN |
+| CL-018 | P2 | AI/agent governance | Approved data-use boundaries, provider governance, tool permissions, human approval, evaluation, monitoring, incident handling and disablement controls | CL-008, policy approval | DECISION REQUIRED |
+| CL-019 | P2 | Accessibility, localization, and offline safety | Numeric accessibility acceptance, locale/time rules, offline data policy, sync conflict behavior, logout/account-switch cleanup, server validation for official records | CL-001, CL-002, CL-009 | OPEN |
+| CL-020 | P2 | Service lifecycle and ownership | Named accountable roles for product, academic, engineering, security, privacy, data, operations and support; review cadence, deprecation/export/archive procedures | Governance approval | DECISION REQUIRED |
+| CL-021 | P0 | Source/document consistency sweep | Cross-reference every DOC-001–122 definition and requirement; record each contradiction/ambiguity as a finding, disposition, and linked change; rerun after edits | CL-001, CL-002 | OPEN |
+| CL-022 | P0 | Acceptance and release decision | Evidence-based go/no-go with approvers, unresolved risks, exceptions, rollback readiness and explicit scope | CL-007, CL-008, CL-013–CL-015, CL-020–CL-021 | BLOCKED |
+
+## Immediate repository baseline
+
+The repository is a starter foundation, not a production ULMS. The following are known implementation gaps and must remain visible until evidenced as complete:
+
+- JWT verification utility exists, but it is not a complete identity provider, token issuer, user/session lookup, revocation system, or end-to-end authentication flow.
+- The API has no demonstrated production database integration, reviewed schema/migrations/repositories, or complete academic domain workflows.
+- MAC/MAD definitions are documented; the actual privileged console, operational dashboard, authorization boundaries, data feeds, and tests are not demonstrated as implemented.
+- CI checks are not a substitute for domain, tenant-isolation, security, recovery, accessibility, or end-to-end acceptance evidence.
+- No production deployment, infrastructure ownership, service objectives, backup/restore rehearsal, or release approval is asserted by this register.
+
+## Evidence log
+
+Append one entry per verified change. Each entry must include date, CL ID, commit/PR, changed paths, commands/tests and results, review/approval reference, remaining risks, and verifier. Do not convert a status to VERIFIED without evidence.
+
+| Date | CL ID | Commit / PR | Verification evidence | Status change |
+|---|---|---|---|---|
+| — | — | — | Initial register; no implementation evidence recorded in this file | — |
+
+## Completion rule
+
+“NO OMISSION” means every requirement and gap is assigned to a closure item, has an accountable owner, and is either verified with evidence or explicitly dispositioned as deferred/rejected with approval. It does not mean claiming that unimplemented capabilities are complete. This register is an execution control and must be updated as work proceeds.
