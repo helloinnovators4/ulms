@@ -1,6 +1,6 @@
 # Implementation Phase 06 — Tenant Audit Evidence Foundation
 
-**Status:** Implemented on branch `implementation/append-only-audit-evidence-2026-11-28`; CI verification pending.
+**Status:** Implemented; GitHub Actions [run 46185485754](https://github.com/helloinnovators4/ulms/actions/runs/46185485754) passed install, docs:check, lint, typecheck, tests, and build on commit `fd1475ba34c220e2ccbbe438878f798e75b2379e`.
 **Prerequisites:** Phases 01–05: MongoDB foundation, OIDC membership verification, deny-by-default authorization, trusted request-scoped tenant context, and versioned database migrations.
 **Requirement alignment:** Partial implementation evidence for SUPP-DOC-095 (Audit, Evidence, and Administrative Accountability), canonical security/privacy requirements pending full CL-021/CL-024 decomposition, and CL-008.
 
@@ -57,4 +57,4 @@ The repository migration command remains explicit: `pnpm db:migrate`. It now inc
 
 Before production use, perform an approved backup, migration review, least-privilege database role setup, effective-privilege verification, live replica-set tests, audit write failure tests, retention/privacy/legal review, and independent tamper-evidence design approval.
 
-**Acceptance status:** Tenant-scoped append-only application write foundation, strict audit schema, and unkeyed integrity digest implemented. CI verification pending. SUPP-DOC-095, CL-008, MAC/MAD privileged audit, and production audit accountability remain OPEN/BLOCKED. Not production-ready.
+**Acceptance status:** Tenant-scoped append-only application write foundation, strict audit schema, and unkeyed integrity digest implemented. Repository CI passed in run 46185485754. Live MongoDB privilege/integration verification remains pending. SUPP-DOC-095, CL-008, MAC/MAD privileged audit, and production audit accountability remain OPEN/BLOCKED. Not production-ready.
