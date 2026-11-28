@@ -74,3 +74,8 @@ This directory contains the supplied documentation baseline for documents 073 th
 - [Current Repository Audit and Implementation Blockers](ULMS-Repository-Audit-and-Implementation-Blockers.md)
 - [Audit Closure and Delivery Plan](ULMS-Audit-Closure-and-Delivery-Plan.md)
 - [MAC and MAD — Core Platform Component Definition](ULMS-MAC-MAD-Core-Platform-Definition.md)
+
+## Requirement extraction artifacts
+
+- [Source requirement and acceptance-criteria traceability (CSV)](ULMS-Source-Requirement-Traceability.csv) — 733 extracted list statements, verbatim, with source document/section/line and open design, implementation, test, and evidence statuses.
+- [Source extraction coverage (CSV)](ULMS-Source-Extraction-Coverage.csv) — coverage row for all 122 document IDs; explicitly flags documents with no matching list under scanned requirement/acceptance headings.
