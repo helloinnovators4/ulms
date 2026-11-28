@@ -40,21 +40,33 @@ export async function applyTenantAuditSchemaMigration(db: Db): Promise<void> {
       });
     } catch (error) {
       if (!(error instanceof MongoServerError) || error.code !== 48) throw error;
+      // Another runner created the collection concurrently; validate it below.
     }
-  } else {
-    const invalid = await db.collection(TENANT_AUDIT_COLLECTION).findOne({
-      $nor: [{ $jsonSchema: auditValidator.$jsonSchema }],
-    });
-    if (invalid) {
-      throw new Error('Tenant audit migration blocked: existing records violate the required audit schema');
-    }
-    await db.command({
-      collMod: TENANT_AUDIT_COLLECTION,
-      validator: auditValidator,
-      validationLevel: 'strict',
-      validationAction: 'error',
-    });
   }
+
+  const events = db.collection(TENANT_AUDIT_COLLECTION);
+  const invalid = await events.findOne({
+    $nor: [{ $jsonSchema: auditValidator.$jsonSchema }],
+  });
+  if (invalid) {
+    throw new Error('Tenant audit migration blocked: existing records violate the required audit schema');
+  }
+
+  const duplicateIds = await events.aggregate([
+    { $group: { _id: '$eventId', count: { $sum: 1 } } },
+    { $match: { count: { $gt: 1 } } },
+    { $limit: 1 },
+  ]).toArray();
+  if (duplicateIds.length > 0) {
+    throw new Error('Tenant audit migration blocked: duplicate event identifiers detected');
+  }
+
+  await db.command({
+    collMod: TENANT_AUDIT_COLLECTION,
+    validator: auditValidator,
+    validationLevel: 'strict',
+    validationAction: 'error',
+  });
 
   const events = db.collection(TENANT_AUDIT_COLLECTION);
   await events.createIndex({ eventId: 1 }, { name: 'tenant_audit_event_id_unique', unique: true });
