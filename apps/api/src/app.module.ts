@@ -11,6 +11,7 @@ import { OidcAuthenticationGuard } from './security/oidc-authentication.guard';
 import { OidcJwtVerificationService } from './security/oidc-jwt-verification.service';
 import { TenantContextGuard } from './security/tenant-context.guard';
 import { TenantMembershipService } from './security/tenant-membership.service';
+import { TenantRequestContext } from './security/tenant-request-context';
 
 @Controller('health')
 export class HealthController {
@@ -38,6 +39,7 @@ export class HealthController {
     OidcAuthenticationGuard,
     TenantMembershipService,
     TenantContextGuard,
+    TenantRequestContext,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -48,6 +50,7 @@ export class HealthController {
     OidcJwtVerificationService,
     TenantMembershipService,
     TenantContextGuard,
+    TenantRequestContext,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
