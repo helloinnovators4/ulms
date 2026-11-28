@@ -23,7 +23,7 @@ describe('TenantContextGuard', () => {
 
   it('accepts a tenant only after active membership verification and tenant-scoped success evidence', async () => {
     const { guard, memberships, tenantContext, tenantAudit, platformAudit } = setup();
-    const request = {
+    const request: { headers: Record<string, string | string[] | undefined>; user: { sub: string; tenantId?: string }; id?: string; tenantId?: string; membershipId?: string; roleIds?: string[] } = {
       headers: { 'x-tenant-id': ' tenant-a ' }, id: 'request-1',
       user: { sub: 'actor-1', tenantId: 'untrusted-claim-tenant' },
       tenantId: 'client-supplied',
