@@ -5,7 +5,7 @@
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
 **Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28` and `implementation/oidc-auth-tenant-membership-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
-**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46177408862](https://github.com/helloinnovators4/ulms/actions/runs/46177408862), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
+**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
 
 ## Executive result
 
@@ -97,14 +97,14 @@ Unit tests cover tenant filter composition, conflicting client tenant filters, i
 
 The follow-on implementation branch adds provider-neutral JWT verification configured by `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URI`. It permits RS256/ES256 only, validates issuer/audience/expiry/subject, uses JWKS caching/rate limiting/timeout, and requires HTTPS outside localhost development. A bearer guard clears pre-existing request identity and populates it only after successful verification. Tenant selection is requested through `X-Tenant-ID`; access is granted only after a tenant-scoped active membership lookup verifies status, role-ID structure, and optional validity dates.
 
-The identity provider is not selected or provisioned. The guards are registered but are not globally applied and no tenant routes are enabled. RBAC/ABAC, resource-level authorization, login/session/revocation/MFA flows, membership schema/index/migration governance, and live issuer/database integration tests remain outstanding. A membership role ID is context, not an authorization grant. CI passed on implementation commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [workflow run 46177408862](https://github.com/helloinnovators4/ulms/actions/runs/46177408862): install, docs:check, lint, typecheck, tests, and build.
+The identity provider is not selected or provisioned. The guards are registered but are not globally applied and no tenant routes are enabled. RBAC/ABAC, resource-level authorization, login/session/revocation/MFA flows, membership schema/index/migration governance, and live issuer/database integration tests remain outstanding. A membership role ID is context, not an authorization grant. CI passed on implementation commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [workflow run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189): install, docs:check, lint, typecheck, tests, and build.
 
 
 ## Current implementation acceptance snapshot — 2026-11-28
 
 - **Documentation reconciliation:** PR #1 — canonical/supplemental ID and 733-row source traceability reconciliation; CI run 46175321373 passed.
 - **MongoDB foundation:** PR #2 — MongoDB lifecycle, restricted tenant-scoped collection operations, liveness/readiness; CI run 46176316155 passed.
-- **OIDC/membership boundary:** PR #3 — configurable asymmetric JWT/JWKS verification, tenant membership checks, removal of superseded HS256 and tenant-filter helpers; CI run 46177408862 passed.
+- **OIDC/membership boundary:** PR #3 — configurable asymmetric JWT/JWKS verification, tenant membership checks, removal of superseded HS256 and tenant-filter helpers; CI run 46177603189 passed.
 - **All three pull requests remain open and unmerged.** PR #2 depends on PR #1; PR #3 depends on PR #2.
 - **Tenant-facing routes remain disabled.** OIDC provider selection/configuration, RBAC/ABAC, trusted request-context repository construction, real issuer/database integration tests, and full cross-tenant security testing are required before enabling them.
 - **No production-readiness claim.** No live database, external identity provider, infrastructure deployment, security penetration test, backup/restore exercise, or disaster-recovery test has been performed.
