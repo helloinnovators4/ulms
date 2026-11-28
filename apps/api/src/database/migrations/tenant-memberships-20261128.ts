@@ -23,11 +23,16 @@ const tenantMembershipValidator = {
   },
 };
 
-function nonEmptyString(field: string) {
+function boundedString(field: string, maxLength: number) {
   return {
     $cond: [
       { $eq: [{ $type: field }, 'string'] },
-      { $gt: [{ $strLenCP: field }, 0] },
+      {
+        $and: [
+          { $gt: [{ $strLenCP: field }, 0] },
+          { $lte: [{ $strLenCP: field }, maxLength] },
+        ],
+      },
       false,
     ],
   };
@@ -45,7 +50,12 @@ function validRoleArray() {
             in: {
               $cond: [
                 { $eq: [{ $type: '$$roleId' }, 'string'] },
-                { $gt: [{ $strLenCP: '$$roleId' }, 0] },
+                {
+                  $and: [
+                    { $gt: [{ $strLenCP: '$$roleId' }, 0] },
+                    { $lte: [{ $strLenCP: '$$roleId' }, 128] },
+                  ],
+                },
                 false,
               ],
             },
@@ -60,9 +70,9 @@ function validRoleArray() {
 async function assertExistingMembershipsValid(db: Db): Promise<void> {
   const memberships = db.collection(TENANT_MEMBERSHIPS_COLLECTION);
   const validFields = [
-    nonEmptyString('$tenantId'),
-    nonEmptyString('$actorId'),
-    nonEmptyString('$membershipId'),
+    boundedString('$tenantId', 128),
+    boundedString('$actorId', 256),
+    boundedString('$membershipId', 128),
     { $in: ['$status', ['ACTIVE', 'SUSPENDED', 'REVOKED']] },
     validRoleArray(),
     { $in: [{ $type: '$validFrom' }, ['missing', 'date']] },
@@ -97,36 +107,30 @@ async function assertNoDuplicateKeys(
   }
 }
 
-async function ensureMembershipCollection(db: Db): Promise<void> {
-  const existing = await db.listCollections(
+async function ensureMembershipCollection(db: Db): Promise<boolean> {
+  const exists = await db.listCollections(
     { name: TENANT_MEMBERSHIPS_COLLECTION },
     { nameOnly: true },
   ).hasNext();
 
-  if (!existing) {
+  if (!exists) {
     try {
       await db.createCollection(TENANT_MEMBERSHIPS_COLLECTION, {
         validator: tenantMembershipValidator,
         validationLevel: 'strict',
         validationAction: 'error',
       });
-      return;
+      return true;
     } catch (error) {
       if (!(error instanceof MongoServerError) || error.code !== 48) throw error;
-      // Another migration runner created it concurrently; apply collMod below.
+      // Another migration runner created it concurrently; validate it below.
     }
   }
-
-  await db.command({
-    collMod: TENANT_MEMBERSHIPS_COLLECTION,
-    validator: tenantMembershipValidator,
-    validationLevel: 'strict',
-    validationAction: 'error',
-  });
+  return false;
 }
 
 export async function applyTenantMembershipSchemaMigration(db: Db): Promise<void> {
-  await ensureMembershipCollection(db);
+  const created = await ensureMembershipCollection(db);
   await assertExistingMembershipsValid(db);
   await assertNoDuplicateKeys(
     db,
@@ -140,6 +144,15 @@ export async function applyTenantMembershipSchemaMigration(db: Db): Promise<void
     { tenantId: '$tenantId', membershipId: '$membershipId' },
     'membership identifier within a tenant',
   );
+
+  if (!created) {
+    await db.command({
+      collMod: TENANT_MEMBERSHIPS_COLLECTION,
+      validator: tenantMembershipValidator,
+      validationLevel: 'strict',
+      validationAction: 'error',
+    });
+  }
 
   const memberships = db.collection(TENANT_MEMBERSHIPS_COLLECTION);
   await memberships.createIndex(
