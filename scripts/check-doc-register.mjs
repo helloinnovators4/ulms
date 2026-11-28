@@ -33,7 +33,7 @@ for (let n = 73; n <= 122; n++) {
 }
 const crosswalkRows = crosswalk.split(/\r?\n/).filter(line => /^\| DOC-\d{3} \|/.test(line));
 if (crosswalkRows.length !== 106) errors.push('Expected 106 source-ID crosswalk rows; found ' + crosswalkRows.length);
-if (!crosswalk.includes('Canonical DOC-017–DOC-122 detailed specifications remain OPEN')) errors.push('Canonical detail gaps are not explicitly recorded');
+if (!crosswalk.includes('Canonical detailed specifications DOC-017–DOC-122 remain OPEN')) errors.push('Canonical detail gaps are not explicitly recorded');
 if (errors.length) {
   process.stderr.write('Documentation integrity check failed:\n- ' + errors.join('\n- ') + '\n');
   process.exitCode = 1;
