@@ -9,6 +9,7 @@ import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collecti
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
 import { TenantAuditEvent } from '../security/audit-event.types';
+import { PlatformAuditEvent } from '../security/platform-audit-event.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -80,6 +81,18 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!actor || !tenant || actor.length > 256 || tenant.length > 128) return [];
     const collection: Collection<TenantMembershipRecord> = this.requireDatabase().collection<TenantMembershipRecord>('tenant_memberships');
     return collection.find({ tenantId: tenant, actorId: actor, status: 'ACTIVE' }).limit(2).toArray();
+  }
+
+  async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
+    if (!event || !/^[0-9a-f-]{36}$/i.test(event.eventId) ||
+      !['authentication.succeeded', 'authentication.failed'].includes(event.action) ||
+      (event.action === 'authentication.succeeded' && (event.outcome !== 'SUCCESS' || !event.actorId || event.reasonCode !== undefined)) ||
+      (event.action === 'authentication.failed' && (event.outcome !== 'FAILURE' || event.actorId !== undefined || !event.reasonCode))) {
+      throw new Error('Platform audit event violates the authentication evidence contract');
+    }
+    const collection: Collection<PlatformAuditEvent> =
+      this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events');
+    await collection.insertOne({ ...event });
   }
 
   async appendTenantAuditEvent(
