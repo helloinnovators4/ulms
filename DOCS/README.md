@@ -52,3 +52,10 @@ This directory contains the supplied documentation baseline for documents 073 th
 - [DOC-120 — Offline Mode, Synchronization, and Device Bridge](DOC-120.md)
 - [DOC-121 — Quality Assurance, Acceptance, and Readiness Gates](DOC-121.md)
 - [DOC-122 — Service Lifecycle, Governance, and Continuous Improvement](DOC-122.md)
+
+## Architecture and audit documents
+
+- [ULMS Architecture Baseline](ULMS-Architecture-Baseline.md)
+- [ULMS Requirements Traceability Baseline](ULMS-Requirements-Traceability-Baseline.md)
+- [ULMS Domain Architecture and Threat Model](ULMS-Domain-Architecture-and-Threat-Model.md)
+- [Current Repository Audit and Implementation Blockers](ULMS-Repository-Audit-and-Implementation-Blockers.md)
