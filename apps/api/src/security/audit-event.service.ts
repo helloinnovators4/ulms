@@ -34,15 +34,11 @@ export class AuditEventService {
     const requestId = input.requestId === undefined
       ? undefined
       : requireBoundedString(input.requestId, 'request identifier', 128);
-    const occurredAt = input.occurredAt ?? new Date();
-    if (!(occurredAt instanceof Date) || !Number.isFinite(occurredAt.getTime())) {
-      throw new BadRequestException('A valid audit timestamp is required');
-    }
 
     const payload: TenantAuditEventPayload = Object.freeze({
       schemaVersion: 1,
       eventId: randomUUID(),
-      occurredAt: new Date(occurredAt.getTime()),
+      occurredAt: new Date(),
       tenantId: this.tenantContext.tenantId,
       actorId: this.tenantContext.actorId,
       membershipId: this.tenantContext.membershipId,
