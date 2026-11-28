@@ -5,7 +5,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { MongoDatabaseService } from './database/mongo-database.service';
+import { OidcAuthenticationGuard } from './security/oidc-authentication.guard';
+import { OidcJwtVerificationService } from './security/oidc-jwt-verification.service';
 import { TenantContextGuard } from './security/tenant-context.guard';
+import { TenantMembershipService } from './security/tenant-membership.service';
 
 @Controller('health')
 export class HealthController {
@@ -27,7 +30,19 @@ export class HealthController {
 
 @Module({
   controllers: [HealthController],
-  providers: [MongoDatabaseService, TenantContextGuard],
-  exports: [MongoDatabaseService, TenantContextGuard],
+  providers: [
+    MongoDatabaseService,
+    OidcJwtVerificationService,
+    OidcAuthenticationGuard,
+    TenantMembershipService,
+    TenantContextGuard,
+  ],
+  exports: [
+    MongoDatabaseService,
+    OidcAuthenticationGuard,
+    OidcJwtVerificationService,
+    TenantMembershipService,
+    TenantContextGuard,
+  ],
 })
 export class AppModule {}
