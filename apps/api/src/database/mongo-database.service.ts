@@ -6,6 +6,12 @@ import {
 } from '@nestjs/common';
 import { Collection, Db, MongoClient } from 'mongodb';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
+import { TenantRequestContext } from '../security/tenant-request-context';
+
+export interface TenantMembershipRecord extends TenantDocument {
+  actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+  roleIds: string[]; validFrom?: Date; validUntil?: Date;
+}
 
 @Injectable()
 export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
@@ -80,13 +86,22 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return this.database;
   }
 
+  async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {
+    const actor = typeof actorId === 'string' ? actorId.trim() : '';
+    const tenant = typeof requestedTenantId === 'string' ? requestedTenantId.trim() : '';
+    if (!actor || !tenant || actor.length > 256 || tenant.length > 128) return [];
+    const collection: Collection<TenantMembershipRecord> = this.requireDatabase().collection<TenantMembershipRecord>('tenant_memberships');
+    return collection.find({ tenantId: tenant, actorId: actor, status: 'ACTIVE' }).limit(2).toArray();
+  }
+
   tenantCollection<T extends TenantDocument>(
     collectionName: string,
-    verifiedTenantId: string,
+    tenantContext: TenantRequestContext,
   ): TenantScopedCollection<T> {
     if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) {
       throw new Error('Invalid tenant collection name');
     }
+    const verifiedTenantId = tenantContext.requireTenantId();
     const collection: Collection<T> = this.requireDatabase().collection<T>(collectionName);
     return new TenantScopedCollection(collection, verifiedTenantId);
   }
