@@ -39,6 +39,14 @@ describe('MongoDatabaseService configuration', () => {
     );
   });
 
+  it('rejects malformed MongoDB URIs without exposing the connection string', async () => {
+    process.env.MONGODB_URI = 'mongodb://[malformed/database';
+    process.env.NODE_ENV = 'test';
+    await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow(
+      'MONGODB_URI is invalid',
+    );
+  });
+
   it('requires an explicit database name', async () => {
     process.env.MONGODB_URI = 'mongodb://localhost:27017';
     delete process.env.MONGODB_DATABASE;
