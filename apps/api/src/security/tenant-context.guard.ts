@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
 import { AuthenticatedApiRequest } from './oidc-authentication.guard';
-import { TenantMembershipService } from './tenant-membership.service';
+import { MembershipSelectionResult, TenantMembershipService } from './tenant-membership.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
 import { PlatformAuditEventService } from './platform-audit-event.service';
@@ -34,7 +34,7 @@ export class TenantContextGuard implements CanActivate {
     }
 
     const tenantId = requestedTenant.trim();
-    let selection;
+    let selection: MembershipSelectionResult;
     try {
       selection = await this.memberships.findActiveMembershipResult(actorId, tenantId);
     } catch {
