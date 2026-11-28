@@ -24,25 +24,36 @@ export class TenantMembershipService {
     actorId: string,
     tenantId: string,
   ): Promise<ActiveTenantMembership | null> {
-    if (!actorId.trim() || !tenantId.trim()) return null;
+    const normalizedActorId = actorId.trim();
+    const normalizedTenantId = tenantId.trim();
+    if (!normalizedActorId || !normalizedTenantId) return null;
 
     const membership = await this.database
-      .tenantCollection<TenantMembershipDocument>('tenant_memberships', tenantId)
-      .findOne({ actorId, status: 'ACTIVE' });
+      .tenantCollection<TenantMembershipDocument>('tenant_memberships', normalizedTenantId)
+      .findOne({ actorId: normalizedActorId, status: 'ACTIVE' });
 
-    if (!membership || !membership.membershipId || !Array.isArray(membership.roleIds)) {
+    if (
+      !membership ||
+      typeof membership.membershipId !== 'string' ||
+      !membership.membershipId.trim() ||
+      !Array.isArray(membership.roleIds)
+    ) {
       return null;
     }
     if (membership.roleIds.some((roleId) => typeof roleId !== 'string' || !roleId.trim())) {
       return null;
     }
 
-    const now = new Date();
-    if (membership.validFrom && membership.validFrom.getTime() > now.getTime()) return null;
-    if (membership.validUntil && membership.validUntil.getTime() <= now.getTime()) return null;
+    const now = Date.now();
+    if (membership.validFrom !== undefined) {
+      if (!(membership.validFrom instanceof Date) || membership.validFrom.getTime() > now) return null;
+    }
+    if (membership.validUntil !== undefined) {
+      if (!(membership.validUntil instanceof Date) || membership.validUntil.getTime() <= now) return null;
+    }
 
     return {
-      membershipId: membership.membershipId,
+      membershipId: membership.membershipId.trim(),
       roleIds: [...new Set(membership.roleIds.map((roleId) => roleId.trim()))],
     };
   }
