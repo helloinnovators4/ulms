@@ -42,13 +42,13 @@ Before tenant data endpoints are enabled, implement and test:
 3. Apply the authentication, tenant membership, and authorization guards in order to protected routes only after resource loaders and route-level integration tests are complete.
 4. Implement deny-by-default RBAC/ABAC and resource-level authorization.
 5. [Implemented in Phase 04] Tenant repository construction now accepts only established trusted context, not an arbitrary string.
-6. Tenant-safe aggregation/join patterns, unique indexes, references, migrations, workers, events, caches, search, object storage, exports, analytics, and platform support operations.
+6. [Partially implemented in Phase 05 for `tenant_memberships` only] Versioned schema migration, strict collection validation, tenant-local membership uniqueness, and membership lookup indexes. Domain-specific schemas, indexes, references, migrations, tenant-safe aggregation/join patterns, workers, events, caches, search, object storage, exports, analytics, and platform support operations remain outstanding.
 7. Cross-tenant adversarial integration tests against a real MongoDB replica set.
 
 ## 4. Deliberately not implemented in this phase
 
 - Authentication, MFA, session management, membership verification, RBAC, or ABAC.
-- Domain schemas, validation rules, migrations, or index deployment.
+- Domain schemas, validation rules, migrations, or index deployment beyond the tenant-membership migration delivered in Phase 05.
 - MongoDB transactions, transactional outbox, event transport, or workers.
 - Aggregation, bulk operations, cross-collection joins, or tenant-aware export pipelines.
 - Audit event persistence, security telemetry, rate limiting, or abuse controls.
