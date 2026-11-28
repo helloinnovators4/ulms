@@ -39,3 +39,14 @@ The bootstrap enables Nest's global validation pipe with transformation, propert
 ## Remaining security controls
 
 The request context and scoped collection wrapper do not yet cover aggregation, bulk operations, workers, events, caches, object storage, search, exports, analytics, or privileged platform support. Each requires its own integrity-protected tenant propagation and isolation controls before use. Live OIDC provider, MongoDB, and route-level integration testing remain outstanding. This code is not production readiness.
+
+
+## Tenant audit evidence foundation (Phase 06)
+
+`AuditEventService.append` records a tenant-scoped event only after a trusted `TenantRequestContext` exists. Actor, tenant, membership, event ID, and timestamp are generated or sourced by the server; the caller supplies only a bounded action, resource type/optional identifier, outcome, and optional request correlation ID. The service deliberately excludes arbitrary metadata and request payloads.
+
+The MongoDB persistence boundary exposes only an `insertOne` operation for `tenant_audit_events` and checks event actor/tenant/membership against the trusted context. The versioned migration installs strict schema validation and tenant/time lookup indexes. A SHA-256 digest covers canonical event fields and detects changes when independently verified; it is not a keyed signature or tamper-proof protection against an administrator who can rewrite both event and digest.
+
+Application-level append-only behavior does not replace MongoDB privilege controls. Production runtime credentials must not have update/remove privileges on `tenant_audit_events`, including inherited broad `readWrite` grants. Migration privileges should be held separately from runtime credentials. The repository does not yet provision or verify those roles.
+
+The service is not automatically invoked by existing routes or domain writes. No tenant business routes are enabled. Authentication, authorization denials, membership changes, exports, integrations, MAC/MAD actions, audit reads/exports, retention/legal hold, SIEM, HMAC/hash-chain/WORM protection, and transactional outbox integration are not yet covered. See [Phase 06](../../../DOCS/ULMS-Implementation-Phase-06-Tenant-Audit-Evidence-Foundation.md).
