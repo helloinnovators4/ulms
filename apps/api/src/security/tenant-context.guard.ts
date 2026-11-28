@@ -28,7 +28,7 @@ export class TenantContextGuard implements CanActivate {
       throw new UnauthorizedException('Authenticated tenant context is required');
     }
 
-    request.tenantId = tenantId;
+    request.tenantId = tenantId.trim();
     return true;
   }
 }
