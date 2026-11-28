@@ -110,3 +110,10 @@ Phase 06 branch `implementation/append-only-audit-evidence-2026-11-28` adds:
 - Unit tests for trusted attribution, input rejection, integrity verification/tamper detection, migration schema and legacy-data preflight.
 
 This is partial evidence only. It does not automatically instrument existing domain/authentication/authorization/admin actions, cover platform/MAC/MAD audit, provide read/export/access auditing, implement retention/legal hold or reason codes, enforce database privilege separation, use keyed/external immutable tamper evidence, or atomically couple domain writes to audit events. SHA-256 is an unkeyed digest, not tamper-proof. CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN pending complete coverage and approved governance. GitHub Actions run 46185958331 passed install, docs:check, lint, typecheck, tests, and build. Live MongoDB privilege/integration tests remain pending.
+
+
+## Phase 07 — tenant security-event instrumentation (partial CL-008 / SUPP-DOC-095)
+
+Branch `implementation/security-event-instrumentation-2026-11-28` instruments successful tenant membership selection and tenant-scoped authorization allow/deny/context-mismatch/missing-requirement decisions. Events are synchronously persisted with actor/tenant/membership from trusted context. Persistence failure clears the newly established tenant context or prevents an authorization decision from being granted; it is not silently swallowed. Tests cover membership audit emission, authorization denial evidence, missing metadata, and fail-closed behavior.
+
+This does not cover OIDC authentication or failed membership selection because those occur before tenant context exists; those require a separate platform audit context. No tenant business routes are enabled, so academic/domain mutations remain unaudited. MAC/MAD, privileged platform operations, audit reads/exports, retention/legal hold, SIEM, DB privilege separation, external immutable evidence, and transactional outbox coupling remain outstanding. CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN.
