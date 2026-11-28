@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { PlatformAuditEventService } from './platform-audit-event.service';
+import { verifyPlatformAuditIntegrity } from './platform-audit-event-integrity';
 
 describe('PlatformAuditEventService', () => {
   let database: { appendPlatformAuditEvent: jest.Mock };
@@ -19,6 +20,8 @@ describe('PlatformAuditEventService', () => {
     });
     expect(event.eventId).toMatch(/^[0-9a-f-]{36}$/i);
     expect(event.integrityHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+    expect(verifyPlatformAuditIntegrity({ ...event, actorId: 'tampered-actor' })).toBe(false);
     expect(event).not.toHaveProperty('reasonCode');
   });
 
