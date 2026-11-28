@@ -45,13 +45,13 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       throw new Error('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
     }
 
-    const client = new MongoClient(uri, {
-      appName: 'ulms-api',
-      retryWrites: true,
-      serverSelectionTimeoutMS: 5000,
-    });
-
+    let client: MongoClient;
     try {
+      client = new MongoClient(uri, {
+        appName: 'ulms-api',
+        retryWrites: true,
+        serverSelectionTimeoutMS: 5000,
+      });
       await client.connect();
       this.client = client;
       this.database = client.db(databaseName);
