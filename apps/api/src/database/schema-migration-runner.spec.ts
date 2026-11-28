@@ -5,7 +5,7 @@ import {
   TENANT_MEMBERSHIPS_COLLECTION,
 } from './migrations/tenant-memberships-20261128';
 import { runSchemaMigrations } from './schema-migration-runner';
-import { TENANT_AUDIT_MIGRATION_VERSION, TENANT_AUDIT_COLLECTION } from './migrations/tenant-audit-events-20261128';
+import { TENANT_AUDIT_MIGRATION_VERSION } from './migrations/tenant-audit-events-20261128';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
