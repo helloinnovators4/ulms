@@ -8,6 +8,13 @@ describe('withTenantScope', () => {
     });
   });
 
+  it('normalizes whitespace around the authenticated tenant identity', () => {
+    expect(withTenantScope(' tenant-a ', { status: 'active' })).toEqual({
+      status: 'active',
+      tenantId: 'tenant-a',
+    });
+  });
+
   it('preserves an explicitly matching tenant predicate', () => {
     expect(withTenantScope('tenant-a', { tenantId: 'tenant-a' })).toEqual({
       tenantId: 'tenant-a',
