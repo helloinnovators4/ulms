@@ -62,11 +62,10 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       await client.connect();
       this.client = client;
       this.database = client.db(databaseName);
-    } catch (error) {
+    } catch {
       if (client) await client.close().catch(() => undefined);
-      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration', {
-        cause: error,
-      });
+      // Do not attach the driver error: connection diagnostics can contain sensitive URI details.
+      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration');
     }
   }
 
