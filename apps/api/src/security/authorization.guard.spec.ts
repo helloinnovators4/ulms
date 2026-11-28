@@ -26,8 +26,12 @@ describe('AuthorizationGuard', () => {
   it('denies routes without explicit permission metadata', async () => {
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) } as unknown as Reflector;
     const authz = { isAllowed: jest.fn() } as unknown as AuthorizationService;
-    await expect(new AuthorizationGuard(reflector, authz, new TenantRequestContext(), auditMock()).canActivate(makeContext({})))
+    const audit = auditMock();
+    await expect(new AuthorizationGuard(reflector, authz, establishedContext(), audit).canActivate(makeContext({ id: 'request-1' })))
       .rejects.toThrow(ForbiddenException);
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'authorization.requirement_missing', resourceType: 'authorization', outcome: 'DENIED',
+    }));
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
   it('rejects absent request context and cross-tenant resource context', async () => {
