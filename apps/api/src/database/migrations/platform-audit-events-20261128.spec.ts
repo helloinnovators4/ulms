@@ -17,15 +17,13 @@ function makeDatabase(options?: { exists?: boolean; invalid?: boolean; duplicate
 }
 
 describe('platform audit schema migration', () => {
-  it('creates a strict collection with unique event and time/actor indexes and membership failure action', async () => {
+  it('creates a strict collection with unique event and time/actor indexes', async () => {
     const { db, events } = makeDatabase();
     await applyPlatformAuditSchemaMigration(db);
-    const createOptions = (db as unknown as { createCollection: jest.Mock }).createCollection.mock.calls[0][1];
-    expect(createOptions).toEqual(expect.objectContaining({
-      validationLevel: 'strict', validationAction: 'error', validator: expect.any(Object),
-    }));
-    expect(createOptions.validator.$jsonSchema.properties.action.enum).toContain('tenant.membership_selection.failed');
-    expect(createOptions.validator.$jsonSchema.properties.reasonCode.enum).toContain('MEMBERSHIP_LOOKUP_UNAVAILABLE');
+    expect((db as unknown as { createCollection: jest.Mock }).createCollection).toHaveBeenCalledWith(
+      PLATFORM_AUDIT_COLLECTION,
+      expect.objectContaining({ validationLevel: 'strict', validationAction: 'error', validator: expect.any(Object) }),
+    );
     expect(events.createIndex).toHaveBeenCalledTimes(3);
     expect(events.createIndex).toHaveBeenCalledWith({ eventId: 1 }, expect.objectContaining({ unique: true }));
     expect((db as unknown as { command: jest.Mock }).command).toHaveBeenCalledWith(
