@@ -97,6 +97,23 @@ describe('tenant membership schema migration', () => {
     expect(memberships.createIndex).not.toHaveBeenCalled();
   });
 
+  it('blocks duplicate tenant-local membership identifiers before creating indexes', async () => {
+    const { db, memberships } = makeDatabase({
+      collectionExists: true,
+      duplicates: [{ _id: { tenantId: 'tenant-a', membershipId: 'membership-1' }, count: 2 }],
+    });
+    await expect(applyTenantMembershipSchemaMigration(db)).rejects.toThrow(
+      'duplicate membership identifier within a tenant',
+    );
+    expect(memberships.createIndex).not.toHaveBeenCalled();
+  });
+
+  it('does not record a failed migration as applied', async () => {
+    const { db, history } = makeDatabase({ collectionExists: true, invalidMembership: true });
+    await expect(runSchemaMigrations(db)).rejects.toThrow('existing records violate');
+    expect(history.insertOne).not.toHaveBeenCalled();
+  });
+
   it('records a migration only after successful application and skips recorded versions', async () => {
     const first = makeDatabase();
     await expect(runSchemaMigrations(first.db)).resolves.toEqual([TENANT_MEMBERSHIP_MIGRATION_VERSION]);
