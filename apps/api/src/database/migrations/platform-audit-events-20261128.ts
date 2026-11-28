@@ -12,14 +12,10 @@ const validator = {
       schemaVersion: { bsonType: 'int', enum: [1] },
       eventId: { bsonType: 'string', minLength: 36, maxLength: 36 },
       occurredAt: { bsonType: 'date' },
-      action: { enum: ['authentication.succeeded', 'authentication.failed', 'tenant.membership_selection.failed'] },
+      action: { enum: ['authentication.succeeded', 'authentication.failed'] },
       outcome: { enum: ['SUCCESS', 'FAILURE'] },
       actorId: { bsonType: 'string', minLength: 1, maxLength: 256 },
-      reasonCode: { enum: [
-        'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
-        'MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
-        'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
-      ] },
+      reasonCode: { enum: ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'] },
       requestId: { bsonType: 'string', minLength: 1, maxLength: 128 },
       integrityHash: { bsonType: 'string', pattern: '^[a-f0-9]{64}$' },
     },
@@ -37,22 +33,8 @@ const validator = {
         properties: {
           action: { enum: ['authentication.failed'] },
           outcome: { enum: ['FAILURE'] },
-          reasonCode: { enum: [
-            'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
-          ] },
         },
         not: { required: ['actorId'] },
-      },
-      {
-        required: ['action', 'outcome', 'actorId', 'reasonCode'],
-        properties: {
-          action: { enum: ['tenant.membership_selection.failed'] },
-          outcome: { enum: ['FAILURE'] },
-          reasonCode: { enum: [
-            'MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
-            'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
-          ] },
-        },
       },
     ],
     additionalProperties: false,
