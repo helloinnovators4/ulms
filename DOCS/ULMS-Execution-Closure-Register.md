@@ -70,6 +70,7 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Control | Evidence | Result | Scope limit |
 |---|---|---|---|
 | Documentation register integrity check | [CI run 46168178635](https://github.com/helloinnovators4/ulms/actions/runs/46168178635); `scripts/check-doc-register.mjs`; `pnpm docs:check` | **PASS** | Verifies unique and complete DOC-001–DOC-122 headings in the consolidated master, plus presence and index links for DOC-073–DOC-122. It does not verify requirement-level extraction, implementation, or acceptance. |
+| Reconciled source provenance and repository quality gates | [CI run 46175321373](https://github.com/helloinnovators4/ulms/actions/runs/46175321373); `scripts/check-doc-register.mjs`; `pnpm docs:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | **PASS** | Validates canonical/supplemental source namespaces, 733 unique reconciled statements, 122 coverage rows, per-source count equality, provenance, and manual-decomposition flags; all configured repository gates passed. It does not certify semantic completeness, runtime tenant isolation, domain acceptance, or production readiness. |
 
 
 ## Canonical/supplemental source-integrity work package
