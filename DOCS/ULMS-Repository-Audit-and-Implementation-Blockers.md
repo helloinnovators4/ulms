@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
-**Audited branch:** default branch, `main` at commit `566e6fae2b0e19654695e1304c7cca18f45ec06c` at inventory time  
+**Audited branch:** default branch, `main` at commit `6841af712e0a0f292b42ea50e29dd0fb9a1e34a4` at inventory time  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, and implementation-vs-requirement gap analysis.  
 **Verification:** Source inspection only. No checkout/build/test execution was available from the repository connection.
 
@@ -21,6 +21,8 @@ The recursive Git tree reported **86 tracked files**: 55 documentation files (DO
 - Updated CI to run workspace lint, typecheck, all workspace tests, and builds.
 - Replaced the workspace lint alias with an ESLint command and added a flat configuration for TypeScript, browser, Node, and test globals.
 - Declared Jest types explicitly for API test compilation.
+- Corrected the audit inventory arithmetic (86 total = 55 documentation + 31 application/configuration/workspace files).
+- Normalized authenticated tenant IDs in the tenant-filter helper and added a regression test for surrounding whitespace.
 
 These changes were committed, but no CI result or local test execution is available in this audit. Their correctness remains unverified by execution.
 
