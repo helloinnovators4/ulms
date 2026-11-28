@@ -29,7 +29,7 @@ function isTenantPath(path: string): boolean {
 }
 
 function assertTenantImmutable(update: UpdateFilter<TenantDocument>): void {
-  for ( (const [operator, values] of Object.entries(update)) ) {
+  for (const [operator, values] of Object.entries(update)) {
     if (!operator.startsWith('$')) {
       throw new Error('Replacement updates are not supported by tenant-scoped collections');
     }
