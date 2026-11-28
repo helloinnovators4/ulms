@@ -38,10 +38,9 @@ function makeDatabase(options?: {
 
 describe('tenant membership schema migration', () => {
   it('creates a validated membership collection and tenant-safe unique indexes', async () => {
-    const { db, createCollection, memberships, command } = {
-      ...makeDatabase(),
-      get createCollection() { return (db as unknown as { createCollection: jest.Mock }).createCollection; },
-    };
+    const { db, memberships } = makeDatabase();
+    const createCollection = (db as unknown as { createCollection: jest.Mock }).createCollection;
+    const command = (db as unknown as { command: jest.Mock }).command;
     await applyTenantMembershipSchemaMigration(db);
     expect(createCollection).toHaveBeenCalledWith(
       TENANT_MEMBERSHIPS_COLLECTION,
