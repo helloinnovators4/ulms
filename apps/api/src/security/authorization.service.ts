@@ -3,7 +3,6 @@ import {
   AuthorizationDecisionInput,
   AuthorizationPolicyRule,
   AttributeCondition,
-  AuthorizationDecisionInput,
 } from './authorization.types';
 
 /** The default provider returns no grants; approved institutional policy is required. */
