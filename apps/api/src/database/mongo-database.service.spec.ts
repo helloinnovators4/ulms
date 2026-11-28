@@ -4,7 +4,7 @@ import { PlatformAuditEvent } from '../security/platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
 import { createAuditIntegrityHash } from '../security/audit-event-integrity';
 import { TenantAuditEventPayload } from '../security/audit-event.types';
-import { Db } from 'mongodb';
+import { Db, MongoClient } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
   const originalUri = process.env.MONGODB_URI;
@@ -84,6 +84,31 @@ describe('MongoDatabaseService configuration', () => {
     await expect(database.appendTenantAuditEvent({ ...event, action: 'record.deleted' }, context))
       .rejects.toThrow('verified request context');
     expect(insertOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not expose MongoDB URI credentials when the connection fails', async () => {
+    const originalUri = process.env.MONGODB_URI;
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.MONGODB_URI = 'mongodb://sensitive-user:sensitive-password@localhost:27017/ulms';
+    process.env.NODE_ENV = 'test';
+    const connect = jest.spyOn(MongoClient.prototype, 'connect').mockRejectedValue(new Error('sensitive-password leaked by driver'));
+    const close = jest.spyOn(MongoClient.prototype, 'close').mockResolvedValue(undefined);
+    try {
+      const error = await new MongoDatabaseService().onModuleInit().then(
+        () => new Error('expected connection failure'),
+        (reason: unknown) => reason as Error,
+      );
+      expect(error.message).toBe('ULMS could not connect to MongoDB; verify database availability and configuration');
+      expect(error.stack).not.toContain('sensitive-password');
+      expect(error.cause).toBeUndefined();
+    } finally {
+      connect.mockRestore();
+      close.mockRestore();
+      if (originalUri === undefined) delete process.env.MONGODB_URI;
+      else process.env.MONGODB_URI = originalUri;
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
   });
 });
 
