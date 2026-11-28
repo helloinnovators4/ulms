@@ -9,7 +9,8 @@ import {
 /** The default provider returns no grants; approved institutional policy is required. */
 @Injectable()
 export class AuthorizationPolicySource {
-  async getPolicies(_input: AuthorizationDecisionInput): Promise<readonly AuthorizationPolicyRule[]> {
+  async getPolicies(input: AuthorizationDecisionInput): Promise<readonly AuthorizationPolicyRule[]> {
+    void input;
     return [];
   }
 }
