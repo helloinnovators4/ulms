@@ -14,8 +14,8 @@ The new event action is `tenant.membership_selection.failed`. It contains only:
 - Verified OIDC subject as actor ID
 - One bounded reason code: `MISSING_TENANT_SELECTOR`, `MALFORMED_TENANT_SELECTOR`, `MEMBERSHIP_NOT_AVAILABLE`, or `MEMBERSHIP_LOOKUP_UNAVAILABLE`
 - Server-generated event ID and occurrence time
-- Safe server-generated request correlation ID when available
-- Canonical SHA-256 integrity digest (unkeyed; not administrator-resistant)
+- Safe server-generated request correlation ID when available; Fastify client-supplied request-ID headers are disabled
+- Canonical SHA-256 integrity digest (unkeyed; not administrator-resistant); the MongoDB append boundary recomputes/verifies platform and tenant event digests before insert
 
 The raw tenant selector, tenant ID, membership ID, authorization header, JWT, request body, IP address, and arbitrary metadata are excluded. Inactive, expired, malformed, duplicate, absent, or mismatched memberships share the generic external result `MEMBERSHIP_NOT_AVAILABLE` to prevent tenant/membership enumeration. A database lookup outage is separately recorded internally and returns service unavailable.
 
