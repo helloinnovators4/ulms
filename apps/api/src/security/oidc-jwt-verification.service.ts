@@ -88,6 +88,7 @@ export class OidcJwtVerificationService {
             typeof claims.sub !== 'string' ||
             claims.sub.trim().length === 0 ||
             typeof claims.exp !== 'number' ||
+            !Number.isFinite(claims.exp) ||
             (Array.isArray(claims.aud) && claims.aud.length > 1 && claims.azp !== audience)
           ) {
             reject(new UnauthorizedException('Bearer token lacks required subject or expiry claims'));
