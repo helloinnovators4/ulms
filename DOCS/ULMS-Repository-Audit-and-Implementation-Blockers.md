@@ -185,3 +185,12 @@ The platform schema is expanded through new migration `202611280004`; existing m
 ## Phase 09 hardening note — request correlation and audit digest boundary
 
 The Phase 09 branch disables client-supplied Fastify request-ID headers and generates correlation IDs server-side. The MongoDB append boundary now verifies canonical platform and tenant audit event digests before insert, in addition to validating event attribution and shape. This prevents an internal caller from inserting a structurally valid event with a stale or fabricated digest through the application persistence API. It does not prevent a database administrator from rewriting both event and unkeyed digest; database privilege separation and external immutable evidence remain outstanding.
+
+
+## Configuration contract reconciliation — 2026-11-28
+
+The repository audit found that `.env.example` still documented a superseded HS256 `AUTH_JWT_SECRET` contract even though the active OIDC verifier accepts RS256/ES256 and requires `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URI`. The template and API runtime configuration guide have been corrected to the active OIDC and MongoDB configuration contract. The obsolete HS256 variable has been removed. The API remains opt-in for OIDC routes; no institution provider has been selected or integration-tested.
+
+The audit also identified that MongoDB driver connection errors could be attached as causes and then printed by startup/migration error handlers. Connection failures are now rethrown with generic messages without preserving driver diagnostics that may contain URI details. A regression test checks that URI credentials do not appear in the API startup error.
+
+The Phase 09 platform audit extension is recorded above and in the Phase 09 implementation document. CI is still the verification authority for the latest head; no live database or production privilege test is claimed.
