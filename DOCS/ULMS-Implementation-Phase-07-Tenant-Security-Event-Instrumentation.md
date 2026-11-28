@@ -20,8 +20,8 @@
 ## 2. Event coverage and boundaries
 
 This phase instruments only the two existing guard boundaries above. It does not claim complete security or business audit coverage:
-- OIDC authentication success/failure occurs before trusted tenant context exists and is not recorded in the tenant-scoped audit collection.
-- Failed tenant membership selection has no established tenant membership capability; it is not written as a tenant audit event. A separate platform-level audit context and approved privacy model are required.
+- At the time Phase 07 was delivered, OIDC authentication success/failure was not recorded because no tenant context existed. Phase 08 now addresses those outcomes in a separate platform-scoped audit collection.
+- Failed tenant membership selection has no established tenant membership capability and remains unaudited pending a separately approved platform event contract and privacy model.
 - No tenant business routes are enabled, so no course, enrollment, assessment, grade, student record, export, integration, or other domain mutation events are emitted.
 - No MAC/MAD, platform administrator, break-glass, configuration, role/permission change, audit read/export, retention/legal hold, SIEM, or incident response events are implemented.
 - No automatic audit coverage is implied for services that do not invoke these guards.
