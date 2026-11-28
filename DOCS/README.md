@@ -1,6 +1,6 @@
-# ULMS Documentation — Canonical Register and Supplemental Source Pack
+# ULMS Documentation — Canonical Register and Supplemental Source Packs
 
-This directory contains the supplied documentation baseline for documents 073 through 122. Each document is stored separately; requirements and acceptance criteria are preserved from the provided source.
+This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The original source reuses DOC-017–DOC-122 for a different 106-document series; the supplemental material is distinguished with the SUPP-DOC prefix.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)
 - [SUPP-DOC-074 — Academic Calendar and Term Management](DOC-074.md)
 - [SUPP-DOC-075 — Curriculum and Program Management](DOC-075.md)
@@ -52,11 +52,11 @@ This directory contains the supplied documentation baseline for documents 073 th
 - [SUPP-DOC-121 — Quality Assurance, Acceptance, and Readiness Gates](DOC-121.md)
 - [SUPP-DOC-122 — Service Lifecycle, Governance, and Continuous Improvement](DOC-122.md)
 
-## Identifier collision and canonical DOC-073–DOC-122 status
+## Identifier collision and canonical DOC-017–DOC-122 status
 
-The chronological master register reserves DOC-073–DOC-122 for a different set of titles than the separately supplied academic/learning/security/operations pack. The standalone files linked above are supplemental source-pack content, identified in this index as SUPP-DOC-073–SUPP-DOC-122. Their existing filenames are retained for source-path compatibility. Canonical DOC-073–DOC-122 detailed specifications remain OPEN; do not treat the supplemental documents as substitutes without approved reconciliation.
+The chronological master register reserves DOC-017–DOC-122 for different titles than the supplemental architecture/UX/engineering/governance and academic/learning/security/operations sections in the source. Supplemental content is labelled SUPP-DOC-017–SUPP-DOC-122 in the consolidated master. The standalone files linked above are SUPP-DOC-073–SUPP-DOC-122; their legacy filenames are retained for source-path compatibility. Canonical DOC-017–DOC-122 detailed specifications remain OPEN; do not treat supplemental documents as substitutes without approved reconciliation.
 
-- [Complete source-ID crosswalk and no-omission register](ULMS-Source-ID-Reconciliation.md)
+- [Complete 106-document source-ID crosswalk and no-omission register](ULMS-Source-ID-Reconciliation.md)
 
 ## Traceability
 

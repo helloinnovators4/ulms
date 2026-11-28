@@ -78,3 +78,12 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Approved 50-row crosswalk; canonical DOC-073–122 detailed specifications authored or explicitly dispositioned; supplemental source material preserved; index and CI checks prevent recurrence | CL-001, CL-007, CL-021 | IN PROGRESS |
 
 The crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Identifier ambiguity is documented; canonical DOC-073–DOC-122 detailed specifications remain OPEN.
+
+
+## Superseding source-integrity work package
+
+| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
+|---|---|---|---|---|---|
+| CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Complete 106-row crosswalk for DOC-017–DOC-122; all supplemental content preserved under SUPP-DOC IDs; canonical DOC-017–122 detailed specifications authored or explicitly dispositioned; index and CI checks prevent recurrence | CL-001, CL-007, CL-021 | IN PROGRESS |
+
+The 106-row crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). This supersedes the earlier 50-document scope. Canonical DOC-017–DOC-122 detailed specifications remain OPEN.

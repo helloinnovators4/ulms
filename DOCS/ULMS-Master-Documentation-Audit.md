@@ -60,3 +60,10 @@ No specific contradictory requirement pair is asserted in this report without a 
 The chronological master register and the separate “Remaining Documentation Pack — DOC-073–DOC-122” reuse the same identifiers for different titles and subject matter. The second series is supplemental source material, not the canonical DOC-073–DOC-122 specifications.
 
 The repository index now explicitly labels the second series SUPP-DOC-073–SUPP-DOC-122 and records the full 50-row crosswalk in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Existing standalone filenames are retained as legacy source paths; their contents are not discarded. Canonical DOC-073–DOC-122 detailed specifications remain OPEN pending authoring or approved reconciliation. This correction supersedes any implication that a unique-heading count alone proves canonical document completeness.
+
+
+## Superseding source-ID reconciliation addendum — 2026-11-28
+
+A deeper section-by-section comparison supersedes the preceding addendum's narrower DOC-073–DOC-122 finding. The collision affects **DOC-017–DOC-122 (106 documents)**. DOC-017–DOC-072 are supplemental architecture, UX, engineering, and governance sections embedded in the source; DOC-073–DOC-122 are a separate supplemental academic, learning, security, operations, and lifecycle pack. Their titles do not match the canonical chronological register.
+
+All 106 supplemental sections are now distinguished as SUPP-DOC-017–SUPP-DOC-122 in the consolidated master, and a complete 106-row crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). The legacy standalone DOC-073–DOC-122 files remain preserved and are labelled supplemental in the index. Canonical DOC-017–DOC-122 detailed specifications remain OPEN. This supersedes the previous addendum's 50-document scope.
