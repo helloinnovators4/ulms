@@ -39,6 +39,7 @@ export class OidcAuthenticationGuard implements CanActivate {
       throw new UnauthorizedException('Authorization must contain one bearer JWT');
     }
 
+    request.user = undefined;
     request.user = await this.verifier.verify(match[1]);
     return true;
   }
