@@ -19,11 +19,10 @@ async function migrate(): Promise<void> {
   try {
     await client.connect();
     const applied = await runSchemaMigrations(client.db(databaseName));
-    process.stdout.write(
-      applied.length
-        ? `Applied ULMS schema migrations: ${applied.join(', ')}\\n`
-        : 'ULMS database schema is already up to date\\n',
-    );
+    const message = applied.length
+      ? `Applied ULMS schema migrations: ${applied.join(', ')}`
+      : 'ULMS database schema is already up to date';
+    process.stdout.write(message + String.fromCharCode(10));
   } finally {
     await client.close();
   }
@@ -31,6 +30,6 @@ async function migrate(): Promise<void> {
 
 void migrate().catch((error: unknown) => {
   const message = error instanceof Error ? error.stack ?? error.message : String(error);
-  process.stderr.write(`ULMS database migration failed: ${message}\\n`);
+  process.stderr.write(`ULMS database migration failed: ${message}` + String.fromCharCode(10));
   process.exitCode = 1;
 });
