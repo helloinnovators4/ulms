@@ -5,7 +5,7 @@
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
 **Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, `implementation/tenant-membership-schema-migrations-2026-11-28`, and `implementation/append-only-audit-evidence-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
-**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
+**Baseline verification:** Initial implementation audit run [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) passed install, docs:check, lint, typecheck, tests, and build. Subsequent phase-specific verification is recorded in each implementation update below. No live database, issuer, deployment, or production environment was available for verification.
 
 ## Executive result
 
