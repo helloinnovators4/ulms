@@ -73,7 +73,7 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     actorId: 'actor-1',
     integrityHash: 'a'.repeat(64),
     ...overrides,
-  });
+  } as PlatformAuditEvent);
 
   it('inserts valid platform authentication evidence into the separate platform collection', async () => {
     const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
@@ -95,7 +95,7 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     await expect(database.appendPlatformAuditEvent(makeEvent({
       action: 'authentication.failed', outcome: 'FAILURE', actorId: 'unverified',
       reasonCode: 'INVALID_OR_EXPIRED_TOKEN',
-    }))).rejects.toThrow('violates the authentication evidence contract');
+    } as unknown as Partial<PlatformAuditEvent>))).rejects.toThrow('violates the platform evidence contract');
     expect(insertOne).not.toHaveBeenCalled();
   });
 });
