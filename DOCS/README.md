@@ -59,3 +59,4 @@ This directory contains the supplied documentation baseline for documents 073 th
 - [ULMS Requirements Traceability Baseline](ULMS-Requirements-Traceability-Baseline.md)
 - [ULMS Domain Architecture and Threat Model](ULMS-Domain-Architecture-and-Threat-Model.md)
 - [Current Repository Audit and Implementation Blockers](ULMS-Repository-Audit-and-Implementation-Blockers.md)
+- [Audit Closure and Delivery Plan](ULMS-Audit-Closure-and-Delivery-Plan.md)
