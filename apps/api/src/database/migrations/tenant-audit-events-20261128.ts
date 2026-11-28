@@ -42,18 +42,7 @@ export async function applyTenantAuditSchemaMigration(db: Db): Promise<void> {
     }
   } else {
     const invalid = await db.collection(TENANT_AUDIT_COLLECTION).findOne({
-      $or: [
-        { schemaVersion: { $ne: 1 } },
-        { eventId: { $not: { $type: 'string' } } },
-        { occurredAt: { $not: { $type: 'date' } } },
-        { tenantId: { $not: { $type: 'string' } } },
-        { actorId: { $not: { $type: 'string' } } },
-        { membershipId: { $not: { $type: 'string' } } },
-        { action: { $not: { $type: 'string' } } },
-        { resourceType: { $not: { $type: 'string' } } },
-        { outcome: { $nin: ['SUCCESS', 'DENIED', 'FAILURE'] } },
-        { integrityHash: { $not: { $regex: '^[a-f0-9]{64}$' } } },
-      ],
+      $nor: [{ $jsonSchema: auditValidator.$jsonSchema }],
     });
     if (invalid) {
       throw new Error('Tenant audit migration blocked: existing records violate the required audit schema');
