@@ -89,36 +89,48 @@ if (crosswalkRows.length !== 106) errors.push('Expected 106 source-ID crosswalk 
 if (!crosswalk.includes('Canonical detailed specifications DOC-017–DOC-122 remain OPEN')) errors.push('Canonical detail gaps are not explicitly recorded');
 const requirementRows = parseCsv(readFileSync(join(docsDir, 'ULMS-Source-Requirement-Traceability.csv'), 'utf8'));
 const coverageRows = parseCsv(readFileSync(join(docsDir, 'ULMS-Source-Extraction-Coverage.csv'), 'utf8'));
-const requirementHeader = ['Trace ID', 'Source DOC', 'Source section', 'Source line', 'Source statement (verbatim)', 'Design status', 'Implementation status', 'Test status', 'Acceptance evidence status'];
-if (JSON.stringify(requirementRows[0]) !== JSON.stringify(requirementHeader)) errors.push('Source requirement traceability CSV header does not match the governed schema');
+const requirementHeader = ['Trace ID (reconciled)', 'Legacy trace ID', 'Source ID (reconciled)', 'Legacy source ID', 'Source section', 'Source line', 'Source statement (verbatim)', 'Design status', 'Implementation status', 'Test status', 'Acceptance evidence status'];
+const coverageHeader = ['Source ID (reconciled)', 'Legacy source ID', 'Extracted statement count', 'Coverage status', 'Next action'];
+if (JSON.stringify(requirementRows[0]) !== JSON.stringify(requirementHeader)) errors.push('Source requirement traceability CSV header does not match the reconciled schema');
+if (JSON.stringify(coverageRows[0]) !== JSON.stringify(coverageHeader)) errors.push('Source extraction coverage CSV header does not match the reconciled schema');
 const requirements = requirementRows.slice(1).filter(row => row.length > 1);
+const coverage = coverageRows.slice(1).filter(row => row.length > 1);
+const reconciledSourceIds = [...canonicalIds.slice(0, 16), ...supplementalIds];
 const requirementTraceIds = new Set();
+const requirementCounts = new Map();
 const allowedStatuses = new Set(['OPEN', 'IN PROGRESS', 'VERIFIED', 'BLOCKED', 'DECISION REQUIRED']);
 for (const [index, row] of requirements.entries()) {
-  const [traceId, sourceDoc, section, sourceLine, statement, ...statuses] = row;
-  if (!/^DOC-\d{3}-(REQ|ACC)-\d{4}$/.test(traceId ?? '')) errors.push('Invalid requirement trace ID at CSV data row ' + (index + 2));
-  if (requirementTraceIds.has(traceId)) errors.push('Duplicate requirement trace ID: ' + traceId);
+  const [traceId, legacyTraceId, sourceId, legacySourceId, section, sourceLine, statement, ...statuses] = row;
+  const legacyNumber = Number((legacySourceId ?? '').slice(4));
+  const expectedSourceId = legacyNumber <= 16 ? legacySourceId : 'SUPP-' + legacySourceId;
+  const traceSuffix = (legacyTraceId ?? '').replace(/^DOC-\\d{3}/, '');
+  if (!/^(DOC|SUPP-DOC)-\\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid reconciled requirement trace ID at CSV data row ' + (index + 2));
+  if (requirementTraceIds.has(traceId)) errors.push('Duplicate reconciled requirement trace ID: ' + traceId);
   requirementTraceIds.add(traceId);
-  if (!canonicalIds.includes(sourceDoc)) errors.push('Requirement references unknown canonical source document: ' + sourceDoc);
+  if (!/^DOC-\\d{3}-(REQ|ACC)-\\d{4}$/.test(legacyTraceId ?? '') || !canonicalIds.includes(legacySourceId)) errors.push('Invalid legacy source provenance at CSV data row ' + (index + 2));
+  if (sourceId !== expectedSourceId || !reconciledSourceIds.includes(sourceId)) errors.push('Reconciled source ID does not match the legacy identifier crosswalk at CSV data row ' + (index + 2));
+  if (traceId !== sourceId + traceSuffix) errors.push('Reconciled trace ID does not match its source ID at CSV data row ' + (index + 2));
   if (!section?.trim() || !Number.isInteger(Number(sourceLine)) || Number(sourceLine) < 1 || !statement?.trim()) errors.push('Incomplete source provenance at CSV data row ' + (index + 2));
   if (statuses.length !== 4 || statuses.some(status => !allowedStatuses.has(status))) errors.push('Invalid lifecycle status fields at CSV data row ' + (index + 2));
+  requirementCounts.set(sourceId, (requirementCounts.get(sourceId) ?? 0) + 1);
 }
-if (JSON.stringify(coverageRows[0]) !== JSON.stringify(['Source DOC', 'Extracted statement count', 'Coverage status', 'Next action'])) errors.push('Source extraction coverage CSV header does not match the governed schema');
-const coverage = coverageRows.slice(1).filter(row => row.length > 1);
 const coverageIds = new Set();
 let extractedTotal = 0;
 for (const [index, row] of coverage.entries()) {
-  const [sourceDoc, countText, coverageStatus, nextAction] = row;
+  const [sourceId, legacySourceId, countText, coverageStatus, nextAction] = row;
   const count = Number(countText);
-  if (!canonicalIds.includes(sourceDoc)) errors.push('Coverage references unknown canonical source document: ' + sourceDoc);
-  if (coverageIds.has(sourceDoc)) errors.push('Duplicate source coverage row: ' + sourceDoc);
-  coverageIds.add(sourceDoc);
+  const legacyNumber = Number((legacySourceId ?? '').slice(4));
+  const expectedSourceId = legacyNumber <= 16 ? legacySourceId : 'SUPP-' + legacySourceId;
+  if (!canonicalIds.includes(legacySourceId) || sourceId !== expectedSourceId || !reconciledSourceIds.includes(sourceId)) errors.push('Invalid reconciled source coverage ID at row ' + (index + 2));
+  if (coverageIds.has(sourceId)) errors.push('Duplicate source coverage row: ' + sourceId);
+  coverageIds.add(sourceId);
   if (!Number.isInteger(count) || count < 0) errors.push('Invalid extraction count at coverage row ' + (index + 2));
   else extractedTotal += count;
-  if (count === 0 && (coverageStatus !== 'NO_MATCHING_EXPLICIT_LIST_IN_SCANNED_SECTIONS' || nextAction !== 'MANUAL_DECOMPOSITION_REQUIRED')) errors.push('Zero-extraction source lacks an explicit manual-decomposition action: ' + sourceDoc);
-  if (count > 0 && coverageStatus !== 'EXTRACTED') errors.push('Non-zero extraction row is not marked EXTRACTED: ' + sourceDoc);
+  if (count === 0 && (coverageStatus !== 'NO_MATCHING_EXPLICIT_LIST_IN_SCANNED_SECTIONS' || nextAction !== 'MANUAL_DECOMPOSITION_REQUIRED')) errors.push('Zero-extraction source lacks an explicit manual-decomposition action: ' + sourceId);
+  if (count > 0 && coverageStatus !== 'EXTRACTED') errors.push('Non-zero extraction row is not marked EXTRACTED: ' + sourceId);
+  if (count !== (requirementCounts.get(sourceId) ?? 0)) errors.push('Coverage count does not match extracted statement rows for ' + sourceId);
 }
-if (coverageIds.size !== 122 || canonicalIds.some(id => !coverageIds.has(id))) errors.push('Source extraction coverage must contain exactly one row for every canonical DOC-001–DOC-122');
+if (coverageIds.size !== 122 || reconciledSourceIds.some(id => !coverageIds.has(id))) errors.push('Source extraction coverage must contain exactly one row for DOC-001–DOC-016 and SUPP-DOC-017–SUPP-DOC-122');
 if (requirements.length !== requirementTraceIds.size) errors.push('Requirement traceability rows are not uniquely identified');
 if (extractedTotal !== requirements.length) errors.push('Extraction coverage total (' + extractedTotal + ') does not equal requirement traceability row count (' + requirements.length + ')');
 
