@@ -4,25 +4,25 @@ import { MongoDatabaseService } from './database/mongo-database.service';
 
 describe('HealthController', () => {
   it('returns a stable liveness payload without implying database readiness', () => {
-    const database = { isReady: false } as MongoDatabaseService;
+    const database = { checkReady: jest.fn().mockResolvedValue(false) } as unknown as MongoDatabaseService;
     expect(new HealthController(database).check()).toEqual({
       status: 'ok',
       service: 'ulms-api',
     });
   });
 
-  it('reports readiness only when MongoDB is connected', () => {
-    const database = { isReady: true } as MongoDatabaseService;
-    expect(new HealthController(database).readiness()).toEqual({
+  it('reports readiness only when MongoDB is connected', async () => {
+    const database = { checkReady: jest.fn().mockResolvedValue(true) } as unknown as MongoDatabaseService;
+    await expect(new HealthController(database).readiness()).resolves.toEqual({
       status: 'ready',
       service: 'ulms-api',
       dependencies: { mongodb: 'ready' },
     });
   });
 
-  it('returns service unavailable when MongoDB is not connected', () => {
-    const database = { isReady: false } as MongoDatabaseService;
-    expect(() => new HealthController(database).readiness()).toThrow(
+  it('returns service unavailable when MongoDB is not connected', async () => {
+    const database = { checkReady: jest.fn().mockResolvedValue(false) } as unknown as MongoDatabaseService;
+    await expect(new HealthController(database).readiness()).rejects.toThrow(
       ServiceUnavailableException,
     );
   });
