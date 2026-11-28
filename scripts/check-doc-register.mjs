@@ -126,5 +126,5 @@ if (errors.length) {
   process.stderr.write('Documentation integrity check failed:\n- ' + errors.join('\n- ') + '\n');
   process.exitCode = 1;
 } else {
-  process.stdout.write('Documentation integrity check passed: all 122 canonical headings match the register; all 106 supplemental headings and crosswalk rows are present; legacy source files are preserved and indexed; ${requirements.length} uniquely identified source statements match ${coverageIds.size} complete coverage rows. Specification and implementation completeness are not certified.\n');
+  process.stdout.write(`Documentation integrity check passed: all 122 canonical headings match the register; all 106 supplemental headings and crosswalk rows are present; legacy source files are preserved and indexed; ${requirements.length} uniquely identified source statements match ${coverageIds.size} complete coverage rows. Specification and implementation completeness are not certified.\n`);
 }
