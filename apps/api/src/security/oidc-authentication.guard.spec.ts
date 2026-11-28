@@ -23,10 +23,13 @@ describe('OidcAuthenticationGuard', () => {
     async (authorization) => {
       const verifier = { verify: jest.fn() } as unknown as OidcJwtVerificationService;
       const guard = new OidcAuthenticationGuard(verifier);
-      const request = { headers: { authorization }, user: identity };
+      const request = { headers: { authorization }, user: identity, tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] };
       await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
       expect(verifier.verify).not.toHaveBeenCalled();
       expect(request.user).toBeUndefined();
+      expect(request.tenantId).toBeUndefined();
+      expect(request.membershipId).toBeUndefined();
+      expect(request.roleIds).toBeUndefined();
     },
   );
 
