@@ -180,3 +180,8 @@ The event digest is unkeyed SHA-256, not a signature or administrator-resistant 
 Branch `implementation/failed-tenant-selection-audit-2026-11-28` adds platform-scoped failure evidence after OIDC authentication for missing/malformed tenant selectors, unavailable membership, and membership lookup outages. Events attribute only the verified JWT subject and include a bounded reason code and safe request correlation ID. Caller-controlled tenant selector values and tenant identifiers are excluded. Membership denial remains externally generic to prevent tenant enumeration; lookup infrastructure failure returns service unavailable. Failure evidence is synchronously persisted and failure to persist it fails closed.
 
 The platform schema is expanded through new migration `202611280004`; existing migration `202611280003` remains immutable. Tests cover guard behavior, event contract, privacy exclusions, schema evolution, and migration registration. Final CI verification is pending. This does not complete CL-008 or platform/MAC/MAD audit coverage.
+
+
+## Phase 09 hardening note — request correlation and audit digest boundary
+
+The Phase 09 branch disables client-supplied Fastify request-ID headers and generates correlation IDs server-side. The MongoDB append boundary now verifies canonical platform and tenant audit event digests before insert, in addition to validating event attribution and shape. This prevents an internal caller from inserting a structurally valid event with a stale or fabricated digest through the application persistence API. It does not prevent a database administrator from rewriting both event and unkeyed digest; database privilege separation and external immutable evidence remain outstanding.
