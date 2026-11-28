@@ -23,8 +23,12 @@ export function createAuditIntegrityHash(event: TenantAuditEventPayload): string
 }
 
 export function verifyAuditIntegrity(event: TenantAuditEvent): boolean {
-  if (!/^[a-f0-9]{64}$/.test(event.integrityHash)) return false;
-  const expected = Buffer.from(createAuditIntegrityHash(event), 'hex');
-  const actual = Buffer.from(event.integrityHash, 'hex');
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+  try {
+    if (!event || !/^[a-f0-9]{64}$/.test(event.integrityHash)) return false;
+    const expected = Buffer.from(createAuditIntegrityHash(event), 'hex');
+    const actual = Buffer.from(event.integrityHash, 'hex');
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  } catch {
+    return false;
+  }
 }
