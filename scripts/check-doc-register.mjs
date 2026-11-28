@@ -104,10 +104,10 @@ for (const [index, row] of requirements.entries()) {
   const legacyNumber = Number((legacySourceId ?? '').slice(4));
   const expectedSourceId = legacyNumber <= 16 ? legacySourceId : 'SUPP-' + legacySourceId;
   const traceSuffix = (legacyTraceId ?? '').replace(/^DOC-\d{3}/, '');
-  if (!/^(DOC|SUPP-DOC)-\\d{3}-(REQ|ACC)-\\d{4}$/.test(traceId ?? '')) errors.push('Invalid reconciled requirement trace ID at CSV data row ' + (index + 2));
+  if (!/^(DOC|SUPP-DOC)-\d{3}-(REQ|ACC)-\d{4}$/.test(traceId ?? '')) errors.push('Invalid reconciled requirement trace ID at CSV data row ' + (index + 2));
   if (requirementTraceIds.has(traceId)) errors.push('Duplicate reconciled requirement trace ID: ' + traceId);
   requirementTraceIds.add(traceId);
-  if (!/^DOC-\\d{3}-(REQ|ACC)-\\d{4}$/.test(legacyTraceId ?? '') || !canonicalIds.includes(legacySourceId)) errors.push('Invalid legacy source provenance at CSV data row ' + (index + 2));
+  if (!/^DOC-\d{3}-(REQ|ACC)-\d{4}$/.test(legacyTraceId ?? '') || !canonicalIds.includes(legacySourceId)) errors.push('Invalid legacy source provenance at CSV data row ' + (index + 2));
   if (sourceId !== expectedSourceId || !reconciledSourceIds.includes(sourceId)) errors.push('Reconciled source ID does not match the legacy identifier crosswalk at CSV data row ' + (index + 2));
   if (traceId !== sourceId + traceSuffix) errors.push('Reconciled trace ID does not match its source ID at CSV data row ' + (index + 2));
   if (!section?.trim() || !Number.isInteger(Number(sourceLine)) || Number(sourceLine) < 1 || !statement?.trim()) errors.push('Incomplete source provenance at CSV data row ' + (index + 2));
