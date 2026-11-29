@@ -65,6 +65,32 @@ describe('AuthorizationService', () => {
       .resolves.toEqual({ allowed: false, outcome: 'DENIED' });
   });
 
+
+  it('fails closed when any persisted policy rule is malformed, even beside a matching allow', async () => {
+    const malformed = {
+      id: 'broken-deny', effect: 'DENY', action: 'course.read', resourceType: 'course',
+      conditions: { 'resource.attributes.visibility': { equals: Number.NaN } },
+    } as unknown as AuthorizationPolicyRule;
+    const { service } = serviceWith([
+      { id: 'allow', effect: 'ALLOW', action: 'course.read', resourceType: 'course' },
+      malformed,
+    ]);
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+  });
+
+  it('fails closed on duplicate roles, malformed condition operators and oversized policy fields', async () => {
+    const invalidRules = [
+      { id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course', roleIds: ['student', 'student'] },
+      { id: 'p2', effect: 'ALLOW', action: 'course.read', resourceType: 'course', conditions: { 'resource.attributes.visibility': { matches: 'tenant' } } },
+      { id: 'p3', effect: 'ALLOW', action: 'course.read', resourceType: 'course', conditions: { 'resource.attributes.visibility': { oneOf: [] } } },
+      { id: 'x'.repeat(129), effect: 'ALLOW', action: 'course.read', resourceType: 'course' },
+    ] as unknown as AuthorizationPolicyRule[];
+    for (const rule of invalidRules) {
+      const { service } = serviceWith([rule]);
+      await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+    }
+  });
+
   it('classifies malformed provider responses as evaluation failures', async () => {
     const invalid = { getPolicies: jest.fn().mockResolvedValue(null) } as unknown as AuthorizationPolicySource;
     await expect(new AuthorizationService(invalid).evaluate(input))
