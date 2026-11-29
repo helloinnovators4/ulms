@@ -56,7 +56,7 @@ export class PlatformAdminGrantService {
   }): Promise<boolean> {
     const now = input.now ?? new Date();
     const actor = this.actor(input.administrator);
-    if (!actor || !this.validGrantRequest(input.subjectActorId, input.permission, input.grantReference, input.validUntil, now) ||
+    if (!actor || !this.approvals.hasRecentMfa(input.administrator, now) || !this.validGrantRequest(input.subjectActorId, input.permission, input.grantReference, input.validUntil, now) ||
       input.subjectActorId.trim() === actor) return false;
     const targetId = this.issueTarget(input.subjectActorId, input.permission, input.grantReference, input.validUntil);
     if (!(await this.authorization.authorize({
