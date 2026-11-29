@@ -1,6 +1,9 @@
+import { isDeepStrictEqual } from 'node:util';
 import { Db, Document } from 'mongodb';
 
 export const TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION = '202611290009';
+
+const scalarValueSchema: Document = { bsonType: ['string', 'int', 'long', 'double', 'decimal', 'bool', 'null'] };
 
 const validator: Document = {
   $jsonSchema: {
@@ -14,8 +17,19 @@ const validator: Document = {
       effect: { enum: ['ALLOW', 'DENY'] },
       action: { bsonType: 'string', minLength: 1, maxLength: 128 },
       resourceType: { bsonType: 'string', minLength: 1, maxLength: 128 },
-      roleIds: { bsonType: 'array', maxItems: 100, items: { bsonType: 'string', minLength: 1, maxLength: 128 } },
-      conditions: { bsonType: 'object' },
+      roleIds: { bsonType: 'array', maxItems: 100, uniqueItems: true, items: { bsonType: 'string', minLength: 1, maxLength: 128 } },
+      conditions: {
+        bsonType: 'object', maxProperties: 50,
+        additionalProperties: {
+          bsonType: 'object', minProperties: 1, additionalProperties: false,
+          properties: {
+            equals: scalarValueSchema,
+            oneOf: { bsonType: 'array', minItems: 1, maxItems: 100, items: scalarValueSchema },
+            exists: { bsonType: 'bool' },
+          },
+          anyOf: [{ required: ['equals'] }, { required: ['oneOf'] }, { required: ['exists'] }],
+        },
+      },
       status: { enum: ['ACTIVE', 'DISABLED'] },
       validFrom: { bsonType: 'date' },
       validUntil: { bsonType: 'date' },
@@ -31,13 +45,9 @@ export async function applyTenantAuthorizationPolicyMigration(db: Db): Promise<v
     });
   } else {
     const current = existing.options?.validator as Document | undefined;
-    if (!current || !('$jsonSchema' in current) ||
+    if (!current || !isDeepStrictEqual(current, validator) ||
       existing.options?.validationLevel !== 'strict' || existing.options?.validationAction !== 'error') {
-      throw new Error('Tenant authorization policy migration requires a strict existing validator');
-    }
-    const rows = db.collection('tenant_authorization_policies');
-    if (await rows.findOne({ $nor: [{ $jsonSchema: current.$jsonSchema }] })) {
-      throw new Error('Tenant authorization policy migration blocked: existing policies fail schema preflight');
+      throw new Error('Tenant authorization policy migration requires the exact strict policy validator');
     }
   }
   await db.collection('tenant_authorization_policies').createIndex(
