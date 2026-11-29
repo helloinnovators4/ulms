@@ -42,6 +42,40 @@ function matchesCondition(actual: unknown, condition: AttributeCondition): boole
   return true;
 }
 
+function isPolicyScalar(value: unknown): value is string | number | boolean | null {
+  return value === null || typeof value === 'string' || typeof value === 'boolean' ||
+    (typeof value === 'number' && Number.isFinite(value));
+}
+
+function isValidPolicyRule(rule: unknown): rule is AuthorizationPolicyRule {
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return false;
+  const candidate = rule as Record<string, unknown>;
+  if (typeof candidate.id !== 'string' || !candidate.id.trim() || candidate.id.length > 128 ||
+    (candidate.effect !== 'ALLOW' && candidate.effect !== 'DENY') ||
+    typeof candidate.action !== 'string' || !candidate.action.trim() || candidate.action.length > 128 ||
+    typeof candidate.resourceType !== 'string' || !candidate.resourceType.trim() || candidate.resourceType.length > 128) return false;
+  if (candidate.roleIds !== undefined &&
+    (!Array.isArray(candidate.roleIds) || candidate.roleIds.length > 100 ||
+      candidate.roleIds.some((role) => typeof role !== 'string' || !role.trim() || role.length > 128) ||
+      new Set(candidate.roleIds).size !== candidate.roleIds.length)) return false;
+  if (candidate.conditions !== undefined) {
+    if (!candidate.conditions || typeof candidate.conditions !== 'object' || Array.isArray(candidate.conditions) ||
+      Object.keys(candidate.conditions).length > 50) return false;
+    for (const [path, rawCondition] of Object.entries(candidate.conditions)) {
+      if (!path.trim() || path.length > 256 || !rawCondition || typeof rawCondition !== 'object' ||
+        Array.isArray(rawCondition)) return false;
+      const condition = rawCondition as Record<string, unknown>;
+      const keys = Object.keys(condition);
+      if (keys.length === 0 || keys.some((key) => !['equals', 'oneOf', 'exists'].includes(key))) return false;
+      if ('equals' in condition && !isPolicyScalar(condition.equals)) return false;
+      if ('oneOf' in condition && (!Array.isArray(condition.oneOf) || condition.oneOf.length < 1 ||
+        condition.oneOf.length > 100 || condition.oneOf.some((value) => !isPolicyScalar(value)))) return false;
+      if ('exists' in condition && typeof condition.exists !== 'boolean') return false;
+    }
+  }
+  return true;
+}
+
 function matchesRule(rule: AuthorizationPolicyRule, input: AuthorizationDecisionInput): boolean {
   if (!rule || typeof rule.id !== 'string' || !rule.id.trim() ||
     (rule.effect !== 'ALLOW' && rule.effect !== 'DENY') ||
@@ -76,6 +110,10 @@ export class AuthorizationService {
       const rules = await this.policies.getPolicies(input);
       if (!Array.isArray(rules)) {
         this.logger.error('Authorization policy provider returned an invalid result; request denied');
+        return { allowed: false, outcome: 'FAILURE' };
+      }
+      if (rules.some((rule) => !isValidPolicyRule(rule))) {
+        this.logger.error('Authorization policy provider returned a malformed rule; request denied');
         return { allowed: false, outcome: 'FAILURE' };
       }
       const matching = rules.filter((rule) => matchesRule(rule, input));
