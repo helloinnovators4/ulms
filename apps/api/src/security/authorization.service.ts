@@ -1,6 +1,5 @@
-import { Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { MongoDatabaseService } from '../database/mongo-database.service';
-import { Injectable, Logger } from '@nestjs/common';
 import {
   AuthorizationDecisionInput,
   AuthorizationPolicyRule,
@@ -84,7 +83,10 @@ export class AuthorizationService {
         ? { allowed: true, outcome: 'SUCCESS' }
         : { allowed: false, outcome: 'DENIED' };
     } catch (error) {
-      this.logger.error('Authorization policy evaluation failed; request denied', error instanceof Error ? error.stack : undefined);
+      this.logger.error(
+        'Authorization policy evaluation failed; request denied',
+        error instanceof Error ? error.stack : undefined,
+      );
       return { allowed: false, outcome: 'FAILURE' };
     }
   }
