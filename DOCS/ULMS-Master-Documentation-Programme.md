@@ -5767,8 +5767,8 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 
 ## Implementation roadmap execution snapshot — 2026-11-29
 
-- Phases 01–25: merged enabling platform/security foundations. Phase 25 PR #35 is merged to main; CI run [46249691462](https://github.com/helloinnovators4/ulms/actions/runs/46249691462) passed all six repository gates.
-- Phase 26: IN PROGRESS on branch phase-26-tenant-policy-provider. Adds the strict tenant-scoped policy registry, read-only MongoDB policy lookup and migration 202611290009; provider/migration tests added; pull-request CI and merge evidence pending.
+- Phases 01–26: merged enabling platform/security foundations. Phase 26 PR [#36](https://github.com/helloinnovators4/ulms/pull/36) merged as `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed all six repository gates.
+- Phase 26 delivered the strict tenant-scoped policy registry, read-only MongoDB policy lookup and migration `202611290009`; provider/migration tests passed. Controlled policy provisioning and live MongoDB acceptance remain outstanding.
 - Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 3 foundation-only, 29 not started, 32 outstanding. Phase progress does not change module completion counts.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
 - No production readiness, live MongoDB/IdP acceptance, or complete MAC/MAD module delivery is asserted.
