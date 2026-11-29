@@ -16,14 +16,18 @@ function makeDatabase(options?: { exists?: boolean; invalid?: boolean; duplicate
   return { db, events };
 }
 
-describe('platform audit schema migration', () => {
-  it('creates a strict collection with unique event and time/actor indexes', async () => {
+describe('platform authentication audit schema migration 003', () => {
+  it('creates the original strict authentication schema and indexes', async () => {
     const { db, events } = makeDatabase();
     await applyPlatformAuditSchemaMigration(db);
-    expect((db as unknown as { createCollection: jest.Mock }).createCollection).toHaveBeenCalledWith(
+    const createCollection = (db as unknown as { createCollection: jest.Mock }).createCollection;
+    expect(createCollection).toHaveBeenCalledWith(
       PLATFORM_AUDIT_COLLECTION,
       expect.objectContaining({ validationLevel: 'strict', validationAction: 'error', validator: expect.any(Object) }),
     );
+    const validator = createCollection.mock.calls[0][1].validator.$jsonSchema;
+    expect(validator.properties.action.enum).toEqual(['authentication.succeeded', 'authentication.failed']);
+    expect(validator.oneOf).toHaveLength(2);
     expect(events.createIndex).toHaveBeenCalledTimes(3);
     expect(events.createIndex).toHaveBeenCalledWith({ eventId: 1 }, expect.objectContaining({ unique: true }));
     expect((db as unknown as { command: jest.Mock }).command).toHaveBeenCalledWith(

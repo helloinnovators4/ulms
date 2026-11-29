@@ -41,3 +41,8 @@ OIDC configuration errors and recognized JWKS availability, rate-limit, and time
 - No live OIDC provider, MongoDB, role-privilege, request concurrency, penetration, or deployment test is claimed.
 
 **Acceptance status:** The existing OIDC guard now emits platform-scoped authentication success/failure evidence and fails closed when evidence persistence fails. CL-008 remains BLOCKED, CL-003 remains BLOCKED, SUPP-DOC-095 remains OPEN, and the system is not production-ready.
+
+
+## Superseding Phase 09 note
+
+The Phase 08 statement that failed tenant membership selection is not audited describes the Phase 08 boundary only. Phase 09 adds the separate platform-scoped `tenant.membership_selection.failed` event with verified actor attribution, bounded reason codes, no caller-controlled tenant value, and fail-closed persistence. Migration `202611280004` expands the platform schema without modifying migration `202611280003`. See [Phase 09](ULMS-Implementation-Phase-09-Failed-Tenant-Membership-Audit.md). The broader platform/MAC/MAD audit programme remains incomplete.

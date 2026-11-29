@@ -173,3 +173,24 @@ Branch `implementation/platform-authentication-audit-2026-11-28` adds a platform
 The request identity is attached only after successful-authentication evidence is persisted. Failure to persist success or failure evidence returns service unavailable and prevents the guard from continuing. Recognized JWKS availability/rate-limit/timeout failures are distinguished from invalid credentials and propagate as service-unavailable errors. The platform audit service is registered in the API module and migration runner; migration remains explicit.
 
 The event digest is unkeyed SHA-256, not a signature or administrator-resistant tamper control. Runtime insert-only database privileges, separate migration credentials, platform audit query/read/export controls, retention/legal hold, SIEM/alerting, privileged MAC/MAD event coverage, failed membership-selection evidence, and live database/identity-provider tests remain outstanding. The OIDC guard is opt-in and no protected tenant routes are enabled. This is partial CL-003 / CL-008 / SUPP-DOC-095 evidence; no production-readiness claim is made.
+
+
+## Phase 09 implementation update — failed tenant membership selection audit
+
+Branch `implementation/failed-tenant-selection-audit-2026-11-28` adds platform-scoped failure evidence after OIDC authentication for missing/malformed tenant selectors, unavailable membership, and membership lookup outages. Events attribute only the verified JWT subject and include a bounded reason code and safe request correlation ID. Caller-controlled tenant selector values and tenant identifiers are excluded. Membership denial remains externally generic to prevent tenant enumeration; lookup infrastructure failure returns service unavailable. Failure evidence is synchronously persisted and failure to persist it fails closed.
+
+The platform schema is expanded through new migration `202611280004`; existing migration `202611280003` remains immutable. Tests cover guard behavior, event contract, privacy exclusions, schema evolution, and migration registration. Final CI verification is pending. This does not complete CL-008 or platform/MAC/MAD audit coverage.
+
+
+## Phase 09 hardening note — request correlation and audit digest boundary
+
+The Phase 09 branch disables client-supplied Fastify request-ID headers and generates correlation IDs server-side. The MongoDB append boundary now verifies canonical platform and tenant audit event digests before insert, in addition to validating event attribution and shape. This prevents an internal caller from inserting a structurally valid event with a stale or fabricated digest through the application persistence API. It does not prevent a database administrator from rewriting both event and unkeyed digest; database privilege separation and external immutable evidence remain outstanding.
+
+
+## Configuration contract reconciliation — 2026-11-28
+
+The repository audit found that `.env.example` still documented a superseded HS256 `AUTH_JWT_SECRET` contract even though the active OIDC verifier accepts RS256/ES256 and requires `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URI`. The template and API runtime configuration guide have been corrected to the active OIDC and MongoDB configuration contract. The obsolete HS256 variable has been removed. The API remains opt-in for OIDC routes; no institution provider has been selected or integration-tested.
+
+The audit also identified that MongoDB driver connection errors could be attached as causes and then printed by startup/migration error handlers. Connection failures are now rethrown with generic messages without preserving driver diagnostics that may contain URI details. A regression test checks that URI credentials do not appear in the API startup error.
+
+The Phase 09 platform audit extension is recorded above and in the Phase 09 implementation document. CI is still the verification authority for the latest head; no live database or production privilege test is claimed.

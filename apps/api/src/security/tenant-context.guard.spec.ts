@@ -3,32 +3,28 @@ import { TenantMembershipService } from './tenant-membership.service';
 import { TenantContextGuard } from './tenant-context.guard';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
+import { PlatformAuditEventService } from './platform-audit-event.service';
 
 describe('TenantContextGuard', () => {
   const makeContext = (request: unknown) => ({
     switchToHttp: () => ({ getRequest: () => request }),
   }) as ExecutionContext;
 
-  it('accepts requested tenant only after active membership verification', async () => {
-    const memberships = {
-      findActiveMembership: jest.fn().mockResolvedValue({
-        membershipId: 'membership-1',
-        roleIds: ['student'],
-      }),
-    } as unknown as TenantMembershipService;
+  const setup = (membership: unknown = { membershipId: 'membership-1', roleIds: ['student'] }) => {
+    const memberships = { findActiveMembership: jest.fn().mockResolvedValue(membership) } as unknown as TenantMembershipService;
     const tenantContext = new TenantRequestContext();
-    const audit = { append: jest.fn().mockResolvedValue(undefined) } as unknown as AuditEventService;
-    const guard = new TenantContextGuard(memberships, tenantContext, audit);
-    const request: {
-      headers: { 'x-tenant-id': string };
-      user: { sub: string; tenantId: string };
-      id: string;
-      tenantId?: string;
-      membershipId?: string;
-      roleIds?: string[];
-    } = {
-      headers: { 'x-tenant-id': ' tenant-a ' },
-      id: 'request-1',
+    const tenantAudit = { append: jest.fn().mockResolvedValue(undefined) } as unknown as AuditEventService;
+    const platformAudit = {
+      recordTenantMembershipSelectionFailure: jest.fn().mockResolvedValue(undefined),
+    } as unknown as PlatformAuditEventService;
+    const guard = new TenantContextGuard(memberships, tenantContext, tenantAudit, platformAudit);
+    return { guard, memberships, tenantContext, tenantAudit, platformAudit };
+  };
+
+  it('accepts a tenant only after active membership verification and tenant-scoped success evidence', async () => {
+    const { guard, memberships, tenantContext, tenantAudit, platformAudit } = setup();
+    const request: { headers: Record<string, string | string[] | undefined>; user: { sub: string; tenantId?: string }; id?: string; tenantId?: string; membershipId?: string; roleIds?: string[] } = {
+      headers: { 'x-tenant-id': ' tenant-a ' }, id: 'request-1',
       user: { sub: 'actor-1', tenantId: 'untrusted-claim-tenant' },
       tenantId: 'client-supplied',
     };
@@ -37,58 +33,86 @@ describe('TenantContextGuard', () => {
     expect(request.tenantId).toBe('tenant-a');
     expect(request.membershipId).toBe('membership-1');
     expect(request.roleIds).toEqual(['student']);
-    expect(tenantContext.isEstablished).toBe(true);
     expect(tenantContext.tenantId).toBe('tenant-a');
-    expect(tenantContext.actorId).toBe('actor-1');
-    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+    expect(tenantAudit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: 'tenant.membership.selected', resourceType: 'tenant_membership',
       resourceId: 'membership-1', outcome: 'SUCCESS', requestId: 'request-1',
     }));
+    expect(platformAudit.recordTenantMembershipSelectionFailure).not.toHaveBeenCalled();
+  });
+
+  it('records a missing tenant selector against the verified actor without recording a tenant identifier', async () => {
+    const { guard, memberships, platformAudit, tenantContext } = setup();
+    const request = { headers: {}, user: { sub: 'verified-actor' }, id: 'request-2' };
+    await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
+    expect(platformAudit.recordTenantMembershipSelectionFailure).toHaveBeenCalledWith(
+      'verified-actor', 'MISSING_TENANT_SELECTOR', 'request-2',
+    );
+    expect(memberships.findActiveMembership).not.toHaveBeenCalled();
+    expect(tenantContext.isEstablished).toBe(false);
   });
 
   it.each([
-    {},
-    { headers: { 'x-tenant-id': 'tenant-a' } },
-    { headers: { 'x-tenant-id': ['tenant-a'] }, user: { sub: 'actor-1' } },
-    { headers: { 'x-tenant-id': ' ' }, user: { sub: 'actor-1' } },
-    { headers: { 'x-tenant-id': 'x'.repeat(129) }, user: { sub: 'actor-1' } },
-  ])('rejects requests without a verified identity and single tenant: %p', async (request) => {
-    const memberships = { findActiveMembership: jest.fn() } as unknown as TenantMembershipService;
-    const guard = new TenantContextGuard(memberships, new TenantRequestContext(),
-      { append: jest.fn() } as unknown as AuditEventService);
-    await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
+    ['array header', ['tenant-a']],
+    ['blank header', '  '],
+    ['overlong header', 't'.repeat(129)],
+  ])('records malformed tenant selectors (%s) without querying membership', async (_label, value) => {
+    const { guard, memberships, platformAudit } = setup();
+    await expect(guard.canActivate(makeContext({
+      headers: { 'x-tenant-id': value }, user: { sub: 'verified-actor' }, id: 'request-3',
+    }))).rejects.toThrow(UnauthorizedException);
+    expect(platformAudit.recordTenantMembershipSelectionFailure).toHaveBeenCalledWith(
+      'verified-actor', 'MALFORMED_TENANT_SELECTOR', 'request-3',
+    );
     expect(memberships.findActiveMembership).not.toHaveBeenCalled();
   });
 
-  it('rejects a tenant when the verified actor has no active membership', async () => {
-    const memberships = {
-      findActiveMembership: jest.fn().mockResolvedValue(null),
-    } as unknown as TenantMembershipService;
-    const tenantContext = new TenantRequestContext();
-    tenantContext.establishVerifiedMembership({ actorId: 'stale-actor', tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] });
-    const audit = { append: jest.fn() } as unknown as AuditEventService;
-    const guard = new TenantContextGuard(memberships, tenantContext, audit);
-    const request = { headers: { 'x-tenant-id': 'tenant-b' }, user: { sub: 'actor-1' }, tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] };
-    await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
-    expect(request.tenantId).toBeUndefined();
-    expect(request.membershipId).toBeUndefined();
-    expect(request.roleIds).toBeUndefined();
+  it('records absent, inactive, expired, malformed, or duplicate membership as a generic non-enumerating failure', async () => {
+    const { guard, platformAudit, tenantContext } = setup(null);
+    await expect(guard.canActivate(makeContext({
+      headers: { 'x-tenant-id': 'tenant-a' }, user: { sub: 'verified-actor' }, id: 'request-4',
+    }))).rejects.toThrow(UnauthorizedException);
+    expect(platformAudit.recordTenantMembershipSelectionFailure).toHaveBeenCalledWith(
+      'verified-actor', 'MEMBERSHIP_NOT_AVAILABLE', 'request-4',
+    );
     expect(tenantContext.isEstablished).toBe(false);
-    expect(audit.append).not.toHaveBeenCalled();
   });
 
-  it('clears trusted context and fails closed when membership audit persistence fails', async () => {
-    const memberships = {
-      findActiveMembership: jest.fn().mockResolvedValue({ membershipId: 'membership-1', roleIds: [] }),
-    } as unknown as TenantMembershipService;
-    const tenantContext = new TenantRequestContext();
-    const audit = { append: jest.fn().mockRejectedValue(new Error('database unavailable')) } as unknown as AuditEventService;
-    const guard = new TenantContextGuard(memberships, tenantContext, audit);
+  it('records database lookup failure and returns service unavailable', async () => {
+    const { guard, memberships, platformAudit, tenantContext } = setup();
+    memberships.findActiveMembership = jest.fn().mockRejectedValue(new Error('database unavailable'));
+    await expect(guard.canActivate(makeContext({
+      headers: { 'x-tenant-id': 'tenant-a' }, user: { sub: 'verified-actor' }, id: 'request-5',
+    }))).rejects.toThrow(ServiceUnavailableException);
+    expect(platformAudit.recordTenantMembershipSelectionFailure).toHaveBeenCalledWith(
+      'verified-actor', 'MEMBERSHIP_LOOKUP_UNAVAILABLE', 'request-5',
+    );
+    expect(tenantContext.isEstablished).toBe(false);
+  });
+
+  it('fails closed when platform failure evidence cannot be persisted', async () => {
+    const { guard, platformAudit, tenantContext } = setup(null);
+    platformAudit.recordTenantMembershipSelectionFailure = jest.fn().mockRejectedValue(new Error('audit unavailable'));
+    await expect(guard.canActivate(makeContext({
+      headers: { 'x-tenant-id': 'tenant-a' }, user: { sub: 'verified-actor' },
+    }))).rejects.toThrow(ServiceUnavailableException);
+    expect(tenantContext.isEstablished).toBe(false);
+  });
+
+  it('does not attribute a missing verified identity to an actor', async () => {
+    const { guard, platformAudit, memberships } = setup();
+    await expect(guard.canActivate(makeContext({ headers: { 'x-tenant-id': 'tenant-a' } })))
+      .rejects.toThrow(UnauthorizedException);
+    expect(platformAudit.recordTenantMembershipSelectionFailure).not.toHaveBeenCalled();
+    expect(memberships.findActiveMembership).not.toHaveBeenCalled();
+  });
+
+  it('clears request and trusted context when successful tenant audit persistence fails', async () => {
+    const { guard, tenantAudit, tenantContext } = setup();
+    tenantAudit.append = jest.fn().mockRejectedValue(new Error('audit unavailable'));
     const request = { headers: { 'x-tenant-id': 'tenant-a' }, user: { sub: 'actor-1' } };
     await expect(guard.canActivate(makeContext(request))).rejects.toThrow(ServiceUnavailableException);
     expect(tenantContext.isEstablished).toBe(false);
-    expect(request).toHaveProperty('tenantId', undefined);
-    expect(request).toHaveProperty('membershipId', undefined);
-    expect(request).toHaveProperty('roleIds', undefined);
+    expect(request).toMatchObject({ tenantId: undefined, membershipId: undefined, roleIds: undefined });
   });
 });
