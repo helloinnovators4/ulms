@@ -68,4 +68,4 @@ Mutation requests must carry the approval identifier returned by the approval wo
 
 ## Exit criteria
 
-Phase 21 is accepted as an API foundation only after current-head CI passes and the change is merged. DOC-070 remains FOUNDATION ONLY until the actual MAC application, navigation, complete platform workflows, integration and operational acceptance are delivered.
+Phase 21 is merged as an API foundation. DOC-070 remains FOUNDATION ONLY until the actual MAC application, navigation, complete platform workflows, integration and operational acceptance are delivered. DOC-070 remains FOUNDATION ONLY until the actual MAC application, navigation, complete platform workflows, integration and operational acceptance are delivered.
