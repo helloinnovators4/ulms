@@ -123,6 +123,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 26 — Tenant-Scoped Authorization Policy Provider](ULMS-Implementation-Phase-26-Tenant-Scoped-Authorization-Policy-Provider.md) — read-only tenant/action/resource/effective-window policy lookup, strict policy registry migration 202611290009, deny-by-default behavior and provider/migration tests; PR #36 merged with all six CI gates passing.
 - [Implementation Phase 27 — Trusted Tenant Authorization Target Loader](ULMS-Implementation-Phase-27-Trusted-Tenant-Authorization-Target-Loader.md) — merged trusted tenant authorization target loader; resource identifiers resolved against verified tenant context and persisted dataset state, fail-closed consumption and DENY-first policy lookup. PR #38 merged with all CI gates passing.
 - [Implementation Phase 28 — Authorization Evaluation Outcome Audit](ULMS-Implementation-Phase-28-Authorization-Evaluation-Outcome-Audit.md) — merged explicit SUCCESS/DENIED/FAILURE evaluation outcomes, failure-specific tenant audit evidence and HTTP 503 on policy-provider failure; PR #44 and all six CI gates passed.
+- [Implementation Phase 29 — Platform Admin Authorization Outcome Audit](ULMS-Implementation-Phase-29-Platform-Admin-Authorization-Outcome-Audit.md) — bring MAC/platform-admin authorization in line with tenant authorization: typed SUCCESS/DENIED/FAILURE, durable success/denial/failure audit and fail-closed HTTP behavior; strict audit schema migration 202611290010.
 
 ## Module delivery and roadmap status
 
