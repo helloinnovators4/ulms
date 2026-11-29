@@ -44,7 +44,7 @@ export type PlatformAuditEvent = PlatformAuditEventBase & (
   | { readonly action: 'authentication.succeeded'; readonly outcome: 'SUCCESS'; readonly actorId: string; readonly reasonCode?: never; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
   | { readonly action: 'authentication.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: AuthenticationFailureCode; readonly actorId?: never; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
   | { readonly action: 'tenant.membership_selection.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: MembershipSelectionFailureCode; readonly actorId?: string; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
-  | { readonly action: 'platform.admin_action'; readonly outcome: 'SUCCESS' | 'FAILURE'; readonly actorId: string; readonly operation: PlatformAdminOperation; readonly targetType: PlatformAdminTargetType; readonly targetId: string; readonly reasonCode?: never }
+  | { readonly action: 'platform.admin_action'; readonly outcome: 'SUCCESS' | 'FAILURE'; readonly actorId: string; readonly operation: PlatformAdminOperation; readonly targetType: PlatformAdminTargetType; readonly targetId: string; readonly subjectActorId?: string; readonly grantReference?: string; readonly permission?: string; readonly reasonCode?: never }
 );
 
 export function isPlatformAdminTargetValid(
