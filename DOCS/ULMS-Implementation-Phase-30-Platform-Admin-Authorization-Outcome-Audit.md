@@ -3,6 +3,7 @@
 **Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
 **Merge evidence:** PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`; CI run [46269672049](https://github.com/helloinnovators4/ulms/actions/runs/46269672049) passed all six gates.
+**Runtime-input hardening merge evidence:** PR [#65](https://github.com/helloinnovators4/ulms/pull/65), merge commit `0d403ff4d8bc862bcf370dd0ed117a2244ba148d`; CI run [46270422461](https://github.com/helloinnovators4/ulms/actions/runs/46270422461) passed all six gates.
 **Dependency:** Phase 28 typed tenant authorization outcomes, Phase 29 trusted membership target resolution, platform-admin grants/approvals and integrity-protected platform audit infrastructure.
 
 ## Objective
