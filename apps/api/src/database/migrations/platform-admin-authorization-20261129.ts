@@ -51,7 +51,7 @@ const approvalValidator = {
 async function ensureStrictCollection(
   db: Db,
   name: string,
-  validator: typeof grantValidator,
+  validator: { $jsonSchema: Record<string, unknown> },
   invalidFilter: Record<string, unknown>,
   failureMessage: string,
 ): Promise<void> {
