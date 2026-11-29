@@ -332,6 +332,56 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  async getMasterAdminDashboardCounts(now: Date): Promise<{
+    activePlatformGrants: number;
+    pendingPlatformApprovals: number;
+    activeTenantMemberships: number;
+    demoDatasets: {
+      total: number; enabled: number; disabled: number; hidden: number; visible: number;
+      test: number; sandbox: number;
+    };
+    platformAdminActions: { success: number; denied: number; failure: number };
+  }> {
+    if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+      throw new Error('Master Admin Dashboard query requires a valid evaluation time');
+    }
+    const database = this.requireDatabase();
+    const grants = database.collection('platform_admin_grants');
+    const approvals = database.collection('platform_admin_approvals');
+    const memberships = database.collection('tenant_memberships');
+    const datasets = database.collection('platform_demo_datasets');
+    const audit = database.collection('platform_audit_events');
+    const [
+      activePlatformGrants, pendingPlatformApprovals, activeTenantMemberships,
+      totalDatasets, enabledDatasets, disabledDatasets, hiddenDatasets, visibleDatasets,
+      testDatasets, sandboxDatasets, successfulActions, deniedActions, failedActions,
+    ] = await Promise.all([
+      grants.countDocuments({ status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } }),
+      approvals.countDocuments({ status: 'PENDING', expiresAt: { $gt: now } }),
+      memberships.countDocuments({ status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } }),
+      datasets.countDocuments({}),
+      datasets.countDocuments({ enabled: true }),
+      datasets.countDocuments({ enabled: false }),
+      datasets.countDocuments({ hidden: true }),
+      datasets.countDocuments({ hidden: false }),
+      datasets.countDocuments({ environment: 'TEST' }),
+      datasets.countDocuments({ environment: 'SANDBOX' }),
+      audit.countDocuments({ action: 'platform.admin_action', outcome: 'SUCCESS' }),
+      audit.countDocuments({ action: 'platform.admin_action', outcome: 'DENIED' }),
+      audit.countDocuments({ action: 'platform.admin_action', outcome: 'FAILURE' }),
+    ]);
+    return {
+      activePlatformGrants,
+      pendingPlatformApprovals,
+      activeTenantMemberships,
+      demoDatasets: {
+        total: totalDatasets, enabled: enabledDatasets, disabled: disabledDatasets,
+        hidden: hiddenDatasets, visible: visibleDatasets, test: testDatasets, sandbox: sandboxDatasets,
+      },
+      platformAdminActions: { success: successfulActions, denied: deniedActions, failure: failedActions },
+    };
+  }
+
   async listDemoDataDatasets(): Promise<Array<{
     datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
     enabled: boolean; hidden: boolean; createdBy: string; createdAt: Date; updatedAt: Date; recordCount: number;
