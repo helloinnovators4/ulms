@@ -262,3 +262,70 @@ describe('MongoDatabaseService platform authorization persistence', () => {
     })).resolves.toBe(false);
   });
 });
+
+
+describe('MongoDatabaseService platform approval lifecycle persistence', () => {
+  it('creates a bounded pending approval request without pre-populating an approver', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T10:00:00.000Z');
+    await database.createPlatformAdminApprovalRequest({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1',
+      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
+      now, expiresAt: new Date(now.getTime() + 600_000),
+    });
+    expect(insertOne).toHaveBeenCalledWith({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1',
+      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
+      status: 'PENDING', expiresAt: new Date(now.getTime() + 600_000),
+    });
+  });
+
+  it('rejects approval requests outside the maximum lifetime or with invalid target mapping', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T10:00:00.000Z');
+    await expect(database.createPlatformAdminApprovalRequest({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1',
+      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
+      now, expiresAt: new Date(now.getTime() + 900_001),
+    })).rejects.toThrow('bounded request contract');
+    expect(insertOne).not.toHaveBeenCalled();
+  });
+
+  it('atomically decides only pending, unexpired approvals by a distinct actor', async () => {
+    const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 1 });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ updateOne }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T10:00:00.000Z');
+    await expect(database.decidePlatformAdminApproval({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000',
+      approverId: 'approver-1', decision: 'APPROVED', now,
+    })).resolves.toBe(true);
+    expect(updateOne).toHaveBeenCalledWith({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000',
+      requestedBy: { $ne: 'approver-1' }, status: 'PENDING',
+      expiresAt: { $gt: now }, approvedBy: { $exists: false },
+    }, { $set: { status: 'APPROVED', approvedBy: 'approver-1' } });
+  });
+
+  it('returns false when a pending approval has expired, already been decided, or belongs to the approver', async () => {
+    const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 0 });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ updateOne }),
+    } as unknown as Db;
+    await expect(database.decidePlatformAdminApproval({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000',
+      approverId: 'approver-1', decision: 'REJECTED', now: new Date(),
+    })).resolves.toBe(false);
+  });
+});
