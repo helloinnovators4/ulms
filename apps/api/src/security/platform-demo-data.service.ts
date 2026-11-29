@@ -6,6 +6,7 @@ import { PlatformAdminApprovalService, VerifiedPlatformStepUpIdentity } from './
 import { PlatformAuditEventService } from './platform-audit-event.service';
 import { PlatformAdminOperation } from './platform-audit-event.types';
 import { DemoDataFixtureRecord } from './platform-demo-data.types';
+import { createUlmsDemoDataset } from './platform-demo-data-fixtures';
 
 export type DemoDataEnvironment = 'TEST' | 'SANDBOX';
 export type DemoDataOperation = 'create' | 'enable' | 'disable' | 'hide' | 'unhide' | 'remove';
@@ -79,6 +80,35 @@ export class PlatformDemoDataService {
     }
   }
 
+
+  /** Returns a synthetic fixture manifest only to an authorized MAC operator; it never persists records. */
+  async standardFixtureTemplate(
+    administrator: VerifiedPlatformStepUpIdentity,
+    now = new Date(),
+  ): Promise<DemoDataDatasetInput | null> {
+    const actor = this.actor(administrator);
+    if (!actor || !Number.isFinite(now.getTime())) return null;
+    if (process.env.NODE_ENV === 'production' || !this.approvals.hasRecentMfa(administrator, now)) {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      return null;
+    }
+    let allowed = false;
+    try {
+      allowed = await this.authorization.authorize({
+        actorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
+        targetId: 'standard-fixture-template', now,
+      });
+    } catch {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      throw new ServiceUnavailableException('Demo fixture authorization could not be verified');
+    }
+    if (!allowed) {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      return null;
+    }
+    await this.recordInventoryAccess(actor, 'SUCCESS');
+    return createUlmsDemoDataset(randomUUID());
+  }
 
   async requestApproval(input: {
     requester: VerifiedPlatformStepUpIdentity;
