@@ -8,6 +8,7 @@
 - [Implementation Phase 06 — Tenant Audit Evidence Foundation](ULMS-Implementation-Phase-06-Tenant-Audit-Evidence-Foundation.md) — trusted tenant attribution, append-only application write boundary, schema migration, and integrity digest with explicit limitations.
 - [Implementation Phase 07 — Tenant Security-Event Instrumentation](ULMS-Implementation-Phase-07-Tenant-Security-Event-Instrumentation.md) — synchronous membership-selection and authorization-decision evidence with fail-closed audit persistence.
 - [Implementation Phase 08 — Platform Authentication Audit Context](ULMS-Implementation-Phase-08-Platform-Authentication-Audit-Context.md) — separate platform-scoped OIDC authentication success/failure evidence, strict schema migration, and fail-closed identity establishment.
+- [Implementation Phase 09 — Tenant Membership Selection Failure Audit](ULMS-Implementation-Phase-09-Tenant-Membership-Selection-Failure-Audit.md) — privacy-safe platform evidence for invalid, missing, ambiguous, and unavailable membership selection.
 
 This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The source contains 106 supplemental detailed sections originally numbered DOC-017–DOC-122; these are distinguished as SUPP-DOC-017–SUPP-DOC-122 and must not be confused with canonical document IDs. Legacy standalone paths DOC-073.md–DOC-122.md are retained for compatibility, but their contents are supplemental.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)
@@ -100,3 +101,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 ## Implementation Phase 09 — Failed Tenant Membership Selection Audit
 
 - [Phase 09 implementation record](ULMS-Implementation-Phase-09-Failed-Tenant-Membership-Audit.md) — platform-scoped evidence for failed tenant selection, privacy-safe reason codes, fail-closed persistence, and immutable migration evolution.
+
+- [Implementation Phase 10 — Separate MongoDB Migration Identity](ULMS-Implementation-Phase-10-Separate-MongoDB-Migration-Identity.md) — dedicated migration credentials, never falling back to runtime credentials.
+- [Implementation Phase 11 — Request-Scoped Tenant Isolation Verification](ULMS-Implementation-Phase-11-Request-Scoped-Tenant-Isolation-Verification.md) — concurrent HTTP-level request-scope isolation test.
+- [Implementation Phase 12 — Effective MongoDB Audit Privilege Verification](ULMS-Implementation-Phase-12-Effective-MongoDB-Audit-Privileges.md) — live effective-privilege verifier for append-only runtime audit access.

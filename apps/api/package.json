@@ -8,7 +8,8 @@
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
-    "db:migrate": "pnpm build && node dist/database/migrate.js"
+    "db:migrate": "pnpm build && node dist/database/migrate.js",
+    "db:verify-audit-privileges": "pnpm build && node dist/database/verify-mongodb-audit-privileges.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

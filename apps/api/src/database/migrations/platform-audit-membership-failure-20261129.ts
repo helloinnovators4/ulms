@@ -1,7 +1,7 @@
 import { Db } from 'mongodb';
 import { PLATFORM_AUDIT_COLLECTION } from './platform-audit-events-20261128';
 
-export const PLATFORM_MEMBERSHIP_AUDIT_MIGRATION_VERSION = '202611280004';
+export const PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION = '202611290001';
 
 const validator = {
   $jsonSchema: {
@@ -17,8 +17,7 @@ const validator = {
       actorId: { bsonType: 'string', minLength: 1, maxLength: 256 },
       reasonCode: { enum: [
         'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
-        'MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
-        'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
+        'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
       ] },
       requestId: { bsonType: 'string', minLength: 1, maxLength: 128 },
       integrityHash: { bsonType: 'string', pattern: '^[a-f0-9]{64}$' },
@@ -32,19 +31,18 @@ const validator = {
       {
         required: ['action', 'outcome', 'reasonCode'],
         properties: {
-          action: { enum: ['authentication.failed'] }, outcome: { enum: ['FAILURE'] },
+          action: { enum: ['authentication.failed'] },
+          outcome: { enum: ['FAILURE'] },
           reasonCode: { enum: ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'] },
         },
         not: { required: ['actorId'] },
       },
       {
-        required: ['action', 'outcome', 'actorId', 'reasonCode'],
+        required: ['action', 'outcome', 'reasonCode'],
         properties: {
-          action: { enum: ['tenant.membership_selection.failed'] }, outcome: { enum: ['FAILURE'] },
-          reasonCode: { enum: [
-            'MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
-            'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
-          ] },
+          action: { enum: ['tenant.membership_selection.failed'] },
+          outcome: { enum: ['FAILURE'] },
+          reasonCode: { enum: ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'] },
         },
       },
     ],
@@ -52,19 +50,17 @@ const validator = {
   },
 };
 
-export async function applyPlatformMembershipAuditSchemaMigration(db: Db): Promise<void> {
+/** Additive migration: preserve the already-deployed Phase 08 migration version and records. */
+export async function applyPlatformMembershipFailureAuditMigration(db: Db): Promise<void> {
   const events = db.collection(PLATFORM_AUDIT_COLLECTION);
   const invalid = await events.findOne({ $nor: [{ $jsonSchema: validator.$jsonSchema }] });
   if (invalid) {
-    throw new Error('Platform membership audit migration blocked: existing records violate the expanded platform audit schema');
+    throw new Error('Platform membership audit migration blocked: existing records violate the extended platform audit schema');
   }
-  const duplicates = await events.aggregate([
-    { $group: { _id: '$eventId', count: { $sum: 1 } } },
-    { $match: { count: { $gt: 1 } } }, { $limit: 1 },
-  ]).toArray();
-  if (duplicates.length) throw new Error('Platform membership audit migration blocked: duplicate event identifiers detected');
   await db.command({
-    collMod: PLATFORM_AUDIT_COLLECTION, validator,
-    validationLevel: 'strict', validationAction: 'error',
+    collMod: PLATFORM_AUDIT_COLLECTION,
+    validator,
+    validationLevel: 'strict',
+    validationAction: 'error',
   });
 }
