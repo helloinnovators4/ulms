@@ -12,7 +12,7 @@ import { TenantAuditEvent } from '../security/audit-event.types';
 import { PlatformAuditEvent, isPlatformAdminTargetValid } from '../security/platform-audit-event.types';
 import { verifyAuditIntegrity } from '../security/audit-event-integrity';
 import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
-import { PlatformAdminPermission } from '../security/platform-admin-authorization.types';
+import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
@@ -85,7 +85,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) ||
       !input.requestedBy.trim() || input.requestedBy.length > 256 ||
       !input.targetId.trim() || input.targetId.length > 256 ||
-      !isPlatformAdminTargetValid(input.operation, input.targetType) ||
+      !isHighImpactPlatformOperation(input.operation) || !isPlatformAdminTargetValid(input.operation, input.targetType) ||
       !Number.isFinite(input.now.getTime()) || !Number.isFinite(input.expiresAt.getTime()) ||
       lifetime <= 0 || lifetime > 15 * 60 * 1000) {
       throw new Error('Platform approval request violates the bounded request contract');
