@@ -89,7 +89,24 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         policy.roleIds.some(role => typeof role !== 'string' || !role.trim() || role.length > 128) ||
         new Set(policy.roleIds).size !== policy.roleIds.length)) ||
       (policy.conditions !== undefined && (!policy.conditions || typeof policy.conditions !== 'object' ||
-        Array.isArray(policy.conditions) || Object.keys(policy.conditions).length > 50)) ||
+        Array.isArray(policy.conditions) || Object.keys(policy.conditions).length > 50 ||
+        Object.entries(policy.conditions).some(([path, condition]) => {
+          const segments = path.split('.');
+          if (!path.trim() || path.length > 256 || segments.length < 2 ||
+            !['subject', 'resource', 'context'].includes(segments[0]) ||
+            segments.some(segment => !/^[A-Za-z0-9_-]{1,64}$/.test(segment) ||
+              ['__proto__', 'prototype', 'constructor'].includes(segment)) ||
+            !condition || typeof condition !== 'object' || Array.isArray(condition)) return true;
+          const candidate = condition as Record<string, unknown>;
+          const keys = Object.keys(candidate);
+          const isScalar = (value: unknown) => value === null || typeof value === 'string' ||
+            typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
+          return keys.length === 0 || keys.some(key => !['equals', 'oneOf', 'exists'].includes(key)) ||
+            ('equals' in candidate && !isScalar(candidate.equals)) ||
+            ('oneOf' in candidate && (!Array.isArray(candidate.oneOf) || candidate.oneOf.length < 1 ||
+              candidate.oneOf.length > 100 || candidate.oneOf.some(value => !isScalar(value)))) ||
+            ('exists' in candidate && typeof candidate.exists !== 'boolean');
+        }))) ||
       !input.event || input.event.action !== 'platform.admin_action' || input.event.outcome !== 'SUCCESS' ||
       input.event.operation !== 'platform.policy.update' || input.event.targetType !== 'platform_policy' ||
       !/^[a-f0-9]{64}$/.test(input.event.targetId) ||
