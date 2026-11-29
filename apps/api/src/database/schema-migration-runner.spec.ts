@@ -42,7 +42,8 @@ function makeDatabase(options?: {
         validator: { $jsonSchema: { properties: {
           permission: { enum: ['audit.read', 'platform.action.approve'] },
           status: { enum: ['ACTIVE', 'SUSPENDED', 'REVOKED', 'PENDING', 'APPROVED', 'CONSUMED', 'REJECTED', 'EXPIRED'] },
-          operation: { enum: ['audit.read', 'platform.admin_action'] },\n          targetType: { enum: ['audit', 'identity'] },
+          operation: { enum: ['audit.read', 'platform.admin_action'] },
+          targetType: { enum: ['audit', 'identity'] },
         } } },
         validationLevel: 'strict', validationAction: 'error', name,
       } }),
