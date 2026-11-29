@@ -18,6 +18,7 @@ import { PlatformAdminAuthorizationService } from './security/platform-admin-aut
 import { PlatformAdminAuthorizationGuard } from './security/platform-admin-authorization.guard';
 import { PlatformAdminApprovalService } from './security/platform-admin-approval.service';
 import { PlatformAdminGrantService } from './security/platform-admin-grant.service';
+import { PlatformAdminGrantInventoryService } from './security/platform-admin-grant-inventory.service';
 import { PlatformDemoDataService } from './security/platform-demo-data.service';
 
 @Controller('health')
