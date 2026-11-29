@@ -101,5 +101,8 @@ describe('PlatformAuditEventService', () => {
     database.appendPlatformAuditEvent.mockRejectedValue(new Error('database unavailable'));
     await expect(service.recordAuthenticationSuccess('actor-1')).rejects.toThrow('database unavailable');
     await expect(service.recordTenantMembershipSelectionFailure('REQUEST_INVALID')).rejects.toThrow('database unavailable');
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: 'admin-1', operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1', outcome: 'SUCCESS',
+    })).rejects.toThrow('database unavailable');
   });
 });
