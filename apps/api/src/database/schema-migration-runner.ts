@@ -34,6 +34,7 @@ import {
 
 import { applyPlatformDemoDataMigration, PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo-data-governance-20261129';
 import { applyPlatformAdminApprovalAuditMigration, PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-approval-audit-coupling-20261129';
+import { applyPlatformAdminGrantInventoryMigration, PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/platform-admin-grant-inventory-20261129';
 
 interface SchemaMigrationRecord extends Document {
   version: string;
@@ -80,6 +81,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION,
     apply: () => applyPlatformAdminApprovalAuditMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminGrantInventoryMigration(db),
   }];
 
   for (const migration of migrations) {
