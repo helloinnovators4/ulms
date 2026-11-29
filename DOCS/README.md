@@ -110,7 +110,8 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 14 — Platform Admin Authorization and Approval Gates](ULMS-Implementation-Phase-14-Platform-Admin-Authorization-and-Approval.md) — independent platform grants, OIDC MFA step-up, one-time dual-actor approval enforcement, and strict persistence collections.
 - [Implementation Phase 15 — Platform Approval Issuance and Decision](ULMS-Implementation-Phase-15-Platform-Approval-Issuance-and-Decision.md) — bounded pending approval requests, distinct MFA approver permission, atomic decision transition, and migration `202611290004`.
 
-- [Implementation Phase 16 — Platform Administrator Grant Lifecycle](ULMS-Implementation-Phase-16-Platform-Administrator-Grant-Lifecycle.md) — dual-approved grant issue/suspend/revoke/renew workflows, transactionally coupled success audit evidence, and strict migration `202611290005`.\n- [Implementation Phase 17 — MAC Demo Data Governance](ULMS-Implementation-Phase-17-MAC-Demo-Data-Governance.md) — isolated synthetic test fixtures, MAC-oriented dataset inventory, approved enable/disable, hide/unhide and remove controls, and transactionally coupled audit evidence. No production seeding or MAC routes are enabled.
+- [Implementation Phase 16 — Platform Administrator Grant Lifecycle](ULMS-Implementation-Phase-16-Platform-Administrator-Grant-Lifecycle.md) — dual-approved grant issue/suspend/revoke/renew workflows, transactionally coupled success audit evidence, and strict migration `202611290005`.
+- [Implementation Phase 17 — MAC Demo Data Governance](ULMS-Implementation-Phase-17-MAC-Demo-Data-Governance.md) — isolated synthetic test fixtures, MAC-oriented dataset inventory, approved enable/disable, hide/unhide and remove controls, and transactionally coupled audit evidence. No production seeding or MAC routes are enabled.
 
 ## Module delivery and roadmap status
 
