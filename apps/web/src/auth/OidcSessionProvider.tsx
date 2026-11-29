@@ -152,6 +152,7 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       }
       window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
       if (providerError) throw new Error(params.get('error_description') || providerError);
+      if (!code) throw new Error('The OIDC authorization response is missing a code.');
       const config = configuration();
       if (!config) throw new Error('Configure VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID before signing in.');
       const expectedState = sessionStorage.getItem(OIDC_STATE_KEY);
