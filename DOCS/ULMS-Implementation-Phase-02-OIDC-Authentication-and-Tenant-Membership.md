@@ -52,7 +52,7 @@ The request's X-Tenant-ID is only a selection request. Phase 04 implements the l
 - No provider has been selected or configured; protected routes fail closed until configuration exists.
 - The guards are registered but are not applied globally and no tenant-owned routes are enabled in this phase.
 - RBAC/ABAC policy evaluation, permission matrices, resource-level authorization, privileged access, and separation of duties remain outstanding. A membership role ID is context, not authorization.
-- Membership collection schema validation, uniqueness indexes, migrations, provisioning workflows, invitation lifecycle, and administrative review are outstanding.
+- Phase 05 implements strict `tenant_memberships` schema validation, versioned migration history, tenant-local membership uniqueness, and lookup indexes. The migration is explicit (`pnpm db:migrate`) and is not run automatically at API startup. Tenant provisioning workflows, invitation lifecycle, administrative review, and schemas/migrations for other domains remain outstanding.
 - JWT revocation/introspection and provider-specific access-token semantics require an explicit identity-provider decision and threat review.
 - The tests are unit tests with mocked verification/membership dependencies. They do not prove real issuer interoperability, JWKS rotation against a live provider, database membership integration, or end-to-end security.
 

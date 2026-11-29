@@ -21,4 +21,4 @@ University Learning Management System workspace. This repository is being built 
 - `pnpm typecheck`
 - `pnpm test`
 
-The API currently exposes only a health endpoint. Authentication, tenant resolution, authorization, persistence, and domain workflows are not yet implemented. Do not deploy this starter as a production service.
+The API currently exposes only health endpoints; no tenant-owned business routes are enabled. Security foundations now include configurable OIDC JWT verification, active tenant membership checks, deny-by-default authorization, trusted request-scoped tenant context, tenant-scoped MongoDB access, and an explicit versioned tenant-membership schema migration. These foundations are not a complete identity/session lifecycle, institution-specific authorization policy, academic persistence layer, or production-ready tenant service. Run `pnpm db:migrate` explicitly against the intended database before relying on the tenant-membership schema. Do not deploy this starter as a production service.

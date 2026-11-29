@@ -12,7 +12,8 @@
     "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "docs:check": "node scripts/check-doc-register.mjs"
+    "docs:check": "node scripts/check-doc-register.mjs",
+    "db:migrate": "pnpm --filter @ulms/api db:migrate"
   },
   "devDependencies": {
     "typescript": "~5.8.3",

@@ -1,0 +1,41 @@
+import { Db, Document, MongoServerError } from 'mongodb';
+import {
+  applyTenantMembershipSchemaMigration,
+  TENANT_MEMBERSHIP_MIGRATION_VERSION,
+} from './migrations/tenant-memberships-20261128';
+
+interface SchemaMigrationRecord extends Document {
+  version: string;
+  appliedAt: Date;
+}
+
+const MIGRATION_COLLECTION = 'schema_migrations';
+
+export async function runSchemaMigrations(db: Db): Promise<string[]> {
+  const history = db.collection<SchemaMigrationRecord>(MIGRATION_COLLECTION);
+  await history.createIndex({ version: 1 }, {
+    name: 'schema_migrations_version_unique',
+    unique: true,
+  });
+
+  const applied: string[] = [];
+  const migrations = [{
+    version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
+    apply: () => applyTenantMembershipSchemaMigration(db),
+  }];
+
+  for (const migration of migrations) {
+    if (await history.findOne({ version: migration.version })) continue;
+    await migration.apply();
+    try {
+      await history.insertOne({ version: migration.version, appliedAt: new Date() });
+    } catch (error) {
+      if (!(error instanceof MongoServerError) || error.code !== 11000) throw error;
+      // A concurrent runner may have recorded the same idempotent migration.
+      if (!(await history.findOne({ version: migration.version }))) throw error;
+    }
+    applied.push(migration.version);
+  }
+
+  return applied;
+}
