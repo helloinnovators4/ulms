@@ -21,6 +21,8 @@ import { PlatformAdminGrantService } from './security/platform-admin-grant.servi
 import { PlatformAdminGrantInventoryService } from './security/platform-admin-grant-inventory.service';
 import { PlatformDemoDataService } from './security/platform-demo-data.service';
 import { MacDemoDataController } from './security/mac-demo-data.controller';
+import { TenantDemoFixtureController } from './security/tenant-demo-fixture.controller';
+import { TenantDemoFixtureService } from './security/tenant-demo-fixture.service';
 
 @Controller('health')
 export class HealthController {
@@ -41,7 +43,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController],
+  controllers: [HealthController, MacDemoDataController, TenantDemoFixtureController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -57,6 +59,7 @@ export class HealthController {
     PlatformAdminGrantService,
     PlatformAdminGrantInventoryService,
     PlatformDemoDataService,
+    TenantDemoFixtureService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -75,6 +78,7 @@ export class HealthController {
     PlatformAdminApprovalService,
     PlatformAdminGrantInventoryService,
     PlatformDemoDataService,
+    TenantDemoFixtureService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
