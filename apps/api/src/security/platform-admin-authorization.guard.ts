@@ -38,33 +38,37 @@ export class PlatformAdminAuthorizationGuard implements CanActivate {
     );
     const actorId = request.user?.sub;
     const targetId = request.platformAdminTarget?.id;
-    if (!required || !actorId || !targetId ||
-      !isPlatformAdminTargetValid(required.operation, required.targetType) ||
-      request.platformAdminTarget?.type !== required.targetType || typeof targetId !== 'string' || !targetId.trim()) {
+    const trustedTarget = !!required && !!actorId && !!targetId &&
+      isPlatformAdminTargetValid(required.operation, required.targetType) &&
+      request.platformAdminTarget?.type === required.targetType &&
+      typeof targetId === 'string' && !!targetId.trim();
+
+    if (!trustedTarget) {
       throw new ForbiddenException('An explicit platform action and trusted target are required');
     }
 
     if (!this.hasRecentMfa(request.user)) {
-      await this.recordDenied(actorId, required, targetId, request.id);
+      await this.recordOutcome(actorId, required, targetId, 'DENIED', request.id);
       throw new ForbiddenException('Recent multi-factor step-up authentication is required');
     }
 
     const approvalHeader = request.headers['x-platform-approval-id'];
     const approvalId = typeof approvalHeader === 'string' ? approvalHeader : undefined;
-    let allowed: boolean;
+    let decision: { allowed: boolean; outcome: 'SUCCESS' | 'DENIED' | 'FAILURE' };
     try {
-      allowed = await this.authorization.authorize({
+      decision = await this.authorization.evaluate({
         actorId, operation: required.operation, targetType: required.targetType,
         targetId, ...(approvalId === undefined ? {} : { approvalId }),
       });
     } catch {
-      throw new ServiceUnavailableException('Platform authorization could not be verified');
+      decision = { allowed: false, outcome: 'FAILURE' };
     }
 
-    if (!allowed) {
-      await this.recordDenied(actorId, required, targetId, request.id);
-      throw new ForbiddenException('The platform action is not authorized');
+    await this.recordOutcome(actorId, required, targetId, decision.outcome, request.id);
+    if (decision.outcome === 'FAILURE') {
+      throw new ServiceUnavailableException('Platform authorization could not be verified');
     }
+    if (!decision.allowed) throw new ForbiddenException('The platform action is not authorized');
     return true;
   }
 
@@ -83,16 +87,17 @@ export class PlatformAdminAuthorizationGuard implements CanActivate {
       Math.floor(Date.now() / 1000) - authTime <= maxAgeSeconds;
   }
 
-  private async recordDenied(
+  private async recordOutcome(
     actorId: string,
     required: RequiredPlatformAdminAction,
     targetId: string,
+    outcome: 'SUCCESS' | 'DENIED' | 'FAILURE',
     requestId?: string,
   ): Promise<void> {
     try {
       await this.platformAudit.recordPlatformAdminAction({
         verifiedActorId: actorId, operation: required.operation, targetType: required.targetType,
-        targetId, outcome: 'FAILURE', ...(requestId ? { requestId } : {}),
+        targetId, outcome, ...(requestId ? { requestId } : {}),
       });
     } catch {
       throw new ServiceUnavailableException('Platform authorization audit evidence could not be persisted');
