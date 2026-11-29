@@ -139,3 +139,19 @@ describe('PlatformAuditEventService', () => {
     })).rejects.toThrow('database unavailable');
   });
 });
+
+
+describe('PlatformAuditEventService authorization denial outcome', () => {
+  it('records explicit platform authorization denial as DENIED with integrity coverage', async () => {
+    const database = { appendPlatformAuditEvent: jest.fn().mockResolvedValue(undefined) };
+    const service = new PlatformAuditEventService(database as unknown as MongoDatabaseService);
+    await service.recordPlatformAdminAction({
+      verifiedActorId: 'platform-admin-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-ref-1', outcome: 'DENIED', requestId: 'request-denied',
+    });
+    const event = database.appendPlatformAuditEvent.mock.calls[0][0];
+    expect(event).toMatchObject({ action: 'platform.admin_action', outcome: 'DENIED',
+      actorId: 'platform-admin-1', operation: 'tenant.suspend', requestId: 'request-denied' });
+    expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+  });
+});
