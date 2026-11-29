@@ -367,7 +367,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
         !(event && 'grantReference' in event && event.grantReference !== undefined) &&
         !(event && 'permission' in event && event.permission !== undefined);
-    const demoDataOperation = event?.action === 'platform.admin_action' &&\n      ['platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',\n        'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove'].includes(event.operation);
+    const demoDataOperation = event?.action === 'platform.admin_action' &&
+      ['platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',\n        'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove'].includes(event.operation);
     const platformAdminAction = event?.action === 'platform.admin_action' &&
       (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
