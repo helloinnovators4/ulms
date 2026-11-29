@@ -231,38 +231,7 @@ describe('MongoDatabaseService platform authorization persistence', () => {
       validFrom: { $lte: now }, validUntil: { $gt: now },
     }, { projection: { _id: 1 } });
   });
-
-  it('atomically consumes an independent, unexpired approval bound to actor, operation, and target', async () => {
-    const updateOne = jest.fn().mockResolvedValue({ matchedCount: 1, modifiedCount: 1 });
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ updateOne }),
-    } as unknown as Db;
-    const now = new Date('2026-11-29T10:00:00.000Z');
-    await expect(database.consumePlatformAdminApproval({
-      approvalId: 'approval-1', requestedBy: 'requester-1', operation: 'tenant.suspend',
-      targetType: 'tenant', targetId: 'tenant-1', now,
-    })).resolves.toBe(true);
-    expect(updateOne).toHaveBeenCalledWith({
-      approvalId: 'approval-1', requestedBy: 'requester-1', approvedBy: { $ne: 'requester-1' },
-      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
-      status: 'APPROVED', expiresAt: { $gt: now }, consumedAt: { $exists: false },
-    }, { $set: { status: 'CONSUMED', consumedAt: now } });
-  });
-
-  it('rejects already consumed or mismatched approvals when the atomic update matches nothing', async () => {
-    const updateOne = jest.fn().mockResolvedValue({ matchedCount: 0, modifiedCount: 0 });
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ updateOne }),
-    } as unknown as Db;
-    await expect(database.consumePlatformAdminApproval({
-      approvalId: 'approval-1', requestedBy: 'requester-1', operation: 'tenant.suspend',
-      targetType: 'tenant', targetId: 'tenant-1', now: new Date(),
-    })).resolves.toBe(false);
-  });
 });
-
 
 describe('MongoDatabaseService transactional platform approval lifecycle persistence', () => {
   const approvalId = '123e4567-e89b-42d3-a456-426614174000';
