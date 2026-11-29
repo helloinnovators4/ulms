@@ -52,7 +52,13 @@ export class PlatformAdminApprovalService {
     decision: 'APPROVED' | 'REJECTED';
     now?: Date;
   }): Promise<boolean> {
-    if (typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
+    const now = input.now ?? new Date();
+    const actor = this.validActor(input.approver);
+    if (!actor || !this.hasRecentMfa(input.approver, now) ||
+      (input.decision !== 'APPROVED' && input.decision !== 'REJECTED') ||
+      !Number.isFinite(now.getTime()) ||
+      !(await this.database.hasActivePlatformAdminGrant(actor, 'platform.action.approve', now)) ||
+      typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
     const scope = await this.database.getPlatformAdminApprovalScope(input.approvalId);
     const demoOperations: readonly PlatformAdminOperation[] = [
       'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',
