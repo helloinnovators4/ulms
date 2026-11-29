@@ -179,3 +179,46 @@ Branch `implementation/platform-admin-approval-lifecycle-2026-11-29` adds migrat
 ## Phase 16 — platform administrator grant lifecycle (partial CL-008 / CL-010 / CL-025 / CL-026)
 
 Branch `implementation/platform-admin-grant-lifecycle-2026-11-29` adds migration `202611290005` and an internal grant lifecycle service for issue, suspend, revoke, and renewal. Each operation requires the dedicated `platform.grant.manage` permission, recent configured OIDC MFA, and a separately approved, one-time high-impact operation. Issuance approvals cryptographically bind subject actor, permission, grant reference, and expiry; renewal approvals bind reference and proposed expiry. Self-directed changes and application provisioning of `platform.grant.manage` or `platform.action.approve` are prohibited. Successful grant writes/status changes and their platform audit events are persisted in a single MongoDB transaction; failed audit insertion aborts the state change. Expired ACTIVE grants remain ineffective through the validity-window check and must be explicitly revoked through the separately approved, transactionally audited revocation flow before replacement; unique grant references and the existing unique active-grant index remain enforced. Migration preflights all strict validators and duplicate references before any collMod. No route, UI, or bootstrap identity is enabled. Tests cover service authorization, transactional persistence, and migration preflight. Operational bootstrap/rotation, approval request/decision audit coupling, approver governance, trusted target loaders, production IdP validation, MongoDB replica-set migration/transaction tests, and effective privilege verification remain open. CL-008 and CL-010 remain BLOCKED; CL-025 and CL-026 remain IN PROGRESS; DOC-095 remains OPEN.
+
+
+---
+
+## Roadmap and functional-module execution snapshot — 2026-11-29
+
+The canonical functional/platform module scope is DOC-049–DOC-080: **32 module entries**. The authoritative per-module register is [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
+
+| Status | Count | Counting rule |
+|---|---:|---|
+| COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
+| FOUNDATION ONLY | 2 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management. Enabling tenant/identity primitives exist, but the modules are incomplete. |
+| NOT STARTED | 30 | No module-level implementation has been verified in the current repository snapshot. |
+| TOTAL | 32 | DOC-049–DOC-080, each counted once. |
+| OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
+
+MAC/MAD clarifications: DOC-070 MAC has only platform authorization/approval/privileged-audit foundations and no complete console, routes or UI; DOC-071 MAD has no dashboard implementation. Neither counts as a completed module. DOC-044/DOC-045 are interface specifications for the same MAC/MAD components and are not counted as additional modules.
+
+## Phase execution status snapshot
+
+| Phase range | Status at snapshot | Acceptance boundary |
+|---|---|---|
+| 01–08 | IMPLEMENTED FOUNDATION | PR-stack merge/release and environment-level acceptance remain separate. |
+| 09 | IMPLEMENTED AND RECONCILED | One authoritative migration retained; competing variant reconciled. |
+| 10–12 | IMPLEMENTED FOUNDATION | Live MongoDB effective privilege and production operational evidence remain open. |
+| 13–14 | IMPLEMENTED FOUNDATION | No enabled MAC/MAD routes or globally enabled platform-admin guard. |
+| 15 | IMPLEMENTED FOUNDATION | Approval request/decision/rejection audit coupling remains OPEN. |
+| 16 | IMPLEMENTED FOUNDATION | Grant lifecycle mutation audit is transactional; operational bootstrap, inventory/read APIs, target loaders and production validation remain OPEN. |
+| 17 onward | NOT STARTED | Subsequent phases must be separately scoped, implemented, tested and recorded. |
+
+The current Phase 16 pull request #18 is OPEN, mergeable and NOT MERGED. CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
+
+## New closure control
+
+| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
+|---|---|---|---|---|---|
+| CL-028 | P0 | Establish and maintain evidence-based functional module delivery control | Maintain the 32-entry DOC-049–DOC-080 module inventory; prove status counts and per-module evidence; reconcile roadmap, closure register, documentation index and CI; prohibit counting foundation-only work as a completed module | CL-001, CL-006, CL-021, CL-023, CL-024 | IN PROGRESS |
+
+CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. It is not complete until the inventory is reconciled with atomic requirement decomposition and every future status transition has linked implementation/test/acceptance evidence.
+
+## Status synchronization rule
+
+The module register is the detailed source for per-module delivery state; this closure register is the work-package/acceptance authority; the consolidated master programme is the roadmap snapshot; and DOCS/README.md is the navigation index. Update all four in the same change whenever module or phase status changes. The automated documentation check validates the module denominator and status totals. No document may claim production readiness based solely on phase completion or CI.

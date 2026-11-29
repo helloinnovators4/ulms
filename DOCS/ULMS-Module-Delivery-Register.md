@@ -1,0 +1,83 @@
+# ULMS Module Delivery Register
+
+**Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
+**Snapshot date:** 2026-11-29  
+**Evidence baseline:** Repository tree at Phase 16 head `e270f9090cb595eb75a3c0b4566ec7e71afa6414`  
+**Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
+
+## Executive delivery position
+
+| Measure | Count |
+|---|---:|
+| Specified functional/platform module entries | **32** |
+| Complete modules | **0** |
+| Modules with partial enabling foundations only | **2** |
+| Modules not yet started as deliverable modules | **30** |
+| Total outstanding to complete (partial + not started) | **32** |
+
+**Completion percentage: 0% (0 of 32).** The two foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
+
+## Complete module-by-module status
+
+| Canonical source | Module | Delivery status | Verified repository evidence / remaining boundary |
+|---|---|---|---|
+| DOC-049 | Institutional Identity and Tenant Management | FOUNDATION ONLY | Tenant membership persistence, verified membership selection and request-scoped tenant context exist. Institutional identity administration, tenant lifecycle workflows and full acceptance are not delivered. |
+| DOC-050 | Identity and Access Management | FOUNDATION ONLY | OIDC authentication, deny-by-default authorization and membership-based context foundations exist. Complete identity lifecycle, account/session administration, policy UX and end-to-end acceptance are not delivered. |
+| DOC-051 | Admissions and Applicant Management | NOT STARTED | No admissions domain implementation verified. |
+| DOC-052 | Student Records and Enrolment | NOT STARTED | No student-record or enrolment domain implementation verified. |
+| DOC-053 | Academic Structure and Curriculum | NOT STARTED | No academic-structure or curriculum domain implementation verified. |
+| DOC-054 | Course and Learning Management | NOT STARTED | No course/learning domain implementation verified. |
+| DOC-055 | Learning Content and Digital Resources | NOT STARTED | No content/resource domain implementation verified. |
+| DOC-056 | Assessment and Examination Management | NOT STARTED | No assessment/examination domain implementation verified. |
+| DOC-057 | Grading, Results, and Transcripts | NOT STARTED | No grading/results/transcript domain implementation verified. |
+| DOC-058 | Timetabling and Attendance | NOT STARTED | No timetable/attendance domain implementation verified. |
+| DOC-059 | Communication and Collaboration | NOT STARTED | No communication/collaboration domain implementation verified. |
+| DOC-060 | Finance and Payment Orchestration | NOT STARTED | No finance/payment domain implementation verified. |
+| DOC-061 | Human Resources and Staff Management | NOT STARTED | No HR/staff domain implementation verified. |
+| DOC-062 | Library and Digital Resource Management | NOT STARTED | No library domain implementation verified. |
+| DOC-063 | Student Services and Support | NOT STARTED | No student-services domain implementation verified. |
+| DOC-064 | Research and Research Administration | NOT STARTED | No research domain implementation verified. |
+| DOC-065 | Quality Assurance and Accreditation | NOT STARTED | No quality/accreditation domain implementation verified. |
+| DOC-066 | Facilities and Asset Management | NOT STARTED | No facilities/asset domain implementation verified. |
+| DOC-067 | Institutional Analytics and Reporting | NOT STARTED | No institutional analytics/reporting domain implementation verified. |
+| DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
+| DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
+| DOC-070 | MAC — Master Admin Console | NOT STARTED | Platform authorization, approval and privileged-audit foundations exist, but no MAC application, administration workflows, route/UI or operational acceptance is delivered. |
+| DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
+| DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
+| DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
+| DOC-074 | Governed Agents and Automation | NOT STARTED | No governed-agent/workflow product module verified. |
+| DOC-075 | Marketplace and Extension Distribution | NOT STARTED | No marketplace/extension distribution module verified. |
+| DOC-076 | Developer Platform and API Management | NOT STARTED | No developer portal/API-management module verified. |
+| DOC-077 | Partner Platform and Provider Onboarding | NOT STARTED | No partner onboarding module verified. |
+| DOC-078 | Device Platform and Hardware Integration | NOT STARTED | No device/hardware platform module verified. |
+| DOC-079 | Global Tenant Provisioning and Lifecycle Management | NOT STARTED | Tenant security foundations exist, but no complete global provisioning/lifecycle product workflow is delivered. |
+| DOC-080 | Platform Billing, Entitlements, and Usage Metering | NOT STARTED | No platform billing/entitlement/metering module verified. |
+
+## Counting and status rules
+
+1. The denominator is the 32 functional/platform module entries explicitly listed in the canonical master programme under DOC-049–DOC-080. It is not the 122-document register and not the 106 supplemental source sections.
+2. DOC-044/DOC-045 are interface specifications for MAC/MAD; DOC-070/DOC-071 are the functional module entries. They describe the same two named platform components and are not counted as four separate modules.
+3. A module becomes COMPLETE only after its approved scope has implementation paths, automated tests, security/tenant-boundary evidence where applicable, and acceptance evidence. None meets that bar at this snapshot.
+4. FOUNDATION ONLY means enabling technical controls exist but the module itself is not delivered. It contributes zero to the completed count.
+5. NOT STARTED means no module-level deliverable has been verified in the current repository snapshot. It does not mean that its architecture or requirements are absent.
+6. Status changes require a linked PR/commit, tests, evidence, and acceptance. Update this register, the roadmap snapshot, the execution closure register and the traceability mapping together.
+7. The register is a current repository-evidence snapshot. It must be refreshed after each module implementation; never infer status from stale PR descriptions.
+
+## Delivery sequence and dependencies
+
+| Wave | Modules | Entry/exit control |
+|---|---|---|
+| Platform foundations | DOC-049, DOC-050 | Complete tenant isolation, identity lifecycle, authorization, security operations and acceptance before broad tenant-facing delivery. |
+| Core academic LMS | DOC-052–DOC-059, DOC-068–DOC-069 | Deliver academic structure, student lifecycle, course delivery, content, assessment, grading, scheduling, communication and discovery as an integrated academic journey. |
+| University operations | DOC-051, DOC-060–DOC-067 | Deliver admissions, finance, HR, library, student support, research, accreditation, facilities and institutional reporting with institutional governance. |
+| Platform control and ecosystem | DOC-070–DOC-080 | Deliver MAC and MAD separately, followed by hosting, AI, governed automation, marketplace, developer/partner, device, tenant lifecycle and billing capabilities. |
+| Cross-cutting production acceptance | DOC-072–DOC-080 plus relevant DOC-001–DOC-048 and DOC-081–DOC-122 | Validate resilience, privacy, compliance, accessibility, observability, backup/restore, security and operational readiness; these are gates, not additional business-module counts. |
+
+## Relationship to implementation phases
+
+Implementation phases 01–16 are enabling platform/security foundations and do **not** mean 16 of the 32 functional modules are complete. At this snapshot the Phase 16 implementation is on an open, mergeable stacked pull request (#18); the stack is not merged and production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+
+## Known acceptance boundary
+
+This register does not claim that the platform is production-ready. Module completion remains blocked by requirement decomposition, architecture decisions, module implementation, integration and security testing, operational evidence, and formal acceptance as applicable. The current repository is principally a platform foundation (NestJS API, minimal React/Vite web shell, MongoDB migrations and security services); the absence of domain module directories is consistent with the 0/32 complete count.

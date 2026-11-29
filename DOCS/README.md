@@ -111,3 +111,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 15 — Platform Approval Issuance and Decision](ULMS-Implementation-Phase-15-Platform-Approval-Issuance-and-Decision.md) — bounded pending approval requests, distinct MFA approver permission, atomic decision transition, and migration `202611290004`.
 
 - [Implementation Phase 16 — Platform Administrator Grant Lifecycle](ULMS-Implementation-Phase-16-Platform-Administrator-Grant-Lifecycle.md) — dual-approved grant issue/suspend/revoke/renew workflows, transactionally coupled success audit evidence, and strict migration `202611290005`.
+
+## Module delivery and roadmap status
+
+- [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md) — authoritative 32-entry functional/platform module inventory, evidence-based built/partial/remaining counts, per-module status, counting rules and delivery waves. Technical foundation phases are tracked separately from completed product modules.
