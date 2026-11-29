@@ -113,6 +113,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 16 — Platform Administrator Grant Lifecycle](ULMS-Implementation-Phase-16-Platform-Administrator-Grant-Lifecycle.md) — dual-approved grant issue/suspend/revoke/renew workflows, transactionally coupled success audit evidence, and strict migration `202611290005`.
 - [Implementation Phase 17 — MAC Demo Data Governance](ULMS-Implementation-Phase-17-MAC-Demo-Data-Governance.md) — isolated synthetic test fixtures, MAC-oriented dataset inventory, approved enable/disable, hide/unhide and remove controls, and transactionally coupled audit evidence. No production seeding or MAC routes are enabled.
 - [Implementation Phase 18 — Platform Approval Audit Coupling](ULMS-Implementation-Phase-18-Platform-Approval-Audit-Coupling.md) — transactionally coupled approval request, approval, rejection and one-time consumption audit events; strict migration `202611290007`. No privileged routes are enabled.
+- [Implementation Phase 19 — Platform Admin Bootstrap Readiness](ULMS-Implementation-Phase-19-Platform-Admin-Bootstrap-Readiness.md) — defines fail-closed out-of-band bootstrap, independent grant-manager/approver, rotation, recovery, and operational acceptance controls. This is a design foundation only; no bootstrap path or grant is provisioned.
 
 ## Module delivery and roadmap status
 
