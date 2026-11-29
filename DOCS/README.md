@@ -6,6 +6,7 @@
 - [Implementation Phase 04 — Trusted Request-Scoped Tenant Context](ULMS-Implementation-Phase-04-Trusted-Request-Scoped-Tenant-Context.md) — request-scoped membership capability, tenant-context-only repository factory, read-only membership selection, and security tests.
 - [Implementation Phase 05 — Tenant Membership Schema and Migration Governance](ULMS-Implementation-Phase-05-Tenant-Membership-Schema-and-Migrations.md) — explicit versioned migration runner, membership schema validation, duplicate-data preflight, and tenant-local unique indexes.
 - [Implementation Phase 06 — Tenant Audit Evidence Foundation](ULMS-Implementation-Phase-06-Tenant-Audit-Evidence-Foundation.md) — trusted tenant attribution, append-only application write boundary, schema migration, and integrity digest with explicit limitations.
+- [Implementation Phase 07 — Tenant Security-Event Instrumentation](ULMS-Implementation-Phase-07-Tenant-Security-Event-Instrumentation.md) — synchronous membership-selection and authorization-decision evidence with fail-closed audit persistence.
 
 This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The source contains 106 supplemental detailed sections originally numbered DOC-017–DOC-122; these are distinguished as SUPP-DOC-017–SUPP-DOC-122 and must not be confused with canonical document IDs. Legacy standalone paths DOC-073.md–DOC-122.md are retained for compatibility, but their contents are supplemental.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)

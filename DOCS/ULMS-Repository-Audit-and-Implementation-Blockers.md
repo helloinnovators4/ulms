@@ -3,7 +3,7 @@
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
-**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, `implementation/tenant-membership-schema-migrations-2026-11-28`, and `implementation/append-only-audit-evidence-2026-11-28`.  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, `implementation/tenant-membership-schema-migrations-2026-11-28`, and `implementation/append-only-audit-evidence-2026-11-28`, and `implementation/security-event-instrumentation-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
 **Baseline verification:** Initial implementation audit run [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) passed install, docs:check, lint, typecheck, tests, and build. Subsequent phase-specific verification is recorded in each implementation update below. No live database, issuer, deployment, or production environment was available for verification.
 
@@ -72,7 +72,7 @@ The requirements documents correctly leave important choices unresolved, includi
 1. Establish a reproducible toolchain: generate/commit pnpm lockfile, run lint/typecheck/tests/build, and repair all resulting failures.
 2. Implement authentication/session management and verified tenant membership; add deny-by-default RBAC/ABAC.
 3. Extend the Phase 05 versioned migration/index governance beyond `tenant_memberships`; implement tenant-owned repositories and live isolation/migration tests for every operation type.
-4. Extend Phase 06 tenant audit evidence into automatic high-risk action coverage, privilege-separated database roles, immutable external evidence, retention/legal hold, and security/operational telemetry.
+4. Extend Phase 07's guard instrumentation to platform/OIDC events and future domain mutations; add privilege-separated database roles, immutable external evidence, retention/legal hold, and security/operational telemetry.
 5. Deliver a vertical slice: institution structure → term → course offering → enrollment → learner/instructor course experience.
 6. Add assessment, grading, communications, integrations, offline/device, MAC/MAD, AI/agents, marketplace, and hosting platform only behind their documented controls and acceptance gates.
 7. Verify deployment, backups/restores, recovery, performance, accessibility, security, and operational ownership before production.
@@ -157,3 +157,10 @@ Branch: `implementation/tenant-membership-schema-migrations-2026-11-28` (depende
 - Updated README, documentation index, Phases 01/02/04, and architecture/threat-model descriptions to distinguish membership-specific migration coverage from still-missing domain-wide governance.
 
 GitHub Actions [run 46184646853](https://github.com/helloinnovators4/ulms/actions/runs/46184646853) passed install, docs:check, lint, typecheck, tests, and build on commit `9eb3425c8383905e7eb5c82df15b93fb3b7191b8`. No live MongoDB server, replica-set index build, migration concurrency, backup/restore, or production rollout has been exercised. The migration is not yet run against any institution's database. No tenant business routes are enabled.
+
+
+## Phase 07 implementation update — tenant security-event instrumentation
+
+Branch `implementation/security-event-instrumentation-2026-11-28` instruments successful tenant membership selection and authorization allow/deny/context-mismatch/missing-requirement decisions. Each event is appended synchronously through the trusted-context audit service. If evidence persistence fails, tenant context is cleared or authorization is not granted; the guard returns service unavailable rather than silently dropping the event. Tests cover authorization allow/deny evidence, missing policy metadata, membership selection, context mismatch, and fail-closed persistence behavior. GitHub Actions [run 46186664275](https://github.com/helloinnovators4/ulms/actions/runs/46186664275) passed install, docs:check, lint, typecheck, tests, and build on commit `088104782ea21ea8bc6a42d7d08156878bd81d96`.
+
+Coverage remains deliberately bounded. OIDC authentication and failed membership selection occur before trusted tenant context exists and are not written into the tenant-scoped collection. No tenant business routes are enabled, so domain mutation events are not yet covered. MAC/MAD and platform administration, exports, integrations, audit reads, retention/legal hold, external immutable evidence, database privilege separation, and transactional outbox coupling remain outstanding. This is partial CL-008 / SUPP-DOC-095 evidence, not a complete audit programme.
