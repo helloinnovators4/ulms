@@ -12,6 +12,8 @@ import { TenantAuditEvent } from '../security/audit-event.types';
 import { PlatformAuditEvent, isPlatformAdminTargetValid } from '../security/platform-audit-event.types';
 import { verifyAuditIntegrity } from '../security/audit-event-integrity';
 import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
+import { PlatformAdminPermission } from '../security/platform-admin-authorization.types';
+import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -64,6 +66,28 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!actor || !tenant || actor.length > 256 || tenant.length > 128) return [];
     const collection: Collection<TenantMembershipRecord> = this.requireDatabase().collection<TenantMembershipRecord>('tenant_memberships');
     return collection.find({ tenantId: tenant, actorId: actor, status: 'ACTIVE' }).limit(2).toArray();
+  }
+
+  async hasActivePlatformAdminGrant(actorId: string, permission: PlatformAdminPermission, now: Date): Promise<boolean> {
+    const actor = typeof actorId === 'string' ? actorId.trim() : '';
+    if (!actor || actor.length > 256 || !Number.isFinite(now.getTime())) return false;
+    const grant = await this.requireDatabase().collection('platform_admin_grants').findOne({
+      actorId: actor, permission, status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: { _id: 1 } });
+    return grant !== null;
+  }
+
+  async consumePlatformAdminApproval(input: {
+    approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
+    targetType: PlatformAdminTargetType; targetId: string; now: Date;
+  }): Promise<boolean> {
+    if (!input.approvalId.trim() || !input.requestedBy.trim() || !input.targetId.trim() || !Number.isFinite(input.now.getTime())) return false;
+    const result = await this.requireDatabase().collection('platform_admin_approvals').updateOne({
+      approvalId: input.approvalId, requestedBy: input.requestedBy, approvedBy: { $ne: input.requestedBy },
+      operation: input.operation, targetType: input.targetType, targetId: input.targetId,
+      status: 'APPROVED', expiresAt: { $gt: input.now }, consumedAt: { $exists: false },
+    }, { $set: { status: 'CONSUMED', consumedAt: input.now } });
+    return result.modifiedCount === 1;
   }
 
   async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
