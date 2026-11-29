@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
-import { AuthenticationFailureCode, MembershipSelectionFailureCode, PlatformAdminOperation, PlatformAdminTargetType, PlatformAuditEvent } from './platform-audit-event.types';
+import { AuthenticationFailureCode, MembershipSelectionFailureCode, PlatformAdminOperation, PlatformAdminTargetType, PlatformAuditEvent, isPlatformAdminTargetValid } from './platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from './platform-audit-event-integrity';
 
 const AUTHENTICATION_FAILURE_CODES: readonly AuthenticationFailureCode[] = [
@@ -53,7 +53,7 @@ export class PlatformAuditEventService {
     outcome: 'SUCCESS' | 'FAILURE';
     requestId?: string;
   }): Promise<void> {
-    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) || !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
+    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) || !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||\n      !isPlatformAdminTargetValid(input.operation, input.targetType) ||
       (input.outcome !== 'SUCCESS' && input.outcome !== 'FAILURE')) {
       throw new BadRequestException('Unsupported platform administrator action');
     }
