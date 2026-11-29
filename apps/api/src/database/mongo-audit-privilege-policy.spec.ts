@@ -73,5 +73,9 @@ describe('hasDistinctAuthenticatedPrincipals', () => {
       [{ user: 'ulms-runtime', db: 'admin' }],
     )).toBe(false);
     expect(hasDistinctAuthenticatedPrincipals([], [{ user: 'ulms-migrator', db: 'admin' }])).toBe(false);
+    expect(hasDistinctAuthenticatedPrincipals(
+      [{ user: 'ulms-runtime', db: 'admin' }, { user: 'shared-user', db: 'admin' }],
+      [{ user: 'shared-user', db: 'admin' }],
+    )).toBe(false);
   });
 });
