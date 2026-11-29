@@ -15,6 +15,7 @@ import { PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION } from './migrations/p
 import { PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo-data-governance-20261129';
 import { PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-approval-audit-coupling-20261129';
 import { PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/platform-admin-grant-inventory-20261129';
+import { TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -153,6 +154,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_DEMO_DATA_MIGRATION_VERSION,
       PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION,
       PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION,
+      TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
