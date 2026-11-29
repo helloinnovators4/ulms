@@ -4,31 +4,44 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-
-/** Minimal request shape populated only by a verified authentication strategy. */
-export interface AuthenticatedTenantRequest {
-  user?: { tenantId?: unknown };
-  tenantId?: string;
-}
+import { AuthenticatedApiRequest } from './oidc-authentication.guard';
+import { TenantMembershipService } from './tenant-membership.service';
 
 /**
- * Copies tenant scope from verified identity claims into the request.
- * Deliberately ignores client-controlled headers, query params, and body fields.
- * Register on tenant-protected routes only after authentication is configured.
+ * Treats X-Tenant-ID only as a requested tenant. Access is granted only after
+ * the verified JWT subject has an active, time-valid membership in that tenant.
  */
 @Injectable()
 export class TenantContextGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    const request = context
-      .switchToHttp()
-      .getRequest<AuthenticatedTenantRequest>();
-    const tenantId = request.user?.tenantId;
+  constructor(private readonly memberships: TenantMembershipService) {}
 
-    if (typeof tenantId !== 'string' || tenantId.trim().length === 0) {
-      throw new UnauthorizedException('Authenticated tenant context is required');
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<AuthenticatedApiRequest>();
+    request.tenantId = undefined;
+    request.membershipId = undefined;
+    request.roleIds = undefined;
+    const actorId = request.user?.sub;
+    const requestedTenant = request.headers?.['x-tenant-id'];
+
+    if (
+      typeof actorId !== 'string' ||
+      actorId.trim().length === 0 ||
+      typeof requestedTenant !== 'string' ||
+      requestedTenant.trim().length === 0 ||
+      requestedTenant.length > 128
+    ) {
+      throw new UnauthorizedException('Verified identity and a single requested tenant are required');
     }
 
-    request.tenantId = tenantId.trim();
+    const tenantId = requestedTenant.trim();
+    const membership = await this.memberships.findActiveMembership(actorId, tenantId);
+    if (!membership) {
+      throw new UnauthorizedException('Active membership in the requested tenant is required');
+    }
+
+    request.tenantId = tenantId;
+    request.membershipId = membership.membershipId;
+    request.roleIds = membership.roleIds;
     return true;
   }
 }

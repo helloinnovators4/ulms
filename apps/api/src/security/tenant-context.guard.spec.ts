@@ -1,54 +1,60 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import { TenantMembershipService } from './tenant-membership.service';
 import { TenantContextGuard } from './tenant-context.guard';
 
 describe('TenantContextGuard', () => {
-  const guard = new TenantContextGuard();
   const makeContext = (request: unknown) => ({
     switchToHttp: () => ({ getRequest: () => request }),
   }) as ExecutionContext;
 
-  it('copies tenant scope from verified user claims', () => {
-    const request: { user: { tenantId: string }; tenantId?: string } = {
-      user: { tenantId: 'tenant-123' },
-    };
-    expect(guard.canActivate(makeContext(request))).toBe(true);
-    expect(request.tenantId).toBe('tenant-123');
-  });
-
-  it('trims whitespace around authenticated tenant identity', () => {
-    const request: { user: { tenantId: string }; tenantId?: string } = {
-      user: { tenantId: ' tenant-123 ' },
-    };
-    expect(guard.canActivate(makeContext(request))).toBe(true);
-    expect(request.tenantId).toBe('tenant-123');
-  });
-
-  it('overwrites a client-supplied tenant field with the authenticated tenant', () => {
+  it('accepts requested tenant only after active membership verification', async () => {
+    const memberships = {
+      findActiveMembership: jest.fn().mockResolvedValue({
+        membershipId: 'membership-1',
+        roleIds: ['student'],
+      }),
+    } as unknown as TenantMembershipService;
+    const guard = new TenantContextGuard(memberships);
     const request: {
-      user: { tenantId: string };
-      tenantId: string;
+      headers: { 'x-tenant-id': string };
+      user: { sub: string; tenantId: string };
+      tenantId?: string;
+      membershipId?: string;
+      roleIds?: string[];
     } = {
-      user: { tenantId: 'verified-tenant' },
-      tenantId: 'client-controlled',
+      headers: { 'x-tenant-id': ' tenant-a ' },
+      user: { sub: 'actor-1', tenantId: 'untrusted-claim-tenant' },
+      tenantId: 'client-supplied',
     };
-    expect(guard.canActivate(makeContext(request))).toBe(true);
-    expect(request.tenantId).toBe('verified-tenant');
+    await expect(guard.canActivate(makeContext(request))).resolves.toBe(true);
+    expect(memberships.findActiveMembership).toHaveBeenCalledWith('actor-1', 'tenant-a');
+    expect(request.tenantId).toBe('tenant-a');
+    expect(request.membershipId).toBe('membership-1');
+    expect(request.roleIds).toEqual(['student']);
   });
 
-  it.each([undefined, null, '', '  ', 42, {}, []])(
-    'rejects invalid tenant claims: %p',
-    (tenantId) => {
-      const request = { user: { tenantId } };
-      expect(() => guard.canActivate(makeContext(request))).toThrow(
-        UnauthorizedException,
-      );
-    },
-  );
+  it.each([
+    {},
+    { headers: { 'x-tenant-id': 'tenant-a' } },
+    { headers: { 'x-tenant-id': ['tenant-a'] }, user: { sub: 'actor-1' } },
+    { headers: { 'x-tenant-id': ' ' }, user: { sub: 'actor-1' } },
+    { headers: { 'x-tenant-id': 'x'.repeat(129) }, user: { sub: 'actor-1' } },
+  ])('rejects requests without a verified identity and single tenant: %p', async (request) => {
+    const memberships = { findActiveMembership: jest.fn() } as unknown as TenantMembershipService;
+    const guard = new TenantContextGuard(memberships);
+    await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
+    expect(memberships.findActiveMembership).not.toHaveBeenCalled();
+  });
 
-  it('rejects missing tenant identity even if a client supplied a tenant field', () => {
-    const request = { tenantId: 'client-controlled' };
-    expect(() => guard.canActivate(makeContext(request))).toThrow(
-      UnauthorizedException,
-    );
+  it('rejects a tenant when the verified actor has no active membership', async () => {
+    const memberships = {
+      findActiveMembership: jest.fn().mockResolvedValue(null),
+    } as unknown as TenantMembershipService;
+    const guard = new TenantContextGuard(memberships);
+    const request = { headers: { 'x-tenant-id': 'tenant-b' }, user: { sub: 'actor-1' }, tenantId: 'stale', membershipId: 'stale', roleIds: ['admin'] };
+    await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
+    expect(request.tenantId).toBeUndefined();
+    expect(request.membershipId).toBeUndefined();
+    expect(request.roleIds).toBeUndefined();
   });
 });

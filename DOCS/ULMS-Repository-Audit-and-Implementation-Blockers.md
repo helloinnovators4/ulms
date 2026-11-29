@@ -2,17 +2,18 @@
 
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
-**Audited branch:** default branch, `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` at inventory time  
-**Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, and implementation-vs-requirement gap analysis.  
-**Verification:** Source inspection only. No checkout/build/test execution was available from the repository connection.
+**Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28` and `implementation/oidc-auth-tenant-membership-2026-11-28`.  
+**Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
+**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
 
 ## Executive result
 
-The repository is a starter workspace plus requirements and architecture documentation. It is **not** a complete University Learning Management System and must not be deployed as one. The existing requirements baseline names 69 original requirements, while DOC-073 through DOC-122 provide 50 detailed requirement documents. The implementation currently contains a small React shell and a NestJS API foundation. The implementation branch adds MongoDB connection lifecycle management, a restricted tenant-scoped collection wrapper, and database-aware readiness. It still does not implement verified authentication/membership, RBAC/ABAC, domain persistence models, academic workflows, integrations, admin, AI, offline, or production operations.
+The repository is a starter workspace plus requirements and architecture documentation. It is **not** a complete University Learning Management System and must not be deployed as one. The existing requirements baseline names 69 original requirements, while DOC-073 through DOC-122 provide 50 detailed requirement documents. The implementation currently contains a small React shell and a NestJS API foundation. Follow-up branches add MongoDB connection lifecycle management, restricted tenant-scoped collection operations, database-aware readiness, configurable OIDC JWT verification, a bearer authentication guard, and active tenant membership checks. These are security/data-access primitives, not a complete identity or authorization system. Full login/session/MFA/revocation lifecycle, RBAC/ABAC, resource-level authorization, domain schemas and workflows, integrations, MAC/MAD, AI, offline, and production operations remain unimplemented.
 
 ## Inventory and review coverage
 
-The recursive Git tree reported **86 tracked files**: 55 documentation files (DOC-073 through DOC-122 plus the documentation index and four baseline/audit documents) and 31 application/configuration/workspace files. The 50 numbered documents were individually inspected. The root/workspace manifests, CI workflow, API and web source/configuration, tenant guard/filter helpers and tests, and repository README were inspected. This is a repository-source audit, not a runtime or deployed-environment audit.
+The initial recursive Git tree snapshot reported **86 tracked files**: 55 documentation files (DOC-073 through DOC-122 plus the documentation index and four baseline/audit documents) and 31 application/configuration/workspace files. This is a historical baseline count, not a current post-remediation inventory. The 50 numbered documents were individually inspected. The root/workspace manifests, CI workflow, API and web source/configuration, tenant/authentication guards, tenant-scoped data-access code and tests, and repository README were inspected. This is a repository-source audit, not a live runtime or deployed-environment audit.
 
 ## Confirmed fixes made during this pass
 
@@ -22,7 +23,8 @@ The recursive Git tree reported **86 tracked files**: 55 documentation files (DO
 - Replaced the workspace lint alias with an ESLint command and added a flat configuration for TypeScript, browser, Node, and test globals.
 - Declared Jest types explicitly for API test compilation.
 - Corrected the audit inventory arithmetic (86 total = 55 documentation + 31 application/configuration/workspace files).
-- Normalized authenticated tenant IDs in the tenant-filter helper and added a regression test for surrounding whitespace.
+- Added a restricted MongoDB tenant-scoped collection boundary and later removed the superseded standalone tenant-filter helper to avoid duplicate security abstractions.
+- Added configurable OIDC JWT verification, a bearer authentication guard, active tenant membership lookup, duplicate-membership denial, and tests; the provider remains unselected/unconfigured.
 - Used the GitHub Actions typecheck failure to find and fix a missing request type annotation in the tenant guard test.
 - Added explicit API bootstrap rejection handling: startup failures now emit a diagnostic and set a nonzero process exit code.
 
@@ -32,15 +34,15 @@ The workflow for `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` passed install, lint
 
 ### P0 — Product is not implemented
 
-The React UI is a single foundation screen. The API exposes a health endpoint and contains helper code, not a complete application. The implementation branch now includes the MongoDB driver, connection lifecycle, and a restricted tenant-scoped collection wrapper for find/findOne/count/insertOne/updateOne/deleteOne. Schema/index/migration governance, transaction/outbox support, tenant membership verification, authentication/session management, MFA, RBAC/ABAC, audit persistence, academic domain services, and domain API routes remain absent.
+The React UI is a single foundation screen. The API exposes a health endpoint and contains helper code, not a complete application. The implementation branches now include the MongoDB driver and connection lifecycle, a restricted tenant-scoped collection wrapper for find/findOne/count/insertOne/updateOne/deleteOne, configurable OIDC JWT verification, bearer authentication, and tenant-scoped active membership verification. Schema/index/migration governance, transaction/outbox support, provider configuration and live issuer integration, login/session/revocation/MFA lifecycle, RBAC/ABAC, audit persistence, academic domain services, and domain API routes remain absent.
 
 **Disposition:** Do not expose tenant data routes or describe the system as functional, secure, complete, or production-ready.
 
 ### P0 — Tenant isolation is not enforced end-to-end
 
-The tenant guard still trusts `request.user.tenantId`, and no authentication strategy or active-membership verifier currently populates that identity. The implementation branch adds a restricted collection wrapper that composes every supported filter with an immutable tenant predicate, stamps tenant IDs on insert, prevents tenant mutation/replacement updates, and omits aggregate/bulk/raw collection methods. It does not yet provide a complete application-wide repository boundary: any code granted the database service can request a scoped wrapper with a supplied tenant ID, and no authenticated tenant context currently proves that ID. Do not expose tenant routes until verified identity, active membership, authorization, and mandatory scoped repository construction are implemented.
+The implementation branch now adds provider-neutral OIDC JWT verification using issuer/audience/JWKS configuration, a bearer authentication guard, and a tenant-context guard that treats `X-Tenant-ID` as a requested scope and checks active membership in the tenant-scoped `tenant_memberships` collection. It denies duplicate active membership records. The superseded HS256-only guard and standalone tenant-filter helper were removed to avoid competing security paths. These guards are registered but not applied globally or to tenant routes. RBAC/ABAC and resource-level authorization are absent, and the database service's scoped-collection factory still accepts a string parameter rather than a trusted request-context type. The branch therefore has authentication/membership boundary code, but not complete end-to-end tenant isolation. Do not expose tenant data routes until provider integration, request-scoped context propagation, deny-by-default authorization, and cross-tenant tests are complete.
 
-**Disposition:** Keep tenant data endpoints absent until a verified authentication strategy and active-membership authorization produce the tenant context consumed by the scoped repository. Add negative tests for every operation, aggregation/join, worker, export, and administrative path before domain routes are enabled.
+**Disposition:** Keep tenant data endpoints absent until a real OIDC provider is configured and integration-tested, trusted request-scoped context is propagated into all repositories, and deny-by-default RBAC/ABAC is enforced. Add negative tests for every operation, aggregation/join, worker, export, and administrative path before domain routes are enabled.
 
 ### P1 — CI and dependency reproducibility remain incomplete
 
@@ -89,3 +91,20 @@ The GitHub connection allowed repository inventory, file reads/commits, and GitH
 The implementation branch `implementation/tenant-safe-mongodb-foundation-2026-11-28` adds the native MongoDB driver, NestJS-managed connection lifecycle, production startup failure when `MONGODB_URI` is absent, safe database-name validation, shutdown cleanup, and a database-aware readiness endpoint separate from liveness. It adds a restricted tenant-scoped collection wrapper for `find`, `findOne`, `countDocuments`, `insertOne`, `updateOne`, and `deleteOne`; the raw MongoDB handle is private. Tenant predicates are composed with caller filters using `$and`; inserts stamp the verified tenant; update operations cannot replace or mutate tenant ownership. Aggregation, bulk writes, and unscoped operations are deliberately not exposed through this wrapper.
 
 Unit tests cover tenant filter composition, conflicting client tenant filters, insert stamping, tenant mutation attempts, replacement updates, unavailable database behavior, and liveness/readiness semantics. These are code-level controls only. The implementation does not yet provide an authentication strategy, active membership verification, RBAC/ABAC, a tenant-context provider, production database provisioning, migrations/index governance, transactions/outbox, or end-to-end tenant isolation. Therefore, no tenant data route is enabled and no claim of complete tenant isolation or production readiness is made. CI passed on implementation commit `56d44c6cef1f8fbfb1f5f1a148b3071471cdef49` in [workflow run 46176316155](https://github.com/helloinnovators4/ulms/actions/runs/46176316155): install, docs:check, lint, typecheck, tests, and build.
+
+
+## Implementation update — OIDC identity and tenant membership boundary
+
+The follow-on implementation branch adds provider-neutral JWT verification configured by `OIDC_ISSUER`, `OIDC_AUDIENCE`, and `OIDC_JWKS_URI`. It permits RS256/ES256 only, validates issuer/audience/expiry/subject, uses JWKS caching/rate limiting/timeout, and requires HTTPS outside localhost development. A bearer guard clears pre-existing request identity and populates it only after successful verification. Tenant selection is requested through `X-Tenant-ID`; access is granted only after a tenant-scoped active membership lookup verifies status, role-ID structure, and optional validity dates.
+
+The identity provider is not selected or provisioned. The guards are registered but are not globally applied and no tenant routes are enabled. RBAC/ABAC, resource-level authorization, login/session/revocation/MFA flows, membership schema/index/migration governance, and live issuer/database integration tests remain outstanding. A membership role ID is context, not an authorization grant. CI passed on implementation commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [workflow run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189): install, docs:check, lint, typecheck, tests, and build.
+
+
+## Current implementation acceptance snapshot — 2026-11-28
+
+- **Documentation reconciliation:** PR #1 — canonical/supplemental ID and 733-row source traceability reconciliation; CI run 46175321373 passed.
+- **MongoDB foundation:** PR #2 — MongoDB lifecycle, restricted tenant-scoped collection operations, liveness/readiness; CI run 46176316155 passed.
+- **OIDC/membership boundary:** PR #3 — configurable asymmetric JWT/JWKS verification, tenant membership checks, removal of superseded HS256 and tenant-filter helpers; CI run 46177603189 passed.
+- **All three pull requests remain open and unmerged.** PR #2 depends on PR #1; PR #3 depends on PR #2.
+- **Tenant-facing routes remain disabled.** OIDC provider selection/configuration, RBAC/ABAC, trusted request-context repository construction, real issuer/database integration tests, and full cross-tenant security testing are required before enabling them.
+- **No production-readiness claim.** No live database, external identity provider, infrastructure deployment, security penetration test, backup/restore exercise, or disaster-recovery test has been performed.
