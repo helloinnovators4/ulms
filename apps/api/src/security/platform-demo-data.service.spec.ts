@@ -50,6 +50,38 @@ describe('PlatformDemoDataService', () => {
     environment: 'TEST' as const, records: ULMS_DEMO_FIXTURE_RECORDS,
   });
 
+  it('returns a fresh, synthetic standard fixture manifest only after MAC permission, MFA and audit checks', async () => {
+    const template = await service().standardFixtureTemplate(admin, now);
+    expect(template).toMatchObject({
+      name: 'ULMS autonomous test fixtures', environment: 'TEST',
+      records: expect.arrayContaining([
+        expect.objectContaining({ fixtureId: 'demo-institution-001', demoOnly: true }),
+        expect.objectContaining({ fixtureId: 'demo-student-001', demoOnly: true }),
+        expect.objectContaining({ fixtureId: 'demo-course-001', demoOnly: true }),
+        expect.objectContaining({ fixtureId: 'demo-enrolment-001', demoOnly: true }),
+      ]),
+    });
+    expect(template?.datasetId).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({
+      actorId: admin.actorId, operation: 'platform.demo_data.read',
+      targetType: 'demo_dataset', targetId: 'standard-fixture-template', now,
+    }));
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', outcome: 'SUCCESS',
+    }));
+    expect(database.createDemoDataDatasetWithAudit).not.toHaveBeenCalled();
+  });
+
+  it('does not disclose fixture templates without permission or recent MFA', async () => {
+    authorization.authorize.mockResolvedValue(false);
+    await expect(service().standardFixtureTemplate(admin, now)).resolves.toBeNull();
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'FAILURE' }));
+    authorization.authorize.mockResolvedValue(true);
+    approvals.hasRecentMfa.mockReturnValue(false);
+    await expect(service().standardFixtureTemplate(admin, now)).resolves.toBeNull();
+    expect(authorization.authorize).toHaveBeenCalledTimes(1);
+  });
+
   it('uses independent approval, MFA, MAC permission and an exact dataset target for each action', async () => {
     await expect(service().requestApproval({ requester: admin, action: 'enable', datasetId, now })).resolves.toBe(approvalId);
     expect(approvals.request).toHaveBeenCalledWith(expect.objectContaining({
