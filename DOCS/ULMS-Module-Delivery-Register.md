@@ -11,11 +11,11 @@
 |---|---:|
 | Specified functional/platform module entries | **32** |
 | Complete modules | **0** |
-| Modules with partial enabling foundations only | **3** |
-| Modules not yet started as deliverable modules | **29** |
+| Modules with partial enabling foundations only | **4** |
+| Modules not yet started as deliverable modules | **28** |
 | Total outstanding to complete (partial + not started) | **32** |
 
-**Completion percentage: 0% (0 of 32).** The three foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
+**Completion percentage: 0% (0 of 32).** The four foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
 
 ## Complete module-by-module status
 
@@ -43,7 +43,7 @@
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
 | DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance, authenticated demo-data API routes, initial demo-data console UI shell and OIDC web session provider exist. Phase 25 adds merged workspace navigation and a tenant-scoped read-only fixture consumer; Phase 26 adds the merged read-only tenant policy provider. Phase 27 adds trusted target loading for fixture authorization. Full platform administration workflows, controlled policy provisioning and operational acceptance remain outstanding. |
-| DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
+| DOC-071 | MAD — Master Admin Dashboard | FOUNDATION ONLY | Protected read-only aggregate overview API exists with verified OIDC, recent MFA, `audit.read`, fixed target, bounded aggregate counts and fail-closed audit. Full dashboard UI, alerting/metric pipeline, broader operational workflows and live acceptance are not delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
 | DOC-074 | Governed Agents and Automation | NOT STARTED | No governed-agent/workflow product module verified. |
