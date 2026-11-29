@@ -360,7 +360,7 @@ describe('MongoDatabaseService transactional platform grant lifecycle', () => {
     (database as unknown as { client: { startSession: () => typeof session } }).client = {
       startSession: jest.fn().mockReturnValue(session),
     };
-    return { database, insertGrant, updateMany, updateGrant, insertAudit, session };
+    return { database, insertGrant, updateGrant, insertAudit, session };
   };
 
   it('inserts a grant and its attributable integrity-checked audit event in one transaction', async () => {
