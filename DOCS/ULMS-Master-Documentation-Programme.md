@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** `main` after Phase 29 PR [#49](https://github.com/helloinnovators4/ulms/pull/49), merge commit `904230ba88a8f52844611959645cab81ee07c6f3`; CI run [46268428138](https://github.com/helloinnovators4/ulms/actions/runs/46268428138) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 29 closure reconciliation PR #53 is also merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
+**Status source:** `main` after Phase 30 PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`; CI run [46269516032](https://github.com/helloinnovators4/ulms/actions/runs/46269516032) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 29 PR #49 and documentation reconciliation PRs #51/#53 are merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
@@ -5724,9 +5724,9 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current implementation line | 29 |
-| Latest implemented phase | Phase 29 — trusted tenant membership authorization target loader; merged into `main` |
-| Latest merged phase pull request | Phase 29 PR [#49](https://github.com/helloinnovators4/ulms/pull/49) MERGED into `main`; CI run [46268428138](https://github.com/helloinnovators4/ulms/actions/runs/46268428138) passed all six gates |
+| Enabling implementation phases delivered in the current implementation line | 30 |
+| Latest implemented phase | Phase 30 — platform-admin authorization outcome audit parity; merged into `main` |
+| Latest merged phase pull request | Phase 30 PR [#58](https://github.com/helloinnovators4/ulms/pull/58) MERGED into `main`; CI run [46269516032](https://github.com/helloinnovators4/ulms/actions/runs/46269516032) passed all six gates |
 | Current phase in implementation | Phase 30 — platform-admin authorization outcome audit parity; implementation branch active, CI/review pending |
 | Current phase pull request | Phase 30 implementation branch phase-30-platform-admin-outcome-audit-current-main; PR creation and current-head CI pending |
 
@@ -5774,7 +5774,7 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 
 - Phases 01–29: merged enabling platform/security foundations. Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44) merged as `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed all six gates.
 - Phase 29: MERGED. PR [#49](https://github.com/helloinnovators4/ulms/pull/49), merge commit `904230ba88a8f52844611959645cab81ee07c6f3`; CI run [46268428138](https://github.com/helloinnovators4/ulms/actions/runs/46268428138) passed all six gates. Adds trusted current-membership target loading with persisted actor/tenant/membership/role/effective-window checks.
-- Phase 30: IN PROGRESS on phase-30-platform-admin-outcome-audit-current-main. Adds typed platform-admin SUCCESS/DENIED/FAILURE decisions, guard-level success/denial/failure audit, HTTP 403/503 separation and strict platform audit schema migration `202611290010`.
+- Phase 30: MERGED. PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`; CI run [46269516032](https://github.com/helloinnovators4/ulms/actions/runs/46269516032) passed all six gates. Adds typed platform-admin SUCCESS/DENIED/FAILURE decisions, guard-level success/denial/failure audit, HTTP 403/503 separation and strict platform audit schema migration `202611290010`.
 - General institutional resource loaders, protected MAD workflows, controlled policy provisioning and live MongoDB/IdP operational acceptance remain subsequent work.
 - Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 3 foundation-only, 29 not started, 32 outstanding. Phase progress does not change module completion counts.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
