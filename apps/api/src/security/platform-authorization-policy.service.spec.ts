@@ -57,6 +57,13 @@ describe('PlatformAuthorizationPolicyService', () => {
     expect(database.replaceTenantAuthorizationPolicyWithAudit).not.toHaveBeenCalled();
   });
 
+  it('rejects prototype traversal and unsupported condition paths', async () => {
+    const { service, approvals } = setup();
+    const unsafe = { ...policy(), conditions: { 'resource.__proto__.admin': { equals: true } } };
+    await expect(service.requestChangeApproval({ requester: identity, policy: unsafe, now })).resolves.toBeNull();
+    expect(approvals.request).not.toHaveBeenCalled();
+  });
+
   it('does not persist if approval consumption is denied', async () => {
     const { service, database, authorization } = setup();
     authorization.authorize.mockResolvedValue(false);
