@@ -41,3 +41,7 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
   .mac-header, .mac-section-heading, .mac-dataset-top { flex-direction: column; align-items: stretch; }
   .mac-header > button, .mac-section-heading > button { width: 100%; }
 }
+
+.session-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(1120px, 100%); margin: 0 auto; padding: 1rem clamp(1.25rem, 4vw, 3rem) 0; color: #526581; font-size: .9rem; font-weight: 650; }
+.session-bar button { padding: .62rem .9rem; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #243650; font: inherit; cursor: pointer; }
+.session-bar button:disabled { opacity: .55; cursor: not-allowed; }
