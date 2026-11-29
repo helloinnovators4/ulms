@@ -82,7 +82,7 @@ export class MacAuthorizationPolicyController {
   }
 
   private parseUtcDate(value: string): Date | null {
-    if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(value)) return null;
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return null;
     const date = new Date(value);
     return Number.isFinite(date.getTime()) && date.toISOString() === value ? date : null;
   }
