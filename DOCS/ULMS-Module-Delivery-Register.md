@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–17 are enabling platform/security foundations and do **not** mean 16 of the 32 functional modules are complete. At this snapshot Phase 16 is on open PR #18 and Phase 17 is on open PR #20, each stacked and unmerged; production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–17 are enabling platform/security foundations and do **not** mean 17 of the 32 functional modules are complete. At this snapshot Phase 16 is on open PR #18 and Phase 17 is on open PR #20, each stacked and unmerged; production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
