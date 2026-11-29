@@ -3,9 +3,9 @@
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
-**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28` and `implementation/oidc-auth-tenant-membership-2026-11-28`.  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, and `implementation/deny-by-default-authorization-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
-**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
+**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
 
 ## Executive result
 
@@ -108,3 +108,15 @@ The identity provider is not selected or provisioned. The guards are registered 
 - **All three pull requests remain open and unmerged.** PR #2 depends on PR #1; PR #3 depends on PR #2.
 - **Tenant-facing routes remain disabled.** OIDC provider selection/configuration, RBAC/ABAC, trusted request-context repository construction, real issuer/database integration tests, and full cross-tenant security testing are required before enabling them.
 - **No production-readiness claim.** No live database, external identity provider, infrastructure deployment, security penetration test, backup/restore exercise, or disaster-recovery test has been performed.
+
+
+## Implementation update — deny-by-default authorization foundation
+
+The follow-on branch `implementation/deny-by-default-authorization-2026-11-28` adds a provider-neutral authorization policy contract, default-empty policy source, deny-by-default evaluator, deny-overrides semantics, role intersection, ABAC attribute predicates, and an opt-in resource-level NestJS guard. The guard requires a verified subject, active membership context, a server-supplied resource descriptor, and exact tenant agreement. No institutional role or permission grants are invented or seeded. The guard is registered but not global and no tenant routes are enabled. CI verification is pending; unit tests do not replace live provider/database and route-level integration tests.
+
+Trusted request-scoped tenant context propagation and replacing string-based tenant repository construction remain outstanding. The default policy source grants nothing; a reviewed institutional policy catalogue and governed persistent policy provider are required before protected business operations can be enabled.
+
+
+### Phase 03 verification evidence
+
+GitHub Actions run [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) passed all workflow steps on implementation commit `883769ea95ed5587040ee63c05583fb70536899c`: dependency installation, documentation integrity, lint, typecheck, tests, and build. This verifies the repository checks only; no live policy store, identity provider, database, tenant routes, or production environment was exercised.

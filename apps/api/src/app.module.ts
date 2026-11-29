@@ -5,6 +5,8 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { MongoDatabaseService } from './database/mongo-database.service';
+import { AuthorizationGuard } from './security/authorization.guard';
+import { AuthorizationPolicySource, AuthorizationService } from './security/authorization.service';
 import { OidcAuthenticationGuard } from './security/oidc-authentication.guard';
 import { OidcJwtVerificationService } from './security/oidc-jwt-verification.service';
 import { TenantContextGuard } from './security/tenant-context.guard';
@@ -36,6 +38,9 @@ export class HealthController {
     OidcAuthenticationGuard,
     TenantMembershipService,
     TenantContextGuard,
+    AuthorizationPolicySource,
+    AuthorizationService,
+    AuthorizationGuard,
   ],
   exports: [
     MongoDatabaseService,
@@ -43,6 +48,9 @@ export class HealthController {
     OidcJwtVerificationService,
     TenantMembershipService,
     TenantContextGuard,
+    AuthorizationPolicySource,
+    AuthorizationService,
+    AuthorizationGuard,
   ],
 })
 export class AppModule {}

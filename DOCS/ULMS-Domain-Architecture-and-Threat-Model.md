@@ -250,3 +250,8 @@ No provider, region, compliance regime, RPO/RTO, or scale target is selected her
 ## 12. Research validation
 
 This is an architecture synthesis, not legal compliance advice or a vendor-specific deployment prescription. Before production, validate against current official MongoDB replica-set/transaction docs, NestJS/Fastify compatibility, OpenAPI, OWASP API Security, NIST identity/access-control guidance, WCAG, and selected provider documentation. Record URLs, versions, access dates, requirement IDs, and decision impact in a research register.
+
+
+### Implemented authorization foundation (phase 03)
+
+The API now includes a default-empty policy source and deny-by-default authorization evaluator. A decision requires an explicit matching ALLOW rule; any matching DENY rule overrides. Role intersections and resource/subject/context attribute predicates are supported. An opt-in NestJS guard requires verified identity, active membership context, a server-supplied resource descriptor, and exact tenant agreement. No institutional role/permission grants are seeded or inferred. The guard is registered but not global and no tenant route is enabled. The policy source is not a persistent or governed policy store. Trusted request-scoped tenant context propagation and removal of string-based repository construction remain outstanding. Do not enable tenant routes until policy governance, trusted context, route resource loading, and end-to-end isolation tests are complete.
