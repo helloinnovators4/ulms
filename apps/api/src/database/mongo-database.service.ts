@@ -145,7 +145,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
     targetType: PlatformAdminTargetType; targetId: string; now: Date; event: PlatformAuditEvent;
   }): Promise<boolean> {
-    if (!input.approvalId.trim() || !input.requestedBy.trim() || !input.targetId.trim() ||
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.requestedBy.trim() || !input.targetId.trim() ||
       !Number.isFinite(input.now.getTime()) ||
       !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.consume', input.requestedBy, input.approvalId, input.now)) return false;
     const client = this.client;
