@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** Repository tree at Phase 16 head `e270f9090cb595eb75a3c0b4566ec7e71afa6414`  
+**Evidence baseline:** Repository tree at Phase 17 verified implementation/test head `44e61aef29a0f7be2f0b35eab06bbd1bf545d6b1`  
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -11,11 +11,11 @@
 |---|---:|
 | Specified functional/platform module entries | **32** |
 | Complete modules | **0** |
-| Modules with partial enabling foundations only | **2** |
-| Modules not yet started as deliverable modules | **30** |
+| Modules with partial enabling foundations only | **3** |
+| Modules not yet started as deliverable modules | **29** |
 | Total outstanding to complete (partial + not started) | **32** |
 
-**Completion percentage: 0% (0 of 32).** The two foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
+**Completion percentage: 0% (0 of 32).** The three foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
 
 ## Complete module-by-module status
 
@@ -42,7 +42,7 @@
 | DOC-067 | Institutional Analytics and Reporting | NOT STARTED | No institutional analytics/reporting domain implementation verified. |
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
-| DOC-070 | MAC — Master Admin Console | NOT STARTED | Platform authorization, approval and privileged-audit foundations exist, but no MAC application, administration workflows, route/UI or operational acceptance is delivered. |
+| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit and isolated MAC-governed demo-data service foundations exist. No MAC application, navigation, routes, UI, full administration workflows or operational acceptance is delivered. |
 | DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
@@ -59,7 +59,7 @@
 1. The denominator is the 32 functional/platform module entries explicitly listed in the canonical master programme under DOC-049–DOC-080. It is not the 122-document register and not the 106 supplemental source sections.
 2. DOC-044/DOC-045 are interface specifications for MAC/MAD; DOC-070/DOC-071 are the functional module entries. They describe the same two named platform components and are not counted as four separate modules.
 3. A module becomes COMPLETE only after its approved scope has implementation paths, automated tests, security/tenant-boundary evidence where applicable, and acceptance evidence. None meets that bar at this snapshot.
-4. FOUNDATION ONLY means enabling technical controls exist but the module itself is not delivered. It contributes zero to the completed count.
+4. FOUNDATION ONLY means enabling technical controls exist but the module itself is not delivered. It contributes zero to the completed count. This includes DOC-070 MAC: its privileged control-plane services and demo-data governance foundation do not constitute the MAC console.
 5. NOT STARTED means no module-level deliverable has been verified in the current repository snapshot. It does not mean that its architecture or requirements are absent.
 6. Status changes require a linked PR/commit, tests, evidence, and acceptance. Update this register, the roadmap snapshot, the execution closure register and the traceability mapping together.
 7. The register is a current repository-evidence snapshot. It must be refreshed after each module implementation; never infer status from stale PR descriptions.
@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–16 are enabling platform/security foundations and do **not** mean 16 of the 32 functional modules are complete. At this snapshot the Phase 16 implementation is on an open, mergeable stacked pull request (#18); the stack is not merged and production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–17 are enabling platform/security foundations and do **not** mean 17 of the 32 functional modules are complete. At this snapshot Phase 16 is on open PR #18 and Phase 17 is on open PR #20, each stacked and unmerged; production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 

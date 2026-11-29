@@ -9,7 +9,7 @@ import { createPlatformAuditIntegrityHash } from './platform-audit-event-integri
 
 const GRANTABLE_PERMISSIONS: readonly PlatformAdminPermission[] = [
   'tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
-  'platform.configuration.manage', 'identity.platform_access.manage', 'audit.read', 'audit.export',
+  'platform.configuration.manage', 'identity.platform_access.manage', 'platform.demo_data.manage', 'audit.read', 'audit.export',
 ];
 
 const MAX_GRANT_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;

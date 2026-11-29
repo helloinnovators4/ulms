@@ -12,6 +12,7 @@ import { PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION } from './migrations/platform-ad
 import { PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION } from './migrations/platform-admin-authorization-20261129';
 import { PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-approval-lifecycle-20261129';
 import { PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-grant-lifecycle-20261129';
+import { PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo-data-governance-20261129';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -42,6 +43,7 @@ function makeDatabase(options?: {
           permission: { enum: ['audit.read', 'platform.action.approve'] },
           status: { enum: ['ACTIVE', 'SUSPENDED', 'REVOKED', 'PENDING', 'APPROVED', 'CONSUMED', 'REJECTED', 'EXPIRED'] },
           operation: { enum: ['audit.read', 'platform.admin_action'] },
+          targetType: { enum: ['audit', 'identity'] },
         } } },
         validationLevel: 'strict', validationAction: 'error', name,
       } }),
@@ -145,6 +147,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
       PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
       PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
+      PLATFORM_DEMO_DATA_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
@@ -178,6 +181,8 @@ describe('tenant membership schema migration', () => {
       version: PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
       appliedAt: expect.any(Date),
     });
+
+    expect(first.history.insertOne).toHaveBeenCalledWith({ version: PLATFORM_DEMO_DATA_MIGRATION_VERSION, appliedAt: expect.any(Date) });
 
     const second = makeDatabase({ alreadyApplied: true });
     await expect(runSchemaMigrations(second.db)).resolves.toEqual([]);
