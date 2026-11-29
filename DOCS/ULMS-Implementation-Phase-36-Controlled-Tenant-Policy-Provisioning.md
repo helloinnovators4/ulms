@@ -1,9 +1,9 @@
 # Implementation Phase 36 — Controlled Tenant Authorization Policy Provisioning
 
-**Status:** IN PROGRESS — IMPLEMENTATION BRANCH OPEN  
+**Status:** IMPLEMENTATION COMPLETE — PR VALIDATION PENDING  
 **Date:** 2026-11-29  
 **Dependencies:** Phases 14–18 platform administrator grants, MFA step-up, independent approval and transactional audit; Phase 26 tenant policy registry; Phase 28 typed authorization outcomes; Phase 35 persisted-rule integrity.  
-**Scope:** Internal MAC policy-provisioning service foundation. No new public or tenant-facing policy mutation route is enabled.
+**Scope:** MAC-only policy-provisioning service and authenticated MAC API endpoints. No tenant-facing policy mutation route is enabled.
 
 ## Objective
 
@@ -18,11 +18,12 @@ Provide a controlled, approval-gated path for MAC administrators to provision or
 5. Recompute the target at execution and consume only the exact one-time approval for platform.policy.update / platform_policy.
 6. Validate policy identifiers, tenant, action, resource type, effect, status, effective dates, role lists and supported condition operators before persistence.
 7. Persist tenant policy replacement and its integrity-protected platform audit event in one MongoDB transaction.
-8. Preserve the existing strict tenant policy collection validator and unique (tenantId, id) index. No tenant-facing policy mutation route is introduced.
+8. Preserve the existing strict tenant policy collection validator and unique (tenantId, id) index.
+9. Expose OIDC-authenticated MAC-only endpoints to request a policy approval, decide only a policy-scoped approval through a distinct approver, and apply the exact approved policy payload. All endpoints delegate authorization, MFA, grant, scope and one-time consumption checks to the existing platform services.
 
 ## Security boundaries and limitations
 
-- The service is registered for internal injection only. No controller, route, UI or public endpoint is added.
+- The MAC controller is exposed under `/platform/mac/authorization-policies`; it is OIDC-authenticated and is not a tenant-facing API. Each operation is additionally gated by verified identity, recent MFA, mapped platform grants, distinct approval and exact-target consumption.
 - Policy administration remains MAC/platform-only; tenant users retain read-only policy evaluation.
 - No grants, policies or approvals are seeded automatically. Existing out-of-band grant-manager and approver bootstrap controls remain required.
 - An approval is single-use, short-lived and bound to the exact policy payload. Changing any target field requires a new approval.
