@@ -13,10 +13,13 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/Sign-in integration required/i)).toBeTruthy();
   });
 
-  it('navigates between MAC governance and the tenant fixture workspace', () => {
+  it('navigates between MAC, tenant fixtures and the read-only MAD overview', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /tenant test workspace/i }));
     expect(screen.getByRole('heading', { name: 'Tenant test fixtures' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
+    expect(screen.getByText(/active grant and recent MFA/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /master admin console/i }));
     expect(screen.getByRole('heading', { name: 'Demo data governance' })).toBeTruthy();
   });
