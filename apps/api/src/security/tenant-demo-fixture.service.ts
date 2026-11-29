@@ -1,10 +1,10 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { TenantAuthorizationTargetLoader } from './tenant-authorization-target-loader';
+import type { ConsumedDemoFixtureDataset } from './tenant-authorization-target-loader';
 export type { ConsumedDemoFixtureDataset } from './tenant-authorization-target-loader';
 import { AuthorizationService } from './authorization.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
-
 
 /**
  * Read-only tenant consumer for MAC-governed synthetic fixtures.
