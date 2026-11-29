@@ -17,12 +17,14 @@ export interface PlatformAdminGrant {
   status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
   validFrom: Date;
   validUntil: Date;
+  grantedBy: string;
+  grantReference: string;
 }
 
 export interface PlatformAdminApproval {
   approvalId: string;
   requestedBy: string;
-  approvedBy: string;
+  approvedBy?: string;
   operation: PlatformAdminOperation;
   targetType: PlatformAdminTargetType;
   targetId: string;
