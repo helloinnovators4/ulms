@@ -587,7 +587,7 @@ describe('MongoDatabaseService tenant authorization policy lookup', () => {
       tenantId: 'tenant-a', status: 'ACTIVE', action: 'demo_data.consume',
       resourceType: 'demo_dataset', validFrom: { $lte: now }, validUntil: { $gt: now },
     }, { projection: { _id: 0, id: 1, effect: 1, action: 1, resourceType: 1, roleIds: 1, conditions: 1 } });
-    expect(sort).toHaveBeenCalledWith({ effect: 1, id: 1 });
+    expect(sort).toHaveBeenCalledWith({ effect: -1, id: 1 });
     expect(limit).toHaveBeenCalledWith(100);
   });
 
