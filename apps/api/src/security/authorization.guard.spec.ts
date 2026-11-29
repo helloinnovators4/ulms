@@ -2,6 +2,7 @@ import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthorizationService } from './authorization.service';
 import { AuthorizationGuard } from './authorization.guard';
+import { TenantRequestContext } from './tenant-request-context';
 
 describe('AuthorizationGuard', () => {
   const makeContext = (request: unknown) => ({
@@ -9,34 +10,58 @@ describe('AuthorizationGuard', () => {
     getClass: () => class TestController {},
     switchToHttp: () => ({ getRequest: () => request }),
   }) as unknown as ExecutionContext;
+  const reflectorFor = () => ({ getAllAndOverride: jest.fn().mockReturnValue({
+    action: 'course.read', resourceType: 'course',
+  }) }) as unknown as Reflector;
+  const establishedContext = () => {
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
+    });
+    return context;
+  };
 
   it('denies routes without explicit permission metadata', async () => {
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) } as unknown as Reflector;
     const authz = { isAllowed: jest.fn() } as unknown as AuthorizationService;
-    await expect(new AuthorizationGuard(reflector, authz).canActivate(makeContext({}))).rejects.toThrow(ForbiddenException);
+    await expect(new AuthorizationGuard(reflector, authz, new TenantRequestContext()).canActivate(makeContext({})))
+      .rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
-  it('rejects missing membership and cross-tenant resource context', async () => {
-    const reflector = { getAllAndOverride: jest.fn().mockReturnValue({ action: 'course.read', resourceType: 'course' }) } as unknown as Reflector;
+  it('rejects absent request context and cross-tenant resource context', async () => {
     const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-b', type: 'course', id: 'course-1', attributes: {} },
     };
-    await expect(new AuthorizationGuard(reflector, authz).canActivate(makeContext(request))).rejects.toThrow(ForbiddenException);
+    await expect(new AuthorizationGuard(reflectorFor(), authz, new TenantRequestContext()).canActivate(makeContext(request)))
+      .rejects.toThrow(ForbiddenException);
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext()).canActivate(makeContext(request)))
+      .rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).not.toHaveBeenCalled();
   });
-  it('delegates valid resource decisions and denies when the policy denies', async () => {
-    const reflector = { getAllAndOverride: jest.fn().mockReturnValue({ action: 'course.read', resourceType: 'course' }) } as unknown as Reflector;
+  it('denies a request whose copied tenant or actor differs from trusted context', async () => {
+    const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
+    const request = {
+      user: { sub: 'actor-2' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
+      authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
+    };
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext()).canActivate(makeContext(request)))
+      .rejects.toThrow(ForbiddenException);
+    expect(authz.isAllowed).not.toHaveBeenCalled();
+  });
+  it('delegates a valid resource decision using trusted context and denies when policy denies', async () => {
     const authz = { isAllowed: jest.fn().mockResolvedValue(false) } as unknown as AuthorizationService;
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: { visibility: 'private' } },
     };
-    await expect(new AuthorizationGuard(reflector, authz).canActivate(makeContext(request))).rejects.toThrow(ForbiddenException);
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext()).canActivate(makeContext(request)))
+      .rejects.toThrow(ForbiddenException);
     expect(authz.isAllowed).toHaveBeenCalledWith(expect.objectContaining({
       action: 'course.read',
       subject: { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['role-1'] },
+      context: expect.objectContaining({ tenantId: 'tenant-a' }),
     }));
   });
 });

@@ -120,3 +120,18 @@ Trusted request-scoped tenant context propagation and replacing string-based ten
 ### Phase 03 verification evidence
 
 GitHub Actions run [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) passed all workflow steps on implementation commit `883769ea95ed5587040ee63c05583fb70536899c`: dependency installation, documentation integrity, lint, typecheck, tests, and build. This verifies the repository checks only; no live policy store, identity provider, database, tenant routes, or production environment was exercised.
+
+
+## Implementation update — Phase 04 trusted request-scoped tenant context
+
+Branch: `implementation/trusted-request-tenant-context-2026-11-28` (dependent on Phase 03 / PR #4).
+
+- Added request-scoped `TenantRequestContext` containing verified actor, tenant, membership, and immutable role IDs.
+- Tenant membership guard clears stale context and establishes it only after successful membership verification.
+- `MongoDatabaseService.tenantCollection` now accepts the context object and refuses access before establishment; arbitrary tenant-ID strings are no longer accepted.
+- Replaced generic repository use for membership selection with a dedicated read-only query requiring actor, requested tenant, and ACTIVE status and limiting results to two.
+- Authorization guard verifies request snapshots against the same context and resource tenant.
+- Updated API security guide and implementation records; added context lifecycle and guard tests.
+- No tenant-owned routes are enabled. Policy source remains empty and deny-by-default. No institution-specific roles or MAC/MAD privileges are invented.
+
+GitHub Actions run [46183762731](https://github.com/helloinnovators4/ulms/actions/runs/46183762731) passed install, docs:check, lint, typecheck, tests, and build on commit `74d54b3197c21b4013eda8c982d8ede347044d50`. Live OIDC, MongoDB replica-set, concurrent request-scope, route-ordering, and cross-tenant integration tests remain outstanding.

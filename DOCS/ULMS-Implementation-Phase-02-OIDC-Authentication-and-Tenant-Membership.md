@@ -16,9 +16,9 @@
 - Remove the superseded HS256-only guard and its tests to prevent competing authentication mechanisms.
 - Remove the standalone tenant-filter helper superseded by the restricted MongoDB tenant-scoped collection boundary.
 - Treat X-Tenant-ID as a requested tenant, not proof of access.
-- Add tenant-scoped active membership lookup using tenant_memberships, verifying status, membership identifier, role ID structure, and optional validity dates.
+- Add active membership lookup in tenant_memberships, verifying tenant and actor predicates, status, membership identifier, role ID structure, and optional validity dates. Phase 04 isolates this as a read-only pre-context lookup.
 - Deny ambiguous duplicate active membership records instead of selecting one arbitrarily.
-- Populate tenant, membership, and role context only after active membership verification.
+- Populate tenant, membership, and role context only after active membership verification; Phase 04 binds these values into a request-scoped TenantRequestContext.
 - Register the verifier, authentication guard, membership service, and tenant context guard in NestJS.
 - Add unit tests for missing/malformed bearer tokens, failed verification, missing OIDC configuration, HTTPS enforcement, tenant membership, validity windows, and tenant-context selection.
 
@@ -37,14 +37,14 @@ The institution must select and provision an identity provider, register the ULM
 
 The initial membership lookup expects documents in the tenant-scoped tenant_memberships collection with:
 
-- tenantId — enforced by the scoped MongoDB collection wrapper.
+- tenantId — explicitly included in the dedicated pre-context membership-selection query alongside the verified actor ID and ACTIVE status.
 - actorId — verified JWT subject.
 - membershipId — stable membership identifier.
 - status — ACTIVE, SUSPENDED, or REVOKED.
 - roleIds — array of role identifiers; an empty array is valid and grants no roles.
 - Optional validFrom and validUntil BSON dates.
 
-The request's X-Tenant-ID is only a selection request. The membership lookup is always scoped to that tenant and actor. Suspended, revoked, absent, malformed, not-yet-valid, and expired memberships are rejected.
+The request's X-Tenant-ID is only a selection request. Phase 04 implements the lookup as a dedicated read-only query scoped to the requested tenant and verified actor; it limits candidates to two and rejects duplicate active memberships. Suspended, revoked, absent, malformed, not-yet-valid, and expired memberships are rejected.
 
 ## 4. Critical limitations
 
