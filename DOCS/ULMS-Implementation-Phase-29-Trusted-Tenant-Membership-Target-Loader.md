@@ -1,8 +1,9 @@
 # Implementation Phase 29 — Trusted Tenant Membership Target Loader
 
-**Status:** IMPLEMENTATION IN PROGRESS — PULL REQUEST VALIDATION PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 27 trusted authorization target loading and Phase 28 authorization outcome audit.
+**Dependency:** Phase 27 trusted authorization target loading and Phase 28 authorization outcome audit.  
+**Merge evidence:** PR [#49](https://github.com/helloinnovators4/ulms/pull/49), merge commit `904230ba88a8f52844611959645cab81ee07c6f3`; CI run [46268428138](https://github.com/helloinnovators4/ulms/actions/runs/46268428138) passed dependency installation, docs:check, lint, typecheck, tests and build.
 
 ## Objective
 
@@ -30,7 +31,7 @@ Extend the trusted authorization target boundary from MAC demo datasets to the c
 
 ## Verification
 
-Current-head CI must pass dependency installation, docs:check, lint, typecheck, API/web tests and production build. Live MongoDB membership-query behavior, production IdP acceptance and end-to-end institutional workflows remain separate acceptance gates.
+PR #49 CI run [46268428138](https://github.com/helloinnovators4/ulms/actions/runs/46268428138) passed dependency installation, docs:check, lint, typecheck, API/web tests and production build. Live MongoDB membership-query behavior, production IdP acceptance and end-to-end institutional workflows remain separate acceptance gates.
 
 ## Module accounting
 
