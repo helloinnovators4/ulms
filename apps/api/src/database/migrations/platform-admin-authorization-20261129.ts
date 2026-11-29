@@ -77,10 +77,18 @@ export async function applyPlatformAdminAuthorizationMigration(db: Db): Promise<
     'Platform administrator approval migration blocked: existing records violate the required approval schema',
   );
   await db.collection(grantCollection).createIndex(
+    { actorId: 1, permission: 1 },
+    { name: 'platform_admin_one_active_grant_per_permission', unique: true, partialFilterExpression: { status: 'ACTIVE' } },
+  );
+  await db.collection(grantCollection).createIndex(
     { actorId: 1, permission: 1, status: 1, validFrom: 1, validUntil: 1 },
     { name: 'platform_admin_grant_lookup' },
   );
   await db.collection(approvalCollection).createIndex(
     { approvalId: 1 }, { name: 'platform_admin_approval_id_unique', unique: true },
+  );
+  await db.collection(approvalCollection).createIndex(
+    { requestedBy: 1, operation: 1, targetType: 1, targetId: 1, status: 1, expiresAt: 1 },
+    { name: 'platform_admin_approval_consume_lookup' },
   );
 }
