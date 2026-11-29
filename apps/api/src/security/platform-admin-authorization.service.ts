@@ -30,7 +30,9 @@ export class PlatformAdminAuthorizationService {
     const now = input?.now ?? new Date();
     if (typeof input?.actorId !== 'string' || !input.actorId.trim() || input.actorId.length > 256 ||
       typeof input.targetId !== 'string' || !input.targetId.trim() || input.targetId.length > 256 ||
-      !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(now.getTime())) {
+      typeof input.operation !== 'string' || typeof input.targetType !== 'string' ||
+      !isPlatformAdminTargetValid(input.operation, input.targetType) ||
+      !(now instanceof Date) || !Number.isFinite(now.getTime())) {
       return { allowed: false, outcome: 'DENIED' };
     }
 
