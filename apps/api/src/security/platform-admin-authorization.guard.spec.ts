@@ -14,7 +14,7 @@ describe('PlatformAdminAuthorizationGuard', () => {
   }) }) as unknown as Reflector;
   const identity = { sub: 'admin-1', exp: 9999999999, acr: 'urn:ulms:mfa', amr: ['mfa'], auth_time: Math.floor(Date.now() / 1000) };
   const request = () => ({
-    id: 'request-1', user: identity, params: { targetId: 'tenant-1' },
+    id: 'request-1', user: identity, platformAdminTarget: { id: 'tenant-1', type: 'tenant' },
     headers: { 'x-platform-approval-id': 'approval-1' },
   });
 
