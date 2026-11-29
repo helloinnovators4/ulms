@@ -3,7 +3,6 @@ import { Db, Document } from 'mongodb';
 export const PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION = '202611290005';
 
 const grantPermissions = ['platform.grant.manage'];
-const grantStatuses = ['EXPIRED'];
 const grantOperations = [
   'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew',
 ];
@@ -33,7 +32,6 @@ export async function applyPlatformAdminGrantLifecycleMigration(db: Db): Promise
   // before changing any collection options.
   const grantValidator = await readValidator(db, 'platform_admin_grants');
   extendEnum(grantValidator, 'permission', grantPermissions);
-  extendEnum(grantValidator, 'status', grantStatuses);
   const invalidGrant = await grants.findOne({ $nor: [{ $jsonSchema: grantValidator.$jsonSchema }] });
   if (invalidGrant) throw new Error('Platform grant lifecycle migration blocked: existing grant data fails preflight');
   const duplicateGrantReference = await grants.aggregate([
