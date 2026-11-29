@@ -23,14 +23,21 @@ export type PlatformAdminOperation =
   | 'platform.grant.issue'
   | 'platform.grant.suspend'
   | 'platform.grant.revoke'
-  | 'platform.grant.renew';
+  | 'platform.grant.renew'
+  | 'platform.demo_data.create'
+  | 'platform.demo_data.enable'
+  | 'platform.demo_data.disable'
+  | 'platform.demo_data.hide'
+  | 'platform.demo_data.unhide'
+  | 'platform.demo_data.remove';
 
 export type PlatformAdminTargetType =
   | 'tenant'
   | 'platform_policy'
   | 'platform_configuration'
   | 'identity'
-  | 'audit';
+  | 'audit'
+  | 'demo_dataset';
 
 interface PlatformAuditEventBase {
   readonly schemaVersion: 1;
@@ -55,5 +62,6 @@ export function isPlatformAdminTargetValid(
   if (operation === 'platform.policy.update') return targetType === 'platform_policy';
   if (operation === 'platform.configuration.update') return targetType === 'platform_configuration';
   if (operation.startsWith('identity.') || operation.startsWith('platform.grant.')) return targetType === 'identity';
+  if (operation.startsWith('platform.demo_data.')) return targetType === 'demo_dataset';
   return targetType === 'audit';
 }
