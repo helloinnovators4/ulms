@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** `main` after Phase 30 PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`, and runtime-input hardening PR [#65](https://github.com/helloinnovators4/ulms/pull/65), merge commit `0d403ff4d8bc862bcf370dd0ed117a2244ba148d`; CI run [46270422461](https://github.com/helloinnovators4/ulms/actions/runs/46270422461) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 29 closure reconciliations #53 and #55 are merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
+**Status source:** `main` after Phase 30 PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`, and runtime-input hardening PR [#65](https://github.com/helloinnovators4/ulms/pull/65), merge commit `0d403ff4d8bc862bcf370dd0ed117a2244ba148d`; CI run [46270422461](https://github.com/helloinnovators4/ulms/actions/runs/46270422461) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 29 closure reconciliations #53 and #55 and Phase 30 evidence reconciliation #67 are merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
