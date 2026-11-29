@@ -11,7 +11,7 @@ import { PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION } from './migrations/plat
 import { PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-audit-20261129';
 import { PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION } from './migrations/platform-admin-authorization-20261129';
 import { PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-approval-lifecycle-20261129';
-import { PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-grant-lifecycle-20261129';
+import { PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-grant-lifecycle-20261129';\nimport { PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo-data-governance-20261129';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
