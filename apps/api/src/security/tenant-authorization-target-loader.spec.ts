@@ -141,4 +141,16 @@ describe('TenantAuthorizationTargetLoader current membership target', () => {
     findMemberships.mockResolvedValue([{ ...membership, validFrom: new Date('2026-11-29T12:00:01.000Z') }]);
     await expect(loader.loadCurrentMembershipTarget(now)).resolves.toBeNull();
   });
+
+  it('rejects invalid evaluation times and malformed persisted validity dates', async () => {
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1',
+      roleIds: ['student', 'registrar'],
+    });
+    await expect(loader.loadCurrentMembershipTarget(new Date(Number.NaN))).resolves.toBeNull();
+    findMemberships.mockResolvedValue([{ ...membership, validFrom: 'not-a-date' as unknown as Date }]);
+    await expect(loader.loadCurrentMembershipTarget(now)).resolves.toBeNull();
+    findMemberships.mockResolvedValue([{ ...membership, validUntil: 'not-a-date' as unknown as Date }]);
+    await expect(loader.loadCurrentMembershipTarget(now)).resolves.toBeNull();
+  });
 });
