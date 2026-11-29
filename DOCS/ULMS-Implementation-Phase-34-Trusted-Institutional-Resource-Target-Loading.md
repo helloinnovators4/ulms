@@ -3,7 +3,8 @@
 **Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
 **Dependency:** Phase 26 tenant-scoped deny-by-default policy provider, Phase 29 trusted membership target loading, and Phase 33 verified-context-bound tenant collection boundary.  
-**Migration:** `202611290011`  \n**Merge evidence:** PR [#80](https://github.com/helloinnovators4/ulms/pull/80), merge commit `18b8d12dfa17eddd5e8f7e0aed8e76f0bc8a4b0f`; CI run [46286979543](https://github.com/helloinnovators4/ulms/actions/runs/46286979543) passed dependency installation, docs:check, lint, typecheck, API/web tests and production build.
+**Migration:** `202611290011`  
+**Merge evidence:** PR [#80](https://github.com/helloinnovators4/ulms/pull/80), merge commit `18b8d12dfa17eddd5e8f7e0aed8e76f0bc8a4b0f`; CI run [46286979543](https://github.com/helloinnovators4/ulms/actions/runs/46286979543) passed dependency installation, docs:check, lint, typecheck, API/web tests and production build.
 
 ## Objective
 
