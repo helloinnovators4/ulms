@@ -20,7 +20,7 @@ describe('PlatformAdminAuthorizationService', () => {
 
   it('maps each operation to a least-privilege permission and permits a granted low-impact read', async () => {
     const database = databaseMock();
-    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
     await expect(service.authorize({
       actorId: 'admin-1', operation: 'audit.read', targetType: 'audit', targetId: 'audit-stream',
     })).resolves.toBe(true);
@@ -30,7 +30,7 @@ describe('PlatformAdminAuthorizationService', () => {
 
   it('requires one-time, target-bound, independent approval for high-impact operations', async () => {
     const database = databaseMock();
-    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
     const input = { actorId: 'requester-1', operation: 'tenant.suspend' as const, targetType: 'tenant' as const, targetId: 'tenant-1' };
     await expect(service.authorize(input)).resolves.toBe(false);
     expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
@@ -43,7 +43,7 @@ describe('PlatformAdminAuthorizationService', () => {
 
   it('denies mismatched operation and target categories before database access', async () => {
     const database = databaseMock();
-    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
     await expect(service.authorize({
       actorId: 'admin-1', operation: 'tenant.suspend', targetType: 'audit', targetId: 'tenant-1',
     })).resolves.toBe(false);
