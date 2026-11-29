@@ -20,7 +20,10 @@ describe('platform demo data migration', () => {
             : { validator: validator(), validationLevel: 'strict', validationAction: 'error' },
         }),
       })),
-      collection: jest.fn((name: string) => ({\n        findOne: jest.fn().mockImplementation(async () => invalid === name ? { _id: name } : null),\n        createIndex,\n      })),
+      collection: jest.fn((name: string) => ({
+        findOne: jest.fn().mockImplementation(async () => invalid === name ? { _id: name } : null),
+        createIndex,
+      })),
       command, createCollection,
     } as unknown as Db;
     return { db, findOne, createIndex, command, createCollection };
