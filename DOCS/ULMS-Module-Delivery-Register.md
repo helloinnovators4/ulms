@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** `main` after Phase 31 PR #71, merge commit `ae3fc34f4591c9613212b1b50103d19d6c3a8d0f`; CI run [46271437105](https://github.com/helloinnovators4/ulms/actions/runs/46271437105) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 29 reconciliations PRs #51, #53 and #55 and Phase 30 evidence PRs #61/#67 are merged. Phase 31 MAD read-only overview is merged; Phase 32 MAD UI integration is in progress and does not change module completion counts. Live environment acceptance remains outstanding.
+**Evidence baseline:** `main` after Phase 32 PR #73, merge commit `28a9f7de167e81b86de6982d4c0583e4d43f8b84`; CI run [46274552174](https://github.com/helloinnovators4/ulms/actions/runs/46274552174) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 31 PR #71 and documentation reconciliation PR #72 are merged. Phase 32 MAD overview UI is merged and does not change module completion counts. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -43,7 +43,7 @@
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
 | DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance, authenticated demo-data API routes, initial demo-data console UI shell and OIDC web session provider exist. Phase 25 adds merged workspace navigation and a tenant-scoped read-only fixture consumer; Phase 26 adds the merged read-only tenant policy provider. Phase 27 adds trusted target loading for fixture authorization. Full platform administration workflows, controlled policy provisioning and operational acceptance remain outstanding. |
-| DOC-071 | MAD — Master Admin Dashboard | FOUNDATION ONLY | Protected read-only aggregate overview API exists with verified OIDC, recent MFA, `audit.read`, fixed target, bounded aggregate counts and fail-closed audit. Full dashboard UI, alerting/metric pipeline, broader operational workflows and live acceptance are not delivered. |
+| DOC-071 | MAD — Master Admin Dashboard | FOUNDATION ONLY | Protected read-only aggregate overview API and authenticated web workspace exist with verified OIDC, recent MFA, `audit.read`, fixed target, bounded aggregate counts, strict response validation and fail-closed audit. Full metrics/alerting pipeline, broader operational workflows and live acceptance are not delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
 | DOC-074 | Governed Agents and Automation | NOT STARTED | No governed-agent/workflow product module verified. |
