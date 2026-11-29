@@ -25,7 +25,7 @@ describe('PlatformAuditEventService', () => {
     expect(event).not.toHaveProperty('reasonCode');
   });
 
-  it('records authentication failure without attributing an unverified actor', async () => {
+  it('records failed authentication without attributing an unverified actor or token', async () => {
     await service.recordAuthenticationFailure('INVALID_OR_EXPIRED_TOKEN', 'request-2');
     const event = database.appendPlatformAuditEvent.mock.calls[0][0];
     expect(event).toMatchObject({
@@ -36,24 +36,30 @@ describe('PlatformAuditEventService', () => {
     expect(event).not.toHaveProperty('token');
   });
 
-  it('records failed tenant selection with verified actor and no requested tenant value', async () => {
-    await service.recordTenantMembershipSelectionFailure(
-      ' verified-actor ', 'MEMBERSHIP_NOT_AVAILABLE', 'request-3',
-    );
+  it('records failed membership selection with verified actor and no tenant identifier', async () => {
+    await service.recordTenantMembershipSelectionFailure('NO_ACTIVE_MEMBERSHIP', 'actor-1', 'request-3');
     const event = database.appendPlatformAuditEvent.mock.calls[0][0];
     expect(event).toMatchObject({
       action: 'tenant.membership_selection.failed', outcome: 'FAILURE',
-      actorId: 'verified-actor', reasonCode: 'MEMBERSHIP_NOT_AVAILABLE', requestId: 'request-3',
+      reasonCode: 'NO_ACTIVE_MEMBERSHIP', actorId: 'actor-1', requestId: 'request-3',
     });
     expect(event).not.toHaveProperty('tenantId');
-    expect(event).not.toHaveProperty('requestedTenant');
+    expect(event).not.toHaveProperty('requestedTenantId');
     expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+    expect(verifyPlatformAuditIntegrity({ ...event, reasonCode: 'REQUEST_INVALID' })).toBe(false);
+  });
+
+  it('omits actor attribution when no verified subject exists', async () => {
+    await service.recordTenantMembershipSelectionFailure('REQUEST_INVALID');
+    const event = database.appendPlatformAuditEvent.mock.calls[0][0];
+    expect(event).not.toHaveProperty('actorId');
+    expect(event.reasonCode).toBe('REQUEST_INVALID');
   });
 
   it('rejects invalid failure codes and unbounded identifiers', async () => {
     await expect(service.recordAuthenticationFailure('TOKEN_REJECTED' as never)).rejects.toBeInstanceOf(BadRequestException);
-    await expect(service.recordTenantMembershipSelectionFailure('actor-1', 'TOKEN_REJECTED' as never))
-      .rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.recordTenantMembershipSelectionFailure('UNKNOWN' as never)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.recordTenantMembershipSelectionFailure('REQUEST_INVALID', 'x'.repeat(257))).rejects.toBeInstanceOf(BadRequestException);
     await expect(service.recordAuthenticationSuccess(' ')).rejects.toBeInstanceOf(BadRequestException);
     await expect(service.recordAuthenticationSuccess('actor-1', 'x'.repeat(129))).rejects.toBeInstanceOf(BadRequestException);
     expect(database.appendPlatformAuditEvent).not.toHaveBeenCalled();
@@ -62,7 +68,6 @@ describe('PlatformAuditEventService', () => {
   it('propagates persistence failures so guards can fail closed', async () => {
     database.appendPlatformAuditEvent.mockRejectedValue(new Error('database unavailable'));
     await expect(service.recordAuthenticationSuccess('actor-1')).rejects.toThrow('database unavailable');
-    await expect(service.recordTenantMembershipSelectionFailure('actor-1', 'MEMBERSHIP_NOT_AVAILABLE'))
-      .rejects.toThrow('database unavailable');
+    await expect(service.recordTenantMembershipSelectionFailure('REQUEST_INVALID')).rejects.toThrow('database unavailable');
   });
 });
