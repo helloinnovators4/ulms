@@ -5724,7 +5724,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current stacked implementation line | 20 |\n| Next phase in implementation | Phase 21 MAC Demo Data Management API — PR [#26](https://github.com/helloinnovators4/ulms/pull/26) OPEN; CI pending |
+| Enabling implementation phases delivered in the current stacked implementation line | 20 |
+| Next phase in implementation | Phase 21 MAC Demo Data Management API — PR [#26](https://github.com/helloinnovators4/ulms/pull/26) OPEN; CI pending |
 | Latest phase pull request | Phase 20 grant inventory and Phase 01–20 stack promotion PR [#24](https://github.com/helloinnovators4/ulms/pull/24) MERGED into `main`; CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
@@ -5744,7 +5745,8 @@ The three foundation-only modules are Institutional Identity and Tenant Manageme
 | Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION | Request, approve, reject and consume state transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI and live MongoDB acceptance remain open. |
 | Phase 19 | DESIGN FOUNDATION MERGED INTO MAIN | PR #22 was included in the final Phase 01–20 promotion; CI passed. It defines fail-closed out-of-band bootstrap/rotation controls only; no executable bootstrap, grants, routes or operational acceptance. |
 | Phase 20 | IMPLEMENTED FOUNDATION MERGED INTO MAIN | Internal read-only grant inventory with recent MFA, `platform.grant.manage`, bounded filters, stable cursor pagination, explicit metadata projection, derived expiry status, audited access, and strict migration `202611290008`. PR #24 merged; CI passed. No route/UI; live database and operational acceptance remain open. |
-| Phase 21 | IMPLEMENTATION IN PROGRESS | Adds authenticated MAC demo-data API for metadata inventory, independent approval requests, create, enable/disable, hide/unhide and remove. Controller delegates policy to the existing service; no tenant-data writes or UI. PR #26 open; CI pending. |\n| Phase 22 onward | NOT STARTED | MAC UI/navigation, trusted target loaders for broader platform actions, protected MAC/MAD workflows, handler outcome audit and live operational acceptance remain. |
+| Phase 21 | IMPLEMENTATION IN PROGRESS | Adds authenticated MAC demo-data API for metadata inventory, independent approval requests, create, enable/disable, hide/unhide and remove. Controller delegates policy to the existing service; no tenant-data writes or UI. PR #26 open; CI pending. |
+| Phase 22 onward | NOT STARTED | MAC UI/navigation, trusted target loaders for broader platform actions, protected MAC/MAD workflows, handler outcome audit and live operational acceptance remain. |
 
 **Pull request governance:** PRs #1, #23, #24 and #25 are merged into `main`. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches in dependency order; PR #22 was included in the final Phase 01–20 promotion. PR #13 was closed as superseded. Phase 21 is open as PR #26; do not merge until current-head CI succeeds. Phase 01–20 promotion CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed. This is not a production deployment or live-environment acceptance.
 
