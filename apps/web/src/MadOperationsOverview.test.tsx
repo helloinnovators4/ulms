@@ -57,7 +57,7 @@ describe('MadOperationsOverview', () => {
   it('fails closed in the UI when the API denies access', async () => {
     fetchMock.mockImplementation(() => response({}, 403));
     render(<MadOperationsOverview accessToken="verified-session-token" />);
-    expect(await screen.findByRole('alert')).toHaveTextContent(/active platform-admin grant and recent MFA/i);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/active platform-admin grant and recent MFA/i);
     expect(screen.queryByRole('article', { name: 'Active platform grants' })).toBeNull();
   });
 
