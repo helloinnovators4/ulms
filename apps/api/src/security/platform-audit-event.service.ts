@@ -10,7 +10,6 @@ const AUTHENTICATION_FAILURE_CODES: readonly AuthenticationFailureCode[] = [
 const PLATFORM_ADMIN_OPERATIONS: readonly PlatformAdminOperation[] = [
   'tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update',
   'platform.policy.update', 'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export',
-  'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew',
 ];
 const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'];
 const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
@@ -54,7 +53,7 @@ export class PlatformAuditEventService {
     outcome: 'SUCCESS' | 'FAILURE';
     requestId?: string;
   }): Promise<void> {
-    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) || !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
+    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) || input.operation.startsWith('platform.grant.') || !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
       !isPlatformAdminTargetValid(input.operation, input.targetType) ||
       (input.outcome !== 'SUCCESS' && input.outcome !== 'FAILURE')) {
       throw new BadRequestException('Unsupported platform administrator action');
