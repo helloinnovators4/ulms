@@ -9,6 +9,7 @@ describe('MacDemoDataController', () => {
   const approvals = { decideDemoData: jest.fn() };
   const demoData = {
     listDatasets: jest.fn(),
+    standardFixtureTemplate: jest.fn(),
     requestApproval: jest.fn(),
     createDataset: jest.fn(),
     setEnabled: jest.fn(),
@@ -24,6 +25,7 @@ describe('MacDemoDataController', () => {
     jest.clearAllMocks();
     approvals.decideDemoData.mockResolvedValue(true);
     demoData.listDatasets.mockResolvedValue([]);
+    demoData.standardFixtureTemplate.mockResolvedValue({ datasetId: '123e4567-e89b-42d3-a456-426614174000', name: 'ULMS autonomous test fixtures' });
     demoData.requestApproval.mockResolvedValue('123e4567-e89b-42d3-a456-426614174001');
     demoData.createDataset.mockResolvedValue(true);
     demoData.setEnabled.mockResolvedValue(true);
@@ -36,6 +38,15 @@ describe('MacDemoDataController', () => {
     expect(demoData.listDatasets).toHaveBeenCalledWith({
       actorId: admin.sub, acr: admin.acr, amr: admin.amr, auth_time: admin.auth_time,
     });
+  });
+
+  it('exposes the standard synthetic fixture only through the guarded service', async () => {
+    await expect(controller().standardFixtureTemplate(request)).resolves.toMatchObject({
+      datasetId: '123e4567-e89b-42d3-a456-426614174000',
+    });
+    expect(demoData.standardFixtureTemplate).toHaveBeenCalledWith(expect.objectContaining({ actorId: admin.sub }));
+    demoData.standardFixtureTemplate.mockResolvedValue(null);
+    await expect(controller().standardFixtureTemplate(request)).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('creates an independently approved request for the exact requested action and dataset', async () => {
