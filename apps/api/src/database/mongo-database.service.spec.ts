@@ -1,6 +1,7 @@
 import { MongoDatabaseService } from './mongo-database.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { PlatformAuditEvent } from '../security/platform-audit-event.types';
+import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
 import { Db } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
@@ -64,16 +65,21 @@ describe('MongoDatabaseService configuration', () => {
 
 
 describe('MongoDatabaseService platform audit write boundary', () => {
-  const makeEvent = (overrides: Partial<PlatformAuditEvent> = {}): PlatformAuditEvent => ({
-    schemaVersion: 1,
-    eventId: '123e4567-e89b-42d3-a456-426614174000',
-    occurredAt: new Date(),
-    action: 'authentication.succeeded',
-    outcome: 'SUCCESS',
-    actorId: 'actor-1',
-    integrityHash: 'a'.repeat(64),
-    ...overrides,
-  } as PlatformAuditEvent);
+  const makeEvent = (overrides: Partial<PlatformAuditEvent> = {}): PlatformAuditEvent => {
+    const payload = {
+      schemaVersion: 1 as const,
+      eventId: '123e4567-e89b-42d3-a456-426614174000',
+      occurredAt: new Date(),
+      action: 'authentication.succeeded' as const,
+      outcome: 'SUCCESS' as const,
+      actorId: 'actor-1',
+      ...overrides,
+    } as unknown as Parameters<typeof createPlatformAuditIntegrityHash>[0];
+    return {
+      ...payload,
+      integrityHash: createPlatformAuditIntegrityHash(payload),
+    } as PlatformAuditEvent;
+  };
 
   it('inserts valid platform authentication evidence into the separate platform collection', async () => {
     const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
@@ -99,6 +105,17 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     } as unknown as Partial<PlatformAuditEvent>);
     await database.appendPlatformAuditEvent(event);
     expect(insertOne).toHaveBeenCalledWith({ ...event });
+  });
+
+  it('rejects altered platform evidence digests before writing', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const tampered = { ...makeEvent(), integrityHash: 'b'.repeat(64) } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(tampered)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).not.toHaveBeenCalled();
   });
 
   it('rejects inconsistent platform event attribution before writing', async () => {
