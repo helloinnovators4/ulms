@@ -3,25 +3,22 @@ export type AuthenticationFailureCode =
   | 'MALFORMED_AUTHORIZATION_HEADER'
   | 'INVALID_OR_EXPIRED_TOKEN';
 
-export type TenantMembershipFailureCode =
-  | 'MISSING_TENANT_SELECTOR'
-  | 'MALFORMED_TENANT_SELECTOR'
-  | 'MEMBERSHIP_NOT_AVAILABLE'
+export type MembershipSelectionFailureCode =
+  | 'REQUEST_INVALID'
+  | 'NO_ACTIVE_MEMBERSHIP'
+  | 'AMBIGUOUS_OR_INVALID_MEMBERSHIP'
   | 'MEMBERSHIP_LOOKUP_UNAVAILABLE';
 
-export type PlatformAuditAction =
-  | 'authentication.succeeded'
-  | 'authentication.failed'
-  | 'tenant.membership_selection.failed';
-
-export interface PlatformAuditEvent {
+interface PlatformAuditEventBase {
   readonly schemaVersion: 1;
   readonly eventId: string;
   readonly occurredAt: Date;
-  readonly action: PlatformAuditAction;
-  readonly outcome: 'SUCCESS' | 'FAILURE';
-  readonly actorId?: string;
-  readonly reasonCode?: AuthenticationFailureCode | TenantMembershipFailureCode;
   readonly requestId?: string;
   readonly integrityHash: string;
 }
+
+export type PlatformAuditEvent = PlatformAuditEventBase & (
+  | { readonly action: 'authentication.succeeded'; readonly outcome: 'SUCCESS'; readonly actorId: string; readonly reasonCode?: never }
+  | { readonly action: 'authentication.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: AuthenticationFailureCode; readonly actorId?: never }
+  | { readonly action: 'tenant.membership_selection.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: MembershipSelectionFailureCode; readonly actorId?: string }
+);
