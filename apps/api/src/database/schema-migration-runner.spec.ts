@@ -16,6 +16,7 @@ import { PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo
 import { PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-approval-audit-coupling-20261129';
 import { PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/platform-admin-grant-inventory-20261129';
 import { TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
+import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -45,10 +46,11 @@ function makeDatabase(options?: {
         validator: { $jsonSchema: { required: ['actorId', 'permission', 'status', 'validFrom', 'validUntil'], properties: {
           grantReference: { bsonType: 'string', minLength: 36, maxLength: 36 },
           permission: { enum: ['audit.read', 'platform.action.approve'] },
+          outcome: { enum: ['SUCCESS', 'FAILURE'] },
           status: { enum: ['ACTIVE', 'SUSPENDED', 'REVOKED', 'PENDING', 'APPROVED', 'CONSUMED', 'REJECTED', 'EXPIRED'] },
           operation: { enum: ['audit.read', 'platform.admin_action'] },
           targetType: { enum: ['audit', 'identity'] },
-        } } },
+        } }, oneOf: [{ properties: { action: { enum: ['platform.admin_action'] }, outcome: { enum: ['SUCCESS', 'FAILURE'] } } }] } },
         validationLevel: 'strict', validationAction: 'error', name,
       } })),
     })),
@@ -155,6 +157,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION,
       PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION,
       TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION,
+      PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
