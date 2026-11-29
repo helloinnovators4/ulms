@@ -11,7 +11,7 @@ const PLATFORM_ADMIN_OPERATIONS: readonly PlatformAdminOperation[] = [
   'tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update',
   'platform.policy.update', 'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export',
 ];
-const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'];
+const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit', 'demo_dataset'];
 const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
   'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
 ];
