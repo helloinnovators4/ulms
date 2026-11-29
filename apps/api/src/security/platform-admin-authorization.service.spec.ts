@@ -28,6 +28,16 @@ describe('PlatformAdminAuthorizationService', () => {
     expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
   });
 
+  it('maps grant inventory reads to the dedicated grant-manager permission without mutation approval', async () => {
+    const database = databaseMock();
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
+    await expect(service.authorize({
+      actorId: 'grant-manager-1', operation: 'platform.grant.read', targetType: 'identity', targetId: 'inventory',
+    })).resolves.toBe(true);
+    expect(database.hasActivePlatformAdminGrant).toHaveBeenCalledWith('grant-manager-1', 'platform.grant.manage', expect.any(Date));
+    expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
+  });
+
   it('requires one-time, target-bound, independent approval for high-impact operations', async () => {
     const database = databaseMock();
     const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
