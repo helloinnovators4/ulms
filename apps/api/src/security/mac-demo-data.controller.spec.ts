@@ -6,7 +6,7 @@ import { PlatformAdminApprovalService } from './platform-admin-approval.service'
 describe('MacDemoDataController', () => {
   const admin = { sub: 'verified-mac-admin', exp: 1795957170, acr: 'urn:ulms:admin:mfa', amr: ['pwd', 'otp'], auth_time: 1795953570 };
   const request = { user: admin, headers: {} };
-  const approvals = { decide: jest.fn() };
+  const approvals = { decideDemoData: jest.fn() };
   const demoData = {
     listDatasets: jest.fn(),
     requestApproval: jest.fn(),
@@ -22,7 +22,7 @@ describe('MacDemoDataController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    approvals.decide.mockResolvedValue(true);
+    approvals.decideDemoData.mockResolvedValue(true);
     demoData.listDatasets.mockResolvedValue([]);
     demoData.requestApproval.mockResolvedValue('123e4567-e89b-42d3-a456-426614174001');
     demoData.createDataset.mockResolvedValue(true);
@@ -56,7 +56,7 @@ describe('MacDemoDataController', () => {
       approver: expect.objectContaining({ actorId: admin.sub }),
       approvalId: '123e4567-e89b-42d3-a456-426614174001', decision: 'APPROVED',
     }));
-    approvals.decide.mockResolvedValue(false);
+    approvals.decideDemoData.mockResolvedValue(false);
     await expect(controller().decideApproval(request, '123e4567-e89b-42d3-a456-426614174001', {
       decision: 'REJECTED',
     })).rejects.toBeInstanceOf(ForbiddenException);
