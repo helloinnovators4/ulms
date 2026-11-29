@@ -320,6 +320,33 @@ describe('MongoDatabaseService transactional platform approval lifecycle persist
     expect(state.insertAudit).not.toHaveBeenCalled();
   });
 
+  it('rejects approval lifecycle events from the generic non-transactional audit append path', async () => {
+    const state = setup();
+    await expect(state.database.appendPlatformAuditEvent(makeApprovalEvent('platform.approval.request', 'requester-1')))
+      .rejects.toThrow('Platform audit event violates the platform evidence contract');
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('aborts an approval decision when its transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'APPROVED', now,
+      event: makeApprovalEvent('platform.approval.approve', 'approver-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('does not emit consumption evidence when no approved request is consumed', async () => {
+    const state = setup(0);
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
   it('consumes an approved request and records consumption in the same transaction', async () => {
     const state = setup();
     await expect(state.database.consumePlatformAdminApproval({
