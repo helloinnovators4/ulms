@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** `main` after Phase 22 PR #28, merge commit `586e0fd238cb2015e27934369700d0941f69bbf9`; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed docs:check, lint, typecheck, tests and build. Live environment acceptance remains outstanding.
+**Evidence baseline:** `main` after Phase 23 PR #31, merge commit `4432fd0776553ab2a288321458b12e27dc3234d3`; CI run [46238780992](https://github.com/helloinnovators4/ulms/actions/runs/46238780992) passed docs:check, lint, typecheck, tests and build. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -42,7 +42,7 @@
 | DOC-067 | Institutional Analytics and Reporting | NOT STARTED | No institutional analytics/reporting domain implementation verified. |
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
-| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance and limited authenticated demo-data API routes exist. No MAC console/application shell, navigation, UI, full platform administration workflows or operational acceptance is delivered. |
+| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance, authenticated demo-data API routes and an initial demo-data console UI shell exist. Integrated OIDC session provider, complete MAC navigation, full platform administration workflows and operational acceptance remain outstanding. |
 | DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–22 are enabling platform/security foundations and do **not** mean any of the 32 functional modules are complete; the verified module tally remains 0 complete. PRs #1, #23–#28 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the Phase 01–20 promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation; Phase 21 adds authenticated MAC demo-data API endpoints; Phase 22 adds a guarded standard synthetic fixture-template endpoint, with no automatic persistence or MAC UI. Phase 22 PR #28 merged; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed. The fixture template is not a complete MAC UI or module delivery. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–23 are enabling platform/security foundations and do **not** mean any of the 32 functional modules are complete; the verified module tally remains 0 complete. PRs #1, #23–#29 and #31 are merged into `main`; PR #30 was closed as superseded by PR #31; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the Phase 01–20 promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation; Phase 21 adds authenticated MAC demo-data API endpoints; Phase 22 adds a guarded standard synthetic fixture-template endpoint, with no automatic persistence. Phase 23 adds an initial demo-data console UI shell with approval-separated lifecycle controls; the current web root still lacks an OIDC session provider, so the console shows a sign-in integration-required state until a verified token is injected. Phase 23 PR #31 merged; CI run [46238780992](https://github.com/helloinnovators4/ulms/actions/runs/46238780992) passed. DOC-070 remains FOUNDATION ONLY. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
