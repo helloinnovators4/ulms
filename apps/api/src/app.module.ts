@@ -65,6 +65,7 @@ export class HealthController {
     PlatformAuditEventService,
     PlatformAdminAuthorizationService,
     PlatformAdminAuthorizationGuard,
+    PlatformAdminApprovalService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
