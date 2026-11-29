@@ -219,15 +219,19 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     event: PlatformAuditEvent;
   }): Promise<void> {
     const dataset = input.dataset;
-    if (process.env.NODE_ENV === 'production' ||
-      !/^[0-9a-f-]{36}$/i.test(dataset.datasetId) || !dataset.name.trim() || dataset.name.length > 120 ||
-      dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment) ||
+    if (process.env.NODE_ENV === 'production' || !dataset ||
+      !/^[0-9a-f-]{36}$/i.test(dataset.datasetId) || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
+      typeof dataset.description !== 'string' || dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment) ||
       dataset.enabled !== false || dataset.hidden !== true || !dataset.createdBy.trim() ||
       !Number.isFinite(dataset.createdAt.getTime()) || !Number.isFinite(dataset.updatedAt.getTime()) ||
       !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500 ||
-      dataset.records.some(record => record.demoOnly !== true || !/^[a-z0-9][a-z0-9-]{2,63}$/.test(record.fixtureId) ||
+      dataset.records.some(record => !record || record.demoOnly !== true || !/^demo-[a-z0-9-]{2,59}$/.test(record.fixtureId) ||
         !['institution', 'student', 'course', 'enrolment'].includes(record.entityType) ||
-        !record.displayName.trim() || !record.attributes || typeof record.attributes !== 'object') ||
+        typeof record.displayName !== 'string' || !record.displayName.trim() || !record.attributes ||
+        typeof record.attributes !== 'object' || Array.isArray(record.attributes) ||
+        Object.keys(record.attributes).some(key => /(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) ||
+        Object.entries(record.attributes).some(([key, value]) => key === 'email' &&
+          !(typeof value === 'string' && /@example\.(invalid|test)$/.test(value)))) ||
       !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId)) {
       throw new Error('Demo dataset creation violates the isolated fixture persistence contract');
     }
