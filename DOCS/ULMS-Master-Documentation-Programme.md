@@ -5724,8 +5724,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current stacked implementation line | 17 |
-| Latest phase pull request | #20 — OPEN, mergeable, NOT MERGED |
+| Enabling implementation phases delivered in the current stacked implementation line | 18 |
+| Latest phase pull request | Phase 18 implementation in progress; PR creation pending final CI |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
@@ -5743,7 +5743,7 @@ The three foundation-only modules are Institutional Identity and Tenant Manageme
 | Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION | Isolated synthetic fixtures, MAC-oriented dataset inventory and approved enable/disable, hide/unhide and remove operations with transactional audit. No MAC UI/routes; production demo data is refused. |
 | Phase 18 onward | NOT STARTED | Next implementation closes approval-event audit coupling, then progresses through governed bootstrap, grant inventory/read controls, trusted target loaders, protected MAC/MAD routes and functional module delivery. |
 
-**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), based on PR #19. Both are open and not merged. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
+**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), open and not merged. Phase 18 is based directly on the Phase 17 head; its PR and CI evidence will be recorded after verification. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
 
 ## Status interpretation
 
