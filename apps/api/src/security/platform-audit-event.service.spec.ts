@@ -65,9 +65,44 @@ describe('PlatformAuditEventService', () => {
     expect(database.appendPlatformAuditEvent).not.toHaveBeenCalled();
   });
 
+  it('records a bounded privileged platform action with verified actor attribution and digest coverage', async () => {
+    await service.recordPlatformAdminAction({
+      verifiedActorId: 'platform-admin-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-ref-1', outcome: 'SUCCESS', requestId: 'request-4',
+    });
+    const event = database.appendPlatformAuditEvent.mock.calls[0][0];
+    expect(event).toMatchObject({
+      action: 'platform.admin_action', outcome: 'SUCCESS', actorId: 'platform-admin-1',
+      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-ref-1', requestId: 'request-4',
+    });
+    expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+    expect(verifyPlatformAuditIntegrity({ ...event, operation: 'tenant.reactivate' })).toBe(false);
+    expect(event).not.toHaveProperty('metadata');
+    expect(event).not.toHaveProperty('requestBody');
+  });
+
+  it('rejects unbounded or unsupported privileged action fields before persistence', async () => {
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: ' ', operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1', outcome: 'SUCCESS',
+    })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: 'admin', operation: 'unknown' as never, targetType: 'tenant', targetId: 'tenant-1', outcome: 'SUCCESS',
+    })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: 'admin', operation: 'tenant.suspend', targetType: 'tenant', targetId: 'x'.repeat(257), outcome: 'SUCCESS',
+    })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: 'admin', operation: 'tenant.suspend', targetType: 'audit', targetId: 'tenant-1', outcome: 'SUCCESS',
+    })).rejects.toBeInstanceOf(BadRequestException);
+    expect(database.appendPlatformAuditEvent).not.toHaveBeenCalled();
+  });
+
   it('propagates persistence failures so guards can fail closed', async () => {
     database.appendPlatformAuditEvent.mockRejectedValue(new Error('database unavailable'));
     await expect(service.recordAuthenticationSuccess('actor-1')).rejects.toThrow('database unavailable');
     await expect(service.recordTenantMembershipSelectionFailure('REQUEST_INVALID')).rejects.toThrow('database unavailable');
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: 'admin-1', operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1', outcome: 'SUCCESS',
+    })).rejects.toThrow('database unavailable');
   });
 });

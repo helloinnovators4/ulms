@@ -109,6 +109,32 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     expect(insertOne).toHaveBeenCalledWith({ ...event });
   });
 
+  it('accepts a valid MAC/MAD privileged action only when its typed fields and digest agree', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const event = makeEvent({
+      action: 'platform.admin_action',
+      outcome: 'SUCCESS',
+      actorId: 'platform-admin-1',
+      operation: 'tenant.suspend',
+      targetType: 'tenant',
+      targetId: 'tenant-ref-1',
+    } as unknown as Partial<PlatformAuditEvent>);
+    await database.appendPlatformAuditEvent(event);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+
+    const tampered = { ...event, operation: 'tenant.reactivate' } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(tampered)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).toHaveBeenCalledTimes(1);
+    const mismatchedPayload = { ...event, targetType: 'audit' as const } as unknown as Parameters<typeof createPlatformAuditIntegrityHash>[0];
+    const mismatched = { ...mismatchedPayload, integrityHash: createPlatformAuditIntegrityHash(mismatchedPayload) } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(mismatched)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).toHaveBeenCalledTimes(1);
+  });
+
   it('rejects altered platform evidence digests before writing', async () => {
     const insertOne = jest.fn();
     const database = new MongoDatabaseService();

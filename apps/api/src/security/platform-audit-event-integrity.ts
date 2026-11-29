@@ -15,6 +15,7 @@ function canonicalPayload(event: PlatformAuditEventPayload): string {
     ...(event.actorId === undefined ? {} : { actorId: event.actorId }),
     ...(event.reasonCode === undefined ? {} : { reasonCode: event.reasonCode }),
     ...(event.requestId === undefined ? {} : { requestId: event.requestId }),
+    ...('operation' in event && event.operation !== undefined ? { operation: event.operation, targetType: event.targetType, targetId: event.targetId } : {}),
   });
 }
 
