@@ -1,6 +1,6 @@
 # Implementation Phase 36 — Controlled Tenant Authorization Policy Provisioning
 
-**Status:** IN PROGRESS — IMPLEMENTATION BRANCH OPEN  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
 **Dependencies:** Phases 14–18 platform administrator grants, MFA step-up, independent approval and transactional audit; Phase 26 tenant policy registry; Phase 28 typed authorization outcomes; Phase 35 persisted-rule integrity.  
 **Scope:** Internal MAC policy-provisioning service foundation. No new public or tenant-facing policy mutation route is enabled.
@@ -32,7 +32,7 @@ Provide a controlled, approval-gated path for MAC administrators to provision or
 
 ## Verification
 
-Unit tests cover policy approval requests, MFA enforcement, malformed policy rejection, exact-target authorization consumption, denied approval consumption and transactional policy/audit persistence. CI on the final PR head must pass dependency installation, docs:check, lint, typecheck, tests and production build before autonomous merge.
+Unit tests cover policy approval requests, MFA enforcement, malformed policy rejection, unsafe attribute paths, exact-target authorization consumption, denied approval consumption and transactional policy/audit persistence. PR [#83](https://github.com/helloinnovators4/ulms/pull/83) merged as `b396bcffbd365341c05ef94cd93cd6c1add51b32`; CI runs [46297080749](https://github.com/helloinnovators4/ulms/actions/runs/46297080749) and [46297113475](https://github.com/helloinnovators4/ulms/actions/runs/46297113475) passed dependency installation, docs:check, lint, typecheck, tests and production build.
 
 ## Module accounting
 
