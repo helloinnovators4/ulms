@@ -54,7 +54,9 @@ export class PlatformAuditEventService {
     outcome: 'SUCCESS' | 'FAILURE';
     requestId?: string;
   }): Promise<void> {
-    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) || input.operation.startsWith('platform.grant.') || !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
+    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) ||
+      ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(input.operation) ||
+      !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
       !isPlatformAdminTargetValid(input.operation, input.targetType) ||
       (input.outcome !== 'SUCCESS' && input.outcome !== 'FAILURE')) {
       throw new BadRequestException('Unsupported platform administrator action');
