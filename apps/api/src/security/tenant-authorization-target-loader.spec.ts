@@ -207,5 +207,7 @@ describe('TenantAuthorizationTargetLoader institutional resource target', () => 
     await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
     findResource.mockResolvedValueOnce({ tenantId: 'tenant-a', resourceId, resourceType: 'course', status: 'ACTIVE', attributes: { email: 'private@example.invalid' } });
     await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
+    findResource.mockResolvedValueOnce({ tenantId: 'tenant-a', resourceId, resourceType: 'course', status: 'ACTIVE', attributes: { deliveryMode: 'UNSAFE' } });
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
   });
 });
