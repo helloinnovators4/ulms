@@ -4,7 +4,6 @@
 **Date:** 2026-11-29  
 **Dependency:** Phase 27 trusted tenant authorization target resolution and the existing fail-closed tenant audit foundations.
 **Merge evidence:** PR [#44](https://github.com/helloinnovators4/ulms/pull/44), merge commit `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed dependency installation, docs:check, lint, typecheck, tests and build.  
-**Merge evidence:** PR [#44](https://github.com/helloinnovators4/ulms/pull/44), merge commit `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed dependency installation, docs:check, lint, typecheck, tests and build.
 
 ## Objective
 
