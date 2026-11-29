@@ -3,7 +3,6 @@ import { Db, Document } from 'mongodb';
 
 export const TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION = '202611290011';
 
-const scalar = { bsonType: ['string', 'int', 'long', 'double', 'decimal', 'bool', 'null'] };
 const validator: Document = {
   $jsonSchema: {
     bsonType: 'object',
