@@ -32,10 +32,10 @@ describe('AuthorizationGuard', () => {
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: 'authorization.requirement_missing', resourceType: 'authorization', outcome: 'DENIED',
     }));
-    expect(authz.isAllowed).not.toHaveBeenCalled();
+    expect(authz.evaluate).not.toHaveBeenCalled();
   });
   it('rejects absent request context and cross-tenant resource context', async () => {
-    const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-b', type: 'course', id: 'course-1', attributes: {} },
@@ -44,20 +44,20 @@ describe('AuthorizationGuard', () => {
       .rejects.toThrow(ForbiddenException);
     await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock()).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
-    expect(authz.isAllowed).not.toHaveBeenCalled();
+    expect(authz.evaluate).not.toHaveBeenCalled();
   });
   it('denies a request whose copied tenant or actor differs from trusted context', async () => {
-    const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
     const request = {
       user: { sub: 'actor-2' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
       authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
     };
     await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock()).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
-    expect(authz.isAllowed).not.toHaveBeenCalled();
+    expect(authz.evaluate).not.toHaveBeenCalled();
   });
   it('delegates a valid resource decision using trusted context and denies when policy denies', async () => {
-    const authz = { isAllowed: jest.fn().mockResolvedValue(false) } as unknown as AuthorizationService;
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: false, outcome: 'DENIED' }) } as unknown as AuthorizationService;
     const audit = auditMock();
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
@@ -66,7 +66,7 @@ describe('AuthorizationGuard', () => {
     await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), audit).canActivate(makeContext(request)))
       .rejects.toThrow(ForbiddenException);
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: 'authorization.denied', outcome: 'DENIED' }));
-    expect(authz.isAllowed).toHaveBeenCalledWith(expect.objectContaining({
+    expect(authz.evaluate).toHaveBeenCalledWith(expect.objectContaining({
       action: 'course.read',
       subject: { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['role-1'] },
       context: expect.objectContaining({ tenantId: 'tenant-a' }),
@@ -74,7 +74,7 @@ describe('AuthorizationGuard', () => {
   });
 
   it('records an allowed authorization decision before returning access', async () => {
-    const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
     const audit = auditMock();
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
@@ -88,7 +88,7 @@ describe('AuthorizationGuard', () => {
   });
 
   it('fails closed when a decision cannot be durably audited', async () => {
-    const authz = { isAllowed: jest.fn().mockResolvedValue(true) } as unknown as AuthorizationService;
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
     const audit = { append: jest.fn().mockRejectedValue(new Error('database unavailable')) } as unknown as AuditEventService;
     const request = {
       user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
