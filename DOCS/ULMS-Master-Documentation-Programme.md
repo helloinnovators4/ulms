@@ -5720,14 +5720,14 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 |---|---:|
 | Canonical functional/platform module entries (DOC-049–DOC-080) | 32 |
 | Fully completed modules | 0 |
-| Foundation-only modules | 2 |
-| Not-started modules | 30 |
+| Foundation-only modules | 3 |
+| Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current stacked implementation line | 16 |
-| Latest phase pull request | #18 — OPEN, mergeable, NOT MERGED |
+| Enabling implementation phases delivered in the current stacked implementation line | 17 |
+| Latest phase pull request | #20 — OPEN, mergeable, NOT MERGED |
 
-The two foundation-only modules are Institutional Identity and Tenant Management (DOC-049) and Identity and Access Management (DOC-050). Their platform primitives are implemented, but neither is a completed functional module. MAC (DOC-070) has privileged authorization/approval/audit foundations only and MAD (DOC-071) has no dashboard implementation; neither is counted as foundation-only or complete in the module tally.
+The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
 ## Roadmap phase execution
 
@@ -5739,10 +5739,11 @@ The two foundation-only modules are Institutional Identity and Tenant Management
 | Phase 13: MAC/MAD privileged-action audit foundation | IMPLEMENTED FOUNDATION | No MAC/MAD UI, route or complete administrative workflow. |
 | Phase 14: platform admin authorization and approval gates | IMPLEMENTED FOUNDATION | Opt-in guard and internal authorization services; no privileged routes enabled. |
 | Phase 15: approval issuance and decision state machine | IMPLEMENTED FOUNDATION; AUDIT COUPLING GAP OPEN | Internal service exists; request/decision/rejection state transitions are not transactionally coupled to audit events. |
-| Phase 16: platform administrator grant lifecycle | IMPLEMENTED FOUNDATION | Dual-approved issue/suspend/revoke/renew services and transactional mutation-success audit. Bootstrap, inventory/read APIs, trusted targets and live environment acceptance remain open. |
-| Phase 17 onward | NOT STARTED | Next implementation must close approval-event audit coupling and then progress through governed bootstrap, inventory/read controls, target loaders, protected MAC/MAD routes and module delivery. |
+| Phase 16: platform administrator grant lifecycle | IMPLEMENTED FOUNDATION | Dual-approved issue/suspend/revoke/renew services and transactional mutation-success audit. Bootstrap, grant inventory/read APIs, trusted targets and live environment acceptance remain open. |
+| Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION | Isolated synthetic fixtures, MAC-oriented dataset inventory and approved enable/disable, hide/unhide and remove operations with transactional audit. No MAC UI/routes; production demo data is refused. |
+| Phase 18 onward | NOT STARTED | Next implementation closes approval-event audit coupling, then progresses through governed bootstrap, grant inventory/read controls, trusted target loaders, protected MAC/MAD routes and functional module delivery. |
 
-**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. It is open and not merged. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
+**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), based on PR #19. Both are open and not merged. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
 
 ## Status interpretation
 
