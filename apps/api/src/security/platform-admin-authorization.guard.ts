@@ -19,8 +19,7 @@ export const RequirePlatformAdminAction = (
 ) => SetMetadata(PLATFORM_REQUIREMENT, { operation, targetType } satisfies RequiredPlatformAdminAction);
 
 export interface PlatformAdminApiRequest extends AuthenticatedApiRequest {
-  params?: Record<string, string>;
-  body?: Record<string, unknown>;
+  platformAdminTarget?: { readonly id: string; readonly type: PlatformAdminTargetType };
   headers: Record<string, string | string[] | undefined>;
 }
 
@@ -38,9 +37,10 @@ export class PlatformAdminAuthorizationGuard implements CanActivate {
       PLATFORM_REQUIREMENT, [context.getHandler(), context.getClass()],
     );
     const actorId = request.user?.sub;
-    const targetId = request.params?.targetId;
+    const targetId = request.platformAdminTarget?.id;
     if (!required || !actorId || !targetId ||
-      !isPlatformAdminTargetValid(required.operation, required.targetType)) {
+      !isPlatformAdminTargetValid(required.operation, required.targetType) ||
+      request.platformAdminTarget?.type !== required.targetType || typeof targetId !== 'string' || !targetId.trim()) {
       throw new ForbiddenException('An explicit platform action and trusted target are required');
     }
 
@@ -75,8 +75,9 @@ export class PlatformAdminAuthorizationGuard implements CanActivate {
     if (!requiredAcr || !Number.isInteger(maxAgeSeconds) || maxAgeSeconds < 60 || maxAgeSeconds > 900) return false;
     const amr = identity.amr;
     const authTime = identity.auth_time;
-    return identity.acr === requiredAcr && Array.isArray(amr) &&
-      amr.some((method) => ['mfa', 'otp', 'hwk'].includes(String(method).toLowerCase())) &&
+    const methods = Array.isArray(amr) ? amr.map((method) => String(method).toLowerCase()) : [];
+    const strongMfa = methods.includes('mfa') || (methods.includes('pwd') && (methods.includes('otp') || methods.includes('hwk')));
+    return identity.acr === requiredAcr && strongMfa &&
       typeof authTime === 'number' && Number.isFinite(authTime) &&
       authTime <= Math.floor(Date.now() / 1000) &&
       Math.floor(Date.now() / 1000) - authTime <= maxAgeSeconds;
