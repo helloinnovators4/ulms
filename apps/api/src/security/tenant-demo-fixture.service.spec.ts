@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import { MongoDatabaseService } from '../database/mongo-database.service';
+import { TenantAuthorizationTargetLoader } from './tenant-authorization-target-loader';
 import { AuthorizationService } from './authorization.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
@@ -13,13 +13,13 @@ describe('TenantDemoFixtureService', () => {
     records: [{ fixtureId: 'demo-student-001', entityType: 'student' as const, demoOnly: true as const,
       displayName: 'Avery Example', attributes: { studentNumber: 'DEMO-STU-001' } }],
   };
-  const database = { findConsumableDemoDataDataset: jest.fn() };
+  const targets = { loadDemoDatasetTarget: jest.fn() };
   const authorization = { isAllowed: jest.fn() };
   const audit = { append: jest.fn() };
   const context = new TenantRequestContext();
   const oldNodeEnv = process.env.NODE_ENV;
   const service = () => new TenantDemoFixtureService(
-    database as unknown as MongoDatabaseService,
+    targets as unknown as TenantAuthorizationTargetLoader,
     authorization as unknown as AuthorizationService,
     context,
     audit as unknown as AuditEventService,
@@ -29,7 +29,11 @@ describe('TenantDemoFixtureService', () => {
     process.env.NODE_ENV = 'test';
     context.clear();
     context.establishVerifiedMembership({ actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'] });
-    database.findConsumableDemoDataDataset.mockReset().mockResolvedValue(dataset);
+    targets.loadDemoDatasetTarget.mockReset().mockResolvedValue({
+      dataset,
+      resource: { tenantId: 'tenant-a', type: 'demo_dataset', id: datasetId,
+        attributes: { environment: 'TEST', enabled: true, hidden: false, demoOnly: true } },
+    });
     authorization.isAllowed.mockReset().mockResolvedValue(true);
     audit.append.mockReset().mockResolvedValue(undefined);
   });
@@ -56,10 +60,20 @@ describe('TenantDemoFixtureService', () => {
   });
 
   it('denies hidden, disabled or absent datasets without exposing their contents', async () => {
-    database.findConsumableDemoDataDataset.mockResolvedValue(null);
+    targets.loadDemoDatasetTarget.mockResolvedValue(null);
     await expect(service().consume(datasetId)).resolves.toBeNull();
     expect(authorization.isAllowed).not.toHaveBeenCalled();
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'DENIED' }));
+  });
+
+
+  it('fails closed and records a failure when trusted target loading is unavailable', async () => {
+    targets.loadDemoDatasetTarget.mockRejectedValue(new Error('database unavailable'));
+    await expect(service().consume(datasetId, 'request-failure')).rejects.toThrow(ServiceUnavailableException);
+    expect(authorization.isAllowed).not.toHaveBeenCalled();
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      resourceId: datasetId, outcome: 'FAILURE', requestId: 'request-failure',
+    }));
   });
 
   it('denies when tenant policy does not grant fixture consumption', async () => {
@@ -76,7 +90,7 @@ describe('TenantDemoFixtureService', () => {
   it('refuses production consumption and does not read fixture records', async () => {
     process.env.NODE_ENV = 'production';
     await expect(service().consume(datasetId)).resolves.toBeNull();
-    expect(database.findConsumableDemoDataDataset).not.toHaveBeenCalled();
+    expect(targets.loadDemoDatasetTarget).not.toHaveBeenCalled();
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'DENIED' }));
   });
 
@@ -85,7 +99,7 @@ describe('TenantDemoFixtureService', () => {
     await expect(service().consume(datasetId)).resolves.toBeNull();
     context.establishVerifiedMembership({ actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'] });
     await expect(service().consume('not-a-uuid', 'request-invalid')).resolves.toBeNull();
-    expect(database.findConsumableDemoDataDataset).not.toHaveBeenCalled();
+    expect(targets.loadDemoDatasetTarget).not.toHaveBeenCalled();
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       resourceId: 'invalid-dataset-id', outcome: 'DENIED', requestId: 'request-invalid',
     }));

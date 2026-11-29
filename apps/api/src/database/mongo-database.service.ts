@@ -71,7 +71,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       tenantId: input.context.tenantId, status: 'ACTIVE', action: input.action,
       resourceType: input.resource.type, validFrom: { $lte: now }, validUntil: { $gt: now },
     }, { projection: { _id: 0, id: 1, effect: 1, action: 1, resourceType: 1, roleIds: 1, conditions: 1 } })
-      .limit(100).toArray();
+      // DENY sorts before ALLOW so the bounded result cannot omit a deny behind 100 allows.
+      .sort({ effect: -1, id: 1 }).limit(100).toArray();
     return rows;
   }
 

@@ -561,3 +561,44 @@ describe('MongoDatabaseService tenant demo fixture read boundary', () => {
     expect(findOne).toHaveBeenCalledTimes(5);
   });
 });
+
+
+describe('MongoDatabaseService tenant authorization policy lookup', () => {
+  const input = {
+    action: 'demo_data.consume',
+    subject: { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['student'] },
+    context: { tenantId: 'tenant-a', requestId: 'request-1' },
+    resource: { tenantId: 'tenant-a', type: 'demo_dataset', id: 'dataset-1', attributes: { enabled: true, hidden: false } },
+  };
+
+  it('binds lookup to trusted tenant/action/resource and prioritizes DENY before the bounded result limit', async () => {
+    const rows = [{ id: 'deny-1', effect: 'DENY', action: input.action, resourceType: 'demo_dataset' }];
+    const toArray = jest.fn().mockResolvedValue(rows);
+    const limit = jest.fn().mockReturnValue({ toArray });
+    const sort = jest.fn().mockReturnValue({ limit });
+    const find = jest.fn().mockReturnValue({ sort });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T12:00:00.000Z');
+    await expect(database.findAuthorizationPolicies(input, now)).resolves.toEqual(rows);
+    expect(find).toHaveBeenCalledWith({
+      tenantId: 'tenant-a', status: 'ACTIVE', action: 'demo_data.consume',
+      resourceType: 'demo_dataset', validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: { _id: 0, id: 1, effect: 1, action: 1, resourceType: 1, roleIds: 1, conditions: 1 } });
+    expect(sort).toHaveBeenCalledWith({ effect: -1, id: 1 });
+    expect(limit).toHaveBeenCalledWith(100);
+  });
+
+  it('returns no policies for malformed tenant/action/resource or clock input', async () => {
+    const find = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    await expect(database.findAuthorizationPolicies({ ...input, context: { tenantId: '  ' } } as typeof input)).resolves.toEqual([]);
+    await expect(database.findAuthorizationPolicies(input, new Date(Number.NaN))).resolves.toEqual([]);
+    expect(find).not.toHaveBeenCalled();
+  });
+});

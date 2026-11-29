@@ -23,6 +23,7 @@ import { PlatformDemoDataService } from './security/platform-demo-data.service';
 import { MacDemoDataController } from './security/mac-demo-data.controller';
 import { TenantDemoFixtureController } from './security/tenant-demo-fixture.controller';
 import { TenantDemoFixtureService } from './security/tenant-demo-fixture.service';
+import { TenantAuthorizationTargetLoader } from './security/tenant-authorization-target-loader';
 
 @Controller('health')
 export class HealthController {
@@ -60,6 +61,7 @@ export class HealthController {
     PlatformAdminGrantInventoryService,
     PlatformDemoDataService,
     TenantDemoFixtureService,
+    TenantAuthorizationTargetLoader,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -79,6 +81,7 @@ export class HealthController {
     PlatformAdminGrantInventoryService,
     PlatformDemoDataService,
     TenantDemoFixtureService,
+    TenantAuthorizationTargetLoader,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
