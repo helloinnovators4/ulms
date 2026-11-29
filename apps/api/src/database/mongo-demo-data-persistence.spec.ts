@@ -75,6 +75,24 @@ describe('MongoDB demo-data transactional persistence', () => {
     expect(state.insertOne).toHaveBeenCalledTimes(1);
   });
 
+  it('does not remove an enabled or visible dataset', async () => {
+    const state = setup();
+    state.deleteOne.mockResolvedValue({ deletedCount: 0 });
+    await expect(state.database.removeDemoDataDatasetWithAudit({
+      datasetId, actorId: 'platform-admin-1', now, event: event('platform.demo_data.remove'),
+    })).resolves.toBe(false);
+    expect(state.deleteOne).toHaveBeenCalledWith({ datasetId, enabled: false, hidden: true }, { session: expect.any(Object) });
+    expect(state.insertOne).not.toHaveBeenCalled();
+  });
+
+  it('rejects demo mutation events from the generic non-transactional audit append path', async () => {
+    const state = setup();
+    await expect(state.database.appendPlatformAuditEvent(event('platform.demo_data.enable'))).rejects.toThrow(
+      'Platform audit event violates the platform evidence contract',
+    );
+    expect(state.insertOne).not.toHaveBeenCalled();
+  });
+
   it('refuses all demo dataset persistence in production', async () => {
     const old = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
