@@ -66,6 +66,16 @@ describe('TenantDemoFixtureService', () => {
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'DENIED' }));
   });
 
+
+  it('fails closed and records a failure when trusted target loading is unavailable', async () => {
+    targets.loadDemoDatasetTarget.mockRejectedValue(new Error('database unavailable'));
+    await expect(service().consume(datasetId, 'request-failure')).rejects.toThrow(ServiceUnavailableException);
+    expect(authorization.isAllowed).not.toHaveBeenCalled();
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      resourceId: datasetId, outcome: 'FAILURE', requestId: 'request-failure',
+    }));
+  });
+
   it('denies when tenant policy does not grant fixture consumption', async () => {
     authorization.isAllowed.mockResolvedValue(false);
     await expect(service().consume(datasetId)).resolves.toBeNull();
