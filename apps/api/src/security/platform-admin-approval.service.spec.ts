@@ -11,6 +11,7 @@ describe('PlatformAdminApprovalService', () => {
     createPlatformAdminApprovalRequest: jest.fn(),
     decidePlatformAdminApproval: jest.fn(),
   };
+  const auditEvents = { createPlatformApprovalEvent: jest.fn((input: unknown) => ({ auditEvent: input })) };
   const identity = (actorId: string) => ({
     actorId, acr: 'urn:ulms:admin:mfa', amr: ['pwd', 'otp'], auth_time: 1_795_943_000,
   });
@@ -18,6 +19,7 @@ describe('PlatformAdminApprovalService', () => {
   beforeEach(() => {
     process.env.OIDC_PLATFORM_ADMIN_ACR = 'urn:ulms:admin:mfa';
     process.env.PLATFORM_ADMIN_STEP_UP_MAX_AGE_SECONDS = '300';
+    auditEvents.createPlatformApprovalEvent.mockClear();
     database.hasActivePlatformAdminGrant.mockReset().mockResolvedValue(true);
     database.createPlatformAdminApprovalRequest.mockReset().mockResolvedValue(undefined);
     database.decidePlatformAdminApproval.mockReset().mockResolvedValue(true);
@@ -30,7 +32,7 @@ describe('PlatformAdminApprovalService', () => {
   });
 
   it('creates only bounded high-impact requests for a currently authorized requester with recent MFA', async () => {
-    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService, auditEvents as never);
     const now = new Date('2026-11-29T10:00:00.000Z');
     const requester = { ...identity('requester-1'), auth_time: Math.floor(now.getTime() / 1000) - 30 };
     const approvalId = await service.request({
@@ -40,9 +42,13 @@ describe('PlatformAdminApprovalService', () => {
     expect(database.hasActivePlatformAdminGrant).toHaveBeenCalledWith(
       'requester-1', 'tenant.lifecycle.manage', now,
     );
+    expect(auditEvents.createPlatformApprovalEvent).toHaveBeenCalledWith({
+      verifiedActorId: 'requester-1', operation: 'platform.approval.request', approvalId, occurredAt: now,
+    });
     expect(database.createPlatformAdminApprovalRequest).toHaveBeenCalledWith(expect.objectContaining({
       approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
       targetType: 'tenant', targetId: 'tenant-1', expiresAt: new Date(now.getTime() + 600_000),
+      event: { auditEvent: { verifiedActorId: 'requester-1', operation: 'platform.approval.request', approvalId, occurredAt: now } },
     }));
   });
 
@@ -76,6 +82,7 @@ describe('PlatformAdminApprovalService', () => {
     expect(database.decidePlatformAdminApproval).toHaveBeenCalledWith({
       approvalId: '123e4567-e89b-42d3-a456-426614174000',
       approverId: 'approver-1', decision: 'APPROVED', now,
+      event: { auditEvent: { verifiedActorId: 'approver-1', operation: 'platform.approval.approve', approvalId: '123e4567-e89b-42d3-a456-426614174000', occurredAt: now } },
     });
   });
 
