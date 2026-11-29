@@ -30,7 +30,11 @@ const validator = {
       },
       {
         required: ['action', 'outcome', 'reasonCode'],
-        properties: { action: { enum: ['authentication.failed'] }, outcome: { enum: ['FAILURE'] } },
+        properties: {
+          action: { enum: ['authentication.failed'] },
+          outcome: { enum: ['FAILURE'] },
+          reasonCode: { enum: ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'] },
+        },
         not: { required: ['actorId'] },
       },
       {
