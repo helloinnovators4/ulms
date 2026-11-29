@@ -78,7 +78,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
       ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
         'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export'].includes(event.operation) &&
-      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType) &&\n      isPlatformAdminTargetValid(event.operation, event.targetType);
+      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType) &&
+      isPlatformAdminTargetValid(event.operation, event.targetType);
     const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
       ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
       (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));
