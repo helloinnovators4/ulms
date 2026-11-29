@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 
 const datasetId = '123e4567-e89b-42d3-a456-426614174000';
