@@ -16,7 +16,9 @@ The API reads `PORT`, `HOST`, and `NODE_ENV` at startup.
 - `MONGODB_DATABASE` explicitly selects the database for both identities; a safe database name may alternatively be included in each URI.
 - Production API startup fails when `MONGODB_URI` is absent. Readiness performs a live MongoDB ping.
 - Schema migrations do not run during API startup. Apply them explicitly with `pnpm db:migrate` using the migration identity after approved backup/change procedures.
-- Production must use distinct database principals: runtime credentials should be denied update/remove on both audit collections; migration credentials should be provisioned only for controlled migration windows and must not be present in the API runtime environment. The repository separates the connection configuration but does not provision or verify MongoDB roles.
+- Production must use distinct database principals: runtime credentials must have insert access to both audit collections and no effective update/remove privilege, including inherited broad grants; migration credentials must be provisioned only for controlled migration windows and must not be present in the API runtime environment.
+- Run `pnpm db:verify-audit-privileges` from the API deployment environment after provisioning or changing MongoDB roles. It connects using both URIs, checks that the authenticated principals differ, and inspects effective runtime privileges for both audit collections. It fails closed when privilege visibility is unavailable or the runtime can update/remove audit records.
+- The verifier does not provision roles or prove migration-role least privilege, secret-manager policy, external immutability, or production deployment controls. A live successful run and retained environment-specific evidence are required; unit tests alone do not close CL-026.
 
 ## OIDC
 
