@@ -1,6 +1,6 @@
 # Implementation Phase 20 — Platform Administrator Grant Inventory
 
-**Status:** IMPLEMENTATION IN PROGRESS — CI AND REVIEW PENDING  
+**Status:** IMPLEMENTATION IN PROGRESS — migration `202611290008` added; current-head CI and review pending  
 **Date:** 2026-11-29  
 **Dependency:** Phase 19 bootstrap/rotation readiness, merged into the stacked Phase 17 feature branch  
 **Scope:** Internal, read-only, audited grant inventory service. No controller, route, UI, bootstrap grant, or production operation is enabled.
@@ -16,6 +16,7 @@
 7. Records successful and denied inventory access as integrity-protected platform audit events. Audit persistence failure fails closed.
 8. Adds persistence and service tests for query bounds, projection, stable pagination, MFA/authorization denial, expiry presentation, and audit failure.
 9. Registers the service in the API dependency-injection module. No route is exposed.
+10. Adds strict, additive platform-audit validator migration `202611290008` for `platform.grant.read`, preflighting existing audit records before `collMod`, and registers it in the migration runner.
 
 ## Security invariants
 
