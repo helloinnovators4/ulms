@@ -5720,8 +5720,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 |---|---:|
 | Canonical functional/platform module entries (DOC-049–DOC-080) | 32 |
 | Fully completed modules | 0 |
-| Foundation-only modules | 3 |
-| Not-started modules | 29 |
+| Foundation-only modules | 4 |
+| Not-started modules | 28 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
 | Enabling implementation phases delivered in the current implementation line | 31 |
@@ -5730,7 +5730,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Current phase in implementation | Phase 32 — trusted institutional resource target loading; scope and implementation to follow |
 | Current phase pull request | None; Phase 31 is merged and Phase 32 is the next implementation increment |
 
-The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 adds merged trusted target loading for fixture authorization and DENY-first policy lookup hardening. Phase 30 adds merged platform-admin SUCCESS/DENIED/FAILURE audit outcomes and strict migration `202611290010`. Phase 31 adds the protected read-only MAD overview API with bounded aggregate counts and audited fail-closed reads. Controlled policy provisioning, full MAD UI workflows and live acceptance remain outstanding. None of these three is a completed functional module. MAD (DOC-071) now has a protected read-only aggregate overview API foundation; the full dashboard UI and broader operational workflows remain outstanding.
+The four foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), MAC (DOC-070), and MAD (DOC-071). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 adds merged trusted target loading for fixture authorization and DENY-first policy lookup hardening. Phase 30 adds merged platform-admin SUCCESS/DENIED/FAILURE audit outcomes and strict migration `202611290010`. Phase 31 adds the protected read-only MAD overview API with bounded aggregate counts and audited fail-closed reads. Controlled policy provisioning, full MAD UI workflows and live acceptance remain outstanding. None of these four is a completed functional module. MAD (DOC-071) now has a protected read-only aggregate overview API foundation; the full dashboard UI and broader operational workflows remain outstanding.
 
 ## Roadmap phase execution
 
@@ -5779,6 +5779,6 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 - Phase 30: MERGED. PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`; CI run [46269672049](https://github.com/helloinnovators4/ulms/actions/runs/46269672049) passed all six gates. Adds typed platform-admin SUCCESS/DENIED/FAILURE decisions, guard-level success/denial/failure audit, HTTP 403/503 separation and strict platform audit schema migration `202611290010`.
 - Phase 31: MERGED. PR [#71](https://github.com/helloinnovators4/ulms/pull/71), merge commit `ae3fc34f4591c9613212b1b50103d19d6c3a8d0f`; CI run [46271437105](https://github.com/helloinnovators4/ulms/actions/runs/46271437105) passed all six gates. Adds protected, read-only MAD aggregate overview with static target, bounded counts and audited fail-closed reads.
 - Phase 32: next implementation increment — trusted institutional resource target loading. Full MAD UI, controlled policy provisioning and live MongoDB/IdP operational acceptance remain subsequent work.
-- Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 3 foundation-only, 29 not started, 32 outstanding. Phase progress does not change module completion counts.
+- Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 4 foundation-only, 28 not started, 32 outstanding. Phase progress does not change module completion counts.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
 - No production readiness, live MongoDB/IdP acceptance, or complete MAC/MAD module delivery is asserted.
