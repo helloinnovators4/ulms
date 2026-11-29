@@ -8,7 +8,7 @@ describe('platform demo data migration', () => {
     targetType: { enum: ['audit', 'identity'] },
   } } });
   const setup = (invalid?: string, existingDemo = false) => {
-    const findOne = jest.fn().mockImplementation(async () => invalid ? { _id: invalid } : null);
+    const findOne = jest.fn().mockImplementation(async () => null);
     const createIndex = jest.fn().mockResolvedValue('index');
     const command = jest.fn().mockResolvedValue({ ok: 1 });
     const createCollection = jest.fn().mockResolvedValue({});
@@ -20,7 +20,7 @@ describe('platform demo data migration', () => {
             : { validator: validator(), validationLevel: 'strict', validationAction: 'error' },
         }),
       })),
-      collection: jest.fn(() => ({ findOne, createIndex })),
+      collection: jest.fn((name: string) => ({\n        findOne: jest.fn().mockImplementation(async () => invalid === name ? { _id: name } : null),\n        createIndex,\n      })),
       command, createCollection,
     } as unknown as Db;
     return { db, findOne, createIndex, command, createCollection };
