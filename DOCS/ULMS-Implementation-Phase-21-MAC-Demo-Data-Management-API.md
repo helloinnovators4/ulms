@@ -13,7 +13,8 @@
 4. Adds separately approved enable/disable controls.
 5. Adds separately approved hide/unhide controls.
 6. Adds separately approved permanent removal.
-7. Adds an independent approval-decision endpoint backed by `PlatformAdminApprovalService`; the existing service enforces distinct requester/approver identities, active approval permission, recent MFA and one-time decision transitions.\n8. Keeps all authorization, recent MFA, non-production enforcement, approval binding, transactional audit and fixture validation in `PlatformDemoDataService`; the controller does not access MongoDB.
+7. Adds an independent approval-decision endpoint backed by `PlatformAdminApprovalService`; the existing service enforces distinct requester/approver identities, active approval permission, recent MFA and one-time decision transitions.
+8. Keeps all authorization, recent MFA, non-production enforcement, approval binding, transactional audit and fixture validation in `PlatformDemoDataService`; the controller does not access MongoDB.
 9. Creates datasets disabled and hidden by default, preserving the production fail-closed policy and isolated registry.
 10. Adds controller tests for verified identity forwarding, exact-target approval requests, independent approval decisions, state-change/removal outcomes, rejected mutations and missing identity.
 11. Audits denied demo inventory reads and fails closed if denial evidence cannot be persisted. Registers the controller in the API module. No tenant data write, fixture consumption into institutional records, or automatic production seeding is introduced.
@@ -24,7 +25,8 @@
 |---|---|---|
 | GET | `/platform/mac/demo-data` | List metadata-only demo dataset inventory |
 | POST | `/platform/mac/demo-data/approvals` | Request an independent approval for a specific action and target |
-| POST | `/platform/mac/demo-data/approvals/:approvalId/decision` | Approve or reject a pending action as a separately authorized approver |\n| POST | `/platform/mac/demo-data/datasets` | Create a validated synthetic dataset, initially disabled and hidden |
+| POST | `/platform/mac/demo-data/approvals/:approvalId/decision` | Approve or reject a pending action as a separately authorized approver |
+| POST | `/platform/mac/demo-data/datasets` | Create a validated synthetic dataset, initially disabled and hidden |
 | PATCH | `/platform/mac/demo-data/datasets/:datasetId/enabled` | Enable or disable a dataset |
 | PATCH | `/platform/mac/demo-data/datasets/:datasetId/visibility` | Hide or unhide a dataset |
 | DELETE | `/platform/mac/demo-data/datasets/:datasetId` | Permanently remove a dataset after separate approval |
