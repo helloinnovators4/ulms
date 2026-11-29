@@ -38,6 +38,21 @@ export class PlatformDemoDataService {
 
   createDatasetReference(): string { return randomUUID(); }
 
+  async listDatasets(administrator: VerifiedPlatformStepUpIdentity, now = new Date()) {
+    const actor = this.actor(administrator);
+    if (process.env.NODE_ENV === 'production' || !actor || !this.approvals.hasRecentMfa(administrator, now) ||
+      !(await this.authorization.authorize({
+        actorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset', targetId: 'inventory', now,
+      }))) return [];
+    const datasets = await this.database.listDemoDataDatasets();
+    await this.audit.recordPlatformAdminAction({
+      verifiedActorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
+      targetId: 'inventory', outcome: 'SUCCESS',
+    });
+    return datasets;
+  }
+
+
   async requestApproval(input: {
     requester: VerifiedPlatformStepUpIdentity;
     action: DemoDataOperation;
