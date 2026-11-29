@@ -1,6 +1,6 @@
 # Implementation Phase 35 — Authorization Policy Rule Integrity
 
-**Status:** IMPLEMENTED FOUNDATION — PULL REQUEST OPEN  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
 **Dependency:** Phase 26 tenant-scoped policy provider, Phase 28 typed authorization outcomes, and Phase 34 trusted institutional resource targets.  
 **Scope:** Fail-closed validation of every policy record returned by the tenant-scoped policy provider.
@@ -28,7 +28,7 @@ Prevent malformed persisted policy rows from being silently ignored during evalu
 
 ## Verification
 
-Automated tests cover malformed scalar values, duplicate role identifiers, unsupported condition operators, empty one-of lists, oversized identifiers and mixed valid-ALLOW/malformed-DENY responses. CI must pass dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head before merge.
+Automated tests cover malformed scalar values, duplicate role identifiers, unsupported condition operators, empty one-of lists, oversized identifiers and mixed valid-ALLOW/malformed-DENY responses. PR [#82](https://github.com/helloinnovators4/ulms/pull/82) merged as `f77576c0211fdba96d0218de3c370920379cedf3`; CI run [46288069983](https://github.com/helloinnovators4/ulms/actions/runs/46288069983) passed dependency installation, docs:check, lint, typecheck, tests and production build.
 
 ## Module accounting
 
