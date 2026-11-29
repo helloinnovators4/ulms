@@ -89,7 +89,7 @@ describe('TenantDemoFixtureService', () => {
     await expect(service().consume(datasetId)).resolves.toBeNull();
     context.establishVerifiedMembership({ actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'] });
     await expect(service().consume('not-a-uuid', 'request-invalid')).resolves.toBeNull();
-    expect(database.findConsumableDemoDataDataset).not.toHaveBeenCalled();
+    expect(targets.loadDemoDatasetTarget).not.toHaveBeenCalled();
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       resourceId: 'invalid-dataset-id', outcome: 'DENIED', requestId: 'request-invalid',
     }));
