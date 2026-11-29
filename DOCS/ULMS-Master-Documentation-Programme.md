@@ -5726,7 +5726,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Module completion | 0% |
 | Enabling implementation phases delivered in the current stacked implementation line | 21 |
 | Next phase in implementation | Phase 22 — MAC operator UI/navigation and trusted platform action workflows; not started |
-| Latest phase pull request | Phase 21 MAC Demo Data Management API PR [#26](https://github.com/helloinnovators4/ulms/pull/26) MERGED into `main`; CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed |
+| Latest phase pull request | Phase 22 standard demo fixture catalog branch `implementation/phase-22-standard-demo-fixtures-2026-11-29`; PR and CI pending |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance and a limited authenticated demo-data API; it still has no MAC console, navigation or UI, nor complete platform administration workflows. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
