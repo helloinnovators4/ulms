@@ -1,8 +1,9 @@
 # Implementation Phase 26 — Tenant-Scoped Authorization Policy Provider
 
-**Status:** IMPLEMENTATION IN PROGRESS — PULL REQUEST VALIDATION PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 25 verified tenant membership, request-scoped tenant context, deny-by-default policy evaluation and read-only MAC demo-fixture consumer.
+**Dependency:** Phase 25 verified tenant membership, request-scoped tenant context, deny-by-default policy evaluation and read-only MAC demo-fixture consumer.  
+**Merge evidence:** PR [#36](https://github.com/helloinnovators4/ulms/pull/36), merge commit `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed dependency installation, docs:check, lint, typecheck, tests and build.
 
 ## Objective
 
@@ -31,7 +32,7 @@ Replace the permanently empty authorization policy source with a read-only, tena
 
 - Added provider tests for trusted tenant/action/resource binding and missing-provider deny behavior.
 - Added migration tests for strict validator creation, indexes and rejection of non-strict pre-existing collections.
-- Full repository CI (dependency installation, docs:check, lint, typecheck, tests and build) must pass on this pull request before merge.
+- Full repository CI passed on PR #36: dependency installation, docs:check, lint, typecheck, tests and build (run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543)).
 - Live MongoDB migration and tenant-isolation acceptance remain separate gates.
 
 ## Explicit non-deliverables
