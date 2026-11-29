@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { PlatformAdminAuthorizationService } from './platform-admin-authorization.service';
@@ -40,16 +40,43 @@ export class PlatformDemoDataService {
 
   async listDatasets(administrator: VerifiedPlatformStepUpIdentity, now = new Date()) {
     const actor = this.actor(administrator);
-    if (process.env.NODE_ENV === 'production' || !actor || !this.approvals.hasRecentMfa(administrator, now) ||
-      !(await this.authorization.authorize({
+    if (!actor || !Number.isFinite(now.getTime())) return [];
+    if (process.env.NODE_ENV === 'production' || !this.approvals.hasRecentMfa(administrator, now)) {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      return [];
+    }
+    let allowed = false;
+    try {
+      allowed = await this.authorization.authorize({
         actorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset', targetId: 'inventory', now,
-      }))) return [];
-    const datasets = await this.database.listDemoDataDatasets();
-    await this.audit.recordPlatformAdminAction({
-      verifiedActorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
-      targetId: 'inventory', outcome: 'SUCCESS',
-    });
-    return datasets;
+      });
+    } catch {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      throw new ServiceUnavailableException('Demo-data inventory authorization could not be verified');
+    }
+    if (!allowed) {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      return [];
+    }
+    try {
+      const datasets = await this.database.listDemoDataDatasets();
+      await this.recordInventoryAccess(actor, 'SUCCESS');
+      return datasets;
+    } catch {
+      await this.recordInventoryAccess(actor, 'FAILURE');
+      throw new ServiceUnavailableException('Demo-data inventory could not be safely retrieved');
+    }
+  }
+
+  private async recordInventoryAccess(actorId: string, outcome: 'SUCCESS' | 'FAILURE'): Promise<void> {
+    try {
+      await this.audit.recordPlatformAdminAction({
+        verifiedActorId: actorId, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
+        targetId: 'inventory', outcome,
+      });
+    } catch {
+      throw new ServiceUnavailableException('Demo-data inventory audit evidence could not be persisted');
+    }
   }
 
 

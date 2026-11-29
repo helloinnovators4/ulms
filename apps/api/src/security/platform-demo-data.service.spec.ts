@@ -70,6 +70,18 @@ describe('PlatformDemoDataService', () => {
     }));
   });
 
+  it('audits denied demo inventory reads and fails closed if denial evidence cannot be persisted', async () => {
+    authorization.authorize.mockResolvedValue(false);
+    await expect(service().listDatasets(admin, now)).resolves.toEqual([]);
+    expect(database.listDemoDataDatasets).not.toHaveBeenCalled();
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', outcome: 'FAILURE',
+    }));
+    audit.recordPlatformAdminAction.mockRejectedValue(new Error('audit unavailable'));
+    await expect(service().listDatasets(admin, now)).rejects.toThrow('audit evidence could not be persisted');
+    expect(database.listDemoDataDatasets).not.toHaveBeenCalled();
+  });
+
   it('binds create approval to the exact canonical fixture manifest', async () => {
     await expect(service().requestApproval({
       requester: admin, action: 'create', datasetId, dataset: dataset(), now,

@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–20 are enabling platform/security foundations and do **not** mean 19 of the 32 functional modules are complete. PRs #1, #23 and #24 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the final promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation with no routes/UI. CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–20 are enabling platform/security foundations and do **not** mean 19 of the 32 functional modules are complete. PRs #1, #23, #24 and #25 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the final promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation with no routes/UI. Phase 21 proposes authenticated MAC demo-data API endpoints in open PR #26; CI is pending and no UI or fixture consumer is delivered. CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed for the Phase 01–20 promotion. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
