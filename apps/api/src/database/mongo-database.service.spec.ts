@@ -636,7 +636,7 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
             }),
           });
         }
-        return collections.get(name);
+        return collections.get(name)!;
       }),
     };
     (database as unknown as { database: Db }).database = db as unknown as Db;
