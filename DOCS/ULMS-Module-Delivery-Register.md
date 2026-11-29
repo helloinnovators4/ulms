@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–19 are enabling platform/security foundations and do **not** mean 18 of the 32 functional modules are complete. At this snapshot Phase 16 is on open PR #18, Phase 17 on open PR #20, Phase 18 is open PR #21 stacked on PR #20, and Phase 19 is draft PR #22 stacked on PR #21; none is merged in this implementation chain, and production acceptance remains outstanding. Phase 19 is an operational design foundation only, not executable bootstrap. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–20 are enabling platform/security foundations and do **not** mean 19 of the 32 functional modules are complete. PRs #2–#12 and #14–#21 have been merged into their immediate stacked base branches; PR #22 is also merged into the Phase 17 feature branch. The root stack PR #1 remains open against `main`, and PR #13 remains a conflicting parallel implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory service with no routes/UI. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
