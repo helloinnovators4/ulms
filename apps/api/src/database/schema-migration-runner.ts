@@ -43,7 +43,7 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
     apply: () => applyPlatformMembershipFailureAuditMigration(db),
-  }];
+  }, {\n    version: PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION,\n    apply: () => applyPlatformAdminAuditMigration(db),\n  }];
 
   for (const migration of migrations) {
     if (await history.findOne({ version: migration.version })) continue;
