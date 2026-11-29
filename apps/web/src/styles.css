@@ -8,3 +8,36 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .copy { max-width: 55ch; margin: 1.25rem 0 2rem; color: #53627a; font-size: 1.05rem; line-height: 1.7; }
 .status { display: inline-flex; align-items: center; gap: .65rem; padding: .65rem .9rem; color: #25543e; background: #edf8f1; border-radius: 999px; font-size: .9rem; font-weight: 600; }
 .status span { width: .5rem; height: .5rem; background: #2c9861; border-radius: 50%; }
+
+.mac-shell { width: min(1120px, 100%); margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); }
+.mac-header, .mac-section-heading, .mac-dataset-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.25rem; }
+.mac-header { margin-bottom: 1.5rem; }
+.mac-header h1, .mac-panel h2 { color: #12213a; letter-spacing: -.025em; }
+.mac-header h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); }
+.mac-panel { margin: 1rem 0; padding: clamp(1.25rem, 3vw, 2rem); background: #fff; border: 1px solid #e1e7f0; border-radius: 16px; box-shadow: 0 12px 36px rgb(22 38 66 / 5%); }
+.mac-panel h2 { margin: 0; font-size: 1.35rem; }
+.mac-panel h3 { margin: 0; color: #182b47; font-size: 1rem; }
+.mac-muted { color: #5b6b82; line-height: 1.55; }
+.mac-section-heading { align-items: center; margin-bottom: 1.25rem; }
+.mac-count, .mac-statuses span, .mac-demo-tag { display: inline-flex; align-items: center; padding: .3rem .6rem; border-radius: 999px; background: #eef2f8; color: #40516b; font-size: .78rem; font-weight: 650; }
+.mac-statuses { display: flex; flex-wrap: wrap; gap: .4rem; }
+.mac-dataset-list { display: grid; gap: .8rem; }
+.mac-dataset { padding: 1rem; border: 1px solid #e5eaf1; border-radius: 12px; }
+.mac-dataset-top { align-items: center; }
+.mac-dataset-top p { margin: .35rem 0 0; font-size: .88rem; }
+.mac-id { overflow-wrap: anywhere; color: #66758b; font-size: .8rem; }
+.mac-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
+.mac-shell button { padding: .62rem .9rem; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #243650; font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer; }
+.mac-shell button:hover:not(:disabled) { background: #f0f4f9; }
+.mac-shell button:disabled { opacity: .55; cursor: not-allowed; }
+.mac-shell button.mac-danger { border-color: #efcaca; color: #9c3434; }
+.mac-fixture { margin-top: 1rem; padding: 1rem; border: 1px dashed #cbd5e1; border-radius: 12px; }
+.mac-fixture ul { padding-left: 1.25rem; color: #41516a; line-height: 1.9; }
+.mac-demo-tag { margin-left: .4rem; background: #e9f5ed; color: #286344; font-size: .68rem; }
+.mac-alert { margin: 1rem 0; padding: .85rem 1rem; border: 1px solid #d5e5f5; border-radius: 10px; background: #f1f7fd; color: #294866; line-height: 1.5; }
+.mac-alert.mac-error { border-color: #f0cccc; background: #fff5f5; color: #963838; }
+.mac-footnote { margin: 1.5rem 0; color: #63728a; font-size: .85rem; line-height: 1.6; }
+@media (max-width: 640px) {
+  .mac-header, .mac-section-heading, .mac-dataset-top { flex-direction: column; align-items: stretch; }
+  .mac-header > button, .mac-section-heading > button { width: 100%; }
+}
