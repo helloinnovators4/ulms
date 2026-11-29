@@ -116,6 +116,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 19 — Platform Admin Bootstrap Readiness](ULMS-Implementation-Phase-19-Platform-Admin-Bootstrap-Readiness.md) — defines fail-closed out-of-band bootstrap, independent grant-manager/approver, rotation, recovery, and operational acceptance controls. This is a design foundation only; no bootstrap path or grant is provisioned.
 - [Implementation Phase 20 — Platform Admin Grant Inventory](ULMS-Implementation-Phase-20-Platform-Admin-Grant-Inventory.md) — adds an internal, read-only, MFA- and grant-manager-authorized inventory with bounded filters, cursor pagination, explicit metadata projection, strict audit migration `202611290008`, and audited access. No route/UI is enabled.
 - [Implementation Phase 21 — MAC Demo Data Management API](ULMS-Implementation-Phase-21-MAC-Demo-Data-Management-API.md) — authenticated MAC API endpoints for isolated demo-data inventory, independently approved create/enable/disable/hide/unhide/remove operations; PR #26 merged, CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed.
+- [Implementation Phase 22 — MAC Standard Demo Fixture Catalog](ULMS-Implementation-Phase-22-MAC-Standard-Demo-Fixtures.md) — MFA- and permission-protected standard synthetic fixture manifest, audited template access, fresh dataset identifiers, and no-persistence behavior.
 
 ## Module delivery and roadmap status
 
