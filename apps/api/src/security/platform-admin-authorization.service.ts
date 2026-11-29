@@ -63,4 +63,5 @@ export class PlatformAdminAuthorizationService {
 
   async authorize(input: PlatformAdminAuthorizationInput): Promise<boolean> {
     return (await this.evaluate(input)).allowed;
-  }}
+  }
+}
