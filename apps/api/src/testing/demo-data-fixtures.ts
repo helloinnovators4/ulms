@@ -1,10 +1,4 @@
-export interface DemoDataFixtureRecord {
-  readonly fixtureId: string;
-  readonly entityType: 'institution' | 'student' | 'course' | 'enrolment';
-  readonly demoOnly: true;
-  readonly displayName: string;
-  readonly attributes: Readonly<Record<string, string | number | boolean>>;
-}
+import { DemoDataFixtureRecord } from '../security/platform-demo-data.types';
 
 /** Deterministic, fictional fixtures. Never write these to institutional domain collections. */
 const fixtureRecords: DemoDataFixtureRecord[] = [
@@ -12,7 +6,9 @@ const fixtureRecords: DemoDataFixtureRecord[] = [
   { fixtureId: 'demo-student-001', entityType: 'student', demoOnly: true, displayName: 'Avery Example', attributes: { studentNumber: 'DEMO-STU-001', email: 'avery.example@example.invalid', status: 'ACTIVE' } },
   { fixtureId: 'demo-course-001', entityType: 'course', demoOnly: true, displayName: 'Foundations of Data Literacy', attributes: { courseCode: 'DEMO-DATA-101', credits: 3, status: 'PUBLISHED' } },
   { fixtureId: 'demo-enrolment-001', entityType: 'enrolment', demoOnly: true, displayName: 'Avery Example — Data Literacy', attributes: { studentFixtureId: 'demo-student-001', courseFixtureId: 'demo-course-001', status: 'ENROLLED' } },
-]);
+];
+
+export const ULMS_DEMO_FIXTURE_RECORDS: readonly DemoDataFixtureRecord[] = Object.freeze(fixtureRecords);
 
 export function createUlmsDemoDataset(datasetId: string) {
   return {
