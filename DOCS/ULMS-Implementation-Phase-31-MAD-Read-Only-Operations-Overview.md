@@ -39,4 +39,4 @@ PR #71 CI run [46271437105](https://github.com/helloinnovators4/ulms/actions/run
 
 ## Module accounting
 
-This enabling operational dashboard foundation does not complete a functional module. DOC-049, DOC-050 and DOC-070 remain FOUNDATION ONLY; the catalogue remains 32 specified, 0 complete, 3 foundation-only, 29 not started and 32 outstanding.
+This enabling operational dashboard foundation does not complete a functional module. DOC-049, DOC-050, DOC-070 and DOC-071 remain FOUNDATION ONLY; the catalogue remains 32 specified, 0 complete, 4 foundation-only, 28 not started and 32 outstanding.
