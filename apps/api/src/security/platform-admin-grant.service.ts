@@ -91,7 +91,7 @@ export class PlatformAdminGrantService {
     const now = input.now ?? new Date();
     const requester = this.actor(input.requester);
     if (!requester || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.requester, now) ||
-      requester === input.subjectActorId.trim()) return null;
+      requester === input.subjectActorId.trim() || (input.action !== 'suspend' && input.action !== 'revoke')) return null;
     const operation = input.action === 'suspend' ? 'platform.grant.suspend' : 'platform.grant.revoke';
     return this.approvals.request({
       requester: input.requester, operation, targetType: 'identity', targetId: input.grantReference, now,
@@ -127,7 +127,7 @@ export class PlatformAdminGrantService {
     const requester = this.actor(input.requester);
     if (!requester || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.requester, now) ||
       requester === input.subjectActorId.trim() ||
-      !Number.isFinite(input.newValidUntil.getTime()) || input.newValidUntil <= now ||
+      !(input.newValidUntil instanceof Date) || !Number.isFinite(input.newValidUntil.getTime()) || input.newValidUntil <= now ||
       input.newValidUntil.getTime() > now.getTime() + MAX_GRANT_LIFETIME_MS) return null;
     return this.approvals.request({
       requester: input.requester, operation: 'platform.grant.renew', targetType: 'identity',
@@ -163,7 +163,7 @@ export class PlatformAdminGrantService {
     subjectActorId: string, permission: PlatformAdminPermission, grantReference: string, validUntil: Date, now: Date,
   ): boolean {
     return this.validGrantIdentity(subjectActorId, permission, grantReference, { actorId: 'request-validation' }, now) &&
-      Number.isFinite(validUntil.getTime()) && validUntil > now &&
+      validUntil instanceof Date && Number.isFinite(validUntil.getTime()) && validUntil > now &&
       validUntil.getTime() <= now.getTime() + MAX_GRANT_LIFETIME_MS;
   }
 
@@ -173,7 +173,7 @@ export class PlatformAdminGrantService {
   ): boolean {
     return typeof subjectActorId === 'string' && !!subjectActorId.trim() && subjectActorId.length <= 256 &&
       GRANTABLE_PERMISSIONS.includes(permission) && /^[0-9a-f-]{36}$/i.test(grantReference) &&
-      !!this.actor(administrator) && Number.isFinite(now.getTime());
+      !!this.actor(administrator) && now instanceof Date && Number.isFinite(now.getTime());
   }
 
   private actor(identity: VerifiedPlatformStepUpIdentity | undefined): string | null {
