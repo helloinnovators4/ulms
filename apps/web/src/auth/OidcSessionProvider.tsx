@@ -130,7 +130,15 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       const code = params.get('code');
       const returnedState = params.get('state');
       const providerError = params.get('error');
-      if (!code && !providerError) {\n        try {\n          setStatus(configuration() ? 'ready' : 'unconfigured');\n        } catch (cause) {\n          setError(cause instanceof Error ? cause.message : 'Invalid OIDC configuration.');\n          setStatus('error');\n        }\n        return;\n      }
+      if (!code && !providerError) {
+        try {
+          setStatus(configuration() ? 'ready' : 'unconfigured');
+        } catch (cause) {
+          setError(cause instanceof Error ? cause.message : 'Invalid OIDC configuration.');
+          setStatus('error');
+        }
+        return;
+      }
       window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
       if (providerError) throw new Error(params.get('error_description') || providerError);
       const config = configuration();
