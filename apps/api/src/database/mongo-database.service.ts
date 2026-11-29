@@ -347,8 +347,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       datasetId?: string; name?: string; description?: string; environment?: string;
       records?: Array<{ fixtureId?: string; entityType?: string; demoOnly?: boolean; displayName?: string; attributes?: Record<string, unknown> }>;
     } | null;
-    if (!dataset || dataset.datasetId !== datasetId || typeof dataset.name !== 'string' ||
-        typeof dataset.description !== 'string' || !['TEST', 'SANDBOX'].includes(dataset.environment ?? '') ||
+    if (!dataset || dataset.datasetId !== datasetId || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
+        typeof dataset.description !== 'string' || dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment ?? '') ||
         !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500) return null;
     const records = dataset.records;
     const valid = records.every(record => record && typeof record.fixtureId === 'string' &&
@@ -359,7 +359,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !Array.isArray(record.attributes) &&
       Object.keys(record.attributes).every(key => !/(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) &&
       Object.entries(record.attributes).every(([key, value]) =>
-        (key !== 'email' || (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
+        (!/email/i.test(key) || (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
         (typeof value === 'string' ? value.length <= 256 :
           typeof value === 'number' ? Number.isFinite(value) : typeof value === 'boolean')));
     if (!valid || new Set(records.map(record => record.fixtureId)).size !== records.length ||
