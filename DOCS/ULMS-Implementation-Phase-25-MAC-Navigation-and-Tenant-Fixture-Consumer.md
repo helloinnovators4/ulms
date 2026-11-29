@@ -36,8 +36,8 @@ Connect the existing MAC demo-data governance foundation to a navigable applicat
 - Missing OIDC token, missing/ambiguous/suspended tenant membership, invalid tenant identifier, disabled/hidden dataset, production environment, policy denial and audit persistence failure must not disclose fixture records.
 - MAC lifecycle remains independently approved and audited.
 - The tenant consumer must not write to institutional tenant collections.
-- Live MongoDB, identity-provider, institutional policy-provider and operational acceptance remain separate requirements.
+- Phase 26 PR #36 adds the read-only tenant-scoped MongoDB policy provider. Live MongoDB migration, controlled policy provisioning, identity-provider and operational acceptance remain separate requirements.
 
 ## Explicit non-deliverables
 
-Full MAC platform-administration route coverage, tenant fixture materialization into domain-specific test databases, institutional policy-provider integration, MAD dashboard, live MongoDB/IdP acceptance, upstream SSO logout, refresh-token rotation and production deployment remain outstanding. DOC-049, DOC-050 and DOC-070 remain FOUNDATION ONLY; this phase does not complete any functional module.
+Full MAC platform-administration route coverage, tenant fixture materialization into domain-specific test databases, policy administration/provisioning, MAD dashboard, live MongoDB/IdP acceptance, upstream SSO logout, refresh-token rotation and production deployment remain outstanding. DOC-049, DOC-050 and DOC-070 remain FOUNDATION ONLY; this phase does not complete any functional module.
