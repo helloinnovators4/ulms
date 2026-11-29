@@ -2,7 +2,8 @@
 
 **Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 25 tenant fixture consumer and Phase 26 read-only tenant-scoped policy provider.\n**Merge evidence:** PR [#38](https://github.com/helloinnovators4/ulms/pull/38), merge commit `b5b464a9c1f04c3eb91dbc28e4459340914a3098`; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed dependency installation, docs:check, lint, typecheck, tests and build.
+**Dependency:** Phase 25 tenant fixture consumer and Phase 26 read-only tenant-scoped policy provider.
+**Merge evidence:** PR [#38](https://github.com/helloinnovators4/ulms/pull/38), merge commit `b5b464a9c1f04c3eb91dbc28e4459340914a3098`; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed dependency installation, docs:check, lint, typecheck, tests and build.
 
 ## Objective
 
