@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { PlatformAdminAuthorizationService } from './platform-admin-authorization.service';
