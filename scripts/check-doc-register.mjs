@@ -136,7 +136,7 @@ if (requirements.length !== requirementTraceIds.size) errors.push('Requirement t
 if (extractedTotal !== requirements.length) errors.push('Extraction coverage total (' + extractedTotal + ') does not equal requirement traceability row count (' + requirements.length + ')');
 
 
-const moduleRows = moduleRegister.split(/\\r?\\n/).map(line => line.match(/^\\|\\s*(DOC-\\d{3})\\s*\\|\\s*([^|]+)\\s*\\|\\s*(COMPLETE|FOUNDATION ONLY|NOT STARTED)\\s*\\|/)).filter(Boolean);
+const moduleRows = moduleRegister.split(/\r?\n/).map(line => line.match(/^\|\s*(DOC-\d{3})\s*\|\s*([^|]+)\s*\|\s*(COMPLETE|FOUNDATION ONLY|NOT STARTED)\s*\|/)).filter(Boolean);
 const expectedModuleIds = Array.from({ length: 32 }, (_, i) => 'DOC-' + String(i + 49).padStart(3, '0'));
 const moduleIds = moduleRows.map(row => row[1]);
 const moduleCounts = moduleRows.reduce((counts, row) => {
@@ -149,7 +149,7 @@ for (const id of expectedModuleIds) if (moduleIds.filter(found => found === id).
 if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 2 || (moduleCounts['NOT STARTED'] ?? 0) !== 30) {
   errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=2, NOT STARTED=30; found ' + JSON.stringify(moduleCounts));
 }
-if (!moduleRegister.includes('**Outstanding modules (partial + not started)** | **32**')) errors.push('Module register outstanding count is inconsistent');
+if (!moduleRegister.includes('**Total outstanding to complete (partial + not started)** | **32**')) errors.push('Module register outstanding count is inconsistent');
 if (!readme.includes('ULMS-Module-Delivery-Register.md')) errors.push('Documentation index does not link the module delivery register');
 if (!closure.includes('CL-028') || !closure.includes('DOC-049–DOC-080: **32 module entries**')) errors.push('Execution closure register lacks the module delivery control and 32-module denominator');
 if (!master.includes('Canonical functional/platform module entries (DOC-049–DOC-080) | 32') || !master.includes('Fully completed modules | 0')) errors.push('Master roadmap snapshot lacks reconciled module counts');
