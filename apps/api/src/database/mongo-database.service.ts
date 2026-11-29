@@ -332,6 +332,46 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     }>;
   }
 
+  /** Returns only enabled, visible synthetic fixtures; never exposes disabled/hidden datasets to tenants. */
+  async findConsumableDemoDataDataset(datasetId: string): Promise<{
+    datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
+    records: Array<{ fixtureId: string; entityType: 'institution' | 'student' | 'course' | 'enrolment';
+      demoOnly: true; displayName: string; attributes: Record<string, string | number | boolean> }>;
+  } | null> {
+    if (typeof datasetId !== 'string' || !/^[0-9a-f-]{36}$/i.test(datasetId)) return null;
+    const dataset = await this.requireDatabase().collection('platform_demo_datasets').findOne({
+      datasetId, enabled: true, hidden: false, environment: { $in: ['TEST', 'SANDBOX'] },
+    }, {
+      projection: { _id: 0, datasetId: 1, name: 1, description: 1, environment: 1, records: 1 },
+    }) as {
+      datasetId?: string; name?: string; description?: string; environment?: string;
+      records?: Array<{ fixtureId?: string; entityType?: string; demoOnly?: boolean; displayName?: string; attributes?: Record<string, unknown> }>;
+    } | null;
+    if (!dataset || dataset.datasetId !== datasetId || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
+        typeof dataset.description !== 'string' || dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment ?? '') ||
+        !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500) return null;
+    const records = dataset.records;
+    const valid = records.every(record => record && typeof record.fixtureId === 'string' &&
+      /^demo-[a-z0-9-]{2,59}$/.test(record.fixtureId) &&
+      ['institution', 'student', 'course', 'enrolment'].includes(record.entityType ?? '') &&
+      record.demoOnly === true && typeof record.displayName === 'string' && !!record.displayName.trim() &&
+      record.displayName.length <= 160 && !!record.attributes && typeof record.attributes === 'object' &&
+      !Array.isArray(record.attributes) &&
+      Object.keys(record.attributes).every(key => !/(password|secret|token|phone|ssn|passport|medical|address|birth|\\bdob\\b|national.?id|government.?id|bank|salary|health|diagnos|tax)/i.test(key)) &&
+      Object.entries(record.attributes).every(([key, value]) =>
+        (!/email/i.test(key) || (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
+        (typeof value === 'string' ? value.length <= 256 :
+          typeof value === 'number' ? Number.isFinite(value) : typeof value === 'boolean')));
+    if (!valid || new Set(records.map(record => record.fixtureId)).size !== records.length ||
+        JSON.stringify(records).length > 1024 * 1024) return null;
+    return {
+      datasetId, name: dataset.name, description: dataset.description,
+      environment: dataset.environment as 'TEST' | 'SANDBOX',
+      records: records as Array<{ fixtureId: string; entityType: 'institution' | 'student' | 'course' | 'enrolment';
+        demoOnly: true; displayName: string; attributes: Record<string, string | number | boolean> }>,
+    };
+  }
+
   async createDemoDataDatasetWithAudit(input: {
     dataset: {
       datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
