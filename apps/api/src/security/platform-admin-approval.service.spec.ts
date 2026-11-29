@@ -10,6 +10,7 @@ describe('PlatformAdminApprovalService', () => {
     hasActivePlatformAdminGrant: jest.fn(),
     createPlatformAdminApprovalRequest: jest.fn(),
     decidePlatformAdminApproval: jest.fn(),
+    getPlatformAdminApprovalScope: jest.fn(),
   };
   const auditEvents = { createPlatformApprovalEvent: jest.fn((input: unknown) => ({ auditEvent: input })) };
   const identity = (actorId: string) => ({
@@ -23,6 +24,7 @@ describe('PlatformAdminApprovalService', () => {
     database.hasActivePlatformAdminGrant.mockReset().mockResolvedValue(true);
     database.createPlatformAdminApprovalRequest.mockReset().mockResolvedValue(undefined);
     database.decidePlatformAdminApproval.mockReset().mockResolvedValue(true);
+    database.getPlatformAdminApprovalScope.mockReset().mockResolvedValue({ operation: 'platform.demo_data.enable', targetType: 'demo_dataset' });
   });
   afterAll(() => {
     if (old.acr === undefined) delete process.env.OIDC_PLATFORM_ADMIN_ACR;
@@ -84,6 +86,22 @@ describe('PlatformAdminApprovalService', () => {
       approverId: 'approver-1', decision: 'APPROVED', now,
       event: { auditEvent: { verifiedActorId: 'approver-1', operation: 'platform.approval.approve', approvalId: '123e4567-e89b-42d3-a456-426614174000', occurredAt: now } },
     });
+  });
+
+  it('restricts MAC demo approval decisions to existing demo-dataset operations', async () => {
+    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService, auditEvents as never);
+    const now = new Date('2026-11-29T10:00:00.000Z');
+    const approver = { ...identity('approver-1'), auth_time: Math.floor(now.getTime() / 1000) - 10 };
+    await expect(service.decideDemoData({
+      approver, approvalId: '123e4567-e89b-42d3-a456-426614174000', decision: 'APPROVED', now,
+    })).resolves.toBe(true);
+    expect(database.getPlatformAdminApprovalScope).toHaveBeenCalledWith('123e4567-e89b-42d3-a456-426614174000');
+    database.getPlatformAdminApprovalScope.mockResolvedValue({ operation: 'tenant.suspend', targetType: 'tenant' });
+    database.decidePlatformAdminApproval.mockClear();
+    await expect(service.decideDemoData({
+      approver, approvalId: '123e4567-e89b-42d3-a456-426614174000', decision: 'APPROVED', now,
+    })).resolves.toBe(false);
+    expect(database.decidePlatformAdminApproval).not.toHaveBeenCalled();
   });
 
   it('denies missing MFA and invalid approval identifiers before persistence', async () => {
