@@ -1,6 +1,6 @@
 # Implementation Phase 34 — Trusted Institutional Resource Target Loading
 
-**Status:** IMPLEMENTATION IN PROGRESS — pull request validation pending  
+**Status:** IMPLEMENTATION IN PROGRESS — PR [#80](https://github.com/helloinnovators4/ulms/pull/80) open; CI pending  
 **Date:** 2026-11-29  
 **Dependency:** Phase 26 tenant-scoped deny-by-default policy provider, Phase 29 trusted membership target loading, and Phase 33 verified-context-bound tenant collection boundary.  
 **Migration:** `202611290011`.
