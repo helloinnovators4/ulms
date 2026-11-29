@@ -1,13 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
-import { AuthenticationFailureCode, MembershipSelectionFailureCode, PlatformAuditEvent } from './platform-audit-event.types';
+import { AuthenticationFailureCode, MembershipSelectionFailureCode, PlatformAdminOperation, PlatformAdminTargetType, PlatformAuditEvent } from './platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from './platform-audit-event-integrity';
 
 const AUTHENTICATION_FAILURE_CODES: readonly AuthenticationFailureCode[] = [
   'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
 ];
-const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
+const PLATFORM_ADMIN_OPERATIONS: readonly PlatformAdminOperation[] = [\n  'tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update',\n  'platform.policy.update', 'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export',\n];\nconst PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'];\nconst MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
   'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
 ];
 type PlatformAuditEventInput = PlatformAuditEvent extends infer T
@@ -38,6 +38,27 @@ export class PlatformAuditEventService {
     await this.append({ action: 'tenant.membership_selection.failed', outcome: 'FAILURE', reasonCode,
       ...(actorId === undefined ? {} : { actorId }),
       ...(requestId === undefined ? {} : { requestId: this.bounded(requestId, 'request identifier', 128) }) });
+  }
+
+  async recordPlatformAdminAction(input: {
+    verifiedActorId: string;
+    operation: PlatformAdminOperation;
+    targetType: PlatformAdminTargetType;
+    targetId: string;
+    outcome: 'SUCCESS' | 'FAILURE';
+    requestId?: string;
+  }): Promise<void> {
+    if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) || !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
+      (input.outcome !== 'SUCCESS' && input.outcome !== 'FAILURE')) {
+      throw new BadRequestException('Unsupported platform administrator action');
+    }
+    await this.append({
+      action: 'platform.admin_action', outcome: input.outcome,
+      actorId: this.bounded(input.verifiedActorId, 'verified administrator identifier', 256),
+      operation: input.operation, targetType: input.targetType,
+      targetId: this.bounded(input.targetId, 'target identifier', 256),
+      ...(input.requestId === undefined ? {} : { requestId: this.bounded(input.requestId, 'request identifier', 128) }),
+    });
   }
 
   private bounded(value: unknown, field: string, maxLength: number): string {
