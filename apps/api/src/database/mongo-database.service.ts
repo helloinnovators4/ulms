@@ -14,6 +14,7 @@ import { verifyAuditIntegrity } from '../security/audit-event-integrity';
 import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
 import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
+import { AuthorizationDecisionInput, AuthorizationPolicyRule } from '../security/authorization.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -58,6 +59,20 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   private requireDatabase(): Db {
     if (!this.database) throw new ServiceUnavailableException('Database is not configured or ready');
     return this.database;
+  }
+
+  async findAuthorizationPolicies(input: AuthorizationDecisionInput, now = new Date()): Promise<AuthorizationPolicyRule[]> {
+    if (!input?.context?.tenantId?.trim() || input.context.tenantId.length > 128 ||
+      !input.action?.trim() || input.action.length > 128 || !input.resource?.type?.trim() ||
+      input.resource.type.length > 128 || !Number.isFinite(now.getTime())) return [];
+    const rows = await this.requireDatabase().collection<AuthorizationPolicyRule & {
+      tenantId: string; status: 'ACTIVE' | 'DISABLED'; validFrom: Date; validUntil: Date;
+    }>('tenant_authorization_policies').find({
+      tenantId: input.context.tenantId, status: 'ACTIVE', action: input.action,
+      resourceType: input.resource.type, validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: { _id: 0, id: 1, effect: 1, action: 1, resourceType: 1, roleIds: 1, conditions: 1 } })
+      .limit(100).toArray();
+    return rows;
   }
 
   async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {

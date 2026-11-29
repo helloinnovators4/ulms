@@ -1,3 +1,5 @@
+import { Optional } from '@nestjs/common';
+import { MongoDatabaseService } from '../database/mongo-database.service';
 import { Injectable, Logger } from '@nestjs/common';
 import {
   AuthorizationDecisionInput,
@@ -8,9 +10,11 @@ import {
 /** The default provider returns no grants; approved institutional policy is required. */
 @Injectable()
 export class AuthorizationPolicySource {
+  constructor(@Optional() private readonly database?: MongoDatabaseService) {}
+
   async getPolicies(input: AuthorizationDecisionInput): Promise<readonly AuthorizationPolicyRule[]> {
-    void input;
-    return [];
+    if (!this.database) return [];
+    return this.database.findAuthorizationPolicies(input);
   }
 }
 
