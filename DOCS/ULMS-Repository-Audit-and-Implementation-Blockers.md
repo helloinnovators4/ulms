@@ -194,3 +194,8 @@ The repository audit found that `.env.example` still documented a superseded HS2
 The audit also identified that MongoDB driver connection errors could be attached as causes and then printed by startup/migration error handlers. Connection failures are now rethrown with generic messages without preserving driver diagnostics that may contain URI details. A regression test checks that URI credentials do not appear in the API startup error.
 
 The Phase 09 platform audit extension is recorded above and in the Phase 09 implementation document. CI is still the verification authority for the latest head; no live database or production privilege test is claimed.
+
+
+## Separate migration identity implementation — Phase 10
+
+The migration CLI now requires `MONGODB_MIGRATION_URI` and no longer reuses the API runtime `MONGODB_URI`. The runtime and migration connection identities are explicitly documented separately in `.env.example`, the API runtime guide, and the repository README. This is a code/configuration separation control, not database privilege enforcement. The deployment must still provision distinct MongoDB principals and prove that runtime credentials cannot update/remove audit evidence; no live role verification is claimed. CL-026 tracks this remaining work.

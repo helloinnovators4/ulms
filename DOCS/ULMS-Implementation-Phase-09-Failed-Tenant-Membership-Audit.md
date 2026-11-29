@@ -1,6 +1,6 @@
 # Implementation Phase 09 — Failed Tenant Membership Selection Audit
 
-**Status:** Implemented on branch; GitHub Actions [run 46189695836](https://github.com/helloinnovators4/ulms/actions/runs/46189695836) passed install, docs:check, lint, typecheck, tests, and build on commit `46b26b3cf74cacff80ec767eadd42c1d1c091743`.  
+**Status:** Implemented on branch; GitHub Actions [run 46189782466](https://github.com/helloinnovators4/ulms/actions/runs/46189782466) passed install, docs:check, lint, typecheck, tests, and build on commit `c1ab9454259096e2f2667df0ce5f6eddd3d99fd2`.  
 **Requirement alignment:** Partial evidence for CL-008, CL-025, and SUPP-DOC-095.  
 **Prerequisites:** Phase 06 tenant audit foundation, Phase 07 tenant security-event instrumentation, and Phase 08 platform authentication audit.
 
