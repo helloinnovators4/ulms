@@ -44,6 +44,17 @@ describe('MongoDatabaseService approved tenant policy persistence', () => {
     expect(endSession).toHaveBeenCalledTimes(1);
   });
 
+  it('rejects unsafe condition paths before opening a transaction', async () => {
+    const startSession = jest.fn();
+    const service = new MongoDatabaseService();
+    (service as unknown as { client: MongoClient }).client = { startSession } as unknown as MongoClient;
+    await expect(service.replaceTenantAuthorizationPolicyWithAudit({
+      policy: { ...policy, conditions: { 'resource.__proto__.admin': { equals: true } } },
+      event: event(),
+    })).rejects.toThrow('approved policy and audit contract');
+    expect(startSession).not.toHaveBeenCalled();
+  });
+
   it('rejects an event that is not integrity-bound to a policy operation before opening a transaction', async () => {
     const startSession = jest.fn();
     const service = new MongoDatabaseService();
