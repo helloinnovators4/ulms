@@ -72,7 +72,14 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const authenticationFailure = event?.action === 'authentication.failed' && event.outcome === 'FAILURE' &&
       event.actorId === undefined &&
       ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode);
-    const platformAdminAction = event?.action === 'platform.admin_action' &&\n      (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&\n      typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&\n      typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&\n      ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',\n        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export'].includes(event.operation) &&\n      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType);\n    const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
+    const platformAdminAction = event?.action === 'platform.admin_action' &&
+      (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&
+      typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
+      typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
+      ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
+        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export'].includes(event.operation) &&
+      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType);
+    const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
       ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
       (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));
     if (!event || !/^[0-9a-f-]{36}$/i.test(event.eventId) ||
