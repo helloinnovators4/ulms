@@ -1,0 +1,37 @@
+# Implementation Phase 29 — Platform Admin Authorization Outcome Audit
+
+**Status:** IMPLEMENTATION IN PROGRESS — CURRENT-HEAD CI/REVIEW PENDING  
+**Date:** 2026-11-29  
+**Dependency:** Phase 28 typed tenant authorization outcomes, platform-admin grants/approvals and integrity-protected platform audit infrastructure.
+
+## Objective
+
+Bring privileged MAC/platform-admin authorization decisions to the same auditable outcome standard as tenant authorization. Do not misclassify missing grants as infrastructure failures, and do not silently omit successful or failed privileged authorization decisions from the platform audit stream.
+
+## Delivered implementation
+
+1. Adds PlatformAdminAuthorizationService.evaluate() with explicit SUCCESS, DENIED and FAILURE outcomes.
+2. Invalid inputs, missing grants, missing/invalid target-bound approvals and unconsumed approvals remain DENIED.
+3. Database/provider exceptions become FAILURE; they never authorize the requested operation.
+4. Retains authorize() as a boolean compatibility adapter that returns false for DENIED and FAILURE.
+5. Updates PlatformAdminAuthorizationGuard to durably record SUCCESS, DENIED and FAILURE for valid, trusted platform-admin targets.
+6. Recent-MFA failures are recorded as DENIED, not incorrectly labeled as infrastructure FAILURE.
+7. Explicit policy/grant denials return HTTP 403; evaluation failures return HTTP 503. Audit persistence failures remain fail-closed and return HTTP 503.
+8. Extends the platform audit event type and strict MongoDB validator to support DENIED for platform.admin_action only. Migration 202611290010 clones the existing strict validator, adds DENIED only to the platform-admin branch, preflights all existing records, then applies collMod without weakening validation.
+9. Adds regression tests for typed service outcomes, boolean compatibility, success/denial/failure guard audit, fail-closed audit persistence and migration preflight.
+
+## Security and operational boundaries
+
+- No grant or approval is issued by this phase; existing grant and independent approval requirements remain unchanged.
+- No privileged operation is authorized when evaluation or audit persistence fails.
+- Platform audit integrity hashing continues to cover the full event payload, including the new DENIED outcome.
+- The migration refuses non-strict validators, missing outcome branches and legacy records that fail the proposed schema.
+- This phase does not enable new MAC/MAD routes or claim live MongoDB privilege verification, production IdP acceptance or production readiness.
+
+## Verification
+
+Full CI must pass dependency installation, docs:check, lint, typecheck, API/web tests and production build on the current PR head. Live MongoDB audit privilege verification and production acceptance remain separate gates.
+
+## Explicit non-deliverables
+
+General institutional resource loaders, protected MAD workflows, full platform administration route coverage, controlled policy provisioning, live MongoDB/IdP acceptance and production deployment remain outstanding. DOC-049, DOC-050 and DOC-070 remain FOUNDATION ONLY; no functional module is counted complete.
