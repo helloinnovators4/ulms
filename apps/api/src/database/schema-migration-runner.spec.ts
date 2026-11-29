@@ -146,6 +146,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
       PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
       PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
+      PLATFORM_DEMO_DATA_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
@@ -179,6 +180,8 @@ describe('tenant membership schema migration', () => {
       version: PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
       appliedAt: expect.any(Date),
     });
+
+    expect(first.history.insertOne).toHaveBeenCalledWith({ version: PLATFORM_DEMO_DATA_MIGRATION_VERSION, appliedAt: expect.any(Date) });
 
     const second = makeDatabase({ alreadyApplied: true });
     await expect(runSchemaMigrations(second.db)).resolves.toEqual([]);
