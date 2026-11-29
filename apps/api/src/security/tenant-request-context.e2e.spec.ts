@@ -45,10 +45,10 @@ describe('TenantRequestContext Nest HTTP request-scope isolation', () => {
 
   beforeAll(async () => {
     const membershipService = {
-      findActiveMembership: jest.fn(async (actorId: string, tenantId: string) => {
+      findActiveMembershipResult: jest.fn(async (actorId: string, tenantId: string) => {
         // Deliberately interleave requests to expose accidental shared mutable context.
         await new Promise((resolve) => setTimeout(resolve, tenantId === 'tenant-a' ? 15 : 1));
-        return { membershipId: `${actorId}:${tenantId}`, roleIds: [`role:${tenantId}`] };
+        return { ok: true, membership: { membershipId: `${actorId}:${tenantId}`, roleIds: [`role:${tenantId}`] } };
       }),
     };
     const tenantAudit = { append: jest.fn().mockResolvedValue(undefined) };
