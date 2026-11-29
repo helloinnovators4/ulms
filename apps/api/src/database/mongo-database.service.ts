@@ -10,6 +10,8 @@ import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
 import { TenantAuditEvent } from '../security/audit-event.types';
 import { PlatformAuditEvent } from '../security/platform-audit-event.types';
+import { verifyAuditIntegrity } from '../security/audit-event-integrity';
+import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -44,9 +46,10 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       await client.connect();
       this.client = client;
       this.database = client.db(databaseName);
-    } catch (error) {
+    } catch {
       if (client) await client.close().catch(() => undefined);
-      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration', { cause: error });
+      // Do not attach driver errors: connection diagnostics can contain URI credentials.
+      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration');
     }
   }
 
@@ -76,6 +79,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) ||
       !/^[a-f0-9]{64}$/.test(event.integrityHash) ||
       !(authenticationSuccess || authenticationFailure || membershipFailure) ||
+      !verifyPlatformAuditIntegrity(event) ||
       (event.requestId !== undefined && (typeof event.requestId !== 'string' || !event.requestId.trim() || event.requestId.length > 128))) {
       throw new Error('Platform audit event violates the platform evidence contract');
     }
@@ -84,8 +88,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async appendTenantAuditEvent(event: TenantAuditEvent, tenantContext: TenantRequestContext): Promise<void> {
-    if (!tenantContext.isEstablished || event.tenantId !== tenantContext.tenantId ||
-      event.actorId !== tenantContext.actorId || event.membershipId !== tenantContext.membershipId) {
+    if (!event || !tenantContext.isEstablished || event.tenantId !== tenantContext.tenantId ||
+      event.actorId !== tenantContext.actorId || event.membershipId !== tenantContext.membershipId ||
+      !verifyAuditIntegrity(event)) {
       throw new Error('Audit event attribution must match the verified request context');
     }
     const collection: Collection<TenantAuditEvent> = this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
