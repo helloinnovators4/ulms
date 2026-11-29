@@ -14,7 +14,7 @@ export type PlatformAdminPermission =
 export interface PlatformAdminGrant {
   actorId: string;
   permission: PlatformAdminPermission;
-  status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+  status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED';
   validFrom: Date;
   validUntil: Date;
 }
@@ -26,7 +26,7 @@ export interface PlatformAdminApproval {
   operation: PlatformAdminOperation;
   targetType: PlatformAdminTargetType;
   targetId: string;
-  status: 'APPROVED' | 'CONSUMED' | 'REJECTED' | 'EXPIRED';
+  status: 'PENDING' | 'APPROVED' | 'CONSUMED' | 'REJECTED' | 'EXPIRED';
   expiresAt: Date;
   consumedAt?: Date;
 }
