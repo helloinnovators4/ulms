@@ -33,18 +33,19 @@ const validator = {
       {
         required: ['action', 'outcome', 'actorId'],
         properties: { action: { enum: ['authentication.succeeded'] }, outcome: { enum: ['SUCCESS'] } },
-        not: { required: ['reasonCode'] },
+        not: { anyOf: [{ required: ['reasonCode'] }, { required: ['operation'] }, { required: ['targetType'] }, { required: ['targetId'] }] },
       },
       {
         required: ['action', 'outcome', 'reasonCode'],
         properties: { action: { enum: ['authentication.failed'] }, outcome: { enum: ['FAILURE'] },
           reasonCode: { enum: ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'] } },
-        not: { required: ['actorId'] },
+        not: { anyOf: [{ required: ['actorId'] }, { required: ['operation'] }, { required: ['targetType'] }, { required: ['targetId'] }] },
       },
       {
         required: ['action', 'outcome', 'reasonCode'],
         properties: { action: { enum: ['tenant.membership_selection.failed'] }, outcome: { enum: ['FAILURE'] },
           reasonCode: { enum: ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'] } },
+        not: { anyOf: [{ required: ['operation'] }, { required: ['targetType'] }, { required: ['targetId'] }] },
       },
       {
         required: ['action', 'outcome', 'actorId', 'operation', 'targetType', 'targetId'],
