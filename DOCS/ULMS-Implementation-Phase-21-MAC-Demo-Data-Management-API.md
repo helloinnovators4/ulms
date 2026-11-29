@@ -13,10 +13,10 @@
 4. Adds separately approved enable/disable controls.
 5. Adds separately approved hide/unhide controls.
 6. Adds separately approved permanent removal.
-7. Keeps all authorization, recent MFA, non-production enforcement, approval binding, transactional audit and fixture validation in `PlatformDemoDataService`; the controller does not access MongoDB.
-8. Creates datasets disabled and hidden by default, preserving the production fail-closed policy and isolated registry.
-9. Adds controller tests for verified identity forwarding, exact-target approval requests, state-change/removal outcomes, rejected mutations and missing identity.
-10. Registers the controller in the API module. No tenant data write, fixture consumption into institutional records, or automatic production seeding is introduced.
+7. Adds an independent approval-decision endpoint backed by `PlatformAdminApprovalService`; the existing service enforces distinct requester/approver identities, active approval permission, recent MFA and one-time decision transitions.\n8. Keeps all authorization, recent MFA, non-production enforcement, approval binding, transactional audit and fixture validation in `PlatformDemoDataService`; the controller does not access MongoDB.
+9. Creates datasets disabled and hidden by default, preserving the production fail-closed policy and isolated registry.
+10. Adds controller tests for verified identity forwarding, exact-target approval requests, independent approval decisions, state-change/removal outcomes, rejected mutations and missing identity.
+11. Audits denied demo inventory reads and fails closed if denial evidence cannot be persisted. Registers the controller in the API module. No tenant data write, fixture consumption into institutional records, or automatic production seeding is introduced.
 
 ## API surface
 
@@ -24,7 +24,7 @@
 |---|---|---|
 | GET | `/platform/mac/demo-data` | List metadata-only demo dataset inventory |
 | POST | `/platform/mac/demo-data/approvals` | Request an independent approval for a specific action and target |
-| POST | `/platform/mac/demo-data/datasets` | Create a validated synthetic dataset, initially disabled and hidden |
+| POST | `/platform/mac/demo-data/approvals/:approvalId/decision` | Approve or reject a pending action as a separately authorized approver |\n| POST | `/platform/mac/demo-data/datasets` | Create a validated synthetic dataset, initially disabled and hidden |
 | PATCH | `/platform/mac/demo-data/datasets/:datasetId/enabled` | Enable or disable a dataset |
 | PATCH | `/platform/mac/demo-data/datasets/:datasetId/visibility` | Hide or unhide a dataset |
 | DELETE | `/platform/mac/demo-data/datasets/:datasetId` | Permanently remove a dataset after separate approval |
@@ -49,7 +49,7 @@ Mutation requests must carry the approval identifier returned by the approval wo
 - OIDC rejects missing, malformed, expired and invalid bearer tokens before controller execution.
 - Missing/stale MFA, missing grant, wrong target, missing/expired/reused approval and production environment all fail closed.
 - Every mutation maps to its own approved operation and target; approval cannot be replayed for another operation or dataset.
-- Inventory access is metadata-only and audited by the service.
+- Inventory access is metadata-only; successful and denied reads are audited, and audit failure prevents disclosure.
 - Dataset creation remains disabled/hidden by default.
 - Removal is only possible through the distinct approved removal operation.
 - API tests, existing service/persistence tests, docs:check, lint, typecheck, unit tests and build pass on the final PR head.
