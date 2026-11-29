@@ -205,12 +205,12 @@ The canonical functional/platform module scope is DOC-049–DOC-080: **32 module
 | Status | Count | Counting rule |
 |---|---:|---|
 | COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
-| FOUNDATION ONLY | 3 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-070 MAC. Enabling tenant/identity and MAC privileged-control/demo-data foundations plus a limited demo-data console UI shell exist, but the modules are incomplete. |
-| NOT STARTED | 29 | No module-level implementation has been verified in the current repository snapshot. |
+| FOUNDATION ONLY | 4 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-070 MAC; DOC-071 MAD. Tenant/identity, MAC privileged-control/demo-data and MAD protected aggregate API foundations exist, but all four modules remain incomplete. |
+| NOT STARTED | 28 | No module-level implementation has been verified in the current repository snapshot. |
 | TOTAL | 32 | DOC-049–DOC-080, each counted once. |
 | OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
 
-MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY. It has privileged-control services, demo-data APIs, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant navigation, a read-only tenant fixture consumer and the Phase 26 tenant-scoped read-only policy provider. Phase 27 adds trusted target loading for fixture authorization. Complete platform workflows, controlled policy provisioning and live operational acceptance remain outstanding. DOC-071 MAD has no dashboard implementation. Neither counts as a completed module. DOC-044/DOC-045 are interface specifications for the same MAC/MAD components and are not counted as additional modules.
+MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY. It has privileged-control services, demo-data APIs, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant navigation, a read-only tenant fixture consumer and the Phase 26 tenant-scoped read-only policy provider. Phase 27 adds trusted target loading for fixture authorization. Complete platform workflows, controlled policy provisioning and live operational acceptance remain outstanding. DOC-071 MAD now has a protected read-only aggregate overview API foundation; its full dashboard UI, alerting/metrics pipeline and operational workflows remain outstanding. Neither MAC nor MAD counts as a completed module. DOC-044/DOC-045 are interface specifications for the same MAC/MAD components and are not counted as additional modules.
 
 ## Phase execution status snapshot
 
