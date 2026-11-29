@@ -1,13 +1,13 @@
 import { Db, MongoClient } from 'mongodb';
 import { MongoDatabaseService } from './mongo-database.service';
-import { PlatformAuditEvent } from '../security/platform-audit-event.types';
+import { PlatformAdminOperation, PlatformAuditEvent } from '../security/platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
 import { ULMS_DEMO_FIXTURE_RECORDS } from '../testing/demo-data-fixtures';
 
 describe('MongoDB demo-data transactional persistence', () => {
   const datasetId = '123e4567-e89b-42d3-a456-426614174000';
   const now = new Date('2026-11-29T10:00:00.000Z');
-  const event = (operation: string): PlatformAuditEvent => {
+  const event = (operation: PlatformAdminOperation): PlatformAuditEvent => {
     const payload = {
       schemaVersion: 1 as const, eventId: '123e4567-e89b-42d3-a456-426614174001',
       occurredAt: now, action: 'platform.admin_action' as const, outcome: 'SUCCESS' as const,
