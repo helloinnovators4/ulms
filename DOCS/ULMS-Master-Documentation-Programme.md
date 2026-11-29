@@ -5769,8 +5769,8 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 
 ## Implementation roadmap execution snapshot — 2026-11-29
 
-- Phases 01–26: merged enabling platform/security foundations. Phase 26 PR [#36](https://github.com/helloinnovators4/ulms/pull/36) merged as `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed all six repository gates.
-- Phase 27: IN PROGRESS in PR [#38](https://github.com/helloinnovators4/ulms/pull/38). Adds trusted tenant authorization target loading for MAC-governed fixtures and hardens policy validator matching/DENY ordering; CI/review pending.
+- Phases 01–27: merged enabling platform/security foundations. Phase 26 PR [#36](https://github.com/helloinnovators4/ulms/pull/36) merged as `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed all six repository gates.
+- Phase 27: IMPLEMENTED FOUNDATION, merged PR [#38](https://github.com/helloinnovators4/ulms/pull/38), merge commit b5b464a9c1f04c3eb91dbc28e4459340914a3098; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed all six gates. Phase 28: IN PROGRESS on phase-28-authorization-outcome-audit; typed SUCCESS/DENIED/FAILURE outcomes and distinct failure audit/503 behavior; current-head CI pending.
 - Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 3 foundation-only, 29 not started, 32 outstanding. Phase progress does not change module completion counts.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
 - No production readiness, live MongoDB/IdP acceptance, or complete MAC/MAD module delivery is asserted.
