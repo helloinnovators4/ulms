@@ -52,7 +52,7 @@ describe('MacDemoDataController', () => {
     await expect(controller().decideApproval(request, '123e4567-e89b-42d3-a456-426614174001', {
       decision: 'APPROVED',
     })).resolves.toEqual({ decided: true });
-    expect(approvals.decide).toHaveBeenCalledWith(expect.objectContaining({
+    expect(approvals.decideDemoData).toHaveBeenCalledWith(expect.objectContaining({
       approver: expect.objectContaining({ actorId: admin.sub }),
       approvalId: '123e4567-e89b-42d3-a456-426614174001', decision: 'APPROVED',
     }));
