@@ -5705,3 +5705,54 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 **Status:** OPEN — no detailed canonical specification or approval evidence is asserted here.
 
+
+
+---
+
+# ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
+
+**Status source:** repository implementation branch `implementation/platform-approval-audit-coupling-2026-11-29`, Phase 18 verified code/test head `b4f12becc77b27bc699affa14f786ef1ea351a35`; CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed docs:check, lint, typecheck, tests and build.  
+**Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
+
+## Delivery status summary
+
+| Measure | Verified status |
+|---|---:|
+| Canonical functional/platform module entries (DOC-049–DOC-080) | 32 |
+| Fully completed modules | 0 |
+| Foundation-only modules | 3 |
+| Not-started modules | 29 |
+| Outstanding modules (foundation-only + not started) | 32 |
+| Module completion | 0% |
+| Enabling implementation phases delivered in the current stacked implementation line | 19 |
+| Latest phase pull request | Phase 20 grant inventory and Phase 01–20 stack promotion in open PR [#24](https://github.com/helloinnovators4/ulms/pull/24) against `main`; current-head CI pending |
+
+The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
+
+## Roadmap phase execution
+
+| Roadmap stage | Execution status | Evidence / limitation |
+|---|---|---|
+| Phases 01–08: tenant-safe database, OIDC/membership, deny-by-default authorization, trusted tenant context, migration governance, tenant audit, security-event instrumentation and platform authentication audit | IMPLEMENTED FOUNDATION; STACKED PR MERGE/ENVIRONMENT ACCEPTANCE PENDING | Phase records and CI evidence are in the execution closure register. Does not represent complete functional modules. |
+| Phase 09: failed membership-selection audit | IMPLEMENTED AND RECONCILED | Competing variants were reconciled; the authoritative additive migration is retained. |
+| Phases 10–12: separate migration identity, request-scoped tenant isolation verification and effective MongoDB audit privilege verification | IMPLEMENTED; LIVE ENVIRONMENT EVIDENCE PENDING | Automated checks exist; effective production privilege verification and operational evidence remain open. |
+| Phase 13: MAC/MAD privileged-action audit foundation | IMPLEMENTED FOUNDATION | No MAC/MAD UI, route or complete administrative workflow. |
+| Phase 14: platform admin authorization and approval gates | IMPLEMENTED FOUNDATION | Opt-in guard and internal authorization services; no privileged routes enabled. |
+| Phase 15: approval issuance and decision state machine | IMPLEMENTED FOUNDATION; PHASE 18 AUDIT COUPLING DELIVERED | Internal service and request/decision/rejection/consumption transactional audit coupling exist; route and live-environment acceptance remain open. |
+| Phase 16: platform administrator grant lifecycle | IMPLEMENTED FOUNDATION | Dual-approved issue/suspend/revoke/renew services and transactional mutation-success audit. Bootstrap, grant inventory/read APIs, trusted targets and live environment acceptance remain open. |
+| Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION | Isolated synthetic fixtures, MAC-oriented dataset inventory and approved enable/disable, hide/unhide and remove operations with transactional audit. No MAC UI/routes; production demo data is refused. |
+| Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION | Request, approve, reject and consume state transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI and live MongoDB acceptance remain open. |
+| Phase 19 | DESIGN FOUNDATION MERGED INTO STACKED FEATURE BRANCH | PR #22 merged into the Phase 17 feature branch; CI passed. It defines fail-closed out-of-band bootstrap/rotation controls only; no executable bootstrap, grants, routes or operational acceptance. |
+| Phase 20 | IMPLEMENTATION IN PROGRESS | Adds internal audited grant inventory/read service with MFA, `platform.grant.manage`, bounded filters, cursor pagination, and strict audit migration `202611290008`; no routes/UI. PR #24 is open against `main`; current-head CI pending after merge-base synchronization. |
+| Phase 21 onward | NOT STARTED | Trusted target loaders, protected MAC/MAD routes, handler outcome audit and remaining operational acceptance remain next. |
+
+**Pull request governance:** PR #1 and hotfix PR #23 are merged into `main`. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches in dependency order; PR #22 was merged into the updated Phase 17 feature branch. PR #13 was closed as superseded after its typed membership-selection result and audit behavior were confirmed in the consolidated Phase 01–20 implementation. PR #24 is the final Phase 01–20 promotion PR against `main`; current-head CI is pending. Never equate a stacked-branch merge with release, deployment, or production acceptance.
+
+## Status interpretation
+
+- IMPLEMENTED FOUNDATION: code and automated tests exist for the stated enabling capability; remaining acceptance boundaries are explicitly retained.
+- OPEN / IN PROGRESS / BLOCKED: work-package state is governed by the execution closure register, not inferred from phase numbering.
+- MODULE COMPLETE: reserved for a functional module with approved scope, implementation, tests, security and integration evidence, operational readiness where applicable, and acceptance. No DOC-049–DOC-080 module meets this criterion at this snapshot.
+- CI PASS: proves only the checks executed by that workflow on that commit. It does not prove live MongoDB privilege configuration, production IdP semantics, successful deployment, module acceptance or production readiness.
+
+This snapshot supersedes no source requirements or closure-item status. It supplements the roadmap with an evidence-based execution and module-delivery view. Refresh it whenever a phase or module changes state.

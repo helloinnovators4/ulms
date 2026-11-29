@@ -22,12 +22,18 @@ const validator = {
     oneOf: [
       {
         required: ['action', 'outcome', 'actorId'],
-        properties: { action: { enum: ['authentication.succeeded'] }, outcome: { enum: ['SUCCESS'] } },
+        properties: {
+          action: { enum: ['authentication.succeeded'] },
+          outcome: { enum: ['SUCCESS'] },
+        },
         not: { required: ['reasonCode'] },
       },
       {
         required: ['action', 'outcome', 'reasonCode'],
-        properties: { action: { enum: ['authentication.failed'] }, outcome: { enum: ['FAILURE'] } },
+        properties: {
+          action: { enum: ['authentication.failed'] },
+          outcome: { enum: ['FAILURE'] },
+        },
         not: { required: ['actorId'] },
       },
     ],

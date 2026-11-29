@@ -1,34 +1,75 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { AuthenticatedApiRequest } from './oidc-authentication.guard';
+import { MembershipSelectionResult, TenantMembershipService } from './tenant-membership.service';
+import { TenantRequestContext } from './tenant-request-context';
+import { AuditEventService } from './audit-event.service';
+import { PlatformAuditEventService } from './platform-audit-event.service';
+import { MembershipSelectionFailureCode } from './platform-audit-event.types';
 
-/** Minimal request shape populated only by a verified authentication strategy. */
-export interface AuthenticatedTenantRequest {
-  user?: { tenantId?: unknown };
-  tenantId?: string;
-}
-
-/**
- * Copies tenant scope from verified identity claims into the request.
- * Deliberately ignores client-controlled headers, query params, and body fields.
- * Register on tenant-protected routes only after authentication is configured.
- */
 @Injectable()
 export class TenantContextGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    const request = context
-      .switchToHttp()
-      .getRequest<AuthenticatedTenantRequest>();
-    const tenantId = request.user?.tenantId;
+  constructor(
+    private readonly memberships: TenantMembershipService,
+    private readonly tenantContext: TenantRequestContext,
+    private readonly auditEvents: AuditEventService,
+    private readonly platformAudit: PlatformAuditEventService,
+  ) {}
 
-    if (typeof tenantId !== 'string' || tenantId.trim().length === 0) {
-      throw new UnauthorizedException('Authenticated tenant context is required');
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<AuthenticatedApiRequest>();
+    request.tenantId = undefined;
+    request.membershipId = undefined;
+    request.roleIds = undefined;
+    this.tenantContext.clear();
+
+    const actorId = typeof request.user?.sub === 'string' &&
+      request.user.sub.trim().length > 0 && request.user.sub.trim().length <= 256 ? request.user.sub.trim() : undefined;
+    const requestedTenant = request.headers?.['x-tenant-id'];
+    const requestId = typeof request.id === 'string' && request.id.trim().length > 0 &&
+      request.id.trim().length <= 128 ? request.id.trim() : undefined;
+
+    if (!actorId || typeof requestedTenant !== 'string' || !requestedTenant.trim() || requestedTenant.trim().length > 128) {
+      await this.recordMembershipFailure('REQUEST_INVALID', actorId, requestId);
+      throw new UnauthorizedException('Verified identity and a single active tenant membership are required');
     }
 
-    request.tenantId = tenantId.trim();
+    const tenantId = requestedTenant.trim();
+    let selection: MembershipSelectionResult;
+    try {
+      selection = await this.memberships.findActiveMembershipResult(actorId, tenantId);
+    } catch {
+      await this.recordMembershipFailure('MEMBERSHIP_LOOKUP_UNAVAILABLE', actorId, requestId);
+      throw new ServiceUnavailableException('Tenant membership selection is temporarily unavailable');
+    }
+    if (!selection.ok) {
+      await this.recordMembershipFailure(selection.reasonCode, actorId, requestId);
+      throw new UnauthorizedException('Verified identity and a single active tenant membership are required');
+    }
+
+    this.tenantContext.establishVerifiedMembership({
+      actorId, tenantId, membershipId: selection.membership.membershipId, roleIds: selection.membership.roleIds,
+    });
+    try {
+      await this.auditEvents.append({
+        action: 'tenant.membership.selected', resourceType: 'tenant_membership',
+        resourceId: selection.membership.membershipId, outcome: 'SUCCESS', requestId,
+      });
+    } catch {
+      this.tenantContext.clear();
+      throw new ServiceUnavailableException('Security audit evidence could not be persisted');
+    }
+    request.tenantId = this.tenantContext.tenantId;
+    request.membershipId = this.tenantContext.membershipId;
+    request.roleIds = [...this.tenantContext.roleIds];
     return true;
+  }
+
+  private async recordMembershipFailure(reasonCode: MembershipSelectionFailureCode, verifiedActorId?: string, requestId?: string): Promise<void> {
+    try {
+      await this.platformAudit.recordTenantMembershipSelectionFailure(reasonCode, verifiedActorId, requestId);
+    } catch {
+      this.tenantContext.clear();
+      throw new ServiceUnavailableException('Security audit evidence could not be persisted');
+    }
   }
 }

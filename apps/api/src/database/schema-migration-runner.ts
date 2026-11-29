@@ -1,0 +1,103 @@
+import { Db, Document, MongoServerError } from 'mongodb';
+import {
+  applyTenantMembershipSchemaMigration,
+  TENANT_MEMBERSHIP_MIGRATION_VERSION,
+} from './migrations/tenant-memberships-20261128';
+import {
+  applyTenantAuditSchemaMigration,
+  TENANT_AUDIT_MIGRATION_VERSION,
+} from './migrations/tenant-audit-events-20261128';
+import {
+  applyPlatformAuditSchemaMigration,
+  PLATFORM_AUDIT_MIGRATION_VERSION,
+} from './migrations/platform-audit-events-20261128';
+import {
+  applyPlatformAdminAuditMigration,
+  PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION,
+} from './migrations/platform-admin-audit-20261129';
+import {
+  applyPlatformAdminAuthorizationMigration,
+  PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
+} from './migrations/platform-admin-authorization-20261129';
+import {
+  applyPlatformAdminApprovalLifecycleMigration,
+  PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
+} from './migrations/platform-admin-approval-lifecycle-20261129';
+import {
+  applyPlatformAdminGrantLifecycleMigration,
+  PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
+} from './migrations/platform-admin-grant-lifecycle-20261129';
+import {
+  applyPlatformMembershipFailureAuditMigration,
+  PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
+} from './migrations/platform-audit-membership-failure-20261129';
+
+import { applyPlatformDemoDataMigration, PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo-data-governance-20261129';
+import { applyPlatformAdminApprovalAuditMigration, PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-approval-audit-coupling-20261129';
+import { applyPlatformAdminGrantInventoryMigration, PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/platform-admin-grant-inventory-20261129';
+
+interface SchemaMigrationRecord extends Document {
+  version: string;
+  appliedAt: Date;
+}
+
+const MIGRATION_COLLECTION = 'schema_migrations';
+
+export async function runSchemaMigrations(db: Db): Promise<string[]> {
+  const history = db.collection<SchemaMigrationRecord>(MIGRATION_COLLECTION);
+  await history.createIndex({ version: 1 }, {
+    name: 'schema_migrations_version_unique',
+    unique: true,
+  });
+
+  const applied: string[] = [];
+  const migrations = [{
+    version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
+    apply: () => applyTenantMembershipSchemaMigration(db),
+  }, {
+    version: TENANT_AUDIT_MIGRATION_VERSION,
+    apply: () => applyTenantAuditSchemaMigration(db),
+  }, {
+    version: PLATFORM_AUDIT_MIGRATION_VERSION,
+    apply: () => applyPlatformAuditSchemaMigration(db),
+  }, {
+    version: PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
+    apply: () => applyPlatformMembershipFailureAuditMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminAuditMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminAuthorizationMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminApprovalLifecycleMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminGrantLifecycleMigration(db),
+  }, {
+    version: PLATFORM_DEMO_DATA_MIGRATION_VERSION,
+    apply: () => applyPlatformDemoDataMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminApprovalAuditMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminGrantInventoryMigration(db),
+  }];
+
+  for (const migration of migrations) {
+    if (await history.findOne({ version: migration.version })) continue;
+    await migration.apply();
+    try {
+      await history.insertOne({ version: migration.version, appliedAt: new Date() });
+    } catch (error) {
+      if (!(error instanceof MongoServerError) || error.code !== 11000) throw error;
+      // A concurrent runner may have recorded the same idempotent migration.
+      if (!(await history.findOne({ version: migration.version }))) throw error;
+    }
+    applied.push(migration.version);
+  }
+
+  return applied;
+}

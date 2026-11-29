@@ -1,6 +1,15 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
 - [Implementation Phase 01 — Tenant-Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
+- [Implementation Phase 02 — OIDC Authentication and Tenant Membership](ULMS-Implementation-Phase-02-OIDC-Authentication-and-Tenant-Membership.md) — provider-neutral JWT/JWKS verification, bearer guard, active membership checks, tenant context, configuration, and remaining authorization gates.
+- [Implementation Phase 03 — Deny-by-Default Authorization Foundation](ULMS-Implementation-Phase-03-Deny-by-Default-Authorization.md) — provider-neutral RBAC/ABAC policy contract, resource-level guard, deny-overrides, tests, and explicit limits.
+- [Implementation Phase 04 — Trusted Request-Scoped Tenant Context](ULMS-Implementation-Phase-04-Trusted-Request-Scoped-Tenant-Context.md) — request-scoped membership capability, tenant-context-only repository factory, read-only membership selection, and security tests.
+- [Implementation Phase 05 — Tenant Membership Schema and Migration Governance](ULMS-Implementation-Phase-05-Tenant-Membership-Schema-and-Migrations.md) — explicit versioned migration runner, membership schema validation, duplicate-data preflight, and tenant-local unique indexes.
+- [Implementation Phase 06 — Tenant Audit Evidence Foundation](ULMS-Implementation-Phase-06-Tenant-Audit-Evidence-Foundation.md) — trusted tenant attribution, append-only application write boundary, schema migration, and integrity digest with explicit limitations.
+- [Implementation Phase 07 — Tenant Security-Event Instrumentation](ULMS-Implementation-Phase-07-Tenant-Security-Event-Instrumentation.md) — synchronous membership-selection and authorization-decision evidence with fail-closed audit persistence.
+- [Implementation Phase 08 — Platform Authentication Audit Context](ULMS-Implementation-Phase-08-Platform-Authentication-Audit-Context.md) — separate platform-scoped OIDC authentication success/failure evidence, strict schema migration, and fail-closed identity establishment.
+- [Implementation Phase 09 — Tenant Membership Selection Failure Audit](ULMS-Implementation-Phase-09-Tenant-Membership-Selection-Failure-Audit.md) — privacy-safe platform evidence for invalid, missing, ambiguous, and unavailable membership selection.
+- [Implementation Phase 13 — MAC/MAD Privileged-Action Audit Foundation](ULMS-Implementation-Phase-13-MAC-MAD-Privileged-Action-Audit.md) — bounded, integrity-protected platform administrator action evidence and additive schema migration.
 
 This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The source contains 106 supplemental detailed sections originally numbered DOC-017–DOC-122; these are distinguished as SUPP-DOC-017–SUPP-DOC-122 and must not be confused with canonical document IDs. Legacy standalone paths DOC-073.md–DOC-122.md are retained for compatibility, but their contents are supplemental.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)
@@ -87,3 +96,26 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [Source requirement and acceptance-criteria traceability (CSV)](ULMS-Source-Requirement-Traceability.csv) — 733 initially extracted list statements, verbatim, with reconciled source IDs (`DOC-001`–`DOC-016` and `SUPP-DOC-017`–`SUPP-DOC-122`), preserved legacy IDs, section/line provenance, and open design, implementation, test, and evidence statuses; this is not complete requirement decomposition.
 - [Source extraction coverage (CSV)](ULMS-Source-Extraction-Coverage.csv) — coverage row for all 122 reconciled source IDs; preserves legacy IDs, explicitly flags documents with no matching list under scanned requirement/acceptance headings, and must reconcile exactly to the extracted-statement counts.
+
+- [Implementation Phase 10 — Separate MongoDB Migration Identity](ULMS-Implementation-Phase-10-Separate-MongoDB-Migration-Identity.md) — require a dedicated migration URI and keep elevated schema migration credentials out of the API runtime.
+
+## Implementation Phase 09 — Failed Tenant Membership Selection Audit
+
+- [Phase 09 implementation record](ULMS-Implementation-Phase-09-Failed-Tenant-Membership-Audit.md) — platform-scoped evidence for failed tenant selection, privacy-safe reason codes, fail-closed persistence, and immutable migration evolution.
+
+- [Implementation Phase 10 — Separate MongoDB Migration Identity](ULMS-Implementation-Phase-10-Separate-MongoDB-Migration-Identity.md) — dedicated migration credentials, never falling back to runtime credentials.
+- [Implementation Phase 11 — Request-Scoped Tenant Isolation Verification](ULMS-Implementation-Phase-11-Request-Scoped-Tenant-Isolation-Verification.md) — concurrent HTTP-level request-scope isolation test.
+- [Implementation Phase 12 — Effective MongoDB Audit Privilege Verification](ULMS-Implementation-Phase-12-Effective-MongoDB-Audit-Privileges.md) — live effective-privilege verifier for append-only runtime audit access.
+- [Implementation Phase 13 — MAC/MAD Privileged-Action Audit Foundation](ULMS-Implementation-Phase-13-MAC-MAD-Privileged-Action-Audit.md) — platform administrator event contract, integrity coverage, and migration.
+- [Implementation Phase 14 — Platform Admin Authorization and Approval Gates](ULMS-Implementation-Phase-14-Platform-Admin-Authorization-and-Approval.md) — independent platform grants, OIDC MFA step-up, one-time dual-actor approval enforcement, and strict persistence collections.
+- [Implementation Phase 15 — Platform Approval Issuance and Decision](ULMS-Implementation-Phase-15-Platform-Approval-Issuance-and-Decision.md) — bounded pending approval requests, distinct MFA approver permission, atomic decision transition, and migration `202611290004`.
+
+- [Implementation Phase 16 — Platform Administrator Grant Lifecycle](ULMS-Implementation-Phase-16-Platform-Administrator-Grant-Lifecycle.md) — dual-approved grant issue/suspend/revoke/renew workflows, transactionally coupled success audit evidence, and strict migration `202611290005`.
+- [Implementation Phase 17 — MAC Demo Data Governance](ULMS-Implementation-Phase-17-MAC-Demo-Data-Governance.md) — isolated synthetic test fixtures, MAC-oriented dataset inventory, approved enable/disable, hide/unhide and remove controls, and transactionally coupled audit evidence. No production seeding or MAC routes are enabled.
+- [Implementation Phase 18 — Platform Approval Audit Coupling](ULMS-Implementation-Phase-18-Platform-Approval-Audit-Coupling.md) — transactionally coupled approval request, approval, rejection and one-time consumption audit events; strict migration `202611290007`. No privileged routes are enabled.
+- [Implementation Phase 19 — Platform Admin Bootstrap Readiness](ULMS-Implementation-Phase-19-Platform-Admin-Bootstrap-Readiness.md) — defines fail-closed out-of-band bootstrap, independent grant-manager/approver, rotation, recovery, and operational acceptance controls. This is a design foundation only; no bootstrap path or grant is provisioned.
+- [Implementation Phase 20 — Platform Admin Grant Inventory](ULMS-Implementation-Phase-20-Platform-Admin-Grant-Inventory.md) — adds an internal, read-only, MFA- and grant-manager-authorized inventory with bounded filters, cursor pagination, explicit metadata projection, strict audit migration `202611290008`, and audited access. No route/UI is enabled.
+
+## Module delivery and roadmap status
+
+- [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md) — authoritative 32-entry functional/platform module inventory, evidence-based built/partial/remaining counts, per-module status, counting rules and delivery waves. Technical foundation phases are tracked separately from completed product modules.

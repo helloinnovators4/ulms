@@ -1,0 +1,101 @@
+import {
+  CanActivate, ExecutionContext, ForbiddenException,
+  Injectable, ServiceUnavailableException, SetMetadata,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { AuthenticatedApiRequest } from './oidc-authentication.guard';
+import { PlatformAdminAuthorizationService } from './platform-admin-authorization.service';
+import { PlatformAdminOperation, PlatformAdminTargetType } from './platform-audit-event.types';
+import { PlatformAuditEventService } from './platform-audit-event.service';
+import { isPlatformAdminTargetValid } from './platform-audit-event.types';
+
+const PLATFORM_REQUIREMENT = 'ulms:platform-admin-requirement';
+export interface RequiredPlatformAdminAction {
+  operation: PlatformAdminOperation;
+  targetType: PlatformAdminTargetType;
+}
+export const RequirePlatformAdminAction = (
+  operation: PlatformAdminOperation, targetType: PlatformAdminTargetType,
+) => SetMetadata(PLATFORM_REQUIREMENT, { operation, targetType } satisfies RequiredPlatformAdminAction);
+
+export interface PlatformAdminApiRequest extends AuthenticatedApiRequest {
+  platformAdminTarget?: { readonly id: string; readonly type: PlatformAdminTargetType };
+  headers: Record<string, string | string[] | undefined>;
+}
+
+@Injectable()
+export class PlatformAdminAuthorizationGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly authorization: PlatformAdminAuthorizationService,
+    private readonly platformAudit: PlatformAuditEventService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<PlatformAdminApiRequest>();
+    const required = this.reflector.getAllAndOverride<RequiredPlatformAdminAction | undefined>(
+      PLATFORM_REQUIREMENT, [context.getHandler(), context.getClass()],
+    );
+    const actorId = request.user?.sub;
+    const targetId = request.platformAdminTarget?.id;
+    if (!required || !actorId || !targetId ||
+      !isPlatformAdminTargetValid(required.operation, required.targetType) ||
+      request.platformAdminTarget?.type !== required.targetType || typeof targetId !== 'string' || !targetId.trim()) {
+      throw new ForbiddenException('An explicit platform action and trusted target are required');
+    }
+
+    if (!this.hasRecentMfa(request.user)) {
+      await this.recordDenied(actorId, required, targetId, request.id);
+      throw new ForbiddenException('Recent multi-factor step-up authentication is required');
+    }
+
+    const approvalHeader = request.headers['x-platform-approval-id'];
+    const approvalId = typeof approvalHeader === 'string' ? approvalHeader : undefined;
+    let allowed: boolean;
+    try {
+      allowed = await this.authorization.authorize({
+        actorId, operation: required.operation, targetType: required.targetType,
+        targetId, ...(approvalId === undefined ? {} : { approvalId }),
+      });
+    } catch {
+      throw new ServiceUnavailableException('Platform authorization could not be verified');
+    }
+
+    if (!allowed) {
+      await this.recordDenied(actorId, required, targetId, request.id);
+      throw new ForbiddenException('The platform action is not authorized');
+    }
+    return true;
+  }
+
+  private hasRecentMfa(identity: AuthenticatedApiRequest['user']): boolean {
+    if (!identity) return false;
+    const requiredAcr = process.env.OIDC_PLATFORM_ADMIN_ACR?.trim();
+    const maxAgeSeconds = Number(process.env.PLATFORM_ADMIN_STEP_UP_MAX_AGE_SECONDS ?? '300');
+    if (!requiredAcr || !Number.isInteger(maxAgeSeconds) || maxAgeSeconds < 60 || maxAgeSeconds > 900) return false;
+    const amr = identity.amr;
+    const authTime = identity.auth_time;
+    const methods = Array.isArray(amr) ? amr.map((method) => String(method).toLowerCase()) : [];
+    const strongMfa = methods.includes('mfa') || (methods.includes('pwd') && (methods.includes('otp') || methods.includes('hwk')));
+    return identity.acr === requiredAcr && strongMfa &&
+      typeof authTime === 'number' && Number.isFinite(authTime) &&
+      authTime <= Math.floor(Date.now() / 1000) &&
+      Math.floor(Date.now() / 1000) - authTime <= maxAgeSeconds;
+  }
+
+  private async recordDenied(
+    actorId: string,
+    required: RequiredPlatformAdminAction,
+    targetId: string,
+    requestId?: string,
+  ): Promise<void> {
+    try {
+      await this.platformAudit.recordPlatformAdminAction({
+        verifiedActorId: actorId, operation: required.operation, targetType: required.targetType,
+        targetId, outcome: 'FAILURE', ...(requestId ? { requestId } : {}),
+      });
+    } catch {
+      throw new ServiceUnavailableException('Platform authorization audit evidence could not be persisted');
+    }
+  }
+}

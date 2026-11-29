@@ -1,0 +1,54 @@
+import { AuthorizationPolicySource, AuthorizationService } from './authorization.service';
+import { AuthorizationDecisionInput, AuthorizationPolicyRule } from './authorization.types';
+
+describe('AuthorizationService', () => {
+  const input: AuthorizationDecisionInput = {
+    action: 'course.read',
+    subject: { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['role-learner'] },
+    context: { tenantId: 'tenant-a', requestId: 'request-1' },
+    resource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: { visibility: 'tenant', classification: 'internal' } },
+  };
+  const serviceWith = (rules: readonly AuthorizationPolicyRule[]) => {
+    const source = { getPolicies: jest.fn().mockResolvedValue(rules) } as unknown as AuthorizationPolicySource;
+    return { service: new AuthorizationService(source), source };
+  };
+
+  it('denies by default when no policy source grants access', async () => {
+    await expect(new AuthorizationService(new AuthorizationPolicySource()).isAllowed(input)).resolves.toBe(false);
+  });
+  it('denies unknown actions, resources, and role mismatches', async () => {
+    const { service } = serviceWith([{ id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course', roleIds: ['role-instructor'] }]);
+    await expect(service.isAllowed({ ...input, action: 'course.delete' })).resolves.toBe(false);
+    await expect(service.isAllowed({ ...input, resource: { ...input.resource, type: 'grade' } })).resolves.toBe(false);
+    await expect(service.isAllowed(input)).resolves.toBe(false);
+  });
+  it('evaluates resource attributes for resource-level access', async () => {
+    const { service } = serviceWith([{
+      id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course',
+      conditions: { 'resource.attributes.visibility': { equals: 'tenant' } },
+    }]);
+    await expect(service.isAllowed(input)).resolves.toBe(true);
+  });
+  it('applies explicit deny-overrides when allow and deny rules both match', async () => {
+    const { service } = serviceWith([
+      { id: 'allow', effect: 'ALLOW', action: 'course.read', resourceType: 'course' },
+      { id: 'deny', effect: 'DENY', action: 'course.read', resourceType: 'course',
+        conditions: { 'resource.attributes.classification': { equals: 'internal' } } },
+    ]);
+    await expect(service.isAllowed(input)).resolves.toBe(false);
+  });
+  it('denies cross-tenant contexts before consulting policies', async () => {
+    const { service, source } = serviceWith([{ id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course' }]);
+    await expect(service.isAllowed({ ...input, resource: { ...input.resource, tenantId: 'tenant-b' } })).resolves.toBe(false);
+    expect(source.getPolicies).not.toHaveBeenCalled();
+  });
+  it('denies provider failures and prototype traversal paths', async () => {
+    const failing = { getPolicies: jest.fn().mockRejectedValue(new Error('unavailable')) } as unknown as AuthorizationPolicySource;
+    await expect(new AuthorizationService(failing).isAllowed(input)).resolves.toBe(false);
+    const { service } = serviceWith([{
+      id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course',
+      conditions: { 'subject.__proto__.admin': { equals: true } },
+    }]);
+    await expect(service.isAllowed(input)).resolves.toBe(false);
+  });
+});

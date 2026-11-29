@@ -6,87 +6,523 @@ import {
 } from '@nestjs/common';
 import { Collection, Db, MongoClient } from 'mongodb';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
+import { TenantRequestContext } from '../security/tenant-request-context';
+import { resolveMongoDatabaseName } from './mongo-database-config';
+import { TenantAuditEvent } from '../security/audit-event.types';
+import { PlatformAuditEvent, isPlatformAdminTargetValid } from '../security/platform-audit-event.types';
+import { verifyAuditIntegrity } from '../security/audit-event-integrity';
+import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
+import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
+import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
+
+export interface TenantMembershipRecord extends TenantDocument {
+  actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+  roleIds: string[]; validFrom?: Date; validUntil?: Date;
+}
 
 @Injectable()
 export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   private client?: MongoClient;
   private database?: Db;
 
-  get isReady(): boolean {
-    return this.database !== undefined;
-  }
+  get isReady(): boolean { return this.database !== undefined; }
 
   async checkReady(): Promise<boolean> {
     if (!this.database) return false;
-    try {
-      await this.database.command({ ping: 1 });
-      return true;
-    } catch {
-      return false;
-    }
+    try { await this.database.command({ ping: 1 }); return true; } catch { return false; }
   }
 
   async onModuleInit(): Promise<void> {
     const uri = process.env.MONGODB_URI?.trim();
     if (!uri) {
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error('MONGODB_URI is required in production');
-      }
+      if (process.env.NODE_ENV === 'production') throw new Error('MONGODB_URI is required in production');
       return;
     }
-
     if (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://')) {
       throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
     }
-
-    let parsed: URL;
-    try {
-      parsed = new URL(uri);
-    } catch {
-      throw new Error('MONGODB_URI is invalid');
-    }
-    const databaseName = process.env.MONGODB_DATABASE?.trim() || parsed.pathname.slice(1);
-    const invalidDatabaseCharacters = ['/', '\\', '.', '"', '$', '*', '<', '>', ':', '|', '?'];
-    if (
-      !databaseName ||
-      invalidDatabaseCharacters.some((character) => databaseName.includes(character)) ||
-      databaseName.includes(String.fromCharCode(0))
-    ) {
-      throw new Error('MONGODB_DATABASE or a safe database name in MONGODB_URI is required');
-    }
-
+    const databaseName = resolveMongoDatabaseName(uri, process.env.MONGODB_DATABASE);
     let client: MongoClient | undefined;
     try {
-      client = new MongoClient(uri, {
-        appName: 'ulms-api',
-        retryWrites: true,
-        serverSelectionTimeoutMS: 5000,
-      });
+      client = new MongoClient(uri, { appName: 'ulms-api', retryWrites: true, serverSelectionTimeoutMS: 5000 });
       await client.connect();
       this.client = client;
       this.database = client.db(databaseName);
-    } catch (error) {
+    } catch {
       if (client) await client.close().catch(() => undefined);
-      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration', {
-        cause: error,
-      });
+      // Do not attach driver errors: connection diagnostics can contain URI credentials.
+      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration');
     }
   }
 
   private requireDatabase(): Db {
-    if (!this.database) {
-      throw new ServiceUnavailableException('Database is not configured or ready');
-    }
+    if (!this.database) throw new ServiceUnavailableException('Database is not configured or ready');
     return this.database;
   }
 
-  tenantCollection<T extends TenantDocument>(
-    collectionName: string,
-    verifiedTenantId: string,
-  ): TenantScopedCollection<T> {
-    if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) {
-      throw new Error('Invalid tenant collection name');
+  async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {
+    const actor = typeof actorId === 'string' ? actorId.trim() : '';
+    const tenant = typeof requestedTenantId === 'string' ? requestedTenantId.trim() : '';
+    if (!actor || !tenant || actor.length > 256 || tenant.length > 128) return [];
+    const collection: Collection<TenantMembershipRecord> = this.requireDatabase().collection<TenantMembershipRecord>('tenant_memberships');
+    return collection.find({ tenantId: tenant, actorId: actor, status: 'ACTIVE' }).limit(2).toArray();
+  }
+
+  async listPlatformAdminGrants(input: {
+    actorId?: string; permission?: PlatformAdminPermission;
+    status?: 'ACTIVE' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED';
+    afterGrantReference?: string; limit: number; now: Date;
+  }): Promise<{
+    items: Array<{
+      actorId: string; permission: PlatformAdminPermission; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+      validFrom: Date; validUntil: Date; grantedBy: string; grantReference: string;
+    }>;
+    nextCursor: string | null;
+  }> {
+    if (!Number.isInteger(input.limit) || input.limit < 1 || input.limit > 100 ||
+      !Number.isFinite(input.now.getTime()) ||
+      (input.actorId !== undefined && (!input.actorId.trim() || input.actorId.length > 256)) ||
+      (input.afterGrantReference !== undefined && !/^[0-9a-f-]{36}$/i.test(input.afterGrantReference))) {
+      throw new Error('Platform grant inventory query violates pagination or filter bounds');
     }
+    const query: Record<string, unknown> = {};
+    if (input.actorId !== undefined) query.actorId = input.actorId.trim();
+    if (input.permission !== undefined) query.permission = input.permission;
+    if (input.afterGrantReference !== undefined) query.grantReference = { $gt: input.afterGrantReference };
+    if (input.status === 'ACTIVE') {
+      query.status = 'ACTIVE'; query.validFrom = { $lte: input.now }; query.validUntil = { $gt: input.now };
+    } else if (input.status === 'EXPIRED') {
+      query.status = 'ACTIVE'; query.validUntil = { $lte: input.now };
+    } else if (input.status === 'SUSPENDED' || input.status === 'REVOKED') {
+      query.status = input.status;
+    } else if (input.status !== undefined) {
+      throw new Error('Unsupported platform grant inventory status');
+    }
+    const rows = await this.requireDatabase().collection<{
+      actorId: string; permission: PlatformAdminPermission; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+      validFrom: Date; validUntil: Date; grantedBy: string; grantReference: string;
+    }>('platform_admin_grants').find(query, {
+      projection: { _id: 0, actorId: 1, permission: 1, status: 1, validFrom: 1, validUntil: 1, grantedBy: 1, grantReference: 1 },
+    }).sort({ grantReference: 1 }).limit(input.limit + 1).toArray();
+    const hasMore = rows.length > input.limit;
+    const items = hasMore ? rows.slice(0, input.limit) : rows;
+    return { items, nextCursor: hasMore ? items[items.length - 1].grantReference : null };
+  }
+
+  async hasActivePlatformAdminGrant(actorId: string, permission: PlatformAdminPermission, now: Date): Promise<boolean> {
+    const actor = typeof actorId === 'string' ? actorId.trim() : '';
+    if (!actor || actor.length > 256 || !Number.isFinite(now.getTime())) return false;
+    const grant = await this.requireDatabase().collection('platform_admin_grants').findOne({
+      actorId: actor, permission, status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: { _id: 1 } });
+    return grant !== null;
+  }
+
+  async createPlatformAdminApprovalRequest(input: {
+    approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
+    targetType: PlatformAdminTargetType; targetId: string; expiresAt: Date; now: Date;
+    event: PlatformAuditEvent;
+  }): Promise<void> {
+    const lifetime = input.expiresAt.getTime() - input.now.getTime();
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) ||
+      !input.requestedBy.trim() || input.requestedBy.length > 256 ||
+      !input.targetId.trim() || input.targetId.length > 256 ||
+      !isHighImpactPlatformOperation(input.operation) || !isPlatformAdminTargetValid(input.operation, input.targetType) ||
+      !Number.isFinite(input.now.getTime()) || !Number.isFinite(input.expiresAt.getTime()) ||
+      lifetime <= 0 || lifetime > 15 * 60 * 1000 ||
+      !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.request', input.requestedBy, input.approvalId, input.now)) {
+      throw new Error('Platform approval request violates the bounded transactional evidence contract');
+    }
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await this.requireDatabase().collection('platform_admin_approvals').insertOne({
+          approvalId: input.approvalId, requestedBy: input.requestedBy, operation: input.operation,
+          targetType: input.targetType, targetId: input.targetId, status: 'PENDING', expiresAt: input.expiresAt,
+        }, { session });
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne(
+          { ...input.event }, { session },
+        );
+      });
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async decidePlatformAdminApproval(input: {
+    approvalId: string; approverId: string; decision: 'APPROVED' | 'REJECTED'; now: Date;
+    event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.approverId.trim() ||
+      input.approverId.length > 256 || (input.decision !== 'APPROVED' && input.decision !== 'REJECTED') ||
+      !Number.isFinite(input.now.getTime())) return false;
+    const operation = input.decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject';
+    if (!this.isPlatformApprovalLifecycleEvent(input.event, operation, input.approverId, input.approvalId, input.now)) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let decided = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_admin_approvals').updateOne({
+          approvalId: input.approvalId, requestedBy: { $ne: input.approverId },
+          status: 'PENDING', expiresAt: { $gt: input.now }, approvedBy: { $exists: false },
+        }, { $set: { status: input.decision, ...(input.decision === 'APPROVED' ? { approvedBy: input.approverId } : {}) } }, { session });
+        decided = result.modifiedCount === 1;
+        if (decided) {
+          await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne(
+            { ...input.event }, { session },
+          );
+        }
+      });
+      return decided;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async consumePlatformAdminApproval(input: {
+    approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
+    targetType: PlatformAdminTargetType; targetId: string; now: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.requestedBy.trim() || input.requestedBy.length > 256 ||
+      !input.targetId.trim() || input.targetId.length > 256 || !isHighImpactPlatformOperation(input.operation) ||
+      !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(input.now.getTime()) ||
+      !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.consume', input.requestedBy, input.approvalId, input.now)) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let consumed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_admin_approvals').updateOne({
+          approvalId: input.approvalId, requestedBy: input.requestedBy, approvedBy: { $ne: input.requestedBy },
+          operation: input.operation, targetType: input.targetType, targetId: input.targetId,
+          status: 'APPROVED', expiresAt: { $gt: input.now }, consumedAt: { $exists: false },
+        }, { $set: { status: 'CONSUMED', consumedAt: input.now } }, { session });
+        consumed = result.modifiedCount === 1;
+        if (consumed) {
+          await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne(
+            { ...input.event }, { session },
+          );
+        }
+      });
+      return consumed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async createPlatformAdminGrantWithAudit(input: {
+    grant: { actorId: string; permission: PlatformAdminPermission; status: 'ACTIVE'; validFrom: Date; validUntil: Date; grantedBy: string; grantReference: string };
+    event: PlatformAuditEvent;
+  }): Promise<void> {
+    const { grant, event } = input;
+    if (!['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+      'platform.configuration.manage', 'identity.platform_access.manage', 'platform.demo_data.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
+      grant.status !== 'ACTIVE' || !grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
+      grant.grantedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(grant.grantReference) ||
+      !Number.isFinite(grant.validFrom.getTime()) || !Number.isFinite(grant.validUntil.getTime()) ||
+      grant.validUntil <= grant.validFrom ||
+      !this.isPlatformGrantLifecycleEvent(event, 'platform.grant.issue', grant.grantedBy, grant.actorId, grant.permission, grant.grantReference)) {
+      throw new Error('Platform grant issuance violates the persistence contract');
+    }
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await this.requireDatabase().collection('platform_admin_grants').insertOne({ ...grant }, { session });
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...event }, { session });
+      });
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async transitionPlatformAdminGrantWithAudit(input: {
+    actorId: string; permission: PlatformAdminPermission; grantReference: string;
+    nextStatus: 'SUSPENDED' | 'REVOKED'; changedBy: string; now: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (!input.actorId.trim() || input.actorId.length > 256 || !input.changedBy.trim() ||
+      input.changedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(input.grantReference) ||
+      !Number.isFinite(input.now.getTime())) return false;
+    const operation = input.nextStatus === 'SUSPENDED' ? 'platform.grant.suspend' : 'platform.grant.revoke';
+    if (!this.isPlatformGrantLifecycleEvent(
+      input.event, operation, input.changedBy, input.actorId, input.permission, input.grantReference,
+    )) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let changed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_admin_grants').updateOne({
+          actorId: input.actorId, permission: input.permission, grantReference: input.grantReference,
+          status: input.nextStatus === 'REVOKED' ? { $in: ['ACTIVE', 'SUSPENDED'] } : 'ACTIVE',
+        }, { $set: { status: input.nextStatus } }, { session });
+        if (result.modifiedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        changed = true;
+      });
+      return changed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async renewPlatformAdminGrantWithAudit(input: {
+    actorId: string; permission: PlatformAdminPermission; grantReference: string;
+    changedBy: string; now: Date; newValidUntil: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (!input.actorId.trim() || input.actorId.length > 256 || !input.changedBy.trim() ||
+      input.changedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(input.grantReference) ||
+      !Number.isFinite(input.now.getTime()) || !Number.isFinite(input.newValidUntil.getTime()) ||
+      input.newValidUntil <= input.now || input.newValidUntil.getTime() > input.now.getTime() + 365 * 24 * 60 * 60 * 1000 ||
+      !this.isPlatformGrantLifecycleEvent(
+        input.event, 'platform.grant.renew', input.changedBy, input.actorId, input.permission, input.grantReference,
+      )) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let changed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_admin_grants').updateOne({
+          actorId: input.actorId, permission: input.permission, grantReference: input.grantReference,
+          status: 'ACTIVE', validFrom: { $lte: input.now }, validUntil: { $gt: input.now, $lt: input.newValidUntil },
+        }, { $set: { validUntil: input.newValidUntil } }, { session });
+        if (result.modifiedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        changed = true;
+      });
+      return changed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async listDemoDataDatasets(): Promise<Array<{
+    datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
+    enabled: boolean; hidden: boolean; createdBy: string; createdAt: Date; updatedAt: Date; recordCount: number;
+  }>> {
+    const records = await this.requireDatabase().collection('platform_demo_datasets')
+      .aggregate([
+        { $project: { _id: 0, records: 0, recordCount: { $size: { $ifNull: ['$records', []] } } } },
+        { $sort: { createdAt: -1 } },
+      ])
+      .toArray();
+    return records as Array<{
+      datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
+      enabled: boolean; hidden: boolean; createdBy: string; createdAt: Date; updatedAt: Date; recordCount: number;
+    }>;
+  }
+
+  async createDemoDataDatasetWithAudit(input: {
+    dataset: {
+      datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
+      records: Array<{ fixtureId: string; entityType: 'institution' | 'student' | 'course' | 'enrolment'; demoOnly: true; displayName: string; attributes: Record<string, string | number | boolean> }>;
+      enabled: false; hidden: true; createdBy: string; createdAt: Date; updatedAt: Date;
+    };
+    event: PlatformAuditEvent;
+  }): Promise<void> {
+    const dataset = input.dataset;
+    if (process.env.NODE_ENV === 'production' || !dataset ||
+      !/^[0-9a-f-]{36}$/i.test(dataset.datasetId) || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
+      typeof dataset.description !== 'string' || dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment) ||
+      dataset.enabled !== false || dataset.hidden !== true || typeof dataset.createdBy !== 'string' || !dataset.createdBy.trim() ||
+      !(dataset.createdAt instanceof Date) || !Number.isFinite(dataset.createdAt.getTime()) ||
+      !(dataset.updatedAt instanceof Date) || !Number.isFinite(dataset.updatedAt.getTime()) ||
+      !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500 ||
+      new Set(dataset.records.map(record => record?.fixtureId)).size !== dataset.records.length ||
+      JSON.stringify(dataset.records).length > 1024 * 1024 ||
+      dataset.records.some(record => !record || record.demoOnly !== true || !/^demo-[a-z0-9-]{2,59}$/.test(record.fixtureId) ||
+        !['institution', 'student', 'course', 'enrolment'].includes(record.entityType) ||
+        typeof record.displayName !== 'string' || !record.displayName.trim() || !record.attributes ||
+        typeof record.attributes !== 'object' || Array.isArray(record.attributes) ||
+        Object.keys(record.attributes).some(key => /(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) ||
+        Object.entries(record.attributes).some(([key, value]) => key === 'email' &&
+          !(typeof value === 'string' && /@example\.(invalid|test)$/.test(value)))) ||
+      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId, dataset.createdAt)) {
+      throw new Error('Demo dataset creation violates the isolated fixture persistence contract');
+    }
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await this.requireDatabase().collection('platform_demo_datasets').insertOne({ ...dataset }, { session });
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+      });
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async updateDemoDataDatasetWithAudit(input: {
+    datasetId: string; actorId: string; now: Date;
+    patch: { enabled?: boolean; hidden?: boolean };
+    event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    const keys = Object.keys(input.patch);
+    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
+      !input.actorId.trim() || !Number.isFinite(input.now.getTime()) || keys.length !== 1 ||
+      !keys.every(key => key === 'enabled' || key === 'hidden') ||
+      Object.values(input.patch).some(value => typeof value !== 'boolean')) return false;
+    const operation = input.patch.enabled === true ? 'platform.demo_data.enable'
+      : input.patch.enabled === false ? 'platform.demo_data.disable'
+      : input.patch.hidden === true ? 'platform.demo_data.hide' : 'platform.demo_data.unhide';
+    if (!this.isDemoDataAuditEvent(input.event, operation, input.actorId, input.datasetId, input.now)) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let changed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_demo_datasets').updateOne(
+          { datasetId: input.datasetId },
+          { $set: { ...input.patch, updatedAt: input.now } },
+          { session },
+        );
+        if (result.modifiedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        changed = true;
+      });
+      return changed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async removeDemoDataDatasetWithAudit(input: {
+    datasetId: string; actorId: string; now: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
+      !input.actorId.trim() || !Number.isFinite(input.now.getTime()) ||
+      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.remove', input.actorId, input.datasetId, input.now)) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let removed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_demo_datasets').deleteOne(
+          { datasetId: input.datasetId, enabled: false, hidden: true },
+          { session },
+        );
+        if (result.deletedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        removed = true;
+      });
+      return removed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  private isDemoDataAuditEvent(
+    event: PlatformAuditEvent,
+    operation: 'platform.demo_data.create' | 'platform.demo_data.enable' | 'platform.demo_data.disable' |
+      'platform.demo_data.hide' | 'platform.demo_data.unhide' | 'platform.demo_data.remove',
+    actorId: string,
+    datasetId: string,
+    occurredAt: Date,
+  ): boolean {
+    return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
+      event.actorId === actorId && event.operation === operation && event.targetType === 'demo_dataset' &&
+      event.targetId === datasetId && event.occurredAt instanceof Date && Number.isFinite(event.occurredAt.getTime()) &&
+      occurredAt instanceof Date && Number.isFinite(occurredAt.getTime()) &&
+      event.occurredAt.getTime() === occurredAt.getTime() && verifyPlatformAuditIntegrity(event);
+  }
+
+  private isPlatformApprovalLifecycleEvent(
+    event: PlatformAuditEvent,
+    operation: 'platform.approval.request' | 'platform.approval.approve' |
+      'platform.approval.reject' | 'platform.approval.consume',
+    actorId: string,
+    approvalId: string,
+    occurredAt: Date,
+  ): boolean {
+    return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
+      event.actorId === actorId && event.operation === operation && event.targetType === 'audit' &&
+      event.targetId === approvalId && event.occurredAt instanceof Date &&
+      Number.isFinite(event.occurredAt.getTime()) && event.occurredAt.getTime() === occurredAt.getTime() &&
+      verifyPlatformAuditIntegrity(event);
+  }
+
+  private isPlatformGrantLifecycleEvent(
+    event: PlatformAuditEvent, operation: 'platform.grant.issue' | 'platform.grant.suspend' | 'platform.grant.revoke' | 'platform.grant.renew',
+    actorId: string, subjectActorId: string, permission: PlatformAdminPermission, grantReference: string,
+  ): boolean {
+    return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
+      event.actorId === actorId && event.operation === operation && event.targetType === 'identity' &&
+      event.targetId === grantReference && event.subjectActorId === subjectActorId &&
+      event.permission === permission && event.grantReference === grantReference &&
+      verifyPlatformAuditIntegrity(event);
+  }
+
+  async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
+    const authenticationSuccess = event?.action === 'authentication.succeeded' && event.outcome === 'SUCCESS' &&
+      typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 && event.reasonCode === undefined;
+    const authenticationFailure = event?.action === 'authentication.failed' && event.outcome === 'FAILURE' &&
+      event.actorId === undefined &&
+      ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode);
+    const grantEvent = event?.action === 'platform.admin_action' ? event : undefined;
+    const grantLifecycleOperation = !!grantEvent &&
+      ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(grantEvent.operation);
+    const grantLifecycleAttribution = grantLifecycleOperation && grantEvent
+      ? typeof grantEvent.subjectActorId === 'string' && !!grantEvent.subjectActorId.trim() && grantEvent.subjectActorId.length <= 256 &&
+        typeof grantEvent.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(grantEvent.grantReference) &&
+        typeof grantEvent.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+          'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage', 'platform.demo_data.manage',
+          'audit.read', 'audit.export'].includes(grantEvent.permission) &&
+        grantEvent.targetId === grantEvent.grantReference && grantEvent.targetType === 'identity'
+      : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
+        !(event && 'grantReference' in event && event.grantReference !== undefined) &&
+        !(event && 'permission' in event && event.permission !== undefined);
+    const approvalLifecycleOperation = event?.action === 'platform.admin_action' &&
+      ['platform.approval.request', 'platform.approval.approve', 'platform.approval.reject', 'platform.approval.consume'].includes(event.operation);
+    const demoDataOperation = event?.action === 'platform.admin_action' &&
+      ['platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',
+        'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove'].includes(event.operation);
+    const platformAdminAction = event?.action === 'platform.admin_action' &&
+      (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&
+      typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
+      typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
+      ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
+        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew', 'platform.grant.read', 'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable', 'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove', 'platform.demo_data.read', 'platform.approval.request', 'platform.approval.approve', 'platform.approval.reject', 'platform.approval.consume'].includes(event.operation) &&
+      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit', 'demo_dataset'].includes(event.targetType) &&
+      isPlatformAdminTargetValid(event.operation, event.targetType) && grantLifecycleAttribution && !demoDataOperation && !approvalLifecycleOperation;
+    const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
+      ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
+      (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));
+    if (!event || !/^[0-9a-f-]{36}$/i.test(event.eventId) ||
+      !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) ||
+      !/^[a-f0-9]{64}$/.test(event.integrityHash) ||
+      !(authenticationSuccess || authenticationFailure || membershipFailure || platformAdminAction) ||
+      !verifyPlatformAuditIntegrity(event) ||
+      (event.requestId !== undefined && (typeof event.requestId !== 'string' || !event.requestId.trim() || event.requestId.length > 128))) {
+      throw new Error('Platform audit event violates the platform evidence contract');
+    }
+    const collection: Collection<PlatformAuditEvent> = this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events');
+    await collection.insertOne({ ...event });
+  }
+
+  async appendTenantAuditEvent(event: TenantAuditEvent, tenantContext: TenantRequestContext): Promise<void> {
+    if (!event || !tenantContext.isEstablished || event.tenantId !== tenantContext.tenantId ||
+      event.actorId !== tenantContext.actorId || event.membershipId !== tenantContext.membershipId ||
+      !verifyAuditIntegrity(event)) {
+      throw new Error('Audit event attribution must match the verified request context');
+    }
+    const collection: Collection<TenantAuditEvent> = this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
+    await collection.insertOne({ ...event });
+  }
+
+  tenantCollection<T extends TenantDocument>(collectionName: string, tenantContext: TenantRequestContext): TenantScopedCollection<T> {
+    if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) throw new Error('Invalid tenant collection name');
+    const verifiedTenantId = tenantContext.requireTenantId();
     const collection: Collection<T> = this.requireDatabase().collection<T>(collectionName);
     return new TenantScopedCollection(collection, verifiedTenantId);
   }

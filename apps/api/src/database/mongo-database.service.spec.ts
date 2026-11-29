@@ -1,4 +1,10 @@
 import { MongoDatabaseService } from './mongo-database.service';
+import { TenantRequestContext } from '../security/tenant-request-context';
+import { PlatformAuditEvent } from '../security/platform-audit-event.types';
+import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
+import { createAuditIntegrityHash } from '../security/audit-event-integrity';
+import { TenantAuditEvent } from '../security/audit-event.types';
+import { Db } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
   const originalUri = process.env.MONGODB_URI;
@@ -21,7 +27,8 @@ describe('MongoDatabaseService configuration', () => {
     await service.onModuleInit();
     expect(service.isReady).toBe(false);
     await expect(service.checkReady()).resolves.toBe(false);
-    expect(() => service.tenantCollection('records', 'tenant-a')).toThrow('Database is not configured or ready');
+    const context = new TenantRequestContext();
+    expect(() => service.tenantCollection('records', context)).toThrow('Verified tenant request context is not established');
   });
 
   it('requires a database URI in production', async () => {
@@ -55,5 +62,461 @@ describe('MongoDatabaseService configuration', () => {
     await expect(new MongoDatabaseService().onModuleInit()).rejects.toThrow(
       'MONGODB_DATABASE or a safe database name in MONGODB_URI is required',
     );
+  });
+});
+
+
+describe('MongoDatabaseService platform audit write boundary', () => {
+  const makeEvent = (overrides: Partial<PlatformAuditEvent> = {}): PlatformAuditEvent => {
+    const payload = {
+      schemaVersion: 1 as const,
+      eventId: '123e4567-e89b-42d3-a456-426614174000',
+      occurredAt: new Date(),
+      action: 'authentication.succeeded' as const,
+      outcome: 'SUCCESS' as const,
+      actorId: 'actor-1',
+      ...overrides,
+    } as unknown as Parameters<typeof createPlatformAuditIntegrityHash>[0];
+    return {
+      ...payload,
+      integrityHash: createPlatformAuditIntegrityHash(payload),
+    } as PlatformAuditEvent;
+  };
+
+  it('inserts valid platform authentication evidence into the separate platform collection', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const event = makeEvent();
+    await database.appendPlatformAuditEvent(event);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+  });
+
+  it('accepts bounded membership-selection failure evidence with optional verified actor attribution', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const event = makeEvent({
+      action: 'tenant.membership_selection.failed',
+      outcome: 'FAILURE',
+      reasonCode: 'NO_ACTIVE_MEMBERSHIP',
+    } as unknown as Partial<PlatformAuditEvent>);
+    await database.appendPlatformAuditEvent(event);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+  });
+
+  it('accepts a valid MAC/MAD privileged action only when its typed fields and digest agree', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const event = makeEvent({
+      action: 'platform.admin_action',
+      outcome: 'SUCCESS',
+      actorId: 'platform-admin-1',
+      operation: 'tenant.suspend',
+      targetType: 'tenant',
+      targetId: 'tenant-ref-1',
+    } as unknown as Partial<PlatformAuditEvent>);
+    await database.appendPlatformAuditEvent(event);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+
+    const tampered = { ...event, operation: 'tenant.reactivate' } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(tampered)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).toHaveBeenCalledTimes(1);
+    const mismatchedPayload = { ...event, targetType: 'audit' as const } as unknown as Parameters<typeof createPlatformAuditIntegrityHash>[0];
+    const mismatched = { ...mismatchedPayload, integrityHash: createPlatformAuditIntegrityHash(mismatchedPayload) } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(mismatched)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects altered platform evidence digests before writing', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const tampered = { ...makeEvent(), integrityHash: 'b'.repeat(64) } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(tampered)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).not.toHaveBeenCalled();
+  });
+
+  it('rejects inconsistent platform event attribution before writing', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    await expect(database.appendPlatformAuditEvent(makeEvent({
+      action: 'authentication.failed', outcome: 'FAILURE', actorId: 'unverified',
+      reasonCode: 'INVALID_OR_EXPIRED_TOKEN',
+    } as unknown as Partial<PlatformAuditEvent>))).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).not.toHaveBeenCalled();
+  });
+});
+
+describe('MongoDatabaseService tenant audit write boundary', () => {
+  const makeTenantEvent = (context: TenantRequestContext): TenantAuditEvent => {
+    const payload = {
+      schemaVersion: 1 as const,
+      eventId: '123e4567-e89b-42d3-a456-426614174001',
+      occurredAt: new Date(),
+      tenantId: context.tenantId,
+      actorId: context.actorId,
+      membershipId: context.membershipId,
+      action: 'tenant.membership.selected',
+      resourceType: 'tenant_membership',
+      resourceId: context.membershipId,
+      outcome: 'SUCCESS' as const,
+    };
+    return { ...payload, integrityHash: createAuditIntegrityHash(payload) };
+  };
+
+  it('requires trusted context and a valid tenant audit digest before inserting', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: ['student'],
+    });
+    const event = makeTenantEvent(context);
+    await database.appendTenantAuditEvent(event, context);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+
+    const tampered = { ...event, integrityHash: 'c'.repeat(64) } as TenantAuditEvent;
+    await expect(database.appendTenantAuditEvent(tampered, context)).rejects.toThrow(
+      'Audit event attribution must match the verified request context',
+    );
+    expect(insertOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects tenant audit attribution that differs from the request context', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: [],
+    });
+    const event = makeTenantEvent(context);
+    const forged = { ...event, tenantId: 'tenant-2' } as TenantAuditEvent;
+    await expect(database.appendTenantAuditEvent(forged, context)).rejects.toThrow(
+      'Audit event attribution must match the verified request context',
+    );
+    expect(insertOne).not.toHaveBeenCalled();
+  });
+});
+
+describe('MongoDatabaseService platform grant inventory', () => {
+  it('uses bounded filters, a safe projection, and stable grant-reference cursor pagination', async () => {
+    const rows = [
+      { actorId: 'staff-1', permission: 'audit.read', status: 'ACTIVE', validFrom: new Date(), validUntil: new Date(), grantedBy: 'admin-1', grantReference: '123e4567-e89b-42d3-a456-426614174001' },
+      { actorId: 'staff-2', permission: 'audit.export', status: 'ACTIVE', validFrom: new Date(), validUntil: new Date(), grantedBy: 'admin-1', grantReference: '123e4567-e89b-42d3-a456-426614174002' },
+    ];
+    const toArray = jest.fn().mockResolvedValue(rows);
+    const limit = jest.fn().mockReturnValue({ toArray });
+    const sort = jest.fn().mockReturnValue({ limit });
+    const find = jest.fn().mockReturnValue({ sort });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T12:00:00.000Z');
+    await expect(database.listPlatformAdminGrants({
+      actorId: 'staff-1', permission: 'audit.read', status: 'ACTIVE',
+      afterGrantReference: '123e4567-e89b-42d3-a456-426614174000', limit: 1, now,
+    })).resolves.toEqual({ items: rows.slice(0, 1), nextCursor: rows[0].grantReference });
+    expect(find).toHaveBeenCalledWith({
+      actorId: 'staff-1', permission: 'audit.read',
+      grantReference: { $gt: '123e4567-e89b-42d3-a456-426614174000' },
+      status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: {
+      _id: 0, actorId: 1, permission: 1, status: 1, validFrom: 1,
+      validUntil: 1, grantedBy: 1, grantReference: 1,
+    } });
+    expect(sort).toHaveBeenCalledWith({ grantReference: 1 });
+    expect(limit).toHaveBeenCalledWith(2);
+  });
+
+  it('rejects invalid limits and cursors at the persistence boundary', async () => {
+    const database = new MongoDatabaseService();
+    const find = jest.fn();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T12:00:00.000Z');
+    await expect(database.listPlatformAdminGrants({ limit: 101, now })).rejects.toThrow('pagination or filter bounds');
+    await expect(database.listPlatformAdminGrants({ limit: 10, afterGrantReference: 'invalid', now })).rejects.toThrow('pagination or filter bounds');
+    expect(find).not.toHaveBeenCalled();
+  });
+});
+
+describe('MongoDatabaseService platform authorization persistence', () => {
+  it('checks active grants with status and bounded validity windows', async () => {
+    const findOne = jest.fn().mockResolvedValue({ _id: 'grant-1' });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ findOne }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T10:00:00.000Z');
+    await expect(database.hasActivePlatformAdminGrant('admin-1', 'tenant.lifecycle.manage', now)).resolves.toBe(true);
+    expect(findOne).toHaveBeenCalledWith({
+      actorId: 'admin-1', permission: 'tenant.lifecycle.manage', status: 'ACTIVE',
+      validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: { _id: 1 } });
+  });
+});
+
+describe('MongoDatabaseService transactional platform approval lifecycle persistence', () => {
+  const approvalId = '123e4567-e89b-42d3-a456-426614174000';
+  const now = new Date('2026-11-29T10:00:00.000Z');
+  const makeApprovalEvent = (
+    operation: 'platform.approval.request' | 'platform.approval.approve' | 'platform.approval.reject' | 'platform.approval.consume',
+    actorId: string,
+  ): PlatformAuditEvent => {
+    const payload = {
+      schemaVersion: 1 as const, eventId: '123e4567-e89b-42d3-a456-426614174001',
+      occurredAt: now, action: 'platform.admin_action' as const, outcome: 'SUCCESS' as const,
+      actorId, operation, targetType: 'audit' as const, targetId: approvalId,
+    };
+    return { ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) };
+  };
+  const setup = (modifiedCount = 1) => {
+    const insertApproval = jest.fn().mockResolvedValue({ acknowledged: true });
+    const updateApproval = jest.fn().mockResolvedValue({ modifiedCount });
+    const insertAudit = jest.fn().mockResolvedValue({ acknowledged: true });
+    const session = {
+      withTransaction: jest.fn(async (callback: () => Promise<void>) => callback()),
+      endSession: jest.fn().mockResolvedValue(undefined),
+    };
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db; client: { startSession: jest.Mock } }).database = {
+      collection: jest.fn((name: string) => name === 'platform_admin_approvals'
+        ? { insertOne: insertApproval, updateOne: updateApproval }
+        : { insertOne: insertAudit }),
+    } as unknown as Db;
+    (database as unknown as { client: { startSession: jest.Mock } }).client = {
+      startSession: jest.fn(() => session),
+    };
+    return { database, insertApproval, updateApproval, insertAudit, session };
+  };
+
+  it('commits a pending request and its success audit event in one transaction', async () => {
+    const state = setup();
+    await state.database.createPlatformAdminApprovalRequest({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now, expiresAt: new Date(now.getTime() + 600_000),
+      event: makeApprovalEvent('platform.approval.request', 'requester-1'),
+    });
+    expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
+    expect(state.insertApproval).toHaveBeenCalledWith(expect.objectContaining({
+      approvalId, requestedBy: 'requester-1', status: 'PENDING',
+    }), { session: state.session });
+    expect(state.insertAudit).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.approval.request', actorId: 'requester-1', targetId: approvalId,
+    }), { session: state.session });
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('aborts request persistence when the transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.createPlatformAdminApprovalRequest({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now, expiresAt: new Date(now.getTime() + 600_000),
+      event: makeApprovalEvent('platform.approval.request', 'requester-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('commits approval and rejection decisions with their matching audit event', async () => {
+    for (const decision of ['APPROVED', 'REJECTED'] as const) {
+      const state = setup();
+      const operation = decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject';
+      await expect(state.database.decidePlatformAdminApproval({
+        approvalId, approverId: 'approver-1', decision, now,
+        event: makeApprovalEvent(operation, 'approver-1'),
+      })).resolves.toBe(true);
+      expect(state.updateApproval).toHaveBeenCalledWith(expect.objectContaining({
+        approvalId, requestedBy: { $ne: 'approver-1' }, status: 'PENDING', expiresAt: { $gt: now },
+      }), { $set: { status: decision, ...(decision === 'APPROVED' ? { approvedBy: 'approver-1' } : {}) } }, { session: state.session });
+      expect(state.insertAudit).toHaveBeenCalledWith(expect.objectContaining({ operation, actorId: 'approver-1' }), { session: state.session });
+    }
+  });
+
+  it('rejects unsupported decision values at the persistence boundary', async () => {
+    const state = setup();
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'PENDING' as never, now,
+      event: makeApprovalEvent('platform.approval.reject', 'approver-1'),
+    })).resolves.toBe(false);
+    expect(state.updateApproval).not.toHaveBeenCalled();
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('does not emit success evidence when no pending decision is changed', async () => {
+    const state = setup(0);
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'REJECTED', now,
+      event: makeApprovalEvent('platform.approval.reject', 'approver-1'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('rejects approval lifecycle events from the generic non-transactional audit append path', async () => {
+    const state = setup();
+    await expect(state.database.appendPlatformAuditEvent(makeApprovalEvent('platform.approval.request', 'requester-1')))
+      .rejects.toThrow('Platform audit event violates the platform evidence contract');
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('aborts an approval decision when its transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'APPROVED', now,
+      event: makeApprovalEvent('platform.approval.approve', 'approver-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('does not emit consumption evidence when no approved request is consumed', async () => {
+    const state = setup(0);
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('aborts approval consumption when its transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('consumes an approved request and records consumption in the same transaction', async () => {
+    const state = setup();
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).resolves.toBe(true);
+    expect(state.updateApproval).toHaveBeenCalledWith(expect.objectContaining({
+      approvalId, requestedBy: 'requester-1', status: 'APPROVED',
+      expiresAt: { $gt: now }, consumedAt: { $exists: false },
+    }), { $set: { status: 'CONSUMED', consumedAt: now } }, { session: state.session });
+    expect(state.insertAudit).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.approval.consume', actorId: 'requester-1',
+    }), { session: state.session });
+  });
+});
+
+describe('MongoDatabaseService transactional platform grant lifecycle', () => {
+  const makeGrantEvent = (operation: 'platform.grant.issue' | 'platform.grant.suspend' | 'platform.grant.revoke' | 'platform.grant.renew') => {
+    const payload = {
+      schemaVersion: 1 as const, eventId: '123e4567-e89b-42d3-a456-426614174010',
+      occurredAt: new Date('2026-11-29T10:00:00.000Z'), action: 'platform.admin_action' as const,
+      outcome: 'SUCCESS' as const, actorId: 'admin-1', operation, targetType: 'identity' as const,
+      targetId: '123e4567-e89b-42d3-a456-426614174000', subjectActorId: 'staff-2',
+      permission: 'audit.read', grantReference: '123e4567-e89b-42d3-a456-426614174000',
+    };
+    return { ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) } as PlatformAuditEvent;
+  };
+
+  const setup = () => {
+    const insertGrant = jest.fn().mockResolvedValue({ acknowledged: true });
+    const updateGrant = jest.fn().mockResolvedValue({ modifiedCount: 1 });
+    const insertAudit = jest.fn().mockResolvedValue({ acknowledged: true });
+    const session = {
+      withTransaction: jest.fn(async (callback: () => Promise<unknown>) => callback()),
+      endSession: jest.fn().mockResolvedValue(undefined),
+    };
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db; client: unknown }).database = {
+      collection: jest.fn((name: string) => name === 'platform_admin_grants'
+        ? { insertOne: insertGrant, updateOne: updateGrant }
+        : { insertOne: insertAudit }),
+    } as unknown as Db;
+    (database as unknown as { client: { startSession: () => typeof session } }).client = {
+      startSession: jest.fn().mockReturnValue(session),
+    };
+    return { database, insertGrant, updateGrant, insertAudit, session };
+  };
+
+  it('inserts a grant and its attributable integrity-checked audit event in one transaction', async () => {
+    const state = setup();
+    const grantReference = '123e4567-e89b-42d3-a456-426614174000';
+    await state.database.createPlatformAdminGrantWithAudit({
+      grant: {
+        actorId: 'staff-2', permission: 'audit.read', status: 'ACTIVE',
+        validFrom: new Date('2026-11-29T10:00:00.000Z'),
+        validUntil: new Date('2027-02-27T10:00:00.000Z'),
+        grantedBy: 'admin-1', grantReference,
+      },
+      event: makeGrantEvent('platform.grant.issue'),
+    });
+    expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
+    expect(state.insertGrant).toHaveBeenCalledTimes(1);
+    expect(state.insertAudit).toHaveBeenCalledTimes(1);
+    expect(state.session.endSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects protected bootstrap permissions before opening a transaction', async () => {
+    const state = setup();
+    await expect(state.database.createPlatformAdminGrantWithAudit({
+      grant: {
+        actorId: 'staff-2', permission: 'platform.grant.manage', status: 'ACTIVE',
+        validFrom: new Date('2026-11-29T10:00:00.000Z'),
+        validUntil: new Date('2027-02-27T10:00:00.000Z'),
+        grantedBy: 'admin-1', grantReference: '123e4567-e89b-42d3-a456-426614174000',
+      },
+      event: makeGrantEvent('platform.grant.issue'),
+    })).rejects.toThrow('violates the persistence contract');
+    expect(state.session.withTransaction).not.toHaveBeenCalled();
+    expect(state.insertGrant).not.toHaveBeenCalled();
+  });
+
+  it('commits a grant status change and its audit evidence together', async () => {
+    const state = setup();
+    await expect(state.database.transitionPlatformAdminGrantWithAudit({
+      actorId: 'staff-2', permission: 'audit.read',
+      grantReference: '123e4567-e89b-42d3-a456-426614174000',
+      nextStatus: 'REVOKED', changedBy: 'admin-1',
+      now: new Date('2026-11-29T10:00:00.000Z'), event: makeGrantEvent('platform.grant.revoke'),
+    })).resolves.toBe(true);
+    expect(state.updateGrant).toHaveBeenCalledWith(expect.objectContaining({
+      actorId: 'staff-2', permission: 'audit.read', status: { $in: ['ACTIVE', 'SUSPENDED'] },
+    }), { $set: { status: 'REVOKED' } }, { session: state.session });
+    expect(state.insertAudit).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not write a success audit event when no grant state transition occurs', async () => {
+    const state = setup();
+    state.updateGrant.mockResolvedValue({ modifiedCount: 0 });
+    await expect(state.database.transitionPlatformAdminGrantWithAudit({
+      actorId: 'staff-2', permission: 'audit.read',
+      grantReference: '123e4567-e89b-42d3-a456-426614174000',
+      nextStatus: 'SUSPENDED', changedBy: 'admin-1',
+      now: new Date('2026-11-29T10:00:00.000Z'), event: makeGrantEvent('platform.grant.suspend'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
   });
 });

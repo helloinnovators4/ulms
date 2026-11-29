@@ -22,14 +22,18 @@ describe('platform membership failure audit migration', () => {
     expect((db as unknown as { collection: jest.Mock }).collection).toHaveBeenCalledWith(PLATFORM_AUDIT_COLLECTION);
     const command = (db as unknown as { command: jest.Mock }).command;
     expect(command).toHaveBeenCalledWith(expect.objectContaining({
-      collMod: PLATFORM_AUDIT_COLLECTION,
-      validationLevel: 'strict',
-      validationAction: 'error',
+      collMod: PLATFORM_AUDIT_COLLECTION, validationLevel: 'strict', validationAction: 'error',
       validator: expect.objectContaining({ $jsonSchema: expect.any(Object) }),
     }));
     const validator = command.mock.calls[0][0].validator.$jsonSchema;
     expect(validator.properties.action.enum).toContain('tenant.membership_selection.failed');
     expect(validator.properties.reasonCode.enum).toContain('MEMBERSHIP_LOOKUP_UNAVAILABLE');
+    expect(validator.oneOf[1].properties.reasonCode.enum).toEqual([
+      'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
+    ]);
+    expect(validator.oneOf[2].properties.reasonCode.enum).toEqual([
+      'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
+    ]);
   });
 
   it('preflights existing records and does not modify an invalid collection', async () => {

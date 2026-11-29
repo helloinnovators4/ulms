@@ -7,6 +7,7 @@ const readme = readFileSync(join(docsDir, 'README.md'), 'utf8');
 const crosswalk = readFileSync(join(docsDir, 'ULMS-Source-ID-Reconciliation.md'), 'utf8');
 const traceability = readFileSync(join(docsDir, 'ULMS-Requirement-to-Evidence-Traceability-Register.md'), 'utf8');
 const closure = readFileSync(join(docsDir, 'ULMS-Execution-Closure-Register.md'), 'utf8');
+const moduleRegister = readFileSync(join(docsDir, 'ULMS-Module-Delivery-Register.md'), 'utf8');
 const files = readdirSync(docsDir);
 const canonicalIds = Array.from({ length: 122 }, (_, i) => 'DOC-' + String(i + 1).padStart(3, '0'));
 const supplementalIds = Array.from({ length: 106 }, (_, i) => 'SUPP-DOC-' + String(i + 17).padStart(3, '0'));
@@ -133,6 +134,42 @@ for (const [index, row] of coverage.entries()) {
 if (coverageIds.size !== 122 || reconciledSourceIds.some(id => !coverageIds.has(id))) errors.push('Source extraction coverage must contain exactly one row for DOC-001–DOC-016 and SUPP-DOC-017–SUPP-DOC-122');
 if (requirements.length !== requirementTraceIds.size) errors.push('Requirement traceability rows are not uniquely identified');
 if (extractedTotal !== requirements.length) errors.push('Extraction coverage total (' + extractedTotal + ') does not equal requirement traceability row count (' + requirements.length + ')');
+
+
+const moduleRows = moduleRegister.split(/\r?\n/).map(line => line.match(/^\|\s*(DOC-\d{3})\s*\|\s*([^|]+)\s*\|\s*(COMPLETE|FOUNDATION ONLY|NOT STARTED)\s*\|/)).filter(Boolean);
+const expectedModuleIds = Array.from({ length: 32 }, (_, i) => 'DOC-' + String(i + 49).padStart(3, '0'));
+const moduleIds = moduleRows.map(row => row[1]);
+const moduleCounts = moduleRows.reduce((counts, row) => {
+  counts[row[3]] = (counts[row[3]] ?? 0) + 1;
+  return counts;
+}, {});
+if (moduleRows.length !== 32) errors.push('Expected exactly 32 canonical functional/platform module rows (DOC-049–DOC-080); found ' + moduleRows.length);
+if (new Set(moduleIds).size !== moduleIds.length) errors.push('Duplicate module source ID in module delivery register');
+for (const id of expectedModuleIds) if (moduleIds.filter(found => found === id).length !== 1) errors.push('Expected exactly one module delivery row for ' + id);
+if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 3 || (moduleCounts['NOT STARTED'] ?? 0) !== 29) {
+  errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=3, NOT STARTED=29; found ' + JSON.stringify(moduleCounts));
+}
+if (!moduleRegister.includes('Total outstanding to complete (partial + not started) | **32**')) errors.push('Module register outstanding count is inconsistent');
+if (!readme.includes('ULMS-Module-Delivery-Register.md')) errors.push('Documentation index does not link the module delivery register');
+if (!closure.includes('CL-028') || !closure.includes('CL-029') || !closure.includes('CL-030') ||
+  !closure.includes('DOC-049–DOC-080: **32 module entries**') ||
+  !closure.includes('FOUNDATION ONLY | 3') || !closure.includes('NOT STARTED | 29')) {
+  errors.push('Execution closure register lacks reconciled module counts or demo-data governance control');
+}
+if (!master.includes('Canonical functional/platform module entries (DOC-049–DOC-080) | 32') ||
+  !master.includes('Fully completed modules | 0') || !master.includes('Foundation-only modules | 3') ||
+  !master.includes('Not-started modules | 29') || !master.includes('Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION') || !master.includes('Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION')) {
+  errors.push('Master roadmap snapshot lacks reconciled module counts or Phase 17 execution status');
+}
+if (!moduleRegister.includes('| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY |')) {
+  errors.push('Module delivery register does not reflect the Phase 17 MAC foundation status');
+}
+if (!readme.includes('ULMS-Implementation-Phase-17-MAC-Demo-Data-Governance.md')) {
+  errors.push('Documentation index does not link the Phase 17 demo-data implementation record');
+}
+if (!readme.includes('ULMS-Implementation-Phase-18-Platform-Approval-Audit-Coupling.md')) {
+  errors.push('Documentation index does not link the Phase 18 approval audit implementation record');
+}
 
 if (errors.length) {
   process.stderr.write('Documentation integrity check failed:\n- ' + errors.join('\n- ') + '\n');

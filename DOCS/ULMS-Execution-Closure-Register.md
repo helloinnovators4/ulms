@@ -46,7 +46,7 @@ No item is marked VERIFIED in this initial register because this file records th
 The repository is a starter foundation, not a production ULMS. The following are known implementation gaps and must remain visible until evidenced as complete:
 
 - JWT verification utility exists, but it is not a complete identity provider, token issuer, user/session lookup, revocation system, or end-to-end authentication flow.
-- The API has no demonstrated production database integration, reviewed schema/migrations/repositories, or complete academic domain workflows.
+- The API has a MongoDB connection foundation and a versioned tenant-membership schema migration with strict validation and tenant-local indexes; it still has no demonstrated production database integration, domain-wide reviewed schemas/migrations/repositories, or complete academic domain workflows.
 - MAC/MAD definitions are documented; the actual privileged console, operational dashboard, authorization boundaries, data feeds, and tests are not demonstrated as implemented.
 - CI checks are not a substitute for domain, tenant-isolation, security, recovery, accessibility, or end-to-end acceptance evidence.
 - No production deployment, infrastructure ownership, service objectives, backup/restore rehearsal, or release approval is asserted by this register.
@@ -58,7 +58,12 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Date | CL ID | Commit / PR | Verification evidence | Status change |
 |---|---|---|---|---|
 | — | — | — | Initial register; no implementation evidence recorded in this file | — |
+| 2026-11-29 | CL-029 | PR [#20](https://github.com/helloinnovators4/ulms/pull/20), CI run [46226685511](https://github.com/helloinnovators4/ulms/actions/runs/46226685511) | Isolated strict demo dataset registry; deterministic demo-only institution/student/course/enrolment fixtures; MAC permission/MFA/independent approval gates; audited inventory; enabled/disabled and hidden/unhidden controls; permanent removal only after disabled+hidden; transactional mutation/audit persistence; production fail-closed; migration `202611290006`. | IN PROGRESS; no MAC UI/routes, consumer integration, production seeding, live MongoDB acceptance or operational bootstrap. |
+| 2026-11-29 | CL-031 | PR [#22](https://github.com/helloinnovators4/ulms/pull/22), merge commit `00db4ee6fa1c30963eb0bd30fb44fe0854645c5a`, CI run [46230160159](https://github.com/helloinnovators4/ulms/actions/runs/46230160159) | Phase 19 out-of-band bootstrap/rotation readiness design, independent grant manager/approver, bounded grants, safe recovery, negative-path acceptance and production gates. | IN PROGRESS; design foundation merged into stacked feature branch only; no executable bootstrap, grants, routes, live IdP/MongoDB evidence. |
+| 2026-11-29 | CL-032 | Phase 20 promotion PR [#24](https://github.com/helloinnovators4/ulms/pull/24), branch `implementation/phase-20-platform-grant-inventory-2026-11-29` | Internal grant inventory service; grant-manager permission and recent MFA; bounded filters, explicit metadata projection, cursor pagination, derived expiry state, success/denial audit, strict migration `202611290008`, migration-runner registration, and automated tests. | IN PROGRESS; no route/UI, CI pending, no live database acceptance. |
 | 2026-11-28 | CL-023 / CL-024 | PR [#1](https://github.com/helloinnovators4/ulms/pull/1), verified commit `30dc47ab499d5d5e8d66ac73a7508ffbb7be84c9`; [CI run 46175321373](https://github.com/helloinnovators4/ulms/actions/runs/46175321373) | Reconciled 733 extracted statements and 122 coverage rows to `DOC-001`–`DOC-016` plus `SUPP-DOC-017`–`SUPP-DOC-122`; preserved every legacy trace/source ID; source-level validation confirmed 733 unique reconciled trace IDs, 122 unique coverage rows, exact per-source count equality, and 12 zero-extraction sources assigned manual decomposition. CI passed install, docs:check, lint, typecheck, tests, and build. | Partial evidence only; CL-021 and CL-023 remain IN PROGRESS; CL-024 remains OPEN. CI does not establish semantic completeness, implementation acceptance, or production readiness. |
+| 2026-11-28 | CL-005 (partial) | PR [#6](https://github.com/helloinnovators4/ulms/pull/6), commit `9eb3425c8383905e7eb5c82df15b93fb3b7191b8`; [CI run 46184646853](https://github.com/helloinnovators4/ulms/actions/runs/46184646853) passed install, docs:check, lint, typecheck, tests, and build | Adds migration `202611280001`, strict `tenant_memberships` JSON Schema validation, malformed/duplicate legacy-data preflight, tenant-local unique and lookup indexes, explicit migration history/CLI, and unit tests. | CL-005 remains BLOCKED overall. Evidence covers membership schema only; no other domain schemas, live MongoDB migration, replica-set behavior, migration approval/backup/restore, or production data remediation is verified. |
+| 2026-11-28 | CL-008 (partial) / SUPP-DOC-095 | PR [#7](https://github.com/helloinnovators4/ulms/pull/7), commit `71e09f92ab1ee5967fb47516eea208d2ed5526d8`; [CI run 46185958331](https://github.com/helloinnovators4/ulms/actions/runs/46185958331) passed install, docs:check, lint, typecheck, tests, and build | Adds verified-context tenant attribution, server-generated audit IDs/timestamps, insert-only application persistence, strict audit schema migration `202611280002`, SHA-256 digest verification, and unit tests for attribution, tampering, schema preflight and migration registration. | CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN. No automatic high-risk action instrumentation, platform/MAC/MAD audit, DB update/remove privilege enforcement, HMAC/WORM/hash-chain evidence, retention/legal hold, audit access/export logging, or live MongoDB security verification. |
 
 ## Completion rule
 
@@ -87,5 +92,145 @@ The 106-row crosswalk in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-
 | ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
 |---|---|---|---|---|---|
 | CL-024 | P0 | Complete source requirement decomposition | Manually review all 122 canonical document entries and all 106 supplemental detailed source sections; resolve the 12 zero-extraction source IDs; validate all 733 captured statements; create atomic requirement IDs, priority, owner, dependencies, testable acceptance criteria, canonical/supplemental mapping, design/code/test/evidence links, and approved dispositions | CL-001, CL-007, CL-021, CL-023 | OPEN |
+| CL-025 | P0 | Complete platform and tenant security-event coverage | Define and instrument bounded, privacy-safe evidence for authentication, tenant selection, authorization, platform administration, MAC/MAD actions, policy/configuration changes, support access, audit reads/exports, and security incidents; verify fail-closed behavior, DB privileges, retention, external evidence, and end-to-end coverage | CL-003, CL-004, CL-008, CL-010, CL-011 | IN PROGRESS |
+| CL-026 | P0 | Enforce MongoDB runtime/migration privilege separation | Provision distinct least-privilege database principals; prove runtime audit collections permit insert but deny update/remove; restrict migration identity to controlled operations; verify effective privileges, access paths, rotation, and deployment secret separation | CL-005, CL-008, CL-014 | IN PROGRESS |
+| CL-027 | P0 | Prove request-scoped tenant-context isolation | Run overlapping HTTP requests through the real Nest/Fastify request-scope lifecycle; prove actor, tenant, membership, and role context cannot cross requests; include negative/error-path and concurrency evidence | CL-004, CL-015 | IN PROGRESS |
 
 The 12 zero-extraction source IDs and the 733-statement baseline are recorded in [Source Extraction Coverage](ULMS-Source-Extraction-Coverage.csv) and [Source Requirement Traceability](ULMS-Source-Requirement-Traceability.csv). Zero extraction is a review gap, not evidence of zero requirements. CL-024 must preserve source IDs and map supplemental requirements to canonical documents without overwriting provenance.
+
+
+## Phase 05 — tenant-membership schema evidence (partial CL-005)
+
+The Phase 05 implementation branch adds an explicit migration command (`pnpm db:migrate`) and migration `202611280001`. It creates or upgrades `tenant_memberships` with strict JSON Schema validation; checks legacy membership records and duplicate active memberships / tenant-local membership IDs before enforcing indexes; adds the tenant/actor/status lookup index and unique membership indexes; and records successful migration versions in `schema_migrations`.
+
+This is partial evidence for CL-005 only. It does not close the domain-wide data model, migration/index governance, transactions/outbox, tenant references, replica-set tests, migration approval, backup/restore, or production data-remediation requirements. CL-005 remains BLOCKED pending its full dependency set and approved architecture decisions. Repository CI passed in run 46184646853. Live MongoDB verification remains pending.
+
+
+## Phase 06 — tenant audit evidence (partial CL-008 / SUPP-DOC-095)
+
+Phase 06 branch `implementation/append-only-audit-evidence-2026-11-28` adds:
+- Trusted tenant/actor/membership attribution from request-scoped verified context.
+- Server-generated event ID and timestamp; bounded action/resource/outcome fields; optional request correlation.
+- A single application persistence method that validates attribution and inserts into `tenant_audit_events`; no application update/delete method.
+- SHA-256 canonical event digest and verifier; strict schema migration `202611280002`; unique event and tenant/time indexes.
+- Unit tests for trusted attribution, input rejection, integrity verification/tamper detection, migration schema and legacy-data preflight.
+
+This is partial evidence only. It does not automatically instrument existing domain/authentication/authorization/admin actions, cover platform/MAC/MAD audit, provide read/export/access auditing, implement retention/legal hold or reason codes, enforce database privilege separation, use keyed/external immutable tamper evidence, or atomically couple domain writes to audit events. SHA-256 is an unkeyed digest, not tamper-proof. CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN pending complete coverage and approved governance. GitHub Actions run 46185958331 passed install, docs:check, lint, typecheck, tests, and build. Live MongoDB privilege/integration tests remain pending.
+
+
+## Phase 07 — tenant security-event instrumentation (partial CL-008 / SUPP-DOC-095)
+
+Branch `implementation/security-event-instrumentation-2026-11-28` instruments successful tenant membership selection and tenant-scoped authorization allow/deny/context-mismatch/missing-requirement decisions. Events are synchronously persisted with actor/tenant/membership from trusted context. Persistence failure clears the newly established tenant context or prevents an authorization decision from being granted; it is not silently swallowed. Tests cover membership audit emission, authorization allow/deny evidence, missing metadata, context mismatch, and fail-closed behavior. GitHub Actions [run 46186664275](https://github.com/helloinnovators4/ulms/actions/runs/46186664275) passed install, docs:check, lint, typecheck, tests, and build on commit `088104782ea21ea8bc6a42d7d08156878bd81d96`.
+
+This does not cover OIDC authentication or failed membership selection because those occur before tenant context exists; those require a separate platform audit context. No tenant business routes are enabled, so academic/domain mutations remain unaudited. MAC/MAD, privileged platform operations, audit reads/exports, retention/legal hold, SIEM, DB privilege separation, external immutable evidence, and transactional outbox coupling remain outstanding. CL-008 remains BLOCKED and SUPP-DOC-095 remains OPEN.
+
+
+## Phase 08 — platform authentication audit context (partial CL-003 / CL-008 / SUPP-DOC-095)
+
+Branch `implementation/platform-authentication-audit-2026-11-28` introduces a separate `platform_audit_events` collection and explicit migration `202611280003`. The OIDC guard records successful authentication after verification using the verified JWT subject; missing/malformed credentials and invalid/expired tokens are recorded without attributing an unverified actor. Raw tokens, authorization headers, JWT claims, request bodies, and arbitrary metadata are excluded. The request identity is attached only after successful event persistence. Audit persistence failure fails closed with service unavailable. Recognized JWKS availability/rate-limit/timeout errors are distinguished from invalid credentials.
+
+The phase adds migration preflight, strict schema/indexes, migration registration, service/guard/migration tests, and documentation. GitHub Actions [run 46188437898](https://github.com/helloinnovators4/ulms/actions/runs/46188437898) passed install, docs:check, lint, typecheck, tests, and build on implementation commit `e65c00ffeaa279e8052ea5570fb46f8df2b4b26f`. The canonical unkeyed SHA-256 digest has a separate verifier and tamper-detection tests; it is not administrator-resistant. No live OIDC/MongoDB or effective database privilege tests have been run. Runtime update/remove denial, migration/runtime credential separation, platform audit access/read/export, retention/legal hold, SIEM/alerting, failed tenant membership-selection evidence, MAC/MAD privileged-action coverage, and production operations remain outstanding. CL-003 and CL-008 remain BLOCKED; SUPP-DOC-095 remains OPEN.
+
+
+## Phase 09 — failed tenant membership selection evidence (partial CL-008 / CL-025)
+
+The reconciled implementation uses migration `202611290001`, preserving Phase 08 migration `202611280003` unchanged. It writes failed membership selection to the platform audit collection because trusted tenant context does not yet exist. Reason codes distinguish invalid requests, no active membership, ambiguous/invalid membership records, and lookup outages. Actor attribution is included only after successful OIDC verification; the caller-supplied tenant selector and raw request data are excluded. Evidence writes are synchronous and fail closed. The selection lookup remains constrained to verified actor, requested tenant, ACTIVE status, and at most two candidates.
+
+PR #13's source branch reports passing CI on its latest head [run 46191545953](https://github.com/helloinnovators4/ulms/actions/runs/46191545953), commit `6ecdc65df7490f4fa6bc9ab748a8a24bea8636ab`. The combined Phase 09/10/11/12 branch requires its own CI run. Review and live MongoDB/OIDC evidence remain pending. CL-008 remains BLOCKED and CL-025 remains IN PROGRESS; no tenant business routes are enabled.
+
+## Cross-cutting repository audit — environment and error disclosure
+
+The stale HS256 environment template was reconciled to the actual OIDC RS256/ES256 verifier and MongoDB runtime contract. The obsolete `AUTH_JWT_SECRET` example was removed; `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URI`, `MONGODB_URI`, and `MONGODB_DATABASE` are now documented. MongoDB connection failure wrapping no longer retains driver errors as causes, avoiding accidental credential disclosure in startup stack logs. A regression test covers the API connection-failure message. These changes improve configuration consistency and secret handling; they do not provision an OIDC provider or database roles.
+
+
+## Phase 10 — separate MongoDB migration identity (partial CL-008 / CL-026)
+
+Branch `implementation/separate-mongodb-migration-identity-2026-11-28` separates the API runtime connection setting (`MONGODB_URI`) from the migration CLI setting (`MONGODB_MIGRATION_URI`). The migration CLI requires the latter and never falls back to the runtime URI. Both identities target the approved database selected by `MONGODB_DATABASE` or a safe URI path. Configuration helper tests verify required values and supported schemes. GitHub Actions [run 46189894260](https://github.com/helloinnovators4/ulms/actions/runs/46189894260) passed install, docs:check, lint, typecheck, tests, and build on implementation commit `f502e6cd53c49fe0e9b730c4f5fde07b96e88fd0`.
+
+This is configuration-level separation only. No MongoDB users/roles are provisioned, and no live privilege test proves that the runtime identity cannot update/remove audit records or that migration permissions are appropriately constrained. CL-026 remains IN PROGRESS and CL-008 remains BLOCKED. Do not treat distinct environment variables as proof of distinct principals; production deployment must supply genuinely separate credentials and effective least-privilege roles.
+
+
+## Phase 11 — request-scoped tenant context isolation (partial CL-004 / CL-015 / CL-027)
+
+Branch `implementation/request-scope-isolation-verification-2026-11-28` adds a NestJS/Fastify HTTP-level test using the actual request-scoped `TenantRequestContext` and `TenantContextGuard`. Two deliberately interleaved requests use different verified test actors, tenant selectors, membership IDs, and role IDs; each response must retain only its own context. This is stronger than isolated class unit tests and checks Nest request-scope propagation under concurrent HTTP handling.
+
+The test uses a test-only identity guard and mocked membership/audit services. It does not test live OIDC/JWKS, MongoDB, multiple workers/processes, load under production concurrency, or tenant business routes. CL-027 remains IN PROGRESS until negative/error-path and production-like integration coverage is complete. CL-004 and CL-015 remain open overall.
+
+
+## Phase 12 — effective MongoDB audit privilege verification (partial CL-008 / CL-026)
+
+Branch `implementation/effective-mongodb-audit-privileges-2026-11-29` adds `pnpm db:verify-audit-privileges`. The verifier connects independently using `MONGODB_URI` and `MONGODB_MIGRATION_URI`, confirms that the connections authenticate as distinct principals, and reads MongoDB's effective authenticated-user privileges. It requires runtime `insert` access to both `tenant_audit_events` and `platform_audit_events`, and rejects effective `update` or `remove` access, including inherited database-wide, all-database, any-resource, and wildcard-action grants. Unit tests cover scoped, broad, wildcard, unrelated, and missing privileges plus principal comparison.
+
+GitHub Actions [run 46218813546](https://github.com/helloinnovators4/ulms/actions/runs/46218813546) passed install, docs:check, lint, typecheck, tests, and build on final implementation commit `fbb6a68716d84038786f747f73f35e4b5ce2d9cf`. This command is an operational acceptance check; ordinary CI has no production database credentials and does not run it. No live MongoDB execution has yet been recorded on this branch. The verifier does not provision roles, prove migration-role least privilege, inspect secret-manager policy, or establish external immutable evidence. CL-026 remains IN PROGRESS and CL-008 remains BLOCKED until the verifier passes against each target environment and the full operational evidence is retained.
+
+
+## Phase 13 — MAC/MAD privileged-action audit foundation (partial CL-008 / CL-010)
+
+Branch `implementation/mac-mad-privileged-audit-2026-11-29` (PR [#15](https://github.com/helloinnovators4/ulms/pull/15), commit `077943a97580c5163e8d3c23311e3c1d233f64e5`) adds the bounded `platform.admin_action` event contract to the platform audit stream. It records a verified actor, closed operation and target vocabularies, target identifier, outcome, server-generated event/time, optional request correlation, and integrity digest. The digest covers the privileged operation and target fields. The MongoDB append boundary independently validates the event shape. Additive migration `202611290002` preflights existing records before extending strict validation and is registered after `202611290001`; prior migrations remain unchanged. Unit tests cover event construction, digest tampering, invalid fields, operation/target consistency, persistence failure, migration preflight, and migration order. GitHub Actions [run 46219448278](https://github.com/helloinnovators4/ulms/actions/runs/46219448278) passed dependency installation, docs:check, lint, typecheck, tests, and build on commit `077943a97580c5163e8d3c23311e3c1d233f64e5`.
+
+This is not a MAC controller, MAD dashboard, approved platform role/permission model, step-up/MFA or dual-approval workflow, nor an administrator-resistant immutable archive. No privileged routes are enabled. CL-010 remains BLOCKED; CL-008 remains BLOCKED; SUPP-DOC-095 remains OPEN. HMAC/key custody, hash chaining, external immutable storage, audit read/export authorization, retention/legal hold, SIEM, and live MongoDB migration/privilege validation remain open.
+
+
+## Phase 14 — platform administrator authorization and approval gates (partial CL-008 / CL-010)
+
+Branch `implementation/platform-admin-authorization-2026-11-29` adds a distinct, deny-by-default platform permission model, operation-to-permission mapping, explicit time-bounded grant lookup, an opt-in NestJS platform action guard, verified OIDC MFA step-up checks, and atomic one-time approval consumption bound to requester, independent approver, operation, and target. Additive migration `202611290003` creates strict grant and approval collections with indexes and preflights existing records before modifying validators. No grants are seeded; the guard is registered but not globally enabled or attached to routes. Approval issuance, platform grant administration/revocation, production IdP claim validation, server-side target loaders, action-handler success/failure audit integration, break-glass, and live MongoDB validation remain outstanding. GitHub Actions [run 46222260830](https://github.com/helloinnovators4/ulms/actions/runs/46222260830) passed install, docs:check, lint, typecheck, tests, and build on implementation commit `f31cebfa0c723d441f072481d16a5857045e9ffd`. The following documentation-only verification record update does not alter the implementation code. CL-010 and CL-008 remain BLOCKED; DOC-095 remains OPEN.
+
+
+## Phase 15 — platform approval issuance and decision state machine (partial CL-008 / CL-010)
+
+Branch `implementation/platform-admin-approval-lifecycle-2026-11-29` adds migration `202611290004`, an additive preflighted extension for PENDING approval records and the dedicated `platform.action.approve` permission, plus an internal MFA-gated service. High-impact approval requests are bounded to ten minutes; decisions require a distinct actor with the dedicated active grant and recent configured ACR/AMR evidence; a conditional MongoDB update prevents self-approval, expiry, and repeat decisions. The existing authorization service remains responsible for one-time consumption of APPROVED records. Tests cover service authorization, state transitions, and migration preflight. No route or UI is enabled. Grant issuance/revocation, append-only approval event audit with transactional/outbox coupling, approver governance, target loaders, production IdP validation, and live MongoDB/replica-set verification remain open. CL-010 and CL-008 remain BLOCKED; DOC-095 remains OPEN.
+
+
+## Phase 16 — platform administrator grant lifecycle (partial CL-008 / CL-010 / CL-025 / CL-026)
+
+Branch `implementation/platform-admin-grant-lifecycle-2026-11-29` adds migration `202611290005` and an internal grant lifecycle service for issue, suspend, revoke, and renewal. Each operation requires the dedicated `platform.grant.manage` permission, recent configured OIDC MFA, and a separately approved, one-time high-impact operation. Issuance approvals cryptographically bind subject actor, permission, grant reference, and expiry; renewal approvals bind reference and proposed expiry. Self-directed changes and application provisioning of `platform.grant.manage` or `platform.action.approve` are prohibited. Successful grant writes/status changes and their platform audit events are persisted in a single MongoDB transaction; failed audit insertion aborts the state change. Expired ACTIVE grants remain ineffective through the validity-window check and must be explicitly revoked through the separately approved, transactionally audited revocation flow before replacement; unique grant references and the existing unique active-grant index remain enforced. Migration preflights all strict validators and duplicate references before any collMod. No route, UI, or bootstrap identity is enabled. Tests cover service authorization, transactional persistence, and migration preflight. Operational bootstrap/rotation, approval request/decision audit coupling, approver governance, trusted target loaders, production IdP validation, MongoDB replica-set migration/transaction tests, and effective privilege verification remain open. CL-008 and CL-010 remain BLOCKED; CL-025 and CL-026 remain IN PROGRESS; DOC-095 remains OPEN.
+
+
+---
+
+## Roadmap and functional-module execution snapshot — 2026-11-29
+
+The canonical functional/platform module scope is DOC-049–DOC-080: **32 module entries**. The authoritative per-module register is [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
+
+| Status | Count | Counting rule |
+|---|---:|---|
+| COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
+| FOUNDATION ONLY | 3 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-070 MAC. Enabling tenant/identity and MAC privileged-control/demo-data foundations exist, but the modules are incomplete. |
+| NOT STARTED | 29 | No module-level implementation has been verified in the current repository snapshot. |
+| TOTAL | 32 | DOC-049–DOC-080, each counted once. |
+| OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
+
+MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY after Phase 17 internal privileged-control and demo-data governance foundations; it still has no complete console, routes or UI. DOC-071 MAD has no dashboard implementation. Neither counts as a completed module. DOC-044/DOC-045 are interface specifications for the same MAC/MAD components and are not counted as additional modules.
+
+## Phase execution status snapshot
+
+| Phase range | Status at snapshot | Acceptance boundary |
+|---|---|---|
+| 01–08 | IMPLEMENTED FOUNDATION | PR-stack merge/release and environment-level acceptance remain separate. |
+| 09 | IMPLEMENTED AND RECONCILED | One authoritative migration retained; competing variant reconciled. |
+| 10–12 | IMPLEMENTED FOUNDATION | Live MongoDB effective privilege and production operational evidence remain open. |
+| 13–14 | IMPLEMENTED FOUNDATION | No enabled MAC/MAD routes or globally enabled platform-admin guard. |
+| 15 | IMPLEMENTED FOUNDATION | Approval issuance and decision state machine are delivered; request/decision/rejection/consumption success audit coupling is delivered by Phase 18. No routes/UI; live transaction acceptance remains open. |
+| 16 | IMPLEMENTED FOUNDATION | Grant lifecycle mutation audit is transactional; operational bootstrap, inventory/read APIs, target loaders and production validation remain OPEN. |
+| 17 | IMPLEMENTED FOUNDATION | Isolated synthetic demo data and MAC-governed inventory/toggles/hide/remove with approval and transactional audit; no UI/routes, no production seeding. |
+| 18 | IMPLEMENTED FOUNDATION | Approval request, approval, rejection and one-time consumption transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI; live MongoDB acceptance remains open. |
+| 19 | DESIGN FOUNDATION MERGED INTO STACKED FEATURE BRANCH | PR #22 merged into the Phase 17 feature branch; CI passed. No executable bootstrap, grants, routes or operational acceptance. |
+| 20 | IMPLEMENTATION IN PROGRESS | Internal audited grant inventory/read service with MFA, grant-manager permission, bounded filters and cursor pagination; no routes/UI; current-head CI pending. |
+| 21 onward | NOT STARTED | Trusted target loaders, protected MAC/MAD routes, handler outcome audit and remaining operational acceptance. |
+
+PR #1 and hotfix PR #23 are merged into `main`. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches; PR #22 was merged into the updated Phase 17 feature branch. PR #13 was closed as superseded after its typed membership-selection result and audit behavior were confirmed in the consolidated Phase 01–20 implementation. PR #24 is the final Phase 01–20 promotion PR against `main`; current-head CI is pending. Stacked branch merges are not a release, deployment, or production acceptance.
+
+## New closure control
+
+| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
+|---|---|---|---|---|---|
+| CL-028 | P0 | Establish and maintain evidence-based functional module delivery control | Maintain the 32-entry DOC-049–DOC-080 module inventory; prove status counts and per-module evidence; reconcile roadmap, closure register, documentation index and CI; prohibit counting foundation-only work as a completed module | CL-001, CL-006, CL-021, CL-023, CL-024 | IN PROGRESS |
+| CL-029 | P1 | MAC-governed isolated demo data for autonomous testing | Isolated synthetic fixture registry; MAC inventory; approved enable/disable, hide/unhide and remove; transactional audit; test fixture suite; production fail-closed and no cross-write into institutional data | CL-003–CL-008, CL-010, CL-014, CL-015 | IN PROGRESS |
+| CL-030 | P1 | Transactional platform approval lifecycle audit | Request, approval, rejection and consumption state changes each commit atomically with integrity-protected audit evidence; no-op transitions emit no success event; generic append path rejects approval events; strict migration and automated tests; CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed | CL-008, CL-010, CL-025, CL-026 | IN PROGRESS |
+| CL-031 | P1 | Governed platform administrator bootstrap and rotation readiness | Define read-only preflight, external authority, independent grant manager/approver, bounded dual-approved grants, safe rotation/recovery, negative-path tests and production acceptance gates; no executable bootstrap or grant until approved authority source and operational owners are identified | CL-008, CL-010, CL-025, CL-026, CL-030 | IN PROGRESS |
+
+CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. CL-029 is an internal MAC control-plane foundation and does not complete DOC-070 or any other functional module. CL-030 is an internal platform-security foundation and does not complete a functional module. CL-031 is an operational design foundation only: executable bootstrap remains unavailable until the external authority source, accountable owners and recovery path are approved and independently verified. CL-032 is an internal read-only grant inventory foundation; it does not provision grants or expose routes/UI. CL-028 through CL-032 are closure controls and do not complete any functional module. They remain open until their respective acceptance evidence is satisfied.
+
+## Status synchronization rule
+
+The module register is the detailed source for per-module delivery state; this closure register is the work-package/acceptance authority; the consolidated master programme is the roadmap snapshot; and DOCS/README.md is the navigation index. Update all four in the same change whenever module or phase status changes. The automated documentation check validates the module denominator and status totals. No document may claim production readiness based solely on phase completion or CI.
