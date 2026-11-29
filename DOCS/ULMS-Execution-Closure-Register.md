@@ -190,12 +190,12 @@ The canonical functional/platform module scope is DOC-049–DOC-080: **32 module
 | Status | Count | Counting rule |
 |---|---:|---|
 | COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
-| FOUNDATION ONLY | 2 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management. Enabling tenant/identity primitives exist, but the modules are incomplete. |
-| NOT STARTED | 30 | No module-level implementation has been verified in the current repository snapshot. |
+| FOUNDATION ONLY | 3 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-070 MAC. Enabling tenant/identity and MAC privileged-control/demo-data foundations exist, but the modules are incomplete. |
+| NOT STARTED | 29 | No module-level implementation has been verified in the current repository snapshot. |
 | TOTAL | 32 | DOC-049–DOC-080, each counted once. |
 | OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
 
-MAC/MAD clarifications: DOC-070 MAC has only platform authorization/approval/privileged-audit foundations and no complete console, routes or UI; DOC-071 MAD has no dashboard implementation. Neither counts as a completed module. DOC-044/DOC-045 are interface specifications for the same MAC/MAD components and are not counted as additional modules.
+MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY after Phase 17 internal privileged-control and demo-data governance foundations; it still has no complete console, routes or UI. DOC-071 MAD has no dashboard implementation. Neither counts as a completed module. DOC-044/DOC-045 are interface specifications for the same MAC/MAD components and are not counted as additional modules.
 
 ## Phase execution status snapshot
 
@@ -207,17 +207,18 @@ MAC/MAD clarifications: DOC-070 MAC has only platform authorization/approval/pri
 | 13–14 | IMPLEMENTED FOUNDATION | No enabled MAC/MAD routes or globally enabled platform-admin guard. |
 | 15 | IMPLEMENTED FOUNDATION | Approval request/decision/rejection audit coupling remains OPEN. |
 | 16 | IMPLEMENTED FOUNDATION | Grant lifecycle mutation audit is transactional; operational bootstrap, inventory/read APIs, target loaders and production validation remain OPEN. |
-| 17 onward | NOT STARTED | Subsequent phases must be separately scoped, implemented, tested and recorded. |
+| 17 | IMPLEMENTED FOUNDATION | Isolated synthetic demo data and MAC-governed inventory/toggles/hide/remove with approval and transactional audit; no UI/routes, no production seeding. |
+| 18 onward | NOT STARTED | Approval request/decision/rejection audit coupling is next; subsequent phases must be separately scoped, implemented, tested and recorded. |
 
-The current Phase 16 pull request #18 is OPEN, mergeable and NOT MERGED. CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
+Phase 16 PR #18 and Phase 17 PR #20 are OPEN, mergeable and NOT MERGED. PR #20 is stacked on PR #19, which is stacked on Phase 16 PR #18. CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
 
 ## New closure control
 
 | ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
 |---|---|---|---|---|---|
-| CL-028 | P0 | Establish and maintain evidence-based functional module delivery control | Maintain the 32-entry DOC-049–DOC-080 module inventory; prove status counts and per-module evidence; reconcile roadmap, closure register, documentation index and CI; prohibit counting foundation-only work as a completed module | CL-001, CL-006, CL-021, CL-023, CL-024 | IN PROGRESS |
+| CL-028 | P0 | Establish and maintain evidence-based functional module delivery control | Maintain the 32-entry DOC-049–DOC-080 module inventory; prove status counts and per-module evidence; reconcile roadmap, closure register, documentation index and CI; prohibit counting foundation-only work as a completed module | CL-001, CL-006, CL-021, CL-023, CL-024 | IN PROGRESS |\n| CL-029 | P1 | MAC-governed isolated demo data for autonomous testing | Isolated synthetic fixture registry; MAC inventory; approved enable/disable, hide/unhide and remove; transactional audit; test fixture suite; production fail-closed and no cross-write into institutional data | CL-003–CL-008, CL-010, CL-014, CL-015 | IN PROGRESS |
 
-CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. It is not complete until the inventory is reconciled with atomic requirement decomposition and every future status transition has linked implementation/test/acceptance evidence.
+CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. CL-029 is an internal MAC control-plane foundation and does not complete DOC-070 or any other functional module. It is not complete until the inventory is reconciled with atomic requirement decomposition and every future status transition has linked implementation/test/acceptance evidence.
 
 ## Status synchronization rule
 
