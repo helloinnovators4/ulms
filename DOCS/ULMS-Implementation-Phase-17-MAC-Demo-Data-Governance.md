@@ -38,7 +38,7 @@ Visibility and availability are independent. A hidden dataset may be disabled or
 - Demo fixtures are stored only in `platform_demo_datasets`; they are not copied to tenant/student/course/enrolment production collections.
 - Production runtime refuses demo dataset registration, state changes and removal.
 - Dataset identifiers and fixture identifiers are server-validated and unique within the dataset.
-- Every mutation requires a high-impact approval bound to the exact operation and dataset ID.
+- Every mutation requires a high-impact approval bound to the exact operation and dataset ID. Dataset creation approval is bound to a canonical SHA-256 digest of the full fixture manifest (name, description, environment, identifiers, entity types, display names and attributes), preventing fixture content substitution between approval and execution.
 - The approval requester and approver remain distinct under the existing approval workflow.
 - All successful mutations have transactionally coupled platform audit evidence; generic direct audit append is blocked for demo mutations.
 - Inventory reads are permission-gated and audit-recorded.
