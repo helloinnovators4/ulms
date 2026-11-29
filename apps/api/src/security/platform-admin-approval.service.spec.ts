@@ -53,7 +53,7 @@ describe('PlatformAdminApprovalService', () => {
   });
 
   it('denies stale MFA, low-impact actions, and missing requester grants', async () => {
-    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService, auditEvents as never);
     const now = new Date('2026-11-29T10:00:00.000Z');
     await expect(service.request({
       requester: { ...identity('requester-1'), auth_time: 1 },
@@ -72,7 +72,7 @@ describe('PlatformAdminApprovalService', () => {
   });
 
   it('requires a distinct MFA-authenticated approver with the dedicated approval permission', async () => {
-    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService, auditEvents as never);
     const now = new Date('2026-11-29T10:00:00.000Z');
     const approver = { ...identity('approver-1'), auth_time: Math.floor(now.getTime() / 1000) - 10 };
     await expect(service.decide({
@@ -87,7 +87,7 @@ describe('PlatformAdminApprovalService', () => {
   });
 
   it('denies missing MFA and invalid approval identifiers before persistence', async () => {
-    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService);
+    const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService, auditEvents as never);
     const now = new Date('2026-11-29T10:00:00.000Z');
     await expect(service.decide({
       approver: { ...identity('approver-1'), auth_time: 1 },
