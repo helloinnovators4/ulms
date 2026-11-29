@@ -42,7 +42,7 @@
 | DOC-067 | Institutional Analytics and Reporting | NOT STARTED | No institutional analytics/reporting domain implementation verified. |
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
-| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit and isolated MAC-governed demo-data service foundations exist. No MAC application, navigation, routes, UI, full administration workflows or operational acceptance is delivered. |
+| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance and limited authenticated demo-data API routes exist. No MAC console/application shell, navigation, UI, full platform administration workflows or operational acceptance is delivered. |
 | DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
