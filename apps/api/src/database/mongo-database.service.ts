@@ -69,6 +69,53 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return this.database;
   }
 
+  async replaceTenantAuthorizationPolicyWithAudit(input: {
+    policy: AuthorizationPolicyRule & {
+      tenantId: string; status: 'ACTIVE' | 'DISABLED'; validFrom: Date; validUntil: Date;
+    };
+    event: PlatformAuditEvent;
+  }): Promise<void> {
+    const policy = input.policy;
+    if (!policy || typeof policy.tenantId !== 'string' || !policy.tenantId.trim() || policy.tenantId.length > 128 ||
+      typeof policy.id !== 'string' || !policy.id.trim() || policy.id.length > 128 ||
+      (policy.effect !== 'ALLOW' && policy.effect !== 'DENY') ||
+      typeof policy.action !== 'string' || !policy.action.trim() || policy.action.length > 128 ||
+      typeof policy.resourceType !== 'string' || !policy.resourceType.trim() || policy.resourceType.length > 128 ||
+      !['ACTIVE', 'DISABLED'].includes(policy.status) ||
+      !(policy.validFrom instanceof Date) || !Number.isFinite(policy.validFrom.getTime()) ||
+      !(policy.validUntil instanceof Date) || !Number.isFinite(policy.validUntil.getTime()) ||
+      policy.validUntil <= policy.validFrom ||
+      (policy.roleIds !== undefined && (!Array.isArray(policy.roleIds) || policy.roleIds.length > 100 ||
+        policy.roleIds.some(role => typeof role !== 'string' || !role.trim() || role.length > 128) ||
+        new Set(policy.roleIds).size !== policy.roleIds.length)) ||
+      (policy.conditions !== undefined && (!policy.conditions || typeof policy.conditions !== 'object' ||
+        Array.isArray(policy.conditions) || Object.keys(policy.conditions).length > 50)) ||
+      !input.event || input.event.action !== 'platform.admin_action' || input.event.outcome !== 'SUCCESS' ||
+      input.event.operation !== 'platform.policy.update' || input.event.targetType !== 'platform_policy' ||
+      !/^[a-f0-9]{64}$/.test(input.event.targetId) ||
+      !(input.event.occurredAt instanceof Date) || !Number.isFinite(input.event.occurredAt.getTime()) ||
+      !verifyPlatformAuditIntegrity(input.event)) {
+      throw new Error('Tenant policy replacement violates the approved policy and audit contract');
+    }
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional policy persistence is unavailable');
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await this.requireDatabase().collection('tenant_authorization_policies').replaceOne(
+          { tenantId: policy.tenantId, id: policy.id },
+          { ...policy },
+          { upsert: true, session },
+        );
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne(
+          { ...input.event }, { session },
+        );
+      });
+    } finally {
+      await session.endSession();
+    }
+  }
+
   async findAuthorizationPolicies(input: AuthorizationDecisionInput, now = new Date()): Promise<AuthorizationPolicyRule[]> {
     if (!input?.context?.tenantId?.trim() || input.context.tenantId.length > 128 ||
       !input.action?.trim() || input.action.length > 128 || !input.resource?.type?.trim() ||
