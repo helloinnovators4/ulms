@@ -215,10 +215,12 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     enabled: boolean; hidden: boolean; createdBy: string; createdAt: Date; updatedAt: Date; recordCount: number;
   }>> {
     const records = await this.requireDatabase().collection('platform_demo_datasets')
-      .find({}, { projection: { records: 0, _id: 0 } })
-      .sort({ createdAt: -1 })
+      .aggregate([
+        { $project: { _id: 0, records: 0, recordCount: { $size: { $ifNull: ['$records', []] } } } },
+        { $sort: { createdAt: -1 } },
+      ])
       .toArray();
-    return records.map(record => ({ ...record, recordCount: Array.isArray(record.records) ? record.records.length : 0 })) as Array<{
+    return records as Array<{
       datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
       enabled: boolean; hidden: boolean; createdBy: string; createdAt: Date; updatedAt: Date; recordCount: number;
     }>;
