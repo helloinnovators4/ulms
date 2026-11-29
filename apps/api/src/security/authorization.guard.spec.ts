@@ -25,7 +25,7 @@ describe('AuthorizationGuard', () => {
 
   it('denies routes without explicit permission metadata', async () => {
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) } as unknown as Reflector;
-    const authz = { isAllowed: jest.fn() } as unknown as AuthorizationService;
+    const authz = { evaluate: jest.fn() } as unknown as AuthorizationService;
     const audit = auditMock();
     await expect(new AuthorizationGuard(reflector, authz, establishedContext(), audit).canActivate(makeContext({ id: 'request-1' })))
       .rejects.toThrow(ForbiddenException);
@@ -96,5 +96,18 @@ describe('AuthorizationGuard', () => {
     };
     await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), audit).canActivate(makeContext(request)))
       .rejects.toThrow(ServiceUnavailableException);
+  });
+  it('records policy-provider failures distinctly and returns service unavailable', async () => {
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: false, outcome: 'FAILURE' }) } as unknown as AuthorizationService;
+    const audit = auditMock();
+    const request = {
+      user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['role-1'],
+      authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
+    };
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), audit).canActivate(makeContext(request)))
+      .rejects.toThrow(ServiceUnavailableException);
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'authorization.evaluation_failed', resourceType: 'course', resourceId: 'course-1', outcome: 'FAILURE',
+    }));
   });
 });
