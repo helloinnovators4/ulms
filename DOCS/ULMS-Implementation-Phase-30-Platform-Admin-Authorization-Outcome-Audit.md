@@ -19,7 +19,7 @@ Bring privileged MAC/platform-admin authorization decisions to the same auditabl
 6. Recent-MFA failures are recorded as DENIED, not incorrectly labeled as infrastructure FAILURE.
 7. Explicit policy/grant denials return HTTP 403; evaluation failures return HTTP 503. Audit persistence failures remain fail-closed and return HTTP 503.
 8. Extends the platform audit event type and strict MongoDB validator to support DENIED for platform.admin_action only. Migration 202611290010 clones the existing strict validator, adds DENIED only to the platform-admin branch, preflights all existing records, then applies collMod without weakening validation.
-9. Adds regression tests for typed service outcomes, boolean compatibility, success/denial/failure guard audit, fail-closed audit persistence and migration preflight.
+9. Adds regression tests for typed service outcomes, boolean compatibility, success/denial/failure guard audit, fail-closed audit persistence and migration preflight and malformed runtime-input denial before database access.
 
 ## Security and operational boundaries
 
