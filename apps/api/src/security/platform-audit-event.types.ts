@@ -42,3 +42,14 @@ export type PlatformAuditEvent = PlatformAuditEventBase & (
   | { readonly action: 'tenant.membership_selection.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: MembershipSelectionFailureCode; readonly actorId?: string; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
   | { readonly action: 'platform.admin_action'; readonly outcome: 'SUCCESS' | 'FAILURE'; readonly actorId: string; readonly operation: PlatformAdminOperation; readonly targetType: PlatformAdminTargetType; readonly targetId: string; readonly reasonCode?: never }
 );
+
+export function isPlatformAdminTargetValid(
+  operation: PlatformAdminOperation,
+  targetType: PlatformAdminTargetType,
+): boolean {
+  if (operation.startsWith('tenant.')) return targetType === 'tenant';
+  if (operation === 'platform.policy.update') return targetType === 'platform_policy';
+  if (operation === 'platform.configuration.update') return targetType === 'platform_configuration';
+  if (operation.startsWith('identity.')) return targetType === 'identity';
+  return targetType === 'audit';
+}
