@@ -43,6 +43,15 @@ export async function applyPlatformAdminGrantLifecycleMigration(db: Db): Promise
 
   const auditValidator = await readValidator(db, 'platform_audit_events');
   extendEnum(auditValidator, 'operation', grantOperations);
+  Object.assign(auditValidator.$jsonSchema.properties, {
+    subjectActorId: { bsonType: 'string', minLength: 1, maxLength: 256 },
+    grantReference: { bsonType: 'string', minLength: 36, maxLength: 36 },
+    permission: { enum: [
+      'tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+      'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve',
+      'platform.grant.manage', 'audit.read', 'audit.export',
+    ] },
+  });
   const invalidAudit = await audit.findOne({ $nor: [{ $jsonSchema: auditValidator.$jsonSchema }] });
   if (invalidAudit) throw new Error('Platform grant lifecycle migration blocked: existing platform audit data fails preflight');
   await db.command({ collMod: 'platform_audit_events', validator: auditValidator, validationLevel: 'strict', validationAction: 'error' });
