@@ -214,7 +214,7 @@ MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY after Phase 17 internal p
 | 18 | IMPLEMENTED FOUNDATION | Approval request, approval, rejection and one-time consumption transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI; live MongoDB acceptance remains open. |
 | 19 onward | NOT STARTED | Governed bootstrap/rotation, grant inventory, trusted target loaders, protected MAC/MAD routes and handler outcome audit remain next. |
 
-Phase 16 PR #18, Phase 17 PR #20 and Phase 18's pending PR are separate, stacked and NOT MERGED. Phase 18 is based on the Phase 17 implementation head (PR #20 branch); CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
+Phase 16 PR #18, Phase 17 PR #20 and Phase 18 PR #21 are OPEN, stacked and NOT MERGED. PR #21 targets the Phase 17 implementation branch (PR #20 head). CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
 
 ## New closure control
 
