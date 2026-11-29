@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { MongoDatabaseService } from '../database/mongo-database.service';
+import { PlatformAuditEventService } from './platform-audit-event.service';
 import { PlatformAdminOperation, PlatformAdminTargetType, isPlatformAdminTargetValid } from './platform-audit-event.types';
 import {
   isHighImpactPlatformOperation,
@@ -17,7 +18,10 @@ export interface PlatformAdminAuthorizationInput {
 
 @Injectable()
 export class PlatformAdminAuthorizationService {
-  constructor(private readonly database: MongoDatabaseService) {}
+  constructor(
+    private readonly database: MongoDatabaseService,
+    private readonly auditEvents: PlatformAuditEventService,
+  ) {}
 
   async authorize(input: PlatformAdminAuthorizationInput): Promise<boolean> {
     const now = input.now ?? new Date();
@@ -40,6 +44,8 @@ export class PlatformAdminAuthorizationService {
       targetType: input.targetType,
       targetId: input.targetId,
       now,
+      event: this.auditEvents.createPlatformApprovalEvent({ verifiedActorId: input.actorId,
+        operation: 'platform.approval.consume', approvalId: input.approvalId.trim(), occurredAt: now }),
     });
   }
 }
