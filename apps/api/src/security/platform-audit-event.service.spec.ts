@@ -11,6 +11,25 @@ describe('PlatformAuditEventService', () => {
     service = new PlatformAuditEventService(database as unknown as MongoDatabaseService);
   });
 
+  it('creates approval lifecycle events bound to the verified actor, operation, approval ID and time', () => {
+    const occurredAt = new Date('2026-11-29T10:00:00.000Z');
+    const event = service.createPlatformApprovalEvent({
+      verifiedActorId: 'approver-1', operation: 'platform.approval.reject',
+      approvalId: '123e4567-e89b-42d3-a456-426614174000', occurredAt,
+    });
+    expect(event).toMatchObject({
+      action: 'platform.admin_action', outcome: 'SUCCESS', actorId: 'approver-1',
+      operation: 'platform.approval.reject', targetType: 'audit',
+      targetId: '123e4567-e89b-42d3-a456-426614174000', occurredAt,
+    });
+    expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+    expect(verifyPlatformAuditIntegrity({ ...event, operation: 'platform.approval.approve' })).toBe(false);
+    expect(() => service.createPlatformApprovalEvent({
+      verifiedActorId: 'approver-1', operation: 'platform.approval.approve',
+      approvalId: 'not-a-uuid', occurredAt,
+    })).toThrow(BadRequestException);
+  });
+
   it('records successful authentication with only verified actor attribution', async () => {
     await service.recordAuthenticationSuccess(' actor-1 ', 'request-1');
     const event = database.appendPlatformAuditEvent.mock.calls[0][0];
