@@ -52,7 +52,7 @@ export class TenantAuthorizationTargetLoader {
    * callers cannot select another actor's membership.
    */
   async loadCurrentMembershipTarget(now = new Date()): Promise<AuthorizationResource | null> {
-    if (!this.tenantContext.isEstablished || !Number.isFinite(now.getTime())) return null;
+    if (!this.tenantContext.isEstablished || !(now instanceof Date) || !Number.isFinite(now.getTime())) return null;
 
     const candidates = await this.database.findTenantMembershipCandidates(
       this.tenantContext.actorId,
