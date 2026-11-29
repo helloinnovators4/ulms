@@ -34,9 +34,9 @@ describe('PlatformAdminAuthorizationService', () => {
     const input = { actorId: 'requester-1', operation: 'tenant.suspend' as const, targetType: 'tenant' as const, targetId: 'tenant-1' };
     await expect(service.authorize(input)).resolves.toBe(false);
     expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
-    await expect(service.authorize({ ...input, approvalId: 'approval-1' })).resolves.toBe(true);
+    await expect(service.authorize({ ...input, approvalId: '123e4567-e89b-42d3-a456-426614174000' })).resolves.toBe(true);
     expect(database.consumePlatformAdminApproval).toHaveBeenCalledWith(expect.objectContaining({
-      approvalId: 'approval-1', requestedBy: 'requester-1', operation: 'tenant.suspend',
+      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1', operation: 'tenant.suspend',
       targetType: 'tenant', targetId: 'tenant-1', now: expect.any(Date), event: expect.objectContaining({ auditEvent: expect.any(Object) }),
     }));
   });
