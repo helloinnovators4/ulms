@@ -11,7 +11,7 @@ const validator: Document = {
     properties: {
       _id: { bsonType: 'objectId' },
       tenantId: { bsonType: 'string', minLength: 1, maxLength: 128 },
-      resourceId: { bsonType: 'string', pattern: '^[0-9a-fA-F-]{36}$' },
+      resourceId: { bsonType: 'string', pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' },
       resourceType: { enum: ['institution', 'campus', 'faculty', 'department', 'program', 'academic_year', 'term', 'course', 'course_offering', 'enrollment'] },
       status: { enum: ['ACTIVE', 'ARCHIVED'] },
       attributes: {
@@ -25,7 +25,7 @@ const validator: Document = {
           termCode: { bsonType: 'string', maxLength: 32 },
           deliveryMode: { enum: ['IN_PERSON', 'ONLINE', 'HYBRID'] },
           published: { bsonType: 'bool' },
-          parentResourceId: { bsonType: 'string', pattern: '^[0-9a-fA-F-]{36}$' },
+          parentResourceId: { bsonType: 'string', pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' },
         },
       },
     },
