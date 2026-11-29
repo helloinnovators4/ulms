@@ -1,0 +1,53 @@
+import { PlatformAdminOperation, PlatformAdminTargetType } from './platform-audit-event.types';
+
+export type PlatformAdminPermission =
+  | 'tenant.lifecycle.manage'
+  | 'tenant.configuration.manage'
+  | 'platform.policy.manage'
+  | 'platform.configuration.manage'
+  | 'identity.platform_access.manage'
+  | 'audit.read'
+  | 'audit.export';
+
+export interface PlatformAdminGrant {
+  actorId: string;
+  permission: PlatformAdminPermission;
+  status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+  validFrom: Date;
+  validUntil: Date;
+}
+
+export interface PlatformAdminApproval {
+  approvalId: string;
+  requestedBy: string;
+  approvedBy: string;
+  operation: PlatformAdminOperation;
+  targetType: PlatformAdminTargetType;
+  targetId: string;
+  status: 'APPROVED' | 'CONSUMED' | 'REJECTED' | 'EXPIRED';
+  expiresAt: Date;
+  consumedAt?: Date;
+}
+
+export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Record<PlatformAdminOperation, PlatformAdminPermission>> = {
+  'tenant.provision': 'tenant.lifecycle.manage',
+  'tenant.suspend': 'tenant.lifecycle.manage',
+  'tenant.reactivate': 'tenant.lifecycle.manage',
+  'tenant.configuration.update': 'tenant.configuration.manage',
+  'platform.policy.update': 'platform.policy.manage',
+  'platform.configuration.update': 'platform.configuration.manage',
+  'identity.role.assign': 'identity.platform_access.manage',
+  'identity.role.revoke': 'identity.platform_access.manage',
+  'audit.read': 'audit.read',
+  'audit.export': 'audit.export',
+};
+
+export const HIGH_IMPACT_PLATFORM_OPERATIONS: readonly PlatformAdminOperation[] = [
+  'tenant.provision', 'tenant.suspend', 'tenant.reactivate',
+  'platform.policy.update', 'platform.configuration.update',
+  'identity.role.assign', 'identity.role.revoke', 'audit.export',
+];
+
+export function isHighImpactPlatformOperation(operation: PlatformAdminOperation): boolean {
+  return HIGH_IMPACT_PLATFORM_OPERATIONS.includes(operation);
+}
