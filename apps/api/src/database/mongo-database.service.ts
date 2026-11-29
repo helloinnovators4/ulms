@@ -138,6 +138,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const session = client.startSession();
     try {
       await session.withTransaction(async () => {
+        await this.requireDatabase().collection('platform_admin_grants').updateMany({
+          actorId: grant.actorId, permission: grant.permission, status: 'ACTIVE', validUntil: { $lte: grant.validFrom },
+        }, { $set: { status: 'EXPIRED' } }, { session });
         await this.requireDatabase().collection('platform_admin_grants').insertOne({ ...grant }, { session });
         await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...event }, { session });
       });
@@ -164,7 +167,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       let changed = false;
       await session.withTransaction(async () => {
         const result = await this.requireDatabase().collection('platform_admin_grants').updateOne({
-          actorId: input.actorId, permission: input.permission, grantReference: input.grantReference, status: 'ACTIVE',
+          actorId: input.actorId, permission: input.permission, grantReference: input.grantReference,
+          status: input.nextStatus === 'REVOKED' ? { $in: ['ACTIVE', 'SUSPENDED'] } : 'ACTIVE',
         }, { $set: { status: input.nextStatus } }, { session });
         if (result.modifiedCount !== 1) return;
         await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
