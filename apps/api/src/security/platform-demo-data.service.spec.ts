@@ -11,6 +11,7 @@ describe('PlatformDemoDataService', () => {
     createDemoDataDatasetWithAudit: jest.fn(),
     updateDemoDataDatasetWithAudit: jest.fn(),
     removeDemoDataDatasetWithAudit: jest.fn(),
+    listDemoDataDatasets: jest.fn(),
   };
   const authorization = { authorize: jest.fn() };
   const approvals = { request: jest.fn(), hasRecentMfa: jest.fn() };
@@ -31,6 +32,7 @@ describe('PlatformDemoDataService', () => {
     database.createDemoDataDatasetWithAudit.mockReset().mockResolvedValue(undefined);
     database.updateDemoDataDatasetWithAudit.mockReset().mockResolvedValue(true);
     database.removeDemoDataDatasetWithAudit.mockReset().mockResolvedValue(true);
+    database.listDemoDataDatasets.mockReset().mockResolvedValue([{ datasetId, name: 'Demo', enabled: false, hidden: true, recordCount: 4 }]);
     authorization.authorize.mockReset().mockResolvedValue(true);
     approvals.request.mockReset().mockResolvedValue(approvalId);
     approvals.hasRecentMfa.mockReset().mockReturnValue(true);
@@ -52,6 +54,16 @@ describe('PlatformDemoDataService', () => {
     expect(approvals.request).toHaveBeenCalledWith(expect.objectContaining({
       requester: admin, operation: 'platform.demo_data.enable', targetType: 'demo_dataset', targetId: datasetId, now,
     }));
+  });
+
+  it('provides MAC with an MFA-authorized, audited metadata-only dataset inventory', async () => {
+    await expect(service().listDatasets(admin, now)).resolves.toEqual([
+      { datasetId, name: 'Demo', enabled: false, hidden: true, recordCount: 4 },
+    ]);
+    expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({
+      actorId: admin.actorId, operation: 'platform.demo_data.read', targetType: 'demo_dataset', targetId: 'inventory', now,
+    }));
+    expect(audit.createPlatformAdminEvent).not.toHaveBeenCalled();
   });
 
   it('creates fixtures disabled and hidden by default in the isolated demo registry', async () => {
