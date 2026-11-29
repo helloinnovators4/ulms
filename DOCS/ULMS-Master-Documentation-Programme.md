@@ -5772,7 +5772,7 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 ## Implementation roadmap execution snapshot — 2026-11-29
 
 - Phases 01–28: merged enabling platform/security foundations. Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44) merged as `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed all six gates.
-- Phase 29 is the next implementation increment: general institutional resource loaders and protected MAD workflows; live MongoDB/IdP, controlled policy provisioning and operational acceptance remain separate gates.
+- Phase 29: IN PROGRESS in PR [#47](https://github.com/helloinnovators4/ulms/pull/47); adds trusted current-membership target loading with persisted identity/role/effective-window verification. Current-head CI/review pending.
 - Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 3 foundation-only, 29 not started, 32 outstanding. Phase progress does not change module completion counts.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
 - No production readiness, live MongoDB/IdP acceptance, or complete MAC/MAD module delivery is asserted.
