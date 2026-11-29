@@ -10,6 +10,7 @@ import { PLATFORM_AUDIT_MIGRATION_VERSION } from './migrations/platform-audit-ev
 import { PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION } from './migrations/platform-audit-membership-failure-20261129';
 import { PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-audit-20261129';
 import { PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION } from './migrations/platform-admin-authorization-20261129';
+import { PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-approval-lifecycle-20261129';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -132,6 +133,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
       PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION,
       PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
+      PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
@@ -155,6 +157,10 @@ describe('tenant membership schema migration', () => {
     });
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
+      appliedAt: expect.any(Date),
+    });
+    expect(first.history.insertOne).toHaveBeenCalledWith({
+      version: PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
       appliedAt: expect.any(Date),
     });
 
