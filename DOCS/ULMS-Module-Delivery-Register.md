@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** Repository tree at Phase 17 verified implementation/test head `44e61aef29a0f7be2f0b35eab06bbd1bf545d6b1`  
+**Evidence baseline:** Repository tree at Phase 17 verified implementation/test head `4622da80efe1b0009c877d79a03df4a8cd59dde8`  
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
