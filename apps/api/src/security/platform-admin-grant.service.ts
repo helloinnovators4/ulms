@@ -90,8 +90,8 @@ export class PlatformAdminGrantService {
   }): Promise<string | null> {
     const now = input.now ?? new Date();
     const requester = this.actor(input.requester);
-    if (!requester || requester === input.subjectActorId.trim() ||
-      !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.requester, now)) return null;
+    if (!requester || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.requester, now) ||
+      requester === input.subjectActorId.trim()) return null;
     const operation = input.action === 'suspend' ? 'platform.grant.suspend' : 'platform.grant.revoke';
     return this.approvals.request({
       requester: input.requester, operation, targetType: 'identity', targetId: input.grantReference, now,
@@ -101,7 +101,8 @@ export class PlatformAdminGrantService {
   async changeStatus(input: PlatformGrantChangeInput & { action: 'suspend' | 'revoke' }): Promise<boolean> {
     const now = input.now ?? new Date();
     const actor = this.actor(input.administrator);
-    if (!actor || actor === input.subjectActorId.trim() || !this.approvals.hasRecentMfa(input.administrator, now) || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.administrator, now)) return false;
+    if (!actor || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.administrator, now) ||
+      actor === input.subjectActorId.trim() || !this.approvals.hasRecentMfa(input.administrator, now)) return false;
     const operation: PlatformAdminOperation = input.action === 'suspend' ? 'platform.grant.suspend' : 'platform.grant.revoke';
     if (!(await this.authorization.authorize({
       actorId: actor, operation, targetType: 'identity', targetId: input.grantReference,
@@ -124,8 +125,8 @@ export class PlatformAdminGrantService {
   }): Promise<string | null> {
     const now = input.now ?? new Date();
     const requester = this.actor(input.requester);
-    if (!requester || requester === input.subjectActorId.trim() ||
-      !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.requester, now) ||
+    if (!requester || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.requester, now) ||
+      requester === input.subjectActorId.trim() ||
       !Number.isFinite(input.newValidUntil.getTime()) || input.newValidUntil <= now ||
       input.newValidUntil.getTime() > now.getTime() + MAX_GRANT_LIFETIME_MS) return null;
     return this.approvals.request({
@@ -140,7 +141,8 @@ export class PlatformAdminGrantService {
   }): Promise<boolean> {
     const now = input.now ?? new Date();
     const actor = this.actor(input.administrator);
-    if (!actor || actor === input.subjectActorId.trim() || !this.approvals.hasRecentMfa(input.administrator, now) || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.administrator, now) ||
+    if (!actor || !this.validGrantIdentity(input.subjectActorId, input.permission, input.grantReference, input.administrator, now) ||
+      actor === input.subjectActorId.trim() || !this.approvals.hasRecentMfa(input.administrator, now) ||
       !Number.isFinite(input.newValidUntil.getTime()) || input.newValidUntil <= now ||
       input.newValidUntil.getTime() > now.getTime() + MAX_GRANT_LIFETIME_MS) return false;
     if (!(await this.authorization.authorize({
