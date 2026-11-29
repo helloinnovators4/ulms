@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** `main` after Phase 26 PR [#36](https://github.com/helloinnovators4/ulms/pull/36), merge commit `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed dependency installation, docs:check, lint, typecheck, tests and build. Documentation reconciliation PR [#37](https://github.com/helloinnovators4/ulms/pull/37) merged as `daabd2949e6f07d6e2ff2da0dfcd6c3b3a4e8fe5`. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
+**Status source:** `main` after Phase 27 PR [#38](https://github.com/helloinnovators4/ulms/pull/38), merge commit `b5b464a9c1f04c3eb91dbc28e4459340914a3098`; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 26 PR #36 and documentation reconciliation PR #37 are also merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
@@ -5724,12 +5724,12 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current implementation line | 26 |
-| Current phase in implementation | Phase 27 — trusted tenant authorization target loader and fail-closed fixture target resolution; implementation branch active, PR validation pending |
-| Latest merged phase pull request | Phase 26 tenant-scoped authorization policy provider PR [#36](https://github.com/helloinnovators4/ulms/pull/36) MERGED into `main`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed |
-| Current phase pull request | Phase 27 PR [#38](https://github.com/helloinnovators4/ulms/pull/38) OPEN; CI validation pending |
+| Enabling implementation phases delivered in the current implementation line | 27 |
+| Latest implemented phase | Phase 27 — trusted tenant authorization target loader and fail-closed fixture target resolution; merged into `main` |
+| Latest merged phase pull request | Phase 27 PR [#38](https://github.com/helloinnovators4/ulms/pull/38) MERGED into `main`; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed |
+| Current phase pull request | None open at this snapshot; next increment is general institutional resource loaders, protected MAD workflows and handler outcome audit |
 
-The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 introduces trusted target loading for fixture authorization. Controlled policy provisioning, full platform administration workflows, protected MAD workflows and live acceptance remain outstanding. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
+The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 adds merged trusted target loading for fixture authorization and DENY-first policy lookup hardening. Controlled policy provisioning, full platform administration workflows, protected MAD workflows and live acceptance remain outstanding. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
 ## Roadmap phase execution
 
