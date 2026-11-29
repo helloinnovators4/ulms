@@ -129,6 +129,10 @@ describe('MongoDatabaseService platform audit write boundary', () => {
     const tampered = { ...event, operation: 'tenant.reactivate' } as PlatformAuditEvent;
     await expect(database.appendPlatformAuditEvent(tampered)).rejects.toThrow('violates the platform evidence contract');
     expect(insertOne).toHaveBeenCalledTimes(1);
+    const mismatchedPayload = { ...event, targetType: 'audit' as const } as unknown as Parameters<typeof createPlatformAuditIntegrityHash>[0];
+    const mismatched = { ...mismatchedPayload, integrityHash: createPlatformAuditIntegrityHash(mismatchedPayload) } as PlatformAuditEvent;
+    await expect(database.appendPlatformAuditEvent(mismatched)).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).toHaveBeenCalledTimes(1);
   });
 
   it('rejects altered platform evidence digests before writing', async () => {
