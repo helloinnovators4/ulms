@@ -126,7 +126,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     event: PlatformAuditEvent;
   }): Promise<void> {
     const { grant, event } = input;
-    if (!grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
+    if (!['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+      'platform.configuration.manage', 'identity.platform_access.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
+      grant.status !== 'ACTIVE' || !grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
       grant.grantedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(grant.grantReference) ||
       !Number.isFinite(grant.validFrom.getTime()) || !Number.isFinite(grant.validUntil.getTime()) ||
       grant.validUntil <= grant.validFrom ||
