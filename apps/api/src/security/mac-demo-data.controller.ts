@@ -3,7 +3,7 @@ import {
 } from '@nestjs/common';
 import { AuthenticatedApiRequest, OidcAuthenticationGuard } from './oidc-authentication.guard';
 import { PlatformDemoDataService, DemoDataDatasetInput, DemoDataOperation } from './platform-demo-data.service';
-import { VerifiedPlatformStepUpIdentity } from './platform-admin-approval.service';
+import { PlatformAdminApprovalService, VerifiedPlatformStepUpIdentity } from './platform-admin-approval.service';
 
 interface MacDemoDataRequest extends AuthenticatedApiRequest {
   user?: AuthenticatedApiRequest['user'] & {
@@ -14,7 +14,10 @@ interface MacDemoDataRequest extends AuthenticatedApiRequest {
 @Controller('platform/mac/demo-data')
 @UseGuards(OidcAuthenticationGuard)
 export class MacDemoDataController {
-  constructor(private readonly demoData: PlatformDemoDataService) {}
+  constructor(
+    private readonly demoData: PlatformDemoDataService,
+    private readonly approvals: PlatformAdminApprovalService,
+  ) {}
 
   @Get()
   async list(@Req() request: MacDemoDataRequest) {
@@ -34,6 +37,21 @@ export class MacDemoDataController {
     });
     if (!approvalId) throw new ForbiddenException('Demo-data approval request was rejected');
     return { approvalId };
+  }
+
+  @Post('approvals/:approvalId/decision')
+  async decideApproval(
+    @Req() request: MacDemoDataRequest,
+    @Param('approvalId') approvalId: string,
+    @Body() body: { decision?: 'APPROVED' | 'REJECTED' },
+  ) {
+    const success = await this.approvals.decide({
+      approver: this.identity(request),
+      approvalId,
+      decision: body?.decision as 'APPROVED' | 'REJECTED',
+    });
+    if (!success) throw new ForbiddenException('Demo-data approval decision was not authorized or accepted');
+    return { decided: true };
   }
 
   @Post('datasets')
