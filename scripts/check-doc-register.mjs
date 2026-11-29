@@ -149,7 +149,7 @@ for (const id of expectedModuleIds) if (moduleIds.filter(found => found === id).
 if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 2 || (moduleCounts['NOT STARTED'] ?? 0) !== 30) {
   errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=2, NOT STARTED=30; found ' + JSON.stringify(moduleCounts));
 }
-if (!moduleRegister.includes('**Total outstanding to complete (partial + not started)** | **32**')) errors.push('Module register outstanding count is inconsistent');
+if (!moduleRegister.includes('Total outstanding to complete (partial + not started) | **32**')) errors.push('Module register outstanding count is inconsistent');
 if (!readme.includes('ULMS-Module-Delivery-Register.md')) errors.push('Documentation index does not link the module delivery register');
 if (!closure.includes('CL-028') || !closure.includes('DOC-049–DOC-080: **32 module entries**')) errors.push('Execution closure register lacks the module delivery control and 32-module denominator');
 if (!master.includes('Canonical functional/platform module entries (DOC-049–DOC-080) | 32') || !master.includes('Fully completed modules | 0')) errors.push('Master roadmap snapshot lacks reconciled module counts');
