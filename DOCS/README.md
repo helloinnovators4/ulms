@@ -1,5 +1,7 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
+- [Implementation Phase 01 — Tenant-Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
+
 This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The source contains 106 supplemental detailed sections originally numbered DOC-017–DOC-122; these are distinguished as SUPP-DOC-017–SUPP-DOC-122 and must not be confused with canonical document IDs. Legacy standalone paths DOC-073.md–DOC-122.md are retained for compatibility, but their contents are supplemental.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)
 - [SUPP-DOC-074 — Academic Calendar and Term Management](DOC-074.md)
