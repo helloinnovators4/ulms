@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
+import { MadOperationsOverview } from './MadOperationsOverview';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 
-type Workspace = 'mac' | 'tenant';
+type Workspace = 'mac' | 'tenant' | 'mad';
 
 function AuthenticatedApp() {
   const session = useOidcSession();
@@ -27,12 +28,18 @@ function AuthenticatedApp() {
           className={workspace === 'tenant' ? 'workspace-active' : ''} onClick={() => setWorkspace('tenant')}>
           Tenant test workspace
         </button>
+        <button type="button" aria-current={workspace === 'mad' ? 'page' : undefined}
+          className={workspace === 'mad' ? 'workspace-active' : ''} onClick={() => setWorkspace('mad')}>
+          Master Admin Dashboard
+        </button>
       </nav>
       {session.error && <div className="mac-alert mac-error" role="alert">{session.error}</div>}
       {session.status === 'unconfigured' && <div className="mac-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
       {workspace === 'mac'
         ? <MacDemoDataConsole accessToken={session.accessToken} />
-        : <TenantDemoFixtureConsumer accessToken={session.accessToken} />}
+        : workspace === 'tenant'
+          ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
+          : <MadOperationsOverview accessToken={session.accessToken} />}
     </>
   );
 }
