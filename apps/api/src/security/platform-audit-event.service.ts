@@ -97,6 +97,29 @@ export class PlatformAuditEventService {
     return Object.freeze({ ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) }) as PlatformAuditEvent;
   }
 
+  createPlatformPolicyEvent(input: {
+    verifiedActorId: string;
+    targetId: string;
+    occurredAt: Date;
+  }): PlatformAuditEvent {
+    if (!/^[a-f0-9]{64}$/.test(input.targetId) ||
+      !(input.occurredAt instanceof Date) || !Number.isFinite(input.occurredAt.getTime())) {
+      throw new BadRequestException('Unsupported transaction-bound platform policy audit event');
+    }
+    const payload = Object.freeze({
+      schemaVersion: 1 as const,
+      eventId: randomUUID(),
+      occurredAt: input.occurredAt,
+      action: 'platform.admin_action' as const,
+      outcome: 'SUCCESS' as const,
+      actorId: this.bounded(input.verifiedActorId, 'verified administrator identifier', 256),
+      operation: 'platform.policy.update' as const,
+      targetType: 'platform_policy' as const,
+      targetId: input.targetId,
+    });
+    return Object.freeze({ ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) }) as PlatformAuditEvent;
+  }
+
   createPlatformAdminEvent(input: {
     verifiedActorId: string;
     operation: PlatformAdminOperation;

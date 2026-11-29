@@ -155,3 +155,21 @@ describe('PlatformAuditEventService authorization denial outcome', () => {
     expect(verifyPlatformAuditIntegrity(event)).toBe(true);
   });
 });
+
+describe('PlatformAuditEventService policy mutation evidence', () => {
+  it('creates an integrity-protected, exact-target policy update event', () => {
+    const database = { appendPlatformAuditEvent: jest.fn() };
+    const service = new PlatformAuditEventService(database as unknown as MongoDatabaseService);
+    const occurredAt = new Date('2026-11-29T12:00:00.000Z');
+    const event = service.createPlatformPolicyEvent({
+      verifiedActorId: 'mac-admin-1', targetId: 'a'.repeat(64), occurredAt,
+    });
+    expect(event).toMatchObject({
+      action: 'platform.admin_action', outcome: 'SUCCESS', actorId: 'mac-admin-1',
+      operation: 'platform.policy.update', targetType: 'platform_policy',
+      targetId: 'a'.repeat(64), occurredAt,
+    });
+    expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+    expect(database.appendPlatformAuditEvent).not.toHaveBeenCalled();
+  });
+});
