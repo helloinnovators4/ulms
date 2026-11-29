@@ -359,7 +359,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !Array.isArray(record.attributes) &&
       Object.keys(record.attributes).every(key => !/(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) &&
       Object.entries(record.attributes).every(([key, value]) =>
-        (key !== 'email' || (typeof value === 'string' && /@example\\.(invalid|test)$/.test(value))) &&
+        (key !== 'email' || (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
         (typeof value === 'string' ? value.length <= 256 :
           typeof value === 'number' ? Number.isFinite(value) : typeof value === 'boolean')));
     if (!valid || new Set(records.map(record => record.fixtureId)).size !== records.length ||
