@@ -15,7 +15,7 @@
 | Modules not yet started as deliverable modules | **29** |
 | Total outstanding to complete (partial + not started) | **32** |
 
-**Completion percentage: 0% (0 of 32).** The two foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
+**Completion percentage: 0% (0 of 32).** The three foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
 
 ## Complete module-by-module status
 
