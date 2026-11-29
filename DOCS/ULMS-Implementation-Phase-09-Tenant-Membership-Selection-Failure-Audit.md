@@ -1,6 +1,6 @@
 # Implementation Phase 09 — Tenant Membership Selection Failure Audit
 
-**Status:** Reconciled into the Phase 10/11 integration branch from PR #13. PR #13 reports a passing six-check CI run on its source head; this combined branch requires its own CI run. Review and live operational evidence remain outstanding.
+**Status:** Reconciled into the Phase 10/11 integration branch from PR #13. Combined branch CI [run 46218813546](https://github.com/helloinnovators4/ulms/actions/runs/46218813546) passed install, docs:check, lint, typecheck, tests, and build on commit `fbb6a68716d84038786f747f73f35e4b5ce2d9cf`. Review and live operational evidence remain outstanding.
 **Requirement alignment:** Partial CL-008, CL-025, and SUPP-DOC-095.
 **Migration:** Additive migration `202611290001`; Phase 08 migration `202611280003` remains unchanged.
 
