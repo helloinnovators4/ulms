@@ -15,7 +15,7 @@ describe('PlatformDemoDataService', () => {
   };
   const authorization = { authorize: jest.fn() };
   const approvals = { request: jest.fn(), hasRecentMfa: jest.fn() };
-  const audit = { createPlatformAdminEvent: jest.fn() };
+  const audit = { createPlatformAdminEvent: jest.fn(), recordPlatformAdminAction: jest.fn().mockResolvedValue(undefined) };
   const now = new Date('2026-11-29T10:00:00.000Z');
   const admin = { actorId: 'platform-admin-1', acr: 'urn:ulms:admin:mfa', amr: ['pwd', 'otp'], auth_time: Math.floor(now.getTime() / 1000) - 10 };
   const datasetId = '123e4567-e89b-42d3-a456-426614174000';
@@ -37,6 +37,7 @@ describe('PlatformDemoDataService', () => {
     approvals.request.mockReset().mockResolvedValue(approvalId);
     approvals.hasRecentMfa.mockReset().mockReturnValue(true);
     audit.createPlatformAdminEvent.mockReset().mockImplementation(input => ({ ...input, action: 'platform.admin_action', outcome: 'SUCCESS' }));
+    audit.recordPlatformAdminAction.mockReset().mockResolvedValue(undefined);
   });
 
   afterAll(() => {
@@ -63,7 +64,10 @@ describe('PlatformDemoDataService', () => {
     expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({
       actorId: admin.actorId, operation: 'platform.demo_data.read', targetType: 'demo_dataset', targetId: 'inventory', now,
     }));
-    expect(audit.createPlatformAdminEvent).not.toHaveBeenCalled();
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
+      targetId: 'inventory', outcome: 'SUCCESS',
+    }));
   });
 
   it('creates fixtures disabled and hidden by default in the isolated demo registry', async () => {
