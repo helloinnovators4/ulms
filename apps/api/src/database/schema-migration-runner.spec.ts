@@ -44,7 +44,7 @@ function makeDatabase(options?: {
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
       next: jest.fn().mockImplementation(async () => {
-        if (name === 'tenant_authorization_policies') return null;
+        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry') return null;
         return {
           options: {
             validator: {
