@@ -91,6 +91,9 @@ describe('PlatformAuditEventService', () => {
     await expect(service.recordPlatformAdminAction({
       verifiedActorId: 'admin', operation: 'tenant.suspend', targetType: 'tenant', targetId: 'x'.repeat(257), outcome: 'SUCCESS',
     })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.recordPlatformAdminAction({
+      verifiedActorId: 'admin', operation: 'tenant.suspend', targetType: 'audit', targetId: 'tenant-1', outcome: 'SUCCESS',
+    })).rejects.toBeInstanceOf(BadRequestException);
     expect(database.appendPlatformAuditEvent).not.toHaveBeenCalled();
   });
 
