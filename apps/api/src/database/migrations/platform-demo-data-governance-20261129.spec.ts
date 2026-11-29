@@ -2,7 +2,7 @@ import { Db } from 'mongodb';
 import { applyPlatformDemoDataMigration, PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './platform-demo-data-governance-20261129';
 
 describe('platform demo data migration', () => {
-  const validator = (name: string) => ({ $jsonSchema: { properties: {
+  const validator = () => ({ $jsonSchema: { properties: {
     permission: { enum: ['audit.read', 'platform.grant.manage'] },
     operation: { enum: ['audit.read', 'platform.admin_action'] },
     targetType: { enum: ['audit', 'identity'] },
@@ -17,7 +17,7 @@ describe('platform demo data migration', () => {
         next: jest.fn().mockResolvedValue(name === 'platform_demo_datasets' && !existingDemo ? null : {
           options: name === 'platform_demo_datasets'
             ? { validator: { $jsonSchema: { properties: {} } }, validationLevel: 'strict', validationAction: 'error' }
-            : { validator: validator(name), validationLevel: 'strict', validationAction: 'error' },
+            : { validator: validator(), validationLevel: 'strict', validationAction: 'error' },
         }),
       })),
       collection: jest.fn(() => ({ findOne, createIndex })),
