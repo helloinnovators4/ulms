@@ -8,6 +8,7 @@ import { Collection, Db, MongoClient } from 'mongodb';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
+import { TenantAuditEvent } from '../security/audit-event.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -79,6 +80,21 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!actor || !tenant || actor.length > 256 || tenant.length > 128) return [];
     const collection: Collection<TenantMembershipRecord> = this.requireDatabase().collection<TenantMembershipRecord>('tenant_memberships');
     return collection.find({ tenantId: tenant, actorId: actor, status: 'ACTIVE' }).limit(2).toArray();
+  }
+
+  async appendTenantAuditEvent(
+    event: TenantAuditEvent,
+    tenantContext: TenantRequestContext,
+  ): Promise<void> {
+    if (!tenantContext.isEstablished ||
+      event.tenantId !== tenantContext.tenantId ||
+      event.actorId !== tenantContext.actorId ||
+      event.membershipId !== tenantContext.membershipId) {
+      throw new Error('Audit event attribution must match the verified request context');
+    }
+    const collection: Collection<TenantAuditEvent> =
+      this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
+    await collection.insertOne({ ...event });
   }
 
   tenantCollection<T extends TenantDocument>(

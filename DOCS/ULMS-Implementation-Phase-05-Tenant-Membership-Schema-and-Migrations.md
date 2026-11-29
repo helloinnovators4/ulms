@@ -9,7 +9,7 @@
 - Added shared MongoDB database-name validation used by both application connection setup and migration CLI.
 - Added an explicit migration command: `pnpm db:migrate` (requires `MONGODB_URI`, and optionally `MONGODB_DATABASE`).
 - Added a versioned `schema_migrations` history with a unique version index. A migration is recorded only after successful application; already-recorded versions are skipped.
-- Added migration `202611280001` for `tenant_memberships`.
+- Added migration `202611280001` for `tenant_memberships`. The shared migration runner was subsequently extended in Phase 06 with migration `202611280002` for tenant audit events.
 - New membership collections are created with strict MongoDB JSON Schema validation. Existing collections are preflighted before strict validation is changed.
 - Preflight rejects malformed legacy membership records, duplicate active memberships for the same tenant/actor, and duplicate membership identifiers within a tenant. It does not silently choose, delete, merge, or rewrite records.
 - Adds a tenant/actor/status lookup index, unique tenant/membership ID index, and unique partial index enforcing at most one ACTIVE membership per tenant/actor.

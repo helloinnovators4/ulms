@@ -3,9 +3,9 @@
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
-**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, and `implementation/tenant-membership-schema-migrations-2026-11-28`.  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, `implementation/tenant-membership-schema-migrations-2026-11-28`, and `implementation/append-only-audit-evidence-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
-**Verification:** Source inspection plus GitHub Actions CI. Latest verified run: [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713), passing install, docs:check, lint, typecheck, tests, and build. No live database, issuer, deployment, or production environment was available for verification.
+**Baseline verification:** Initial implementation audit run [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) passed install, docs:check, lint, typecheck, tests, and build. Subsequent phase-specific verification is recorded in each implementation update below. No live database, issuer, deployment, or production environment was available for verification.
 
 ## Executive result
 
@@ -34,7 +34,7 @@ The workflow for `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` passed install, lint
 
 ### P0 — Product is not implemented
 
-The React UI is a single foundation screen. The API exposes liveness/readiness health endpoints and contains security/data-access foundations, not a complete application. The implementation branches include the MongoDB driver and connection lifecycle, a restricted tenant-scoped collection wrapper, configurable OIDC JWT verification, bearer authentication, active membership verification, deny-by-default authorization, trusted request-scoped tenant context, and a versioned tenant-membership schema migration with strict validation and tenant-local indexes. Domain-wide schema/index/migration governance beyond membership, transaction/outbox support, provider configuration and live issuer integration, login/session/revocation/MFA lifecycle, institution-approved RBAC/ABAC policies, audit persistence, academic domain services, and tenant business API routes remain absent.
+The React UI is a single foundation screen. The API exposes liveness/readiness health endpoints and contains security/data-access foundations, not a complete application. The implementation branches include the MongoDB driver and connection lifecycle, a restricted tenant-scoped collection wrapper, configurable OIDC JWT verification, bearer authentication, active membership verification, deny-by-default authorization, trusted request-scoped tenant context, and a versioned tenant-membership schema migration with strict validation and tenant-local indexes. Domain-wide schema/index/migration governance beyond membership, transaction/outbox support, provider configuration and live issuer integration, login/session/revocation/MFA lifecycle, institution-approved RBAC/ABAC policies, complete audit coverage and privileged/platform audit, academic domain services, and tenant business API routes remain absent.
 
 **Disposition:** Do not expose tenant data routes or describe the system as functional, secure, complete, or production-ready.
 
@@ -72,7 +72,7 @@ The requirements documents correctly leave important choices unresolved, includi
 1. Establish a reproducible toolchain: generate/commit pnpm lockfile, run lint/typecheck/tests/build, and repair all resulting failures.
 2. Implement authentication/session management and verified tenant membership; add deny-by-default RBAC/ABAC.
 3. Extend the Phase 05 versioned migration/index governance beyond `tenant_memberships`; implement tenant-owned repositories and live isolation/migration tests for every operation type.
-4. Add durable audit and security/operational telemetry.
+4. Extend Phase 06 tenant audit evidence into automatic high-risk action coverage, privilege-separated database roles, immutable external evidence, retention/legal hold, and security/operational telemetry.
 5. Deliver a vertical slice: institution structure → term → course offering → enrollment → learner/instructor course experience.
 6. Add assessment, grading, communications, integrations, offline/device, MAC/MAD, AI/agents, marketplace, and hosting platform only behind their documented controls and acceptance gates.
 7. Verify deployment, backups/restores, recovery, performance, accessibility, security, and operational ownership before production.
@@ -80,6 +80,12 @@ The requirements documents correctly leave important choices unresolved, includi
 ## Audit limitations
 
 The GitHub connection allowed repository inventory, file reads/commits, and GitHub Actions status/log inspection, but not a local checkout or shell execution. GitHub Actions ran dependency installation, lint, typecheck, tests, and build successfully for commits `363b7bc9b56c72e4ca4b5d2e075aca9079403305` and `d18142c40290e15232fe2bb22ac6537a45979eee`. No vulnerability scan, database exercise, browser test, or deployed-infrastructure verification was performed. Findings above distinguish source-observed absence from unexecuted behavior; no claim is made that all runtime defects have been discovered or fixed.
+
+## Phase 06 implementation update — tenant audit evidence foundation
+
+Branch `implementation/append-only-audit-evidence-2026-11-28` adds a tenant-scoped audit event contract and `AuditEventService`, sourcing actor/tenant/membership only from the verified request context and generating event IDs/timestamps server-side. MongoDB persistence exposes only an `insertOne` path after checking attribution against trusted context. Migration `202611280002` creates a strict `tenant_audit_events` collection and indexes; SHA-256 digests detect event-field changes when verified. Unit tests cover attribution, validation, digest tampering, schema migration, and legacy preflight.
+
+This is a foundation only. SHA-256 is unkeyed and does not protect against an administrator who can rewrite both record and digest. Application append-only code does not replace collection-level database privileges; runtime update/remove access must be denied and verified separately. Existing routes and domain mutations are not automatically instrumented. Platform/MAC/MAD events, audit reads/exports/access logging, retention/legal hold, reason taxonomy, SIEM, external WORM storage, HMAC/hash chain, and transaction/outbox coupling remain outstanding. No live MongoDB privilege or tamper test has been run. GitHub Actions [run 46185958331](https://github.com/helloinnovators4/ulms/actions/runs/46185958331) passed install, docs:check, lint, typecheck, tests, and build on commit `71e09f92ab1ee5967fb47516eea208d2ed5526d8`.
 
 ## Acceptance status
 
