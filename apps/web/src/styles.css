@@ -53,3 +53,10 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .mac-field input { width: 100%; max-width: 560px; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; color: #172033; font: inherit; }
 .mac-field input:focus { outline: 2px solid #7c9cc7; outline-offset: 1px; }
 .mac-fixture-json { overflow-x: auto; padding: .85rem; border-radius: 8px; background: #f4f7fb; color: #33445c; font-size: .8rem; }
+
+
+.mad-generated { margin: .5rem 0 1rem; font-size: .82rem; }
+.mad-metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; }
+.mad-metric-card { display: grid; gap: .55rem; min-height: 104px; padding: 1rem; border: 1px solid #e1e7f0; border-radius: 12px; background: #fff; }
+.mad-metric-card span { color: #5b6b82; font-size: .82rem; font-weight: 650; }
+.mad-metric-card strong { color: #12213a; font-size: 1.8rem; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
