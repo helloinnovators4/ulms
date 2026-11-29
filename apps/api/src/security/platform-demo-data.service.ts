@@ -88,6 +88,7 @@ export class PlatformDemoDataService {
     approvalId: string;
     now?: Date;
   }): Promise<boolean> {
+    if (typeof input.enabled !== 'boolean') return false;
     return this.change(input, input.enabled ? 'enable' : 'disable', { enabled: input.enabled });
   }
 
@@ -98,6 +99,7 @@ export class PlatformDemoDataService {
     approvalId: string;
     now?: Date;
   }): Promise<boolean> {
+    if (typeof input.hidden !== 'boolean') return false;
     return this.change(input, input.hidden ? 'hide' : 'unhide', { hidden: input.hidden });
   }
 
