@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** `main` after Phase 34 PR #80, merge commit `18b8d12dfa17eddd5e8f7e0aed8e76f0bc8a4b0f`; CI run [46286979543](https://github.com/helloinnovators4/ulms/actions/runs/46286979543) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 34 implementation PR #80 and Phase 33 implementation PR #77, Phase 32 evidence reconciliation PR #74, closure-order correction PR #76 and roadmap snapshot PR #75 are merged. Phase 33 tenant collection-boundary hardening and Phase 34 trusted institutional resource target loading do not change module completion counts. Live environment acceptance remains outstanding.
+**Evidence baseline:** `main` after Phase 35 PR #82, merge commit `f77576c0211fdba96d0218de3c370920379cedf3`; CI run [46288069983](https://github.com/helloinnovators4/ulms/actions/runs/46288069983) passed dependency installation, docs:check, lint, typecheck, tests and build. Phase 35 policy-rule integrity, Phase 34 implementation PR #80 and Phase 33 implementation PR #77, Phase 32 evidence reconciliation PR #74, closure-order correction PR #76 and roadmap snapshot PR #75 are merged. Phase 33 tenant collection-boundary hardening, Phase 34 trusted institutional resource target loading and Phase 35 authorization policy rule integrity do not change module completion counts. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
