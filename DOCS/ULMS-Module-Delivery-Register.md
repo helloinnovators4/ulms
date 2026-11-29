@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** `main` after Phase 26 PR #36, merge commit `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed dependency installation, docs:check, lint, typecheck, tests and build. Live environment acceptance remains outstanding.
+**Evidence baseline:** `main` after Phase 26 PR #36, merge commit `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed dependency installation, docs:check, lint, typecheck, tests and build; documentation reconciliation PR #37 merged as `daabd2949e6f07d6e2ff2da0dfcd6c3b3a4e8fe5`. Phase 27 PR #38 is in progress; no module completion count changes. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -42,7 +42,7 @@
 | DOC-067 | Institutional Analytics and Reporting | NOT STARTED | No institutional analytics/reporting domain implementation verified. |
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
-| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance, authenticated demo-data API routes, initial demo-data console UI shell and OIDC web session provider exist. Phase 25 adds merged workspace navigation and a tenant-scoped read-only fixture consumer; full platform administration workflows, tenant policy-provider integration and operational acceptance remain outstanding. |
+| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance, authenticated demo-data API routes, initial demo-data console UI shell and OIDC web session provider exist. Phase 25 adds merged workspace navigation and a tenant-scoped read-only fixture consumer; full platform administration workflows, controlled policy provisioning and operational acceptance remain outstanding. |
 | DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
