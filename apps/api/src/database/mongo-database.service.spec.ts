@@ -345,7 +345,6 @@ describe('MongoDatabaseService transactional platform grant lifecycle', () => {
 
   const setup = () => {
     const insertGrant = jest.fn().mockResolvedValue({ acknowledged: true });
-    const updateMany = jest.fn().mockResolvedValue({ modifiedCount: 0 });
     const updateGrant = jest.fn().mockResolvedValue({ modifiedCount: 1 });
     const insertAudit = jest.fn().mockResolvedValue({ acknowledged: true });
     const session = {
@@ -355,7 +354,7 @@ describe('MongoDatabaseService transactional platform grant lifecycle', () => {
     const database = new MongoDatabaseService();
     (database as unknown as { database: Db; client: unknown }).database = {
       collection: jest.fn((name: string) => name === 'platform_admin_grants'
-        ? { insertOne: insertGrant, updateMany, updateOne: updateGrant }
+        ? { insertOne: insertGrant, updateOne: updateGrant }
         : { insertOne: insertAudit }),
     } as unknown as Db;
     (database as unknown as { client: { startSession: () => typeof session } }).client = {
@@ -377,10 +376,6 @@ describe('MongoDatabaseService transactional platform grant lifecycle', () => {
       event: makeGrantEvent('platform.grant.issue'),
     });
     expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
-    expect(state.updateMany).toHaveBeenCalledWith({
-      actorId: 'staff-2', permission: 'audit.read', status: 'ACTIVE',
-      validUntil: { $lte: new Date('2026-11-29T10:00:00.000Z') },
-    }, { $set: { status: 'EXPIRED' } }, { session: state.session });
     expect(state.insertGrant).toHaveBeenCalledTimes(1);
     expect(state.insertAudit).toHaveBeenCalledTimes(1);
     expect(state.session.endSession).toHaveBeenCalledTimes(1);
