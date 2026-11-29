@@ -28,7 +28,7 @@ describe('MongoDatabaseService configuration', () => {
     expect(service.isReady).toBe(false);
     await expect(service.checkReady()).resolves.toBe(false);
     const context = new TenantRequestContext();
-    expect(() => service.tenantCollection('records', context)).toThrow('Verified tenant request context is not established');
+    expect(() => service.tenantCollection('records', context)).toThrow('A verified tenant request context is required');
   });
 
   it('requires a database URI in production', async () => {
