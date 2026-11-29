@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** repository implementation branch `implementation/platform-admin-grant-lifecycle-2026-11-29`, Phase 16 head `e270f9090cb595eb75a3c0b4566ec7e71afa6414`.  
+**Status source:** repository implementation branch `implementation/mac-demo-data-governance-2026-11-29`, Phase 17 head `f34f9d28f5d526475ce660e319615dc79c0437f6`.  
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
