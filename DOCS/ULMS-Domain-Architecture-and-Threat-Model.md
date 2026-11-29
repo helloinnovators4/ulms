@@ -149,7 +149,7 @@ Controls must cover query/update predicates; tenant-local uniqueness; same-tenan
 
 The API now has a NestJS-managed MongoDB client lifecycle and a restricted `TenantScopedCollection` wrapper. The wrapper enforces tenant predicates on its supported read/write/delete operations, stamps tenant IDs during insert, rejects tenant-ownership mutation and replacement updates, and does not expose aggregation, bulk, or raw collection methods. The database service keeps its raw `Db` handle private. The health endpoint separates process liveness from MongoDB readiness; readiness performs a live ping, and production startup requires `MONGODB_URI`. CI passed in [run 46176316155](https://github.com/helloinnovators4/ulms/actions/runs/46176316155).
 
-**Important limitation:** the follow-on identity phase now adds configurable OIDC JWT verification and a `TenantContextGuard` that checks active membership after the verified JWT subject requests a tenant through `X-Tenant-ID`. The provider is not selected/configured, the guards are not globally applied or attached to tenant routes, and RBAC/ABAC is not implemented. The code and repository checks passed in [CI run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189). Phase 04 replaces the string argument with a request-scoped TenantRequestContext established only after verified identity and active membership. The membership lookup is a dedicated read-only pre-context query constrained by actor, tenant, and ACTIVE status. The wrapper and guards remain security primitives, not complete tenant isolation. Do not expose tenant-owned routes until provider integration, deny-by-default authorization, and trusted context propagation are implemented. Aggregation, bulk operations, migrations, worker execution, caches, object storage, exports, and analytics need separate tenant controls before use.
+**Important limitation:** the current `TenantContextGuard` still reads `request.user.tenantId`; there is no authentication strategy or active-membership verification yet. The scoped repository accepts a value explicitly named `verifiedTenantId`, but the system does not yet prove that caller value is authenticated. Therefore, the wrapper is a data-access safety primitive, not complete tenant isolation. Do not expose tenant-owned routes until authentication, active membership, authorization, and trusted context propagation are implemented. Aggregation, bulk operations, migrations, worker execution, caches, object storage, exports, and analytics need separate tenant controls before use.
 
 ## 6. Threat model
 
@@ -250,30 +250,3 @@ No provider, region, compliance regime, RPO/RTO, or scale target is selected her
 ## 12. Research validation
 
 This is an architecture synthesis, not legal compliance advice or a vendor-specific deployment prescription. Before production, validate against current official MongoDB replica-set/transaction docs, NestJS/Fastify compatibility, OpenAPI, OWASP API Security, NIST identity/access-control guidance, WCAG, and selected provider documentation. Record URLs, versions, access dates, requirement IDs, and decision impact in a research register.
-
-
-### Implemented authorization foundation (phase 03)
-
-The API now includes a default-empty policy source and deny-by-default authorization evaluator. A decision requires an explicit matching ALLOW rule; any matching DENY rule overrides. Role intersections and resource/subject/context attribute predicates are supported. An opt-in NestJS guard requires verified identity, active membership context, a server-supplied resource descriptor, and exact tenant agreement. No institutional role/permission grants are seeded or inferred. The guard is registered but not global and no tenant route is enabled. The policy source is not a persistent or governed policy store. Trusted request-scoped tenant context propagation and removal of string-based repository construction remain outstanding. Do not enable tenant routes until policy governance, trusted context, route resource loading, and end-to-end isolation tests are complete.
-
-
-### Implemented trusted request-scoped tenant context (phase 04)
-
-The API now has a request-scoped TenantRequestContext containing the verified actor, tenant, membership, and immutable role IDs. TenantContextGuard clears stale context and establishes it only after active membership verification. MongoDatabaseService.tenantCollection requires this context object and cannot be constructed from an arbitrary tenant-ID string. The sole pre-context membership lookup is a dedicated read-only query constrained by verified actor, requested tenant, and ACTIVE status, with duplicate candidates denied. AuthorizationGuard compares request snapshots and resource tenant against the same context. No tenant routes are enabled; Phase 03's policy provider remains empty and denies all protected actions. CI verification for Phase 04 is pending; live provider/database, concurrent request-scope, and route-level integration tests remain outstanding.
-
-
-### Implemented tenant-membership schema and migration foundation (phase 05)
-
-The database now includes an explicit versioned migration runner and a tenant-membership migration (`202611280001`). It creates or upgrades `tenant_memberships` with strict MongoDB JSON Schema validation, preflights existing records before enforcing the validator, rejects duplicate active memberships and tenant-local membership identifiers, and creates tenant/actor/status lookup and unique indexes. Migration history is recorded only after successful application. Run `pnpm db:migrate` explicitly; API startup does not mutate database schema. This is the first domain-specific migration only, not a complete migration/index governance system. No live MongoDB replica-set migration test or production backup/restore rehearsal has yet been completed.
-
-
-## Implemented tenant audit evidence foundation (phase 06)
-
-The repository now contains a tenant-scoped audit append foundation. Events derive actor, tenant, and membership from the verified request context; IDs and timestamps are server-generated; event fields are bounded; and MongoDB persistence exposes only an attribution-checked insert operation. Migration `202611280002` adds strict schema validation and tenant/time indexes. A canonical SHA-256 digest can detect event changes when verified.
-
-This is not a claim of immutable or complete audit. The digest is unkeyed and can be recomputed by an actor able to rewrite the database. Application-level insert-only APIs do not enforce MongoDB update/remove denial. Runtime DB privilege separation, automatic instrumentation of high-risk actions, platform/MAC/MAD audit, read/export/access logging, retention/legal hold, external WORM/HMAC/hash-chain evidence, and transactional outbox coupling remain outstanding. No tenant routes are enabled.
-
-
-## Platform audit boundary extension — Phase 09
-
-Failed tenant membership selection occurs after OIDC verification but before trusted tenant context establishment. It is recorded in `platform_audit_events`, not `tenant_audit_events`. Only the verified actor, bounded reason code, server-generated event ID/time, and server-generated request correlation ID are retained. The caller-controlled tenant selector and tenant/membership identifiers are excluded, and client-facing denial responses do not reveal tenant or membership existence. Lookup infrastructure failure is distinct and returns service unavailable. Evidence persistence is synchronous and fail-closed. Fastify client-supplied request-ID headers are disabled. The MongoDB append boundary verifies canonical tenant/platform event digests before insert; the digest remains unkeyed SHA-256 and cannot resist an administrator who can rewrite both event and digest. This extension does not implement MAC/MAD privileged actions, audit reads/exports, retention/legal hold, external WORM evidence, or database role enforcement.
