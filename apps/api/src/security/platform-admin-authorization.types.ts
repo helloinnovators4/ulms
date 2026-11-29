@@ -49,6 +49,7 @@ export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Partial<Record<Pla
   'platform.grant.suspend': 'platform.grant.manage',
   'platform.grant.revoke': 'platform.grant.manage',
   'platform.grant.renew': 'platform.grant.manage',
+  'platform.grant.read': 'platform.grant.manage',
   'platform.demo_data.create': 'platform.demo_data.manage',
   'platform.demo_data.enable': 'platform.demo_data.manage',
   'platform.demo_data.disable': 'platform.demo_data.manage',
