@@ -178,9 +178,9 @@ export class PlatformDemoDataService {
         entityType: record.entityType,
         demoOnly: record.demoOnly,
         displayName: record.displayName,
-        attributes: Object.fromEntries(Object.entries(record.attributes).sort(([left], [right]) => left.localeCompare(right))),
+        attributes: Object.fromEntries(Object.entries(record.attributes).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)),
       }))
-      .sort((left, right) => left.fixtureId.localeCompare(right.fixtureId));
+      .sort((left, right) => left.fixtureId < right.fixtureId ? -1 : left.fixtureId > right.fixtureId ? 1 : 0);
     return createHash('sha256').update(JSON.stringify({
       datasetId: dataset.datasetId,
       name: dataset.name.trim(),
