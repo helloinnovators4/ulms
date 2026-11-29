@@ -217,6 +217,50 @@ describe('MongoDatabaseService tenant audit write boundary', () => {
   });
 });
 
+describe('MongoDatabaseService platform grant inventory', () => {
+  it('uses bounded filters, a safe projection, and stable grant-reference cursor pagination', async () => {
+    const rows = [
+      { actorId: 'staff-1', permission: 'audit.read', status: 'ACTIVE', validFrom: new Date(), validUntil: new Date(), grantedBy: 'admin-1', grantReference: '123e4567-e89b-42d3-a456-426614174001' },
+      { actorId: 'staff-2', permission: 'audit.export', status: 'ACTIVE', validFrom: new Date(), validUntil: new Date(), grantedBy: 'admin-1', grantReference: '123e4567-e89b-42d3-a456-426614174002' },
+    ];
+    const toArray = jest.fn().mockResolvedValue(rows);
+    const limit = jest.fn().mockReturnValue({ toArray });
+    const sort = jest.fn().mockReturnValue({ limit });
+    const find = jest.fn().mockReturnValue({ sort });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T12:00:00.000Z');
+    await expect(database.listPlatformAdminGrants({
+      actorId: 'staff-1', permission: 'audit.read', status: 'ACTIVE',
+      afterGrantReference: '123e4567-e89b-42d3-a456-426614174000', limit: 1, now,
+    })).resolves.toEqual({ items: rows.slice(0, 1), nextCursor: rows[0].grantReference });
+    expect(find).toHaveBeenCalledWith({
+      actorId: 'staff-1', permission: 'audit.read',
+      grantReference: { $gt: '123e4567-e89b-42d3-a456-426614174000' },
+      status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: {
+      _id: 0, actorId: 1, permission: 1, status: 1, validFrom: 1,
+      validUntil: 1, grantedBy: 1, grantReference: 1,
+    } });
+    expect(sort).toHaveBeenCalledWith({ grantReference: 1 });
+    expect(limit).toHaveBeenCalledWith(2);
+  });
+
+  it('rejects invalid limits and cursors at the persistence boundary', async () => {
+    const database = new MongoDatabaseService();
+    const find = jest.fn();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    const now = new Date('2026-11-29T12:00:00.000Z');
+    await expect(database.listPlatformAdminGrants({ limit: 101, now })).rejects.toThrow('pagination or filter bounds');
+    await expect(database.listPlatformAdminGrants({ limit: 10, afterGrantReference: 'invalid', now })).rejects.toThrow('pagination or filter bounds');
+    expect(find).not.toHaveBeenCalled();
+  });
+});
+
 describe('MongoDatabaseService platform authorization persistence', () => {
   it('checks active grants with status and bounded validity windows', async () => {
     const findOne = jest.fn().mockResolvedValue({ _id: 'grant-1' });
