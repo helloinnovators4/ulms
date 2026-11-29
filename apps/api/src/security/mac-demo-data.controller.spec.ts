@@ -4,8 +4,8 @@ import { PlatformDemoDataService } from './platform-demo-data.service';
 import { PlatformAdminApprovalService } from './platform-admin-approval.service';
 
 describe('MacDemoDataController', () => {
-  const admin = { sub: 'verified-mac-admin', acr: 'urn:ulms:admin:mfa', amr: ['pwd', 'otp'], auth_time: 1795953570 };
-  const request = { user: admin };
+  const admin = { sub: 'verified-mac-admin', exp: 1795957170, acr: 'urn:ulms:admin:mfa', amr: ['pwd', 'otp'], auth_time: 1795953570 };
+  const request = { user: admin, headers: {} };
   const approvals = { decide: jest.fn() };
   const demoData = {
     listDatasets: jest.fn(),
@@ -81,6 +81,6 @@ describe('MacDemoDataController', () => {
   });
 
   it('rejects requests without a verified subject', async () => {
-    await expect(controller().list({ user: undefined })).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(controller().list({ user: undefined, headers: {} })).rejects.toBeInstanceOf(ForbiddenException);
   });
 });
