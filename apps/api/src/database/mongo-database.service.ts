@@ -230,14 +230,16 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const authenticationFailure = event?.action === 'authentication.failed' && event.outcome === 'FAILURE' &&
       event.actorId === undefined &&
       ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode);
-    const grantLifecycleOperation = event?.action === 'platform.admin_action' &&
-      ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(event.operation);
-    const grantLifecycleAttribution = grantLifecycleOperation
-      ? typeof event.subjectActorId === 'string' && !!event.subjectActorId.trim() && event.subjectActorId.length <= 256 &&
-        typeof event.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(event.grantReference) &&
-        typeof event.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+    const grantEvent = event?.action === 'platform.admin_action' ? event : undefined;
+    const grantLifecycleOperation = !!grantEvent &&
+      ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(grantEvent.operation);
+    const grantLifecycleAttribution = grantLifecycleOperation && grantEvent
+      ? typeof grantEvent.subjectActorId === 'string' && !!grantEvent.subjectActorId.trim() && grantEvent.subjectActorId.length <= 256 &&
+        typeof grantEvent.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(grantEvent.grantReference) &&
+        typeof grantEvent.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
           'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage',
-          'audit.read', 'audit.export'].includes(event.permission) && event.targetId === event.grantReference && event.targetType === 'identity'
+          'audit.read', 'audit.export'].includes(grantEvent.permission) &&
+        grantEvent.targetId === grantEvent.grantReference && grantEvent.targetType === 'identity'
       : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
         !(event && 'grantReference' in event && event.grantReference !== undefined) &&
         !(event && 'permission' in event && event.permission !== undefined);
