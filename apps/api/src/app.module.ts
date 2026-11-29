@@ -26,6 +26,7 @@ import { TenantDemoFixtureService } from './security/tenant-demo-fixture.service
 import { TenantAuthorizationTargetLoader } from './security/tenant-authorization-target-loader';
 import { MasterAdminDashboardController } from './security/master-admin-dashboard.controller';
 import { MasterAdminDashboardService } from './security/master-admin-dashboard.service';
+import { PlatformAuthorizationPolicyService } from './security/platform-authorization-policy.service';
 
 @Controller('health')
 export class HealthController {
@@ -65,6 +66,7 @@ export class HealthController {
     TenantDemoFixtureService,
     TenantAuthorizationTargetLoader,
     MasterAdminDashboardService,
+    PlatformAuthorizationPolicyService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -86,6 +88,7 @@ export class HealthController {
     TenantDemoFixtureService,
     TenantAuthorizationTargetLoader,
     MasterAdminDashboardService,
+    PlatformAuthorizationPolicyService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
