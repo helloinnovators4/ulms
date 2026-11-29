@@ -61,6 +61,20 @@ describe('MadOperationsOverview', () => {
     expect(screen.queryByRole('article', { name: 'Active platform grants' })).toBeNull();
   });
 
+  it('fails closed when database or audit evidence is unavailable', async () => {
+    fetchMock.mockImplementation(() => response({}, 503));
+    render(<MadOperationsOverview accessToken="verified-session-token" />);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/database readiness or audit evidence/i);
+    expect(screen.queryByRole('article', { name: 'Active platform grants' })).toBeNull();
+  });
+
+  it('rejects malformed aggregate responses instead of rendering unvalidated values', async () => {
+    fetchMock.mockImplementation(() => response({ ...overview, activePlatformGrants: -1 }));
+    render(<MadOperationsOverview accessToken="verified-session-token" />);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/invalid aggregate response/i);
+    expect(screen.queryByRole('article', { name: 'Active platform grants' })).toBeNull();
+  });
+
   it('supports explicit refresh without creating any mutation request', async () => {
     fetchMock.mockImplementation(() => response(overview));
     render(<MadOperationsOverview accessToken="verified-session-token" />);
