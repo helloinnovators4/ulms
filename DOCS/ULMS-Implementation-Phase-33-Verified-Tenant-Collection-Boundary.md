@@ -1,8 +1,9 @@
 # Implementation Phase 33 — Verified Tenant Context-Bound Collection Boundary
 
-**Status:** IMPLEMENTATION IN PROGRESS — PR/CI VALIDATION PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 04 verified request-scoped tenant context, Phase 11 tenant isolation verification, and Phase 29 trusted membership target loading.
+**Dependency:** Phase 04 verified request-scoped tenant context, Phase 11 tenant isolation verification, and Phase 29 trusted membership target loading.  
+**Merge evidence:** PR [#77](https://github.com/helloinnovators4/ulms/pull/77), merge commit `748ef24f7b5d94eebd91f447c7ea17569f0e418e`; CI runs [46275558999](https://github.com/helloinnovators4/ulms/actions/runs/46275558999) and [46275574726](https://github.com/helloinnovators4/ulms/actions/runs/46275574726) passed dependency installation, docs:check, lint, typecheck, API/web tests and production build.
 
 ## Objective
 
@@ -28,7 +29,7 @@ Close the remaining construction bypass in the tenant-scoped MongoDB collection 
 
 ## Verification
 
-Current-head CI must pass dependency installation, docs:check, lint, typecheck, API/web tests and production build before merge. Live MongoDB isolation/privilege verification remains a separate acceptance gate.
+PR #77 CI runs [46275558999](https://github.com/helloinnovators4/ulms/actions/runs/46275558999) and [46275574726](https://github.com/helloinnovators4/ulms/actions/runs/46275574726) passed dependency installation, docs:check, lint, typecheck, API/web tests and production build. Live MongoDB isolation/privilege verification remains a separate acceptance gate.
 
 ## Module accounting
 
