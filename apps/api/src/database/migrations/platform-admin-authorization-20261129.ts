@@ -48,15 +48,39 @@ const approvalValidator = {
   },
 };
 
+async function ensureStrictCollection(
+  db: Db,
+  name: string,
+  validator: typeof grantValidator,
+  invalidFilter: Record<string, unknown>,
+  failureMessage: string,
+): Promise<void> {
+  const exists = await db.listCollections({ name }, { nameOnly: true }).hasNext();
+  if (!exists) {
+    await db.createCollection(name, { validator, validationLevel: 'strict', validationAction: 'error' });
+    return;
+  }
+  const invalid = await db.collection(name).findOne({ $nor: [{ $jsonSchema: validator.$jsonSchema }] });
+  if (invalid || await db.collection(name).findOne(invalidFilter)) {
+    throw new Error(failureMessage);
+  }
+  await db.command({ collMod: name, validator, validationLevel: 'strict', validationAction: 'error' });
+}
+
 export async function applyPlatformAdminAuthorizationMigration(db: Db): Promise<void> {
-  await db.createCollection(grantCollection, { validator: grantValidator, validationLevel: 'strict', validationAction: 'error' }).catch(async (error: unknown) => {
-    if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 48) throw error;
-    await db.command({ collMod: grantCollection, validator: grantValidator, validationLevel: 'strict', validationAction: 'error' });
-  });
-  await db.createCollection(approvalCollection, { validator: approvalValidator, validationLevel: 'strict', validationAction: 'error' }).catch(async (error: unknown) => {
-    if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 48) throw error;
-    await db.command({ collMod: approvalCollection, validator: approvalValidator, validationLevel: 'strict', validationAction: 'error' });
-  });
-  await db.collection(grantCollection).createIndex({ actorId: 1, permission: 1, status: 1, validFrom: 1, validUntil: 1 }, { name: 'platform_admin_grant_lookup' });
-  await db.collection(approvalCollection).createIndex({ approvalId: 1 }, { name: 'platform_admin_approval_id_unique', unique: true });
+  await ensureStrictCollection(
+    db, grantCollection, grantValidator, { validFrom: { $exists: false } },
+    'Platform administrator grant migration blocked: existing records violate the required grant schema',
+  );
+  await ensureStrictCollection(
+    db, approvalCollection, approvalValidator, { approvalId: { $exists: false } },
+    'Platform administrator approval migration blocked: existing records violate the required approval schema',
+  );
+  await db.collection(grantCollection).createIndex(
+    { actorId: 1, permission: 1, status: 1, validFrom: 1, validUntil: 1 },
+    { name: 'platform_admin_grant_lookup' },
+  );
+  await db.collection(approvalCollection).createIndex(
+    { approvalId: 1 }, { name: 'platform_admin_approval_id_unique', unique: true },
+  );
 }
