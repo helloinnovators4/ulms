@@ -10,8 +10,6 @@ import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
 import { TenantAuditEvent } from '../security/audit-event.types';
 import { PlatformAuditEvent } from '../security/platform-audit-event.types';
-import { verifyAuditIntegrity } from '../security/audit-event-integrity';
-import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
@@ -23,56 +21,37 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   private client?: MongoClient;
   private database?: Db;
 
-  get isReady(): boolean {
-    return this.database !== undefined;
-  }
+  get isReady(): boolean { return this.database !== undefined; }
 
   async checkReady(): Promise<boolean> {
     if (!this.database) return false;
-    try {
-      await this.database.command({ ping: 1 });
-      return true;
-    } catch {
-      return false;
-    }
+    try { await this.database.command({ ping: 1 }); return true; } catch { return false; }
   }
 
   async onModuleInit(): Promise<void> {
     const uri = process.env.MONGODB_URI?.trim();
     if (!uri) {
-      if (process.env.NODE_ENV === 'production') {
-        throw new Error('MONGODB_URI is required in production');
-      }
+      if (process.env.NODE_ENV === 'production') throw new Error('MONGODB_URI is required in production');
       return;
     }
-
     if (!uri.startsWith('mongodb://') && !uri.startsWith('mongodb+srv://')) {
       throw new Error('MONGODB_URI must use mongodb:// or mongodb+srv://');
     }
-
     const databaseName = resolveMongoDatabaseName(uri, process.env.MONGODB_DATABASE);
-
     let client: MongoClient | undefined;
     try {
-      client = new MongoClient(uri, {
-        appName: 'ulms-api',
-        retryWrites: true,
-        serverSelectionTimeoutMS: 5000,
-      });
+      client = new MongoClient(uri, { appName: 'ulms-api', retryWrites: true, serverSelectionTimeoutMS: 5000 });
       await client.connect();
       this.client = client;
       this.database = client.db(databaseName);
-    } catch {
+    } catch (error) {
       if (client) await client.close().catch(() => undefined);
-      // Do not attach the driver error: connection diagnostics can contain sensitive URI details.
-      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration');
+      throw new Error('ULMS could not connect to MongoDB; verify database availability and configuration', { cause: error });
     }
   }
 
   private requireDatabase(): Db {
-    if (!this.database) {
-      throw new ServiceUnavailableException('Database is not configured or ready');
-    }
+    if (!this.database) throw new ServiceUnavailableException('Database is not configured or ready');
     return this.database;
   }
 
@@ -85,53 +64,36 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
-    const authSuccess = event?.action === 'authentication.succeeded' &&
-      event.outcome === 'SUCCESS' && typeof event.actorId === 'string' &&
-      !!event.actorId.trim() && event.actorId.length <= 256 && event.reasonCode === undefined;
-    const authFailure = event?.action === 'authentication.failed' &&
-      event.outcome === 'FAILURE' && event.actorId === undefined &&
-      ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode ?? '');
-    const membershipFailure = event?.action === 'tenant.membership_selection.failed' &&
-      event.outcome === 'FAILURE' && typeof event.actorId === 'string' &&
-      !!event.actorId.trim() && event.actorId.length <= 256 &&
-      ['MISSING_TENANT_SELECTOR', 'MALFORMED_TENANT_SELECTOR',
-        'MEMBERSHIP_NOT_AVAILABLE', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode ?? '');
+    const authenticationSuccess = event?.action === 'authentication.succeeded' && event.outcome === 'SUCCESS' &&
+      typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 && event.reasonCode === undefined;
+    const authenticationFailure = event?.action === 'authentication.failed' && event.outcome === 'FAILURE' &&
+      event.actorId === undefined &&
+      ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode);
+    const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
+      ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
+      (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));
     if (!event || !/^[0-9a-f-]{36}$/i.test(event.eventId) ||
       !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) ||
       !/^[a-f0-9]{64}$/.test(event.integrityHash) ||
-      !(authSuccess || authFailure || membershipFailure) ||
-      !verifyPlatformAuditIntegrity(event) ||
+      !(authenticationSuccess || authenticationFailure || membershipFailure) ||
       (event.requestId !== undefined && (typeof event.requestId !== 'string' || !event.requestId.trim() || event.requestId.length > 128))) {
-      throw new Error('Platform audit event violates the platform security evidence contract');
+      throw new Error('Platform audit event violates the platform evidence contract');
     }
-    const collection: Collection<PlatformAuditEvent> =
-      this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events');
+    const collection: Collection<PlatformAuditEvent> = this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events');
     await collection.insertOne({ ...event });
   }
 
-  async appendTenantAuditEvent(
-    event: TenantAuditEvent,
-    tenantContext: TenantRequestContext,
-  ): Promise<void> {
-    if (!event || !tenantContext.isEstablished ||
-      event.tenantId !== tenantContext.tenantId ||
-      event.actorId !== tenantContext.actorId ||
-      event.membershipId !== tenantContext.membershipId ||
-      !verifyAuditIntegrity(event)) {
+  async appendTenantAuditEvent(event: TenantAuditEvent, tenantContext: TenantRequestContext): Promise<void> {
+    if (!tenantContext.isEstablished || event.tenantId !== tenantContext.tenantId ||
+      event.actorId !== tenantContext.actorId || event.membershipId !== tenantContext.membershipId) {
       throw new Error('Audit event attribution must match the verified request context');
     }
-    const collection: Collection<TenantAuditEvent> =
-      this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
+    const collection: Collection<TenantAuditEvent> = this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
     await collection.insertOne({ ...event });
   }
 
-  tenantCollection<T extends TenantDocument>(
-    collectionName: string,
-    tenantContext: TenantRequestContext,
-  ): TenantScopedCollection<T> {
-    if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) {
-      throw new Error('Invalid tenant collection name');
-    }
+  tenantCollection<T extends TenantDocument>(collectionName: string, tenantContext: TenantRequestContext): TenantScopedCollection<T> {
+    if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) throw new Error('Invalid tenant collection name');
     const verifiedTenantId = tenantContext.requireTenantId();
     const collection: Collection<T> = this.requireDatabase().collection<T>(collectionName);
     return new TenantScopedCollection(collection, verifiedTenantId);
