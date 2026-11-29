@@ -5726,8 +5726,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Module completion | 0% |
 | Enabling implementation phases delivered in the current stacked implementation line | 24 |
 | Next phase in implementation | Phase 25 — complete MAC navigation/workflows and tenant fixture consumer integration; not started |
-| Latest merged phase pull request | Phase 23 MAC demo-data governance console PR [#31](https://github.com/helloinnovators4/ulms/pull/31) MERGED into `main`; CI run [46238780992](https://github.com/helloinnovators4/ulms/actions/runs/46238780992) passed |
-| Current phase pull request | Phase 24 OIDC web session provider [#34](https://github.com/helloinnovators4/ulms/pull/34) OPEN; the initial CI attempts failed during dependency installation because npm returned HTTP 404 for `rollup@4.69.0`; a compatible Rollup override (`4.34.8`) has been added and current-head CI verification is pending |
+| Latest merged phase pull request | Phase 24 OIDC web session provider PR [#34](https://github.com/helloinnovators4/ulms/pull/34) MERGED into `main`; CI run [46242258083](https://github.com/helloinnovators4/ulms/actions/runs/46242258083) passed |
+| Current phase pull request | None — PR #34 is merged; repository search found no remaining open ULMS pull requests |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes and a limited demo-data console UI shell. Phase 24 adds a merged OIDC web session provider with passing CI; complete navigation and full platform administration workflows remain outstanding. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
