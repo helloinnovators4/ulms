@@ -62,15 +62,18 @@ export class PlatformAuthorizationPolicyService {
     });
     await this.database.replaceTenantAuthorizationPolicyWithAudit({
       policy: {
-        ...input.policy,
-        roleIds: input.policy.roleIds ? [...input.policy.roleIds] : undefined,
-        conditions: input.policy.conditions ? Object.fromEntries(
+        tenantId: input.policy.tenantId.trim(), id: input.policy.id.trim(),
+        effect: input.policy.effect, action: input.policy.action.trim(),
+        resourceType: input.policy.resourceType.trim(), status: input.policy.status,
+        validFrom: input.policy.validFrom, validUntil: input.policy.validUntil,
+        ...(input.policy.roleIds ? { roleIds: [...input.policy.roleIds] } : {}),
+        ...(input.policy.conditions ? { conditions: Object.fromEntries(
           Object.entries(input.policy.conditions).map(([path, condition]) => [path, {
             ...(condition.equals === undefined ? {} : { equals: condition.equals }),
             ...(condition.oneOf === undefined ? {} : { oneOf: [...condition.oneOf] }),
             ...(condition.exists === undefined ? {} : { exists: condition.exists }),
           }]),
-        ) : undefined,
+        ) } : {}),
       },
       event,
     });
