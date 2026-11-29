@@ -28,6 +28,10 @@ async function verify(): Promise<void> {
 
   const migrationUri = resolveMongoMigrationUri(process.env.MONGODB_MIGRATION_URI);
   const databaseName = resolveMongoDatabaseName(runtimeUri, process.env.MONGODB_DATABASE);
+  const migrationDatabaseName = resolveMongoDatabaseName(migrationUri, process.env.MONGODB_DATABASE);
+  if (databaseName !== migrationDatabaseName) {
+    throw new Error('Runtime and migration connections must target the same configured database');
+  }
   const runtimeClient = new MongoClient(runtimeUri, {
     appName: 'ulms-audit-privilege-verifier-runtime',
     serverSelectionTimeoutMS: 5000,
