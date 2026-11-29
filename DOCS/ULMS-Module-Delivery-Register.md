@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** Repository tree at Phase 18 verified code/test head `b4f12becc77b27bc699affa14f786ef1ea351a35`; CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed docs:check, lint, typecheck, tests and build  
+**Evidence baseline:** `main` after Phase 01–20 promotion PR #24, merge commit `6167822d549b3614a6a26c65db4049ff703138c2`; CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed docs:check, lint, typecheck, tests and build. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–20 are enabling platform/security foundations and do **not** mean 19 of the 32 functional modules are complete. PR #1 and hotfix PR #23 are merged into `main`; PR #24 is the final Phase 01–20 promotion PR against `main`, with current-head CI pending. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 was merged into the Phase 17 feature branch. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory service with no routes/UI. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–20 are enabling platform/security foundations and do **not** mean 19 of the 32 functional modules are complete. PRs #1, #23 and #24 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the final promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation with no routes/UI. CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
