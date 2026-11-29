@@ -48,6 +48,27 @@ describe('MongoDatabaseService configuration', () => {
     }, undefined);
   });
 
+  it('loads institutional resources only through the verified tenant collection boundary', async () => {
+    const findOne = jest.fn().mockResolvedValue({
+      tenantId: 'tenant-a', resourceId: '123e4567-e89b-42d3-a456-426614174099',
+      resourceType: 'course', status: 'ACTIVE', attributes: { code: 'CS101' },
+    });
+    const collection = jest.fn().mockReturnValue({ findOne });
+    const service = new MongoDatabaseService();
+    (service as unknown as { database: Db }).database = { collection } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['registrar'],
+    });
+    await expect(service.findTenantInstitutionalResource(
+      '123e4567-e89b-42d3-a456-426614174099', context,
+    )).resolves.toMatchObject({ resourceType: 'course', status: 'ACTIVE' });
+    expect(collection).toHaveBeenCalledWith('tenant_resource_registry');
+    expect(findOne).toHaveBeenCalledWith({
+      $and: [{ resourceId: '123e4567-e89b-42d3-a456-426614174099', status: 'ACTIVE' }, { tenantId: 'tenant-a' }],
+    }, { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 } });
+  });
+
   it('requires a database URI in production', async () => {
     delete process.env.MONGODB_URI;
     process.env.NODE_ENV = 'production';
