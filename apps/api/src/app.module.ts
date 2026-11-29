@@ -20,6 +20,7 @@ import { PlatformAdminApprovalService } from './security/platform-admin-approval
 import { PlatformAdminGrantService } from './security/platform-admin-grant.service';
 import { PlatformAdminGrantInventoryService } from './security/platform-admin-grant-inventory.service';
 import { PlatformDemoDataService } from './security/platform-demo-data.service';
+import { MacDemoDataController } from './security/mac-demo-data.controller';
 
 @Controller('health')
 export class HealthController {
@@ -40,7 +41,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController],
+  controllers: [HealthController, MacDemoDataController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
