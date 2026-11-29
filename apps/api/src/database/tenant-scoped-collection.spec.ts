@@ -1,5 +1,6 @@
 import { Collection, Document } from 'mongodb';
 import { TenantScopedCollection } from './tenant-scoped-collection';
+import { TenantRequestContext } from '../security/tenant-request-context';
 
 interface ExampleDocument extends Document {
   tenantId: string;
@@ -16,10 +17,15 @@ describe('TenantScopedCollection', () => {
     deleteOne: jest.fn().mockResolvedValue({ acknowledged: true, deletedCount: 0 }),
   });
   const scope = { $and: [{ name: 'record' }, { tenantId: 'tenant-a' }] };
+  const verifiedContext = () => {
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({ actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'] });
+    return context;
+  };
 
   it('adds an immutable tenant predicate to reads', async () => {
     const raw = makeCollection();
-    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a');
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     await repository.findOne({ name: 'record' });
     expect(raw.findOne).toHaveBeenCalledWith(scope, undefined);
     await repository.countDocuments({ name: 'record' });
@@ -30,7 +36,7 @@ describe('TenantScopedCollection', () => {
 
   it('prevents a caller-supplied tenant filter from widening access', async () => {
     const raw = makeCollection();
-    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a');
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     await repository.findOne({ $or: [{ tenantId: 'tenant-b' }, { name: 'record' }] });
     expect(raw.findOne).toHaveBeenCalledWith({
       $and: [{ $or: [{ tenantId: 'tenant-b' }, { name: 'record' }] }, { tenantId: 'tenant-a' }],
@@ -39,7 +45,7 @@ describe('TenantScopedCollection', () => {
 
   it('stamps the verified tenant on inserts', async () => {
     const raw = makeCollection();
-    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a');
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     await repository.insertOne({ name: 'record', tenantId: 'tenant-a' });
     expect(raw.insertOne).toHaveBeenCalledWith({ name: 'record', tenantId: 'tenant-a' });
     await expect(repository.insertOne({ name: 'forged', tenantId: 'tenant-b' })).rejects.toThrow(
@@ -49,7 +55,7 @@ describe('TenantScopedCollection', () => {
 
   it('prevents tenant ownership changes through updates', async () => {
     const raw = makeCollection();
-    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a');
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     expect(() => repository.updateOne({ name: 'record' }, { $set: { tenantId: 'tenant-b' } })).toThrow(
       'Tenant ownership cannot be changed by an update',
     );
@@ -59,20 +65,27 @@ describe('TenantScopedCollection', () => {
     expect(raw.updateOne).not.toHaveBeenCalled();
   });
 
-  it('rejects replacement updates and blank tenant scopes', () => {
+  it('rejects construction without an established verified request context', () => {
     const raw = makeCollection();
-    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a');
+    expect(() => new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, new TenantRequestContext())).toThrow(
+      'A verified tenant request context is required',
+    );
+    expect(() => new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a' as never)).toThrow(
+      'A verified tenant request context is required',
+    );
+  });
+
+  it('rejects replacement updates', () => {
+    const raw = makeCollection();
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     expect(() => repository.updateOne({ name: 'record' }, { name: 'replacement' } as never)).toThrow(
       'Replacement updates are not supported by tenant-scoped collections',
-    );
-    expect(() => new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, '  ')).toThrow(
-      'A verified, non-empty tenant ID is required',
     );
   });
 
   it('adds tenant scope to writes and deletes', async () => {
     const raw = makeCollection();
-    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, 'tenant-a');
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     await repository.updateOne({ name: 'record' }, { $set: { name: 'updated' } });
     expect(raw.updateOne).toHaveBeenCalledWith(scope, { $set: { name: 'updated' } }, undefined);
     await repository.deleteOne({ name: 'record' });
