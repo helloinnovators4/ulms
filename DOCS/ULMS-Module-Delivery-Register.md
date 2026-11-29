@@ -42,7 +42,7 @@
 | DOC-067 | Institutional Analytics and Reporting | NOT STARTED | No institutional analytics/reporting domain implementation verified. |
 | DOC-068 | Notifications and Messaging | NOT STARTED | No notification/messaging domain module verified. |
 | DOC-069 | Search and Discovery | NOT STARTED | No search/discovery domain module verified. |
-| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit and isolated MAC-governed demo-data service foundations exist. No MAC application, navigation, routes, UI, full administration workflows or operational acceptance is delivered. |
+| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY | Platform authorization, approval, grant lifecycle, privileged audit, isolated demo-data governance and limited authenticated demo-data API routes exist. No MAC console/application shell, navigation, UI, full platform administration workflows or operational acceptance is delivered. |
 | DOC-071 | MAD — Master Admin Dashboard | NOT STARTED | No MAD dashboard, operational metric pipeline, dashboard UI or operational acceptance is delivered. |
 | DOC-072 | Cloud & Hosting OS | NOT STARTED | No Cloud & Hosting OS product module verified. |
 | DOC-073 | AI Gateway | NOT STARTED | No AI Gateway module verified. |
@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–20 are enabling platform/security foundations and do **not** mean 19 of the 32 functional modules are complete. PRs #1, #23, #24 and #25 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the final promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation with no routes/UI. Phase 21 proposes authenticated MAC demo-data API endpoints in open PR #26; CI is pending and no UI or fixture consumer is delivered. CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed for the Phase 01–20 promotion. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–21 are enabling platform/security foundations and do **not** mean 20 of the 32 functional modules are complete. PRs #1, #23, #24, #25 and #26 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the Phase 01–20 promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation; Phase 21 adds authenticated MAC demo-data API endpoints, but no MAC UI or fixture consumer. Phase 21 CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
