@@ -41,7 +41,8 @@ function makeDatabase(options?: {
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
       next: jest.fn().mockResolvedValue({ options: {
-        validator: { $jsonSchema: { properties: {
+        validator: { $jsonSchema: { required: ['actorId', 'permission', 'status', 'validFrom', 'validUntil'], properties: {
+          grantReference: { bsonType: 'string', minLength: 36, maxLength: 36 },
           permission: { enum: ['audit.read', 'platform.action.approve'] },
           status: { enum: ['ACTIVE', 'SUSPENDED', 'REVOKED', 'PENDING', 'APPROVED', 'CONSUMED', 'REJECTED', 'EXPIRED'] },
           operation: { enum: ['audit.read', 'platform.admin_action'] },
