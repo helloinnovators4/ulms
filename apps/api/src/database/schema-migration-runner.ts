@@ -12,6 +12,10 @@ import {
   PLATFORM_AUDIT_MIGRATION_VERSION,
 } from './migrations/platform-audit-events-20261128';
 import {
+  applyPlatformAdminAuditMigration,
+  PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION,
+} from './migrations/platform-admin-audit-20261129';
+import {
   applyPlatformMembershipFailureAuditMigration,
   PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
 } from './migrations/platform-audit-membership-failure-20261129';
