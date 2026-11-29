@@ -1,6 +1,5 @@
-import { Optional } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { MongoDatabaseService } from '../database/mongo-database.service';
-import { Injectable, Logger } from '@nestjs/common';
 import {
   AuthorizationDecisionInput,
   AuthorizationPolicyRule,
@@ -62,20 +61,37 @@ export class AuthorizationService {
   private readonly logger = new Logger(AuthorizationService.name);
   constructor(private readonly policies: AuthorizationPolicySource) {}
 
-  async isAllowed(input: AuthorizationDecisionInput): Promise<boolean> {
+  async evaluate(input: AuthorizationDecisionInput): Promise<{
+    allowed: boolean;
+    outcome: 'SUCCESS' | 'DENIED' | 'FAILURE';
+  }> {
     if (!input || !input.subject?.actorId || !input.subject.membershipId ||
       !Array.isArray(input.subject.roleIds) || !input.context?.tenantId ||
       !input.resource?.tenantId || input.context.tenantId !== input.resource.tenantId ||
-      !input.action?.trim() || !input.resource.type?.trim() || !input.resource.id?.trim()) return false;
+      !input.action?.trim() || !input.resource.type?.trim() || !input.resource.id?.trim()) {
+      return { allowed: false, outcome: 'DENIED' };
+    }
     try {
       const rules = await this.policies.getPolicies(input);
-      if (!Array.isArray(rules)) return false;
+      if (!Array.isArray(rules)) {
+        this.logger.error('Authorization policy provider returned an invalid result; request denied');
+        return { allowed: false, outcome: 'FAILURE' };
+      }
       const matching = rules.filter((rule) => matchesRule(rule, input));
-      if (matching.some((rule) => rule.effect === 'DENY')) return false;
-      return matching.some((rule) => rule.effect === 'ALLOW');
+      if (matching.some((rule) => rule.effect === 'DENY')) return { allowed: false, outcome: 'DENIED' };
+      return matching.some((rule) => rule.effect === 'ALLOW')
+        ? { allowed: true, outcome: 'SUCCESS' }
+        : { allowed: false, outcome: 'DENIED' };
     } catch (error) {
-      this.logger.error('Authorization policy evaluation failed; request denied', error instanceof Error ? error.stack : undefined);
-      return false;
+      this.logger.error(
+        'Authorization policy evaluation failed; request denied',
+        error instanceof Error ? error.stack : undefined,
+      );
+      return { allowed: false, outcome: 'FAILURE' };
     }
+  }
+
+  async isAllowed(input: AuthorizationDecisionInput): Promise<boolean> {
+    return (await this.evaluate(input)).allowed;
   }
 }
