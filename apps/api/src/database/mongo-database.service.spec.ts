@@ -553,7 +553,9 @@ describe('MongoDatabaseService tenant demo fixture read boundary', () => {
     await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toBeNull();
     findOne.mockResolvedValue({ ...dataset, records: [{ ...dataset.records[0], attributes: { password: 'not-allowed' } }] });
     await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toBeNull();
+    findOne.mockResolvedValue({ ...dataset, records: [{ ...dataset.records[0], attributes: { emailAddress: 'real-person@example.com' } }] });
+    await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toBeNull();
     await expect(database.findConsumableDemoDataDataset('invalid')).resolves.toBeNull();
-    expect(findOne).toHaveBeenCalledTimes(3);
+    expect(findOne).toHaveBeenCalledTimes(4);
   });
 });
