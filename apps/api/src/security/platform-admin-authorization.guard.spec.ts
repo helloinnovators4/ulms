@@ -26,7 +26,7 @@ describe('PlatformAdminAuthorizationGuard', () => {
 
   it('requires an explicit action and trusted verified identity', async () => {
     const reflector = { getAllAndOverride: jest.fn().mockReturnValue(undefined) } as unknown as Reflector;
-    const authorization = { authorize: jest.fn() } as unknown as PlatformAdminAuthorizationService;
+    const authorization = { evaluate: jest.fn() } as unknown as PlatformAdminAuthorizationService;
     const audit = { recordPlatformAdminAction: jest.fn() } as unknown as PlatformAuditEventService;
     await expect(new PlatformAdminAuthorizationGuard(reflector, authorization, audit)
       .canActivate(contextFor(request()))).rejects.toThrow(ForbiddenException);
@@ -42,14 +42,14 @@ describe('PlatformAdminAuthorizationGuard', () => {
     (req.user as typeof identity).amr = ['pwd'];
     await expect(new PlatformAdminAuthorizationGuard(reflectorFor(), authorization, audit)
       .canActivate(contextFor(req))).rejects.toThrow(ForbiddenException);
-    expect(authorization.authorize).not.toHaveBeenCalled();
+    expect(authorization.evaluate).not.toHaveBeenCalled();
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'DENIED' }));
   });
 
   it('requires the permission grant and target-bound approval after MFA', async () => {
     process.env.OIDC_PLATFORM_ADMIN_ACR = 'urn:ulms:mfa';
     process.env.PLATFORM_ADMIN_STEP_UP_MAX_AGE_SECONDS = '300';
-    const authorization = { authorize: jest.fn().mockResolvedValue(true) } as unknown as PlatformAdminAuthorizationService;
+    const authorization = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as PlatformAdminAuthorizationService;
     const audit = { recordPlatformAdminAction: jest.fn() } as unknown as PlatformAuditEventService;
     await expect(new PlatformAdminAuthorizationGuard(reflectorFor(), authorization, audit)
       .canActivate(contextFor(request()))).resolves.toBe(true);
@@ -67,7 +67,6 @@ describe('PlatformAdminAuthorizationGuard', () => {
     await expect(new PlatformAdminAuthorizationGuard(reflectorFor(), authorization, audit)
       .canActivate(contextFor(request()))).rejects.toThrow('Platform authorization audit evidence could not be persisted');
   });
-});
 
 
   it('records explicit denials and fails closed if their audit cannot be persisted', async () => {
