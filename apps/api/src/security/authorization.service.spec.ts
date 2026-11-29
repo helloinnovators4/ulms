@@ -51,4 +51,17 @@ describe('AuthorizationService', () => {
     }]);
     await expect(service.isAllowed(input)).resolves.toBe(false);
   });
+  it('distinguishes provider failures from policy denials while preserving the boolean API', async () => {
+    const failing = { getPolicies: jest.fn().mockRejectedValue(new Error('unavailable')) } as unknown as AuthorizationPolicySource;
+    const service = new AuthorizationService(failing);
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+    await expect(service.isAllowed(input)).resolves.toBe(false);
+  });
+
+  it('classifies invalid tenant context and missing grants as denials', async () => {
+    const { service } = serviceWith([]);
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+    await expect(service.evaluate({ ...input, resource: { ...input.resource, tenantId: 'tenant-b' } }))
+      .resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+  });
 });
