@@ -16,7 +16,7 @@ describe('platform administrator grant lifecycle migration', () => {
   });
 
   const setup = (invalidCollection?: string) => {
-    const findOne = jest.fn((filter: unknown) => Promise.resolve(invalidCollection ? { _id: invalidCollection } : null));
+    const findOne = jest.fn(() => Promise.resolve(invalidCollection ? { _id: invalidCollection } : null));
     const createIndex = jest.fn().mockResolvedValue('index');
     const db = {
       listCollections: jest.fn(({ name }: { name: string }) => ({
