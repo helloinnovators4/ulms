@@ -10,6 +10,7 @@ const AUTHENTICATION_FAILURE_CODES: readonly AuthenticationFailureCode[] = [
 const PLATFORM_ADMIN_OPERATIONS: readonly PlatformAdminOperation[] = [
   'tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update',
   'platform.policy.update', 'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export',
+  'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew',
 ];
 const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'];
 const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
