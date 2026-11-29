@@ -5725,7 +5725,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
 | Enabling implementation phases delivered in the current stacked implementation line | 19 |
-| Latest phase pull request | Phase 20 grant inventory service in progress on branch `implementation/phase-20-platform-grant-inventory-2026-11-29`; PR #24 creation and CI verification pending |
+| Latest phase pull request | Phase 20 grant inventory and Phase 01–20 stack promotion in open PR [#24](https://github.com/helloinnovators4/ulms/pull/24) against `main`; current-head CI pending |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
