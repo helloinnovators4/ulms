@@ -21,6 +21,7 @@ type JwtClaims = {
   aud?: string | string[];
   azp?: string;
   exp?: number;
+  iat?: number;
   nbf?: number;
   nonce?: string;
 };
@@ -46,6 +47,9 @@ function configuration() {
   }
   if (redirectUrl.protocol !== 'https:' && redirectUrl.hostname !== 'localhost') {
     throw new Error('The OIDC redirect URI must use HTTPS.');
+  }
+  if (redirectUrl.origin !== window.location.origin) {
+    throw new Error('The OIDC redirect URI must use the current application origin.');
   }
   if (!scopes.split(/\s+/).includes('openid')) {
     throw new Error('The OIDC scopes must include openid.');
@@ -100,7 +104,12 @@ async function verifyIdToken(idToken: string, metadata: Discovery, expected: {
   const keysResponse = await fetch(metadata.jwks_uri, { headers: { Accept: 'application/json' } });
   if (!keysResponse.ok) throw new Error(`OIDC signing-key retrieval failed (${keysResponse.status}).`);
   const jwks = await keysResponse.json() as { keys?: JsonWebKey[] };
-  const key = jwks.keys?.find(candidate => (candidate as JsonWebKey & { kid?: string; alg?: string }).kid === header.kid);
+  const key = jwks.keys?.find(candidate => {
+    const metadata = candidate as JsonWebKey & { kid?: string; alg?: string; use?: string; kty?: string; key_ops?: string[] };
+    return metadata.kid === header.kid && metadata.kty === 'RSA' &&
+      (!metadata.use || metadata.use === 'sig') && (!metadata.alg || metadata.alg === 'RS256') &&
+      (!metadata.key_ops || metadata.key_ops.includes('verify'));
+  });
   if (!key) throw new Error('No matching OIDC signing key was published for the ID token.');
   const publicKey = await crypto.subtle.importKey(
     'jwk', key, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'],
@@ -112,6 +121,7 @@ async function verifyIdToken(idToken: string, metadata: Discovery, expected: {
       !audiences.includes(expected.clientId) ||
       (audiences.length > 1 && claims.azp !== expected.clientId) ||
       typeof claims.exp !== 'number' || claims.exp <= now ||
+      typeof claims.iat !== 'number' || claims.iat > now + 60 ||
       (typeof claims.nbf === 'number' && claims.nbf > now) ||
       claims.nonce !== expected.nonce) {
     throw new Error('The OIDC ID token failed signature or claims validation.');
@@ -121,6 +131,7 @@ async function verifyIdToken(idToken: string, metadata: Discovery, expected: {
 export function OidcSessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SessionStatus>('ready');
   const [accessToken, setAccessToken] = useState<string>();
+  const [accessTokenExpiresAt, setAccessTokenExpiresAt] = useState<number>();
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -163,13 +174,15 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
         method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body,
       });
       if (!response.ok) throw new Error(`OIDC token exchange failed (${response.status}).`);
-      const tokens = await response.json() as { access_token?: string; id_token?: string; token_type?: string };
-      if (!tokens.access_token || tokens.token_type?.toLowerCase() !== 'bearer' || !tokens.id_token) {
+      const tokens = await response.json() as { access_token?: string; id_token?: string; token_type?: string; expires_in?: number };
+      if (!tokens.access_token || tokens.token_type?.toLowerCase() !== 'bearer' || !tokens.id_token ||
+          typeof tokens.expires_in !== 'number' || !Number.isFinite(tokens.expires_in) || tokens.expires_in <= 0) {
         throw new Error('The OIDC token response is incomplete.');
       }
       await verifyIdToken(tokens.id_token, metadata, { issuer: config.issuer, clientId: config.clientId, nonce });
       if (active) {
         setAccessToken(tokens.access_token);
+        setAccessTokenExpiresAt(Date.now() + tokens.expires_in * 1000);
         setError(undefined);
         setStatus('authenticated');
       }
@@ -183,6 +196,25 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!accessTokenExpiresAt) return;
+    const remaining = accessTokenExpiresAt - Date.now();
+    if (remaining <= 0) {
+      setAccessToken(undefined);
+      setAccessTokenExpiresAt(undefined);
+      setStatus('ready');
+      setError('Your OIDC session expired. Sign in again.');
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setAccessToken(undefined);
+      setAccessTokenExpiresAt(undefined);
+      setStatus('ready');
+      setError('Your OIDC session expired. Sign in again.');
+    }, remaining);
+    return () => window.clearTimeout(timer);
+  }, [accessTokenExpiresAt]);
 
   const signIn = useCallback(async () => {
     setError(undefined);
@@ -216,6 +248,7 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     setAccessToken(undefined);
+    setAccessTokenExpiresAt(undefined);
     setError(undefined);
     setStatus('ready');
     sessionStorage.removeItem(OIDC_STATE_KEY);
