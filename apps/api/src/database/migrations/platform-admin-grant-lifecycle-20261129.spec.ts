@@ -20,9 +20,9 @@ describe('platform administrator grant lifecycle migration', () => {
     const createIndex = jest.fn().mockResolvedValue('index');
     const db = {
       listCollections: jest.fn(({ name }: { name: string }) => ({
-        next: jest.fn().mockResolvedValue({ options: { validator: validatorFor(name) } }),
+        next: jest.fn().mockResolvedValue({ options: { validator: validatorFor(name), validationLevel: 'strict', validationAction: 'error' } }),
       })),
-      collection: jest.fn(() => ({ findOne, createIndex })),
+      collection: jest.fn(() => ({ findOne, createIndex, aggregate: jest.fn(() => ({ hasNext: jest.fn().mockResolvedValue(false) })) })),
       command: jest.fn().mockResolvedValue({ ok: 1 }),
     } as unknown as Db;
     return { db, findOne, createIndex };
