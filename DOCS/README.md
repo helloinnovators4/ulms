@@ -109,3 +109,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 13 — MAC/MAD Privileged-Action Audit Foundation](ULMS-Implementation-Phase-13-MAC-MAD-Privileged-Action-Audit.md) — platform administrator event contract, integrity coverage, and migration.
 - [Implementation Phase 14 — Platform Admin Authorization and Approval Gates](ULMS-Implementation-Phase-14-Platform-Admin-Authorization-and-Approval.md) — independent platform grants, OIDC MFA step-up, one-time dual-actor approval enforcement, and strict persistence collections.
 - [Implementation Phase 15 — Platform Approval Issuance and Decision](ULMS-Implementation-Phase-15-Platform-Approval-Issuance-and-Decision.md) — bounded pending approval requests, distinct MFA approver permission, atomic decision transition, and migration `202611290004`.
+
+- [Implementation Phase 16 — Platform Administrator Grant Lifecycle](ULMS-Implementation-Phase-16-Platform-Administrator-Grant-Lifecycle.md) — dual-approved grant issue/suspend/revoke/renew workflows, transactionally coupled success audit evidence, and strict migration `202611290005`.

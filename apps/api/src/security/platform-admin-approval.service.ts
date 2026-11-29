@@ -65,7 +65,7 @@ export class PlatformAdminApprovalService {
       identity.actorId.length <= 256 ? identity.actorId.trim() : null;
   }
 
-  private hasRecentMfa(identity: VerifiedPlatformStepUpIdentity, now: Date): boolean {
+  hasRecentMfa(identity: VerifiedPlatformStepUpIdentity, now: Date): boolean {
     const requiredAcr = process.env.OIDC_PLATFORM_ADMIN_ACR?.trim();
     const maxAgeSeconds = Number(process.env.PLATFORM_ADMIN_STEP_UP_MAX_AGE_SECONDS ?? '300');
     if (!requiredAcr || !Number.isInteger(maxAgeSeconds) || maxAgeSeconds < 60 || maxAgeSeconds > 900) return false;

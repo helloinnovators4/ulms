@@ -19,7 +19,11 @@ export type PlatformAdminOperation =
   | 'identity.role.assign'
   | 'identity.role.revoke'
   | 'audit.read'
-  | 'audit.export';
+  | 'audit.export'
+  | 'platform.grant.issue'
+  | 'platform.grant.suspend'
+  | 'platform.grant.revoke'
+  | 'platform.grant.renew';
 
 export type PlatformAdminTargetType =
   | 'tenant'
@@ -40,7 +44,7 @@ export type PlatformAuditEvent = PlatformAuditEventBase & (
   | { readonly action: 'authentication.succeeded'; readonly outcome: 'SUCCESS'; readonly actorId: string; readonly reasonCode?: never; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
   | { readonly action: 'authentication.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: AuthenticationFailureCode; readonly actorId?: never; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
   | { readonly action: 'tenant.membership_selection.failed'; readonly outcome: 'FAILURE'; readonly reasonCode: MembershipSelectionFailureCode; readonly actorId?: string; readonly operation?: never; readonly targetType?: never; readonly targetId?: never }
-  | { readonly action: 'platform.admin_action'; readonly outcome: 'SUCCESS' | 'FAILURE'; readonly actorId: string; readonly operation: PlatformAdminOperation; readonly targetType: PlatformAdminTargetType; readonly targetId: string; readonly reasonCode?: never }
+  | { readonly action: 'platform.admin_action'; readonly outcome: 'SUCCESS' | 'FAILURE'; readonly actorId: string; readonly operation: PlatformAdminOperation; readonly targetType: PlatformAdminTargetType; readonly targetId: string; readonly subjectActorId?: string; readonly grantReference?: string; readonly permission?: string; readonly reasonCode?: never }
 );
 
 export function isPlatformAdminTargetValid(
@@ -50,6 +54,6 @@ export function isPlatformAdminTargetValid(
   if (operation.startsWith('tenant.')) return targetType === 'tenant';
   if (operation === 'platform.policy.update') return targetType === 'platform_policy';
   if (operation === 'platform.configuration.update') return targetType === 'platform_configuration';
-  if (operation.startsWith('identity.')) return targetType === 'identity';
+  if (operation.startsWith('identity.') || operation.startsWith('platform.grant.')) return targetType === 'identity';
   return targetType === 'audit';
 }

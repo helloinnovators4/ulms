@@ -121,20 +121,133 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return result.modifiedCount === 1;
   }
 
+  async createPlatformAdminGrantWithAudit(input: {
+    grant: { actorId: string; permission: PlatformAdminPermission; status: 'ACTIVE'; validFrom: Date; validUntil: Date; grantedBy: string; grantReference: string };
+    event: PlatformAuditEvent;
+  }): Promise<void> {
+    const { grant, event } = input;
+    if (!['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+      'platform.configuration.manage', 'identity.platform_access.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
+      grant.status !== 'ACTIVE' || !grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
+      grant.grantedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(grant.grantReference) ||
+      !Number.isFinite(grant.validFrom.getTime()) || !Number.isFinite(grant.validUntil.getTime()) ||
+      grant.validUntil <= grant.validFrom ||
+      !this.isPlatformGrantLifecycleEvent(event, 'platform.grant.issue', grant.grantedBy, grant.actorId, grant.permission, grant.grantReference)) {
+      throw new Error('Platform grant issuance violates the persistence contract');
+    }
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await this.requireDatabase().collection('platform_admin_grants').insertOne({ ...grant }, { session });
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...event }, { session });
+      });
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async transitionPlatformAdminGrantWithAudit(input: {
+    actorId: string; permission: PlatformAdminPermission; grantReference: string;
+    nextStatus: 'SUSPENDED' | 'REVOKED'; changedBy: string; now: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (!input.actorId.trim() || input.actorId.length > 256 || !input.changedBy.trim() ||
+      input.changedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(input.grantReference) ||
+      !Number.isFinite(input.now.getTime())) return false;
+    const operation = input.nextStatus === 'SUSPENDED' ? 'platform.grant.suspend' : 'platform.grant.revoke';
+    if (!this.isPlatformGrantLifecycleEvent(
+      input.event, operation, input.changedBy, input.actorId, input.permission, input.grantReference,
+    )) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let changed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_admin_grants').updateOne({
+          actorId: input.actorId, permission: input.permission, grantReference: input.grantReference,
+          status: input.nextStatus === 'REVOKED' ? { $in: ['ACTIVE', 'SUSPENDED'] } : 'ACTIVE',
+        }, { $set: { status: input.nextStatus } }, { session });
+        if (result.modifiedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        changed = true;
+      });
+      return changed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async renewPlatformAdminGrantWithAudit(input: {
+    actorId: string; permission: PlatformAdminPermission; grantReference: string;
+    changedBy: string; now: Date; newValidUntil: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (!input.actorId.trim() || input.actorId.length > 256 || !input.changedBy.trim() ||
+      input.changedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(input.grantReference) ||
+      !Number.isFinite(input.now.getTime()) || !Number.isFinite(input.newValidUntil.getTime()) ||
+      input.newValidUntil <= input.now || input.newValidUntil.getTime() > input.now.getTime() + 365 * 24 * 60 * 60 * 1000 ||
+      !this.isPlatformGrantLifecycleEvent(
+        input.event, 'platform.grant.renew', input.changedBy, input.actorId, input.permission, input.grantReference,
+      )) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let changed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_admin_grants').updateOne({
+          actorId: input.actorId, permission: input.permission, grantReference: input.grantReference,
+          status: 'ACTIVE', validFrom: { $lte: input.now }, validUntil: { $gt: input.now, $lt: input.newValidUntil },
+        }, { $set: { validUntil: input.newValidUntil } }, { session });
+        if (result.modifiedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        changed = true;
+      });
+      return changed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  private isPlatformGrantLifecycleEvent(
+    event: PlatformAuditEvent, operation: 'platform.grant.issue' | 'platform.grant.suspend' | 'platform.grant.revoke' | 'platform.grant.renew',
+    actorId: string, subjectActorId: string, permission: PlatformAdminPermission, grantReference: string,
+  ): boolean {
+    return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
+      event.actorId === actorId && event.operation === operation && event.targetType === 'identity' &&
+      event.targetId === grantReference && event.subjectActorId === subjectActorId &&
+      event.permission === permission && event.grantReference === grantReference &&
+      verifyPlatformAuditIntegrity(event);
+  }
+
   async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
     const authenticationSuccess = event?.action === 'authentication.succeeded' && event.outcome === 'SUCCESS' &&
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 && event.reasonCode === undefined;
     const authenticationFailure = event?.action === 'authentication.failed' && event.outcome === 'FAILURE' &&
       event.actorId === undefined &&
       ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode);
+    const grantEvent = event?.action === 'platform.admin_action' ? event : undefined;
+    const grantLifecycleOperation = !!grantEvent &&
+      ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(grantEvent.operation);
+    const grantLifecycleAttribution = grantLifecycleOperation && grantEvent
+      ? typeof grantEvent.subjectActorId === 'string' && !!grantEvent.subjectActorId.trim() && grantEvent.subjectActorId.length <= 256 &&
+        typeof grantEvent.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(grantEvent.grantReference) &&
+        typeof grantEvent.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+          'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage',
+          'audit.read', 'audit.export'].includes(grantEvent.permission) &&
+        grantEvent.targetId === grantEvent.grantReference && grantEvent.targetType === 'identity'
+      : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
+        !(event && 'grantReference' in event && event.grantReference !== undefined) &&
+        !(event && 'permission' in event && event.permission !== undefined);
     const platformAdminAction = event?.action === 'platform.admin_action' &&
       (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
       typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
       ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
-        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export'].includes(event.operation) &&
+        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(event.operation) &&
       ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType) &&
-      isPlatformAdminTargetValid(event.operation, event.targetType);
+      isPlatformAdminTargetValid(event.operation, event.targetType) && grantLifecycleAttribution;
     const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
       ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
       (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));

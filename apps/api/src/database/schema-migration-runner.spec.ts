@@ -11,6 +11,7 @@ import { PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION } from './migrations/plat
 import { PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-audit-20261129';
 import { PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION } from './migrations/platform-admin-authorization-20261129';
 import { PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-approval-lifecycle-20261129';
+import { PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION } from './migrations/platform-admin-grant-lifecycle-20261129';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -28,14 +29,23 @@ function makeDatabase(options?: {
     findOne: jest.fn().mockResolvedValue(options?.invalidMembership ? { _id: 'redacted' } : null),
     aggregate: jest.fn().mockReturnValue({
       toArray: jest.fn().mockResolvedValue(options?.duplicates ?? []),
+      hasNext: jest.fn().mockResolvedValue(false),
     }),
     createIndex: jest.fn().mockResolvedValue('membership-index'),
   };
   const db = {
     collection: jest.fn((name: string) => name === 'schema_migrations' ? history : memberships),
-    listCollections: jest.fn().mockReturnValue({
+    listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
-    }),
+      next: jest.fn().mockResolvedValue({ options: {
+        validator: { $jsonSchema: { properties: {
+          permission: { enum: ['audit.read', 'platform.action.approve'] },
+          status: { enum: ['ACTIVE', 'SUSPENDED', 'REVOKED', 'PENDING', 'APPROVED', 'CONSUMED', 'REJECTED', 'EXPIRED'] },
+          operation: { enum: ['audit.read', 'platform.admin_action'] },
+        } } },
+        validationLevel: 'strict', validationAction: 'error', name,
+      } }),
+    })),
     createCollection: jest.fn().mockResolvedValue({}),
     command: jest.fn().mockResolvedValue({ ok: 1 }),
   } as unknown as Db;
@@ -134,6 +144,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_ADMIN_AUDIT_MIGRATION_VERSION,
       PLATFORM_ADMIN_AUTHORIZATION_MIGRATION_VERSION,
       PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
+      PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
@@ -161,6 +172,10 @@ describe('tenant membership schema migration', () => {
     });
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
+      appliedAt: expect.any(Date),
+    });
+    expect(first.history.insertOne).toHaveBeenCalledWith({
+      version: PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
       appliedAt: expect.any(Date),
     });
 

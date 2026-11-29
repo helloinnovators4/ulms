@@ -7,6 +7,7 @@ export type PlatformAdminPermission =
   | 'platform.configuration.manage'
   | 'identity.platform_access.manage'
   | 'platform.action.approve'
+  | 'platform.grant.manage'
   | 'audit.read'
   | 'audit.export';
 
@@ -16,16 +17,18 @@ export interface PlatformAdminGrant {
   status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
   validFrom: Date;
   validUntil: Date;
+  grantedBy: string;
+  grantReference: string;
 }
 
 export interface PlatformAdminApproval {
   approvalId: string;
   requestedBy: string;
-  approvedBy: string;
+  approvedBy?: string;
   operation: PlatformAdminOperation;
   targetType: PlatformAdminTargetType;
   targetId: string;
-  status: 'APPROVED' | 'CONSUMED' | 'REJECTED' | 'EXPIRED';
+  status: 'PENDING' | 'APPROVED' | 'CONSUMED' | 'REJECTED' | 'EXPIRED';
   expiresAt: Date;
   consumedAt?: Date;
 }
@@ -41,12 +44,17 @@ export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Record<PlatformAdm
   'identity.role.revoke': 'identity.platform_access.manage',
   'audit.read': 'audit.read',
   'audit.export': 'audit.export',
+  'platform.grant.issue': 'platform.grant.manage',
+  'platform.grant.suspend': 'platform.grant.manage',
+  'platform.grant.revoke': 'platform.grant.manage',
+  'platform.grant.renew': 'platform.grant.manage',
 };
 
 export const HIGH_IMPACT_PLATFORM_OPERATIONS: readonly PlatformAdminOperation[] = [
   'tenant.provision', 'tenant.suspend', 'tenant.reactivate',
   'platform.policy.update', 'platform.configuration.update',
   'identity.role.assign', 'identity.role.revoke', 'audit.export',
+  'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew',
 ];
 
 export function isHighImpactPlatformOperation(operation: PlatformAdminOperation): boolean {

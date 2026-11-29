@@ -329,3 +329,96 @@ describe('MongoDatabaseService platform approval lifecycle persistence', () => {
     })).resolves.toBe(false);
   });
 });
+
+
+describe('MongoDatabaseService transactional platform grant lifecycle', () => {
+  const makeGrantEvent = (operation: 'platform.grant.issue' | 'platform.grant.suspend' | 'platform.grant.revoke' | 'platform.grant.renew') => {
+    const payload = {
+      schemaVersion: 1 as const, eventId: '123e4567-e89b-42d3-a456-426614174010',
+      occurredAt: new Date('2026-11-29T10:00:00.000Z'), action: 'platform.admin_action' as const,
+      outcome: 'SUCCESS' as const, actorId: 'admin-1', operation, targetType: 'identity' as const,
+      targetId: '123e4567-e89b-42d3-a456-426614174000', subjectActorId: 'staff-2',
+      permission: 'audit.read', grantReference: '123e4567-e89b-42d3-a456-426614174000',
+    };
+    return { ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) } as PlatformAuditEvent;
+  };
+
+  const setup = () => {
+    const insertGrant = jest.fn().mockResolvedValue({ acknowledged: true });
+    const updateGrant = jest.fn().mockResolvedValue({ modifiedCount: 1 });
+    const insertAudit = jest.fn().mockResolvedValue({ acknowledged: true });
+    const session = {
+      withTransaction: jest.fn(async (callback: () => Promise<unknown>) => callback()),
+      endSession: jest.fn().mockResolvedValue(undefined),
+    };
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db; client: unknown }).database = {
+      collection: jest.fn((name: string) => name === 'platform_admin_grants'
+        ? { insertOne: insertGrant, updateOne: updateGrant }
+        : { insertOne: insertAudit }),
+    } as unknown as Db;
+    (database as unknown as { client: { startSession: () => typeof session } }).client = {
+      startSession: jest.fn().mockReturnValue(session),
+    };
+    return { database, insertGrant, updateGrant, insertAudit, session };
+  };
+
+  it('inserts a grant and its attributable integrity-checked audit event in one transaction', async () => {
+    const state = setup();
+    const grantReference = '123e4567-e89b-42d3-a456-426614174000';
+    await state.database.createPlatformAdminGrantWithAudit({
+      grant: {
+        actorId: 'staff-2', permission: 'audit.read', status: 'ACTIVE',
+        validFrom: new Date('2026-11-29T10:00:00.000Z'),
+        validUntil: new Date('2027-02-27T10:00:00.000Z'),
+        grantedBy: 'admin-1', grantReference,
+      },
+      event: makeGrantEvent('platform.grant.issue'),
+    });
+    expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
+    expect(state.insertGrant).toHaveBeenCalledTimes(1);
+    expect(state.insertAudit).toHaveBeenCalledTimes(1);
+    expect(state.session.endSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects protected bootstrap permissions before opening a transaction', async () => {
+    const state = setup();
+    await expect(state.database.createPlatformAdminGrantWithAudit({
+      grant: {
+        actorId: 'staff-2', permission: 'platform.grant.manage', status: 'ACTIVE',
+        validFrom: new Date('2026-11-29T10:00:00.000Z'),
+        validUntil: new Date('2027-02-27T10:00:00.000Z'),
+        grantedBy: 'admin-1', grantReference: '123e4567-e89b-42d3-a456-426614174000',
+      },
+      event: makeGrantEvent('platform.grant.issue'),
+    })).rejects.toThrow('violates the persistence contract');
+    expect(state.session.withTransaction).not.toHaveBeenCalled();
+    expect(state.insertGrant).not.toHaveBeenCalled();
+  });
+
+  it('commits a grant status change and its audit evidence together', async () => {
+    const state = setup();
+    await expect(state.database.transitionPlatformAdminGrantWithAudit({
+      actorId: 'staff-2', permission: 'audit.read',
+      grantReference: '123e4567-e89b-42d3-a456-426614174000',
+      nextStatus: 'REVOKED', changedBy: 'admin-1',
+      now: new Date('2026-11-29T10:00:00.000Z'), event: makeGrantEvent('platform.grant.revoke'),
+    })).resolves.toBe(true);
+    expect(state.updateGrant).toHaveBeenCalledWith(expect.objectContaining({
+      actorId: 'staff-2', permission: 'audit.read', status: { $in: ['ACTIVE', 'SUSPENDED'] },
+    }), { $set: { status: 'REVOKED' } }, { session: state.session });
+    expect(state.insertAudit).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not write a success audit event when no grant state transition occurs', async () => {
+    const state = setup();
+    state.updateGrant.mockResolvedValue({ modifiedCount: 0 });
+    await expect(state.database.transitionPlatformAdminGrantWithAudit({
+      actorId: 'staff-2', permission: 'audit.read',
+      grantReference: '123e4567-e89b-42d3-a456-426614174000',
+      nextStatus: 'SUSPENDED', changedBy: 'admin-1',
+      now: new Date('2026-11-29T10:00:00.000Z'), event: makeGrantEvent('platform.grant.suspend'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+});
