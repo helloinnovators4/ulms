@@ -12,9 +12,9 @@ import {
   PLATFORM_AUDIT_MIGRATION_VERSION,
 } from './migrations/platform-audit-events-20261128';
 import {
-  applyPlatformMembershipAuditSchemaMigration,
-  PLATFORM_MEMBERSHIP_AUDIT_MIGRATION_VERSION,
-} from './migrations/platform-membership-audit-events-20261128';
+  applyPlatformMembershipFailureAuditMigration,
+  PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
+} from './migrations/platform-audit-membership-failure-20261129';
 
 interface SchemaMigrationRecord extends Document {
   version: string;
@@ -41,8 +41,8 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
     version: PLATFORM_AUDIT_MIGRATION_VERSION,
     apply: () => applyPlatformAuditSchemaMigration(db),
   }, {
-    version: PLATFORM_MEMBERSHIP_AUDIT_MIGRATION_VERSION,
-    apply: () => applyPlatformMembershipAuditSchemaMigration(db),
+    version: PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
+    apply: () => applyPlatformMembershipFailureAuditMigration(db),
   }];
 
   for (const migration of migrations) {
