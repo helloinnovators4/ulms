@@ -24,6 +24,10 @@ import {
   PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
 } from './migrations/platform-admin-approval-lifecycle-20261129';
 import {
+  applyPlatformAdminGrantLifecycleMigration,
+  PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
+} from './migrations/platform-admin-grant-lifecycle-20261129';
+import {
   applyPlatformMembershipFailureAuditMigration,
   PLATFORM_MEMBERSHIP_FAILURE_MIGRATION_VERSION,
 } from './migrations/platform-audit-membership-failure-20261129';
@@ -64,6 +68,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION,
     apply: () => applyPlatformAdminApprovalLifecycleMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_GRANT_LIFECYCLE_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminGrantLifecycleMigration(db),
   }];
 
   for (const migration of migrations) {
