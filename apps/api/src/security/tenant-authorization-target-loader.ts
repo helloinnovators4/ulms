@@ -77,10 +77,20 @@ export class TenantAuthorizationTargetLoader {
       'code', 'visibility', 'level', 'academicYear', 'termCode',
       'deliveryMode', 'published', 'parentResourceId',
     ]);
-    return Object.entries(attributes).every(([key, value]) =>
-      allowed.has(key) && (value === null || typeof value === 'string' ||
-        typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))) &&
-      !(typeof value === 'string' && value.length > 128));
+    return Object.entries(attributes).every(([key, value]) => {
+      if (!allowed.has(key)) return false;
+      switch (key) {
+        case 'code': return typeof value === 'string' && value.length <= 64;
+        case 'visibility': return value === 'PUBLIC' || value === 'INTERNAL' || value === 'RESTRICTED';
+        case 'level': return typeof value === 'string' && value.length <= 64;
+        case 'academicYear': return typeof value === 'string' && value.length <= 32;
+        case 'termCode': return typeof value === 'string' && value.length <= 32;
+        case 'deliveryMode': return value === 'IN_PERSON' || value === 'ONLINE' || value === 'HYBRID';
+        case 'published': return typeof value === 'boolean';
+        case 'parentResourceId': return typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value);
+        default: return false;
+      }
+    });
   }
 
   /**
