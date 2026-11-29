@@ -1,6 +1,6 @@
 # Implementation Phase 17 — MAC Demo Data Governance
 
-**Status:** Internal demo-data control-plane foundation implemented; no MAC route/UI enabled; not production-ready.  
+**Status:** Internal demo-data control-plane foundation implemented in Phase 17. Phase 21 subsequently added a limited authenticated demo-data API; no MAC application/UI is delivered and production acceptance remains open.  
 **Dependency:** Phase 16 platform administrator grant lifecycle and independent approval workflow.  
 **Migration:** `202611290006`.  
 **Functional module impact:** DOC-070 MAC moves to FOUNDATION ONLY; it is not complete. Overall module delivery remains 0 complete, 3 foundation-only, 29 not started, 32 outstanding.
