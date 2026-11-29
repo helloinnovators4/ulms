@@ -146,8 +146,8 @@ const moduleCounts = moduleRows.reduce((counts, row) => {
 if (moduleRows.length !== 32) errors.push('Expected exactly 32 canonical functional/platform module rows (DOC-049–DOC-080); found ' + moduleRows.length);
 if (new Set(moduleIds).size !== moduleIds.length) errors.push('Duplicate module source ID in module delivery register');
 for (const id of expectedModuleIds) if (moduleIds.filter(found => found === id).length !== 1) errors.push('Expected exactly one module delivery row for ' + id);
-if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 3 || (moduleCounts['NOT STARTED'] ?? 0) !== 29) {
-  errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=3, NOT STARTED=29; found ' + JSON.stringify(moduleCounts));
+if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 4 || (moduleCounts['NOT STARTED'] ?? 0) !== 28) {
+  errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=4, NOT STARTED=28; found ' + JSON.stringify(moduleCounts));
 }
 if (!moduleRegister.includes('Total outstanding to complete (partial + not started) | **32**')) errors.push('Module register outstanding count is inconsistent');
 if (!readme.includes('ULMS-Module-Delivery-Register.md')) errors.push('Documentation index does not link the module delivery register');
