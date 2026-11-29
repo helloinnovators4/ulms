@@ -1,6 +1,6 @@
 # Implementation Phase 21 — MAC Demo Data Management API
 
-**Status:** IMPLEMENTATION IN PROGRESS — PR [#26](https://github.com/helloinnovators4/ulms/pull/26) OPEN; current-head CI pending.  
+**Status:** IMPLEMENTED FOUNDATION MERGED INTO MAIN — PR [#26](https://github.com/helloinnovators4/ulms/pull/26), merge commit 93b8d6eb91faab8e7cb0d69df15d4bf3ad1b4f97; CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed docs:check, lint, typecheck, tests and build.  
 **Date:** 2026-11-29  
 **Dependency:** Phase 17 isolated demo-data governance foundation, Phase 18 transactional approval audit, Phase 19 bootstrap readiness and Phase 20 grant inventory.  
 **Functional module accounting:** 32 total; 0 complete; 3 foundation-only; 29 not started; 32 outstanding. DOC-070 MAC remains FOUNDATION ONLY.
