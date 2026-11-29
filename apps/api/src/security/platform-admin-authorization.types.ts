@@ -34,7 +34,7 @@ export interface PlatformAdminApproval {
   consumedAt?: Date;
 }
 
-export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Record<PlatformAdminOperation, PlatformAdminPermission>> = {
+export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Partial<Record<PlatformAdminOperation, PlatformAdminPermission>>> = {
   'tenant.provision': 'tenant.lifecycle.manage',
   'tenant.suspend': 'tenant.lifecycle.manage',
   'tenant.reactivate': 'tenant.lifecycle.manage',
