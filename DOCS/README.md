@@ -115,6 +115,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 18 — Platform Approval Audit Coupling](ULMS-Implementation-Phase-18-Platform-Approval-Audit-Coupling.md) — transactionally coupled approval request, approval, rejection and one-time consumption audit events; strict migration `202611290007`. No privileged routes are enabled.
 - [Implementation Phase 19 — Platform Admin Bootstrap Readiness](ULMS-Implementation-Phase-19-Platform-Admin-Bootstrap-Readiness.md) — defines fail-closed out-of-band bootstrap, independent grant-manager/approver, rotation, recovery, and operational acceptance controls. This is a design foundation only; no bootstrap path or grant is provisioned.
 - [Implementation Phase 20 — Platform Admin Grant Inventory](ULMS-Implementation-Phase-20-Platform-Admin-Grant-Inventory.md) — adds an internal, read-only, MFA- and grant-manager-authorized inventory with bounded filters, cursor pagination, explicit metadata projection, strict audit migration `202611290008`, and audited access. No route/UI is enabled.
+- [Implementation Phase 21 — MAC Demo Data Management API](ULMS-Implementation-Phase-21-MAC-Demo-Data-Management-API.md) — adds authenticated MAC API endpoints for isolated demo-data inventory, independently approved create/enable/disable/hide/unhide/remove operations; PR #26 CI pending.
 
 ## Module delivery and roadmap status
 
