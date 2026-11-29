@@ -90,4 +90,24 @@ describe('PlatformAdminAuthorizationGuard', () => {
       .canActivate(contextFor(request()))).rejects.toThrow('Platform authorization could not be verified');
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'FAILURE' }));
   });
+  it('uses a server-defined singleton target and ignores caller-supplied target metadata', async () => {
+    process.env.OIDC_PLATFORM_ADMIN_ACR = 'urn:ulms:mfa';
+    process.env.PLATFORM_ADMIN_STEP_UP_MAX_AGE_SECONDS = '300';
+    const reflector = { getAllAndOverride: jest.fn().mockReturnValue({
+      operation: 'audit.read', targetType: 'audit', targetId: 'master-admin-dashboard',
+    }) } as unknown as Reflector;
+    const authorization = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as PlatformAdminAuthorizationService;
+    const audit = { recordPlatformAdminAction: jest.fn().mockResolvedValue(undefined) } as unknown as PlatformAuditEventService;
+    const req = request();
+    req.platformAdminTarget = { id: 'caller-controlled-target', type: 'tenant' };
+    await expect(new PlatformAdminAuthorizationGuard(reflector, authorization, audit)
+      .canActivate(contextFor(req))).resolves.toBe(true);
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+      actorId: 'admin-1', operation: 'audit.read', targetType: 'audit', targetId: 'master-admin-dashboard',
+    }));
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'audit.read', targetType: 'audit', targetId: 'master-admin-dashboard', outcome: 'SUCCESS',
+    }));
+  });
+
 });
