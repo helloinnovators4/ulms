@@ -1,6 +1,6 @@
 # Implementation Phase 37 — MAC Authorization Policy Management API
 
-**Status:** IMPLEMENTATION COMPLETE — PR VALIDATION PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
 **Dependencies:** Phase 36 approved tenant policy provisioning service; platform grant and independent approval lifecycle; OIDC authentication; Phase 35 policy rule integrity.  
 **Scope:** Expose the existing policy provisioning service through authenticated MAC-only endpoints. No tenant-facing policy mutation API.
@@ -31,7 +31,7 @@ Make the Phase 36 controlled policy lifecycle operable by MAC administrators wit
 
 ## Verification
 
-Controller tests cover verified identity propagation, canonical UTC date parsing, malformed dates, approval decision scope and required approval references. Approval tests prove unrelated approval types cannot be decided through the policy endpoint. CI must pass dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head before merge.
+Controller tests cover verified identity propagation, canonical UTC date parsing, malformed dates, approval decision scope and required approval references. Approval tests prove unrelated approval types cannot be decided through the policy endpoint. PR [#86](https://github.com/helloinnovators4/ulms/pull/86) merged as `c98b217cb384f3b92e5232fb9071e470e66f1640`; CI runs [46298673383](https://github.com/helloinnovators4/ulms/actions/runs/46298673383) and [46298679596](https://github.com/helloinnovators4/ulms/actions/runs/46298679596) passed dependency installation, docs:check, lint, typecheck, tests and production build.
 
 ## Module accounting
 
