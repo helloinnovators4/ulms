@@ -12,7 +12,7 @@
 4. Validates the ID-token RS256 signature against the issuer's published JWKS and validates issuer, audience/authorized party, expiry, not-before and nonce claims.
 5. Keeps the API access token in React memory only; it is not placed in local storage, session storage, cookies or URL state.
 6. Connects the session token to the existing MAC demo-data console and provides explicit sign-in/sign-out controls.
-7. Adds public Vite configuration keys to `.env.example`; the identity provider must register the exact redirect URI and issue an API-audience access token accepted by the backend verifier.
+7. Adds public Vite configuration keys to `apps/web/.env.example`; the identity provider must register the exact redirect URI and issue an API-audience access token accepted by the backend verifier.
 
 ## Security and integration boundaries
 
