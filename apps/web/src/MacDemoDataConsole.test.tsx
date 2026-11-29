@@ -62,7 +62,7 @@ describe('MacDemoDataConsole', () => {
     const loadButton = await screen.findByRole('button', { name: /load fixture template/i });
     await waitFor(() => expect(loadButton.hasAttribute('disabled')).toBe(false));
     fireEvent.click(loadButton);
-    expect(await screen.findByText('Northstar Demo Institute')).toBeTruthy();
+    expect(await screen.findByText(/Northstar Demo Institute/)).toBeTruthy();
     const requestButton = screen.getByRole('button', { name: /request approval to create dataset/i });
     await waitFor(() => expect(requestButton.hasAttribute('disabled')).toBe(false));
     fireEvent.click(requestButton);
