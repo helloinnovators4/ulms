@@ -64,4 +64,10 @@ describe('AuthorizationService', () => {
     await expect(service.evaluate({ ...input, resource: { ...input.resource, tenantId: 'tenant-b' } }))
       .resolves.toEqual({ allowed: false, outcome: 'DENIED' });
   });
+
+  it('classifies malformed provider responses as evaluation failures', async () => {
+    const invalid = { getPolicies: jest.fn().mockResolvedValue(null) } as unknown as AuthorizationPolicySource;
+    await expect(new AuthorizationService(invalid).evaluate(input))
+      .resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+  });
 });
