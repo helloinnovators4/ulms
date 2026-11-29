@@ -27,6 +27,7 @@ import { TenantAuthorizationTargetLoader } from './security/tenant-authorization
 import { MasterAdminDashboardController } from './security/master-admin-dashboard.controller';
 import { MasterAdminDashboardService } from './security/master-admin-dashboard.service';
 import { PlatformAuthorizationPolicyService } from './security/platform-authorization-policy.service';
+import { MacAuthorizationPolicyController } from './security/mac-authorization-policy.controller';
 
 @Controller('health')
 export class HealthController {
@@ -47,7 +48,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, TenantDemoFixtureController, MasterAdminDashboardController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
