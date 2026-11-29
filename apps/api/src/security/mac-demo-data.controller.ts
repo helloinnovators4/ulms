@@ -45,7 +45,7 @@ export class MacDemoDataController {
     @Param('approvalId') approvalId: string,
     @Body() body: { decision?: 'APPROVED' | 'REJECTED' },
   ) {
-    const success = await this.approvals.decide({
+    const success = await this.approvals.decideDemoData({
       approver: this.identity(request),
       approvalId,
       decision: body?.decision as 'APPROVED' | 'REJECTED',
