@@ -7,6 +7,28 @@ export const PLATFORM_ADMIN_APPROVAL_LIFECYCLE_MIGRATION_VERSION = '202611290004
  * consumed, rejected and expired records remain valid; PENDING is the only new
  * state. The migration refuses malformed legacy rows before collMod.
  */
+const grantValidator = {
+  $jsonSchema: {
+    bsonType: 'object',
+    required: ['actorId', 'permission', 'status', 'validFrom', 'validUntil'],
+    properties: {
+      _id: { bsonType: 'objectId' },
+      actorId: { bsonType: 'string', minLength: 1, maxLength: 256 },
+      permission: { enum: [
+        'tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
+        'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve',
+        'audit.read', 'audit.export',
+      ] },
+      status: { enum: ['ACTIVE', 'SUSPENDED', 'REVOKED'] },
+      validFrom: { bsonType: 'date' },
+      validUntil: { bsonType: 'date' },
+      grantedBy: { bsonType: 'string', minLength: 1, maxLength: 256 },
+      grantReference: { bsonType: 'string', minLength: 1, maxLength: 128 },
+    },
+    additionalProperties: false,
+  },
+};
+
 const approvalValidator = {
   $jsonSchema: {
     bsonType: 'object',
@@ -32,6 +54,12 @@ const approvalValidator = {
 };
 
 export async function applyPlatformAdminApprovalLifecycleMigration(db: Db): Promise<void> {
+  const grants = db.collection('platform_admin_grants');
+  const invalidGrant = await grants.findOne({ $nor: [{ $jsonSchema: grantValidator.$jsonSchema }] });
+  if (invalidGrant) {
+    throw new Error('Platform approval lifecycle migration blocked: existing grant records violate the extended schema');
+  }
+  await db.command({ collMod: 'platform_admin_grants', validator: grantValidator, validationLevel: 'strict', validationAction: 'error' });
   const approvals = db.collection('platform_admin_approvals');
   const invalid = await approvals.findOne({ $nor: [{ $jsonSchema: approvalValidator.$jsonSchema }] });
   if (invalid) {
