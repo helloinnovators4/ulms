@@ -1,10 +1,12 @@
 import { ForbiddenException } from '@nestjs/common';
 import { MacDemoDataController } from './mac-demo-data.controller';
 import { PlatformDemoDataService } from './platform-demo-data.service';
+import { PlatformAdminApprovalService } from './platform-admin-approval.service';
 
 describe('MacDemoDataController', () => {
   const admin = { sub: 'verified-mac-admin', acr: 'urn:ulms:admin:mfa', amr: ['pwd', 'otp'], auth_time: 1795953570 };
   const request = { user: admin };
+  const approvals = { decide: jest.fn() };
   const demoData = {
     listDatasets: jest.fn(),
     requestApproval: jest.fn(),
@@ -13,10 +15,14 @@ describe('MacDemoDataController', () => {
     setHidden: jest.fn(),
     removeDataset: jest.fn(),
   };
-  const controller = () => new MacDemoDataController(demoData as unknown as PlatformDemoDataService);
+  const controller = () => new MacDemoDataController(
+    demoData as unknown as PlatformDemoDataService,
+    approvals as unknown as PlatformAdminApprovalService,
+  );
 
   beforeEach(() => {
     jest.clearAllMocks();
+    approvals.decide.mockResolvedValue(true);
     demoData.listDatasets.mockResolvedValue([]);
     demoData.requestApproval.mockResolvedValue('123e4567-e89b-42d3-a456-426614174001');
     demoData.createDataset.mockResolvedValue(true);
@@ -40,6 +46,20 @@ describe('MacDemoDataController', () => {
       requester: expect.objectContaining({ actorId: admin.sub }),
       action: 'enable', datasetId: '123e4567-e89b-42d3-a456-426614174000',
     }));
+  });
+
+  it('requires the independent approval service to accept each approval decision', async () => {
+    await expect(controller().decideApproval(request, '123e4567-e89b-42d3-a456-426614174001', {
+      decision: 'APPROVED',
+    })).resolves.toEqual({ decided: true });
+    expect(approvals.decide).toHaveBeenCalledWith(expect.objectContaining({
+      approver: expect.objectContaining({ actorId: admin.sub }),
+      approvalId: '123e4567-e89b-42d3-a456-426614174001', decision: 'APPROVED',
+    }));
+    approvals.decide.mockResolvedValue(false);
+    await expect(controller().decideApproval(request, '123e4567-e89b-42d3-a456-426614174001', {
+      decision: 'REJECTED',
+    })).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('exposes only service-approved state changes and removal outcomes', async () => {
