@@ -12,18 +12,18 @@ describe('PlatformAdminAuthorizationService', () => {
     const database = databaseMock();
     database.hasActivePlatformAdminGrant.mockResolvedValue(false);
     const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
-    await expect(service.authorize({
-      actorId: 'admin-1', operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
-    })).resolves.toBe(false);
+    const input = { actorId: 'admin-1', operation: 'tenant.suspend' as const, targetType: 'tenant' as const, targetId: 'tenant-1' };
+    await expect(service.authorize(input)).resolves.toBe(false);
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'DENIED' });
     expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
   });
 
   it('maps each operation to a least-privilege permission and permits a granted low-impact read', async () => {
     const database = databaseMock();
     const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
-    await expect(service.authorize({
-      actorId: 'admin-1', operation: 'audit.read', targetType: 'audit', targetId: 'audit-stream',
-    })).resolves.toBe(true);
+    const input = { actorId: 'admin-1', operation: 'audit.read' as const, targetType: 'audit' as const, targetId: 'audit-stream' };
+    await expect(service.authorize(input)).resolves.toBe(true);
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: true, outcome: 'SUCCESS' });
     expect(database.hasActivePlatformAdminGrant).toHaveBeenCalledWith('admin-1', 'audit.read', expect.any(Date));
     expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
   });
@@ -58,5 +58,19 @@ describe('PlatformAdminAuthorizationService', () => {
       actorId: 'admin-1', operation: 'tenant.suspend', targetType: 'audit', targetId: 'tenant-1',
     })).resolves.toBe(false);
     expect(database.hasActivePlatformAdminGrant).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('PlatformAdminAuthorizationService evaluation failures', () => {
+  it('classifies database failures separately and preserves the boolean deny adapter', async () => {
+    const database = {
+      hasActivePlatformAdminGrant: jest.fn().mockRejectedValue(new Error('database unavailable')),
+      consumePlatformAdminApproval: jest.fn(),
+    } as unknown as MongoDatabaseService;
+    const service = new PlatformAdminAuthorizationService(database, { createPlatformApprovalEvent: jest.fn() } as never);
+    const input = { actorId: 'admin-1', operation: 'audit.read' as const, targetType: 'audit' as const, targetId: 'audit-stream' };
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+    await expect(service.authorize(input)).resolves.toBe(false);
   });
 });
