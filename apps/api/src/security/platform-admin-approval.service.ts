@@ -35,7 +35,7 @@ export class PlatformAdminApprovalService {
       !Number.isFinite(now.getTime())) return null;
 
     const permission = PLATFORM_ADMIN_PERMISSION_BY_OPERATION[input.operation];
-    if (!(await this.database.hasActivePlatformAdminGrant(actor, permission, now))) return null;
+    if (!permission || !(await this.database.hasActivePlatformAdminGrant(actor, permission, now))) return null;
 
     const approvalId = randomUUID();
     await this.database.createPlatformAdminApprovalRequest({
