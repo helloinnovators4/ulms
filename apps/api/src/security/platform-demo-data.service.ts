@@ -46,7 +46,7 @@ export class PlatformDemoDataService {
   }): Promise<string | null> {
     const now = input.now ?? new Date();
     if (process.env.NODE_ENV === 'production' || !this.validDatasetId(input.datasetId) ||
-      !Object.hasOwn(OPERATION_BY_ACTION, input.action) || !this.approvals.hasRecentMfa(input.requester, now)) return null;
+      !Object.prototype.hasOwnProperty.call(OPERATION_BY_ACTION, input.action) || !this.approvals.hasRecentMfa(input.requester, now)) return null;
     return this.approvals.request({
       requester: input.requester,
       operation: OPERATION_BY_ACTION[input.action],
@@ -156,7 +156,7 @@ export class PlatformDemoDataService {
       Array.isArray(dataset.records) && dataset.records.length > 0 && dataset.records.length <= 500 &&
       new Set(dataset.records.map(record => record?.fixtureId)).size === dataset.records.length &&
       dataset.records.every(record => record && typeof record.fixtureId === 'string' &&
-        /^[a-z0-9][a-z0-9-]{2,63}$/.test(record.fixtureId) &&
+        /^demo-[a-z0-9-]{2,59}$/.test(record.fixtureId) &&
         ['institution', 'student', 'course', 'enrolment'].includes(record.entityType) &&
         record.demoOnly === true && typeof record.displayName === 'string' &&
         !!record.displayName.trim() && record.displayName.length <= 160 &&
