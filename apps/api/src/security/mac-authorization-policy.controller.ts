@@ -78,8 +78,7 @@ export class MacAuthorizationPolicyController {
     const validFrom = this.parseUtcDate(raw.validFrom);
     const validUntil = this.parseUtcDate(raw.validUntil);
     if (!validFrom || !validUntil) return null;
-    const { validFrom: _from, validUntil: _until, ...policy } = raw;
-    return { ...policy, validFrom, validUntil } as TenantAuthorizationPolicyInput;
+    return { ...raw, validFrom, validUntil } as TenantAuthorizationPolicyInput;
   }
 
   private parseUtcDate(value: string): Date | null {
