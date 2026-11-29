@@ -224,20 +224,23 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const authenticationFailure = event?.action === 'authentication.failed' && event.outcome === 'FAILURE' &&
       event.actorId === undefined &&
       ['MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN'].includes(event.reasonCode);
-    const grantLifecycleOperation = ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(event?.operation);
+    const grantLifecycleOperation = event?.action === 'platform.admin_action' &&
+      ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(event.operation);
     const grantLifecycleAttribution = grantLifecycleOperation
       ? typeof event.subjectActorId === 'string' && !!event.subjectActorId.trim() && event.subjectActorId.length <= 256 &&
         typeof event.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(event.grantReference) &&
         typeof event.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
           'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage',
           'audit.read', 'audit.export'].includes(event.permission) && event.targetId === event.grantReference && event.targetType === 'identity'
-      : event?.subjectActorId === undefined && event?.grantReference === undefined && event?.permission === undefined;
+      : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
+        !(event && 'grantReference' in event && event.grantReference !== undefined) &&
+        !(event && 'permission' in event && event.permission !== undefined);
     const platformAdminAction = event?.action === 'platform.admin_action' &&
       (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
       typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
       ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
-        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export'].includes(event.operation) &&
+        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(event.operation) &&
       ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType) &&
       isPlatformAdminTargetValid(event.operation, event.targetType) && grantLifecycleAttribution;
     const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
