@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** `main` after Phase 21 PR [#26](https://github.com/helloinnovators4/ulms/pull/26), merge commit `93b8d6eb91faab8e7cb0d69df15d4bf3ad1b4f97`; PR CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed docs:check, lint, typecheck, tests and build. Live MongoDB/IdP/production acceptance remains open.
+**Status source:** `main` after Phase 22 PR [#28](https://github.com/helloinnovators4/ulms/pull/28), merge commit `586e0fd238cb2015e27934369700d0941f69bbf9`; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed docs:check, lint, typecheck, tests and build. Live MongoDB/IdP/production acceptance remains open.
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
@@ -5725,8 +5725,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
 | Enabling implementation phases delivered in the current stacked implementation line | 21 |
-| Next phase in implementation | Phase 22 — MAC operator UI/navigation and trusted platform action workflows; not started |
-| Latest phase pull request | Phase 22 standard demo fixture catalog branch `implementation/phase-22-standard-demo-fixtures-2026-11-29`; PR and CI pending |
+| Next phase in implementation | Phase 23 — MAC operator UI/navigation and fixture consumer integration; not started |
+| Latest phase pull request | Phase 22 standard demo fixture catalog PR [#28](https://github.com/helloinnovators4/ulms/pull/28) MERGED into `main`; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance and a limited authenticated demo-data API; it still has no MAC console, navigation or UI, nor complete platform administration workflows. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
@@ -5746,10 +5746,10 @@ The three foundation-only modules are Institutional Identity and Tenant Manageme
 | Phase 19 | DESIGN FOUNDATION MERGED INTO MAIN | PR #22 was included in the final Phase 01–20 promotion; CI passed. It defines fail-closed out-of-band bootstrap/rotation controls only; no executable bootstrap, grants, routes or operational acceptance. |
 | Phase 20 | IMPLEMENTED FOUNDATION MERGED INTO MAIN | Internal read-only grant inventory with recent MFA, `platform.grant.manage`, bounded filters, stable cursor pagination, explicit metadata projection, derived expiry status, audited access, and strict migration `202611290008`. PR #24 merged; CI passed. No route/UI; live database and operational acceptance remain open. |
 | Phase 21 | IMPLEMENTED FOUNDATION MERGED INTO MAIN | Authenticated MAC demo-data API for metadata inventory, independent approval requests/decisions, create, enable/disable, hide/unhide and remove. PR #26 merged; CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed. No MAC UI; live environment acceptance remains open. |
-| Phase 22 | IMPLEMENTATION IN PROGRESS | MAC-authorized standard synthetic fixture template endpoint with recent MFA, `platform.demo_data.read`, success/denial audit, fresh dataset ID and no-persistence behavior; four deterministic fictional records. Current-head CI/review pending; no automatic seeding or UI. |
-| Phase 22 onward | NOT STARTED | MAC UI/navigation, fixture consumer isolation, broader trusted target loaders, protected MAC/MAD workflows, handler outcome audit and live operational acceptance remain. |
+| Phase 22 | IMPLEMENTED FOUNDATION MERGED INTO MAIN | MAC-authorized standard synthetic fixture-template endpoint with recent MFA, `platform.demo_data.read`, success/denial audit, fresh dataset ID and no-persistence behavior; four deterministic fictional records. PR #28 merged; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed. No automatic seeding or MAC UI. |
+| Phase 23 onward | NOT STARTED | MAC UI/navigation, fixture consumer isolation, broader trusted target loaders, protected MAC/MAD workflows, handler outcome audit and live operational acceptance remain. |
 
-**Pull request governance:** PRs #1, #23, #24, #25 and #26 are merged into `main`. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches in dependency order; PR #22 was included in the final Phase 01–20 promotion. PR #13 was closed as superseded. Phase 21 PR #26 merged as `93b8d6eb91faab8e7cb0d69df15d4bf3ad1b4f97`; CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed docs:check, lint, typecheck, tests and build. Phase 22 is in progress on `implementation/phase-22-standard-demo-fixtures-2026-11-29`; current-head CI and review are pending. This is not a production deployment or live-environment acceptance.
+**Pull request governance:** PRs #1, #23, #24, #25 and #26 are merged into `main`. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches in dependency order; PR #22 was included in the final Phase 01–20 promotion. PR #13 was closed as superseded. Phase 21 PR #26 merged as `93b8d6eb91faab8e7cb0d69df15d4bf3ad1b4f97`; CI run [46233931980](https://github.com/helloinnovators4/ulms/actions/runs/46233931980) passed docs:check, lint, typecheck, tests and build. Phase 22 PR #28 merged as `586e0fd238cb2015e27934369700d0941f69bbf9`; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed docs:check, lint, typecheck, tests and build. Phase 23 is next: MAC operator UI/navigation and fixture consumer integration. This is not a production deployment or live-environment acceptance. This is not a production deployment or live-environment acceptance.
 
 ## Status interpretation
 
