@@ -67,6 +67,34 @@ export class PlatformAuditEventService {
     });
   }
 
+  createPlatformAdminEvent(input: {
+    verifiedActorId: string;
+    operation: PlatformAdminOperation;
+    targetType: PlatformAdminTargetType;
+    targetId: string;
+    occurredAt: Date;
+  }): PlatformAuditEvent {
+    if (!input.operation.startsWith('platform.demo_data.') ||
+      !['platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',
+        'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove'].includes(input.operation) ||
+      input.targetType !== 'demo_dataset' || !isPlatformAdminTargetValid(input.operation, input.targetType) ||
+      !Number.isFinite(input.occurredAt.getTime())) {
+      throw new BadRequestException('Unsupported transaction-bound demo-data audit event');
+    }
+    const payload = Object.freeze({
+      schemaVersion: 1 as const,
+      eventId: randomUUID(),
+      occurredAt: input.occurredAt,
+      action: 'platform.admin_action' as const,
+      outcome: 'SUCCESS' as const,
+      actorId: this.bounded(input.verifiedActorId, 'verified administrator identifier', 256),
+      operation: input.operation,
+      targetType: input.targetType,
+      targetId: this.bounded(input.targetId, 'target identifier', 256),
+    });
+    return Object.freeze({ ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) }) as PlatformAuditEvent;
+  }
+
   private bounded(value: unknown, field: string, maxLength: number): string {
     if (typeof value !== 'string' || !value.trim() || value.trim().length > maxLength) {
       throw new BadRequestException(`A valid ${field} is required`);
