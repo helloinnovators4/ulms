@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** `main` after Phase 01–20 promotion PR #24, merge commit `6167822d549b3614a6a26c65db4049ff703138c2`; CI run [46232480649](https://github.com/helloinnovators4/ulms/actions/runs/46232480649) passed docs:check, lint, typecheck, tests and build. Live environment acceptance remains outstanding.
+**Evidence baseline:** `main` after Phase 22 PR #28, merge commit `586e0fd238cb2015e27934369700d0941f69bbf9`; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed docs:check, lint, typecheck, tests and build. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–22 are enabling platform/security foundations and do **not** mean 20 of the 32 functional modules are complete. PRs #1, #23, #24, #25 and #26 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the Phase 01–20 promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation; Phase 21 adds authenticated MAC demo-data API endpoints; Phase 22 adds a guarded standard synthetic fixture-template endpoint, with no automatic persistence or MAC UI. Phase 22 current-head CI and review are pending. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–22 are enabling platform/security foundations and do **not** mean any of the 32 functional modules are complete; the verified module tally remains 0 complete. PRs #1, #23–#28 are merged into `main`; PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches, and PR #22 is included in the Phase 01–20 promotion. PR #13 is closed as superseded by the consolidated membership-selection implementation. Phase 19 is design-only bootstrap readiness; Phase 20 is an internal audited grant inventory foundation; Phase 21 adds authenticated MAC demo-data API endpoints; Phase 22 adds a guarded standard synthetic fixture-template endpoint, with no automatic persistence or MAC UI. Phase 22 PR #28 merged; CI run [46238250249](https://github.com/helloinnovators4/ulms/actions/runs/46238250249) passed. The fixture template is not a complete MAC UI or module delivery. Production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 
