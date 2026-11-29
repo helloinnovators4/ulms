@@ -32,8 +32,9 @@ export class TenantDemoFixtureService {
   ) {}
 
   async consume(datasetId: string, requestId?: string): Promise<ConsumedDemoFixtureDataset | null> {
-    if (!this.tenantContext.isEstablished || typeof datasetId !== 'string' ||
-        !/^[0-9a-f-]{36}$/i.test(datasetId)) {
+    if (!this.tenantContext.isEstablished) return null;
+    if (typeof datasetId !== 'string' || !/^[0-9a-f-]{36}$/i.test(datasetId)) {
+      await this.record('invalid-dataset-id', 'DENIED', requestId);
       return null;
     }
     const actorId = this.tenantContext.actorId;
