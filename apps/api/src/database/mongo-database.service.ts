@@ -115,7 +115,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     event: PlatformAuditEvent;
   }): Promise<boolean> {
     if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.approverId.trim() ||
-      input.approverId.length > 256 || !Number.isFinite(input.now.getTime())) return false;
+      input.approverId.length > 256 || (input.decision !== 'APPROVED' && input.decision !== 'REJECTED') ||
+      !Number.isFinite(input.now.getTime())) return false;
     const operation = input.decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject';
     if (!this.isPlatformApprovalLifecycleEvent(input.event, operation, input.approverId, input.approvalId, input.now)) return false;
     const client = this.client;
@@ -145,8 +146,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
     targetType: PlatformAdminTargetType; targetId: string; now: Date; event: PlatformAuditEvent;
   }): Promise<boolean> {
-    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.requestedBy.trim() || !input.targetId.trim() ||
-      !Number.isFinite(input.now.getTime()) ||
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.requestedBy.trim() || input.requestedBy.length > 256 ||
+      !input.targetId.trim() || input.targetId.length > 256 || !isHighImpactPlatformOperation(input.operation) ||
+      !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(input.now.getTime()) ||
       !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.consume', input.requestedBy, input.approvalId, input.now)) return false;
     const client = this.client;
     if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
