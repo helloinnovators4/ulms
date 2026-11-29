@@ -46,6 +46,24 @@ export class PlatformAdminApprovalService {
     return approvalId;
   }
 
+  async decidePolicyChange(input: {
+    approver: VerifiedPlatformStepUpIdentity;
+    approvalId: string;
+    decision: 'APPROVED' | 'REJECTED';
+    now?: Date;
+  }): Promise<boolean> {
+    const now = input.now ?? new Date();
+    const actor = this.validActor(input.approver);
+    if (!actor || !this.hasRecentMfa(input.approver, now) ||
+      (input.decision !== 'APPROVED' && input.decision !== 'REJECTED') ||
+      !Number.isFinite(now.getTime()) ||
+      !(await this.database.hasActivePlatformAdminGrant(actor, 'platform.action.approve', now)) ||
+      typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
+    const scope = await this.database.getPlatformAdminApprovalScope(input.approvalId);
+    if (!scope || scope.targetType !== 'platform_policy' || scope.operation !== 'platform.policy.update') return false;
+    return this.decide(input);
+  }
+
   async decideDemoData(input: {
     approver: VerifiedPlatformStepUpIdentity;
     approvalId: string;
