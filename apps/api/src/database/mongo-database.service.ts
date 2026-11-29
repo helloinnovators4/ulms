@@ -238,8 +238,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (process.env.NODE_ENV === 'production' || !dataset ||
       !/^[0-9a-f-]{36}$/i.test(dataset.datasetId) || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
       typeof dataset.description !== 'string' || dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment) ||
-      dataset.enabled !== false || dataset.hidden !== true || !dataset.createdBy.trim() ||
-      !Number.isFinite(dataset.createdAt.getTime()) || !Number.isFinite(dataset.updatedAt.getTime()) ||
+      dataset.enabled !== false || dataset.hidden !== true || typeof dataset.createdBy !== 'string' || !dataset.createdBy.trim() ||
+      !(dataset.createdAt instanceof Date) || !Number.isFinite(dataset.createdAt.getTime()) ||
+      !(dataset.updatedAt instanceof Date) || !Number.isFinite(dataset.updatedAt.getTime()) ||
       !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500 ||
       new Set(dataset.records.map(record => record?.fixtureId)).size !== dataset.records.length ||
       JSON.stringify(dataset.records).length > 1024 * 1024 ||
@@ -337,7 +338,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   ): boolean {
     return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
       event.actorId === actorId && event.operation === operation && event.targetType === 'demo_dataset' &&
-      event.targetId === datasetId && event.occurredAt.getTime() === occurredAt.getTime() && verifyPlatformAuditIntegrity(event);
+      event.targetId === datasetId && event.occurredAt instanceof Date && Number.isFinite(event.occurredAt.getTime()) &&
+      occurredAt instanceof Date && Number.isFinite(occurredAt.getTime()) &&
+      event.occurredAt.getTime() === occurredAt.getTime() && verifyPlatformAuditIntegrity(event);
   }
 
   private isPlatformGrantLifecycleEvent(
