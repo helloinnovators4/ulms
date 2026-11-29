@@ -29,7 +29,8 @@ export type PlatformAdminOperation =
   | 'platform.demo_data.disable'
   | 'platform.demo_data.hide'
   | 'platform.demo_data.unhide'
-  | 'platform.demo_data.remove';
+  | 'platform.demo_data.remove'
+  | 'platform.demo_data.read';
 
 export type PlatformAdminTargetType =
   | 'tenant'
