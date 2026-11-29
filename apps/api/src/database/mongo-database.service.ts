@@ -118,6 +118,18 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return grant !== null;
   }
 
+  async getPlatformAdminApprovalScope(approvalId: string): Promise<{
+    operation: PlatformAdminOperation; targetType: PlatformAdminTargetType;
+  } | null> {
+    if (typeof approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(approvalId)) return null;
+    const approval = await this.requireDatabase().collection<{
+      operation: PlatformAdminOperation; targetType: PlatformAdminTargetType;
+    }>('platform_admin_approvals').findOne({ approvalId }, {
+      projection: { _id: 0, operation: 1, targetType: 1 },
+    });
+    return approval ? { operation: approval.operation, targetType: approval.targetType } : null;
+  }
+
   async createPlatformAdminApprovalRequest(input: {
     approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
     targetType: PlatformAdminTargetType; targetId: string; expiresAt: Date; now: Date;
