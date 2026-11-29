@@ -98,8 +98,12 @@ export class PlatformAuthorizationPolicyService {
       if (!policy.conditions || typeof policy.conditions !== 'object' || Array.isArray(policy.conditions) ||
         Object.keys(policy.conditions).length > 50) return false;
       for (const [path, condition] of Object.entries(policy.conditions)) {
-        if (!path.trim() || path.length > 256 || !condition || typeof condition !== 'object' ||
-          Array.isArray(condition)) return false;
+        const segments = path.split('.');
+        if (!path.trim() || path.length > 256 || segments.length < 2 ||
+          !['subject', 'resource', 'context'].includes(segments[0]) ||
+          segments.some(segment => !/^[A-Za-z0-9_-]{1,64}$/.test(segment) ||
+            ['__proto__', 'prototype', 'constructor'].includes(segment)) ||
+          !condition || typeof condition !== 'object' || Array.isArray(condition)) return false;
         const keys = Object.keys(condition);
         if (!keys.length || keys.some(key => !['equals', 'oneOf', 'exists'].includes(key))) return false;
         if ('equals' in condition && !scalar(condition.equals)) return false;
