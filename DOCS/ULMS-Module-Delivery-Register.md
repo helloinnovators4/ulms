@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** `main` after Phase 26 PR #36, merge commit `8975b44475bcc7ab8218b443bef3f2f3dba30acc`; CI run [46265708543](https://github.com/helloinnovators4/ulms/actions/runs/46265708543) passed dependency installation, docs:check, lint, typecheck, tests and build; documentation reconciliation PR #37 merged as `daabd2949e6f07d6e2ff2da0dfcd6c3b3a4e8fe5`. Phase 27 PR #38 is merged; no module completion count changes. Live environment acceptance remains outstanding.
+**Evidence baseline:** `main` after Phase 27 PR #38, merge commit `b5b464a9c1f04c3eb91dbc28e4459340914a3098`; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed dependency installation, docs:check, lint, typecheck, tests and build; Phase 27 roadmap reconciliation PR #40 and correction PR #41 are merged. Phase 28 authorization outcome audit is in progress and does not change module completion counts. Live environment acceptance remains outstanding.
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
