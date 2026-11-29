@@ -92,6 +92,12 @@ describe('PlatformAdminApprovalService', () => {
     const service = new PlatformAdminApprovalService(database as unknown as MongoDatabaseService, auditEvents as never);
     const now = new Date('2026-11-29T10:00:00.000Z');
     const approver = { ...identity('approver-1'), auth_time: Math.floor(now.getTime() / 1000) - 10 };
+    database.hasActivePlatformAdminGrant.mockResolvedValue(false);
+    await expect(service.decideDemoData({
+      approver, approvalId: '123e4567-e89b-42d3-a456-426614174000', decision: 'APPROVED', now,
+    })).resolves.toBe(false);
+    expect(database.getPlatformAdminApprovalScope).not.toHaveBeenCalled();
+    database.hasActivePlatformAdminGrant.mockResolvedValue(true);
     await expect(service.decideDemoData({
       approver, approvalId: '123e4567-e89b-42d3-a456-426614174000', decision: 'APPROVED', now,
     })).resolves.toBe(true);
