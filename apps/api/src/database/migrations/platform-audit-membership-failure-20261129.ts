@@ -38,6 +38,7 @@ const validator = {
         properties: {
           action: { enum: ['tenant.membership_selection.failed'] },
           outcome: { enum: ['FAILURE'] },
+          reasonCode: { enum: ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'] },
         },
       },
     ],
