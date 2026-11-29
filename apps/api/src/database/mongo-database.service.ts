@@ -16,6 +16,14 @@ import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../secur
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 import { AuthorizationDecisionInput, AuthorizationPolicyRule } from '../security/authorization.types';
 
+export type TenantInstitutionalResourceType = 'institution' | 'campus' | 'faculty' | 'department' | 'program' | 'academic_year' | 'term' | 'course' | 'course_offering' | 'enrollment';
+export interface TenantInstitutionalResourceRecord extends TenantDocument {
+  resourceId: string;
+  resourceType: TenantInstitutionalResourceType;
+  status: 'ACTIVE' | 'ARCHIVED';
+  attributes: Record<string, string | number | boolean | null>;
+}
+
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
   roleIds: string[]; validFrom?: Date; validUntil?: Date;
@@ -74,6 +82,22 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       // DENY sorts before ALLOW so the bounded result cannot omit a deny behind 100 allows.
       .sort({ effect: -1, id: 1 }).limit(100).toArray();
     return rows;
+  }
+
+  async findTenantInstitutionalResource(
+    resourceId: string,
+    tenantContext: TenantRequestContext,
+  ): Promise<TenantInstitutionalResourceRecord | null> {
+    if (!tenantContext?.isEstablished || typeof resourceId !== 'string' ||
+      !/^[0-9a-f-]{36}$/i.test(resourceId)) return null;
+    const registry = this.tenantCollection<TenantInstitutionalResourceRecord>(
+      'tenant_resource_registry',
+      tenantContext,
+    );
+    return registry.findOne(
+      { resourceId, status: 'ACTIVE' },
+      { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 } },
+    );
   }
 
   async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {
