@@ -23,29 +23,45 @@ export class PlatformAdminAuthorizationService {
     private readonly auditEvents: PlatformAuditEventService,
   ) {}
 
-  async authorize(input: PlatformAdminAuthorizationInput): Promise<boolean> {
-    const now = input.now ?? new Date();
-    if (typeof input.actorId !== 'string' || !input.actorId.trim() || input.actorId.length > 256 ||
+  async evaluate(input: PlatformAdminAuthorizationInput): Promise<{
+    allowed: boolean;
+    outcome: 'SUCCESS' | 'DENIED' | 'FAILURE';
+  }> {
+    const now = input?.now ?? new Date();
+    if (typeof input?.actorId !== 'string' || !input.actorId.trim() || input.actorId.length > 256 ||
       typeof input.targetId !== 'string' || !input.targetId.trim() || input.targetId.length > 256 ||
-      !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(now.getTime())) return false;
-
-    const permission = PLATFORM_ADMIN_PERMISSION_BY_OPERATION[input.operation];
-    if (!permission || !(await this.database.hasActivePlatformAdminGrant(input.actorId, permission, now))) {
-      return false;
+      !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(now.getTime())) {
+      return { allowed: false, outcome: 'DENIED' };
     }
 
-    if (!isHighImpactPlatformOperation(input.operation)) return true;
-    if (typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
+    try {
+      const permission = PLATFORM_ADMIN_PERMISSION_BY_OPERATION[input.operation];
+      if (!permission || !(await this.database.hasActivePlatformAdminGrant(input.actorId, permission, now))) {
+        return { allowed: false, outcome: 'DENIED' };
+      }
 
-    return this.database.consumePlatformAdminApproval({
-      approvalId: input.approvalId.trim(),
-      requestedBy: input.actorId,
-      operation: input.operation,
-      targetType: input.targetType,
-      targetId: input.targetId,
-      now,
-      event: this.auditEvents.createPlatformApprovalEvent({ verifiedActorId: input.actorId,
-        operation: 'platform.approval.consume', approvalId: input.approvalId.trim(), occurredAt: now }),
-    });
+      if (!isHighImpactPlatformOperation(input.operation)) return { allowed: true, outcome: 'SUCCESS' };
+      if (typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) {
+        return { allowed: false, outcome: 'DENIED' };
+      }
+
+      const consumed = await this.database.consumePlatformAdminApproval({
+        approvalId: input.approvalId.trim(),
+        requestedBy: input.actorId,
+        operation: input.operation,
+        targetType: input.targetType,
+        targetId: input.targetId,
+        now,
+        event: this.auditEvents.createPlatformApprovalEvent({ verifiedActorId: input.actorId,
+          operation: 'platform.approval.consume', approvalId: input.approvalId.trim(), occurredAt: now }),
+      });
+      return consumed ? { allowed: true, outcome: 'SUCCESS' } : { allowed: false, outcome: 'DENIED' };
+    } catch {
+      return { allowed: false, outcome: 'FAILURE' };
+    }
+  }
+
+  async authorize(input: PlatformAdminAuthorizationInput): Promise<boolean> {
+    return (await this.evaluate(input)).allowed;
   }
 }
