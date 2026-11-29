@@ -218,7 +218,7 @@ MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY after Phase 17 internal p
 | 20 | IMPLEMENTATION IN PROGRESS | Internal audited grant inventory/read service with MFA, grant-manager permission, bounded filters and cursor pagination; no routes/UI; current-head CI pending. |
 | 21 onward | NOT STARTED | Trusted target loaders, protected MAC/MAD routes, handler outcome audit and remaining operational acceptance. |
 
-PRs #2–#12 and #14–#21 have been merged into their immediate stacked base branches in dependency order; PR #22 has been merged into the updated Phase 17 feature branch. The root PR #1 remains open against `main`; its current merge preview failed API typecheck because main contained an orphaned membership-failure migration spec without its modules/dependency. PR #23 restores those modules and declares the MongoDB driver; its updated-head CI is pending. PR #13 was closed as superseded; its typed membership-selection result and audit behavior are already present in the consolidated Phase 01–20 branch. These stacked merges are not a release, deployment, or production acceptance.
+PR #1 and hotfix PR #23 are merged into `main`. PRs #2–#12 and #14–#21 were merged into their immediate stacked base branches; PR #22 was merged into the updated Phase 17 feature branch. PR #13 was closed as superseded after its typed membership-selection result and audit behavior were confirmed in the consolidated Phase 01–20 implementation. PR #24 is the final Phase 01–20 promotion PR against `main`; current-head CI is pending. Stacked branch merges are not a release, deployment, or production acceptance.
 
 ## New closure control
 
