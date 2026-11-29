@@ -6,6 +6,7 @@ export type PlatformAdminPermission =
   | 'platform.policy.manage'
   | 'platform.configuration.manage'
   | 'identity.platform_access.manage'
+  | 'platform.action.approve'
   | 'audit.read'
   | 'audit.export';
 

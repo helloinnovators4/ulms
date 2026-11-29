@@ -16,6 +16,7 @@ import { AuditEventService } from './security/audit-event.service';
 import { PlatformAuditEventService } from './security/platform-audit-event.service';
 import { PlatformAdminAuthorizationService } from './security/platform-admin-authorization.service';
 import { PlatformAdminAuthorizationGuard } from './security/platform-admin-authorization.guard';
+import { PlatformAdminApprovalService } from './security/platform-admin-approval.service';
 
 @Controller('health')
 export class HealthController {
@@ -48,6 +49,7 @@ export class HealthController {
     PlatformAuditEventService,
     PlatformAdminAuthorizationService,
     PlatformAdminAuthorizationGuard,
+    PlatformAdminApprovalService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -63,6 +65,7 @@ export class HealthController {
     PlatformAuditEventService,
     PlatformAdminAuthorizationService,
     PlatformAdminAuthorizationGuard,
+    PlatformAdminApprovalService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,

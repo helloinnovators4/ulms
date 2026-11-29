@@ -12,7 +12,7 @@ import { TenantAuditEvent } from '../security/audit-event.types';
 import { PlatformAuditEvent, isPlatformAdminTargetValid } from '../security/platform-audit-event.types';
 import { verifyAuditIntegrity } from '../security/audit-event-integrity';
 import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
-import { PlatformAdminPermission } from '../security/platform-admin-authorization.types';
+import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
@@ -75,6 +75,37 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       actorId: actor, permission, status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now },
     }, { projection: { _id: 1 } });
     return grant !== null;
+  }
+
+  async createPlatformAdminApprovalRequest(input: {
+    approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
+    targetType: PlatformAdminTargetType; targetId: string; expiresAt: Date; now: Date;
+  }): Promise<void> {
+    const lifetime = input.expiresAt.getTime() - input.now.getTime();
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) ||
+      !input.requestedBy.trim() || input.requestedBy.length > 256 ||
+      !input.targetId.trim() || input.targetId.length > 256 ||
+      !isHighImpactPlatformOperation(input.operation) || !isPlatformAdminTargetValid(input.operation, input.targetType) ||
+      !Number.isFinite(input.now.getTime()) || !Number.isFinite(input.expiresAt.getTime()) ||
+      lifetime <= 0 || lifetime > 15 * 60 * 1000) {
+      throw new Error('Platform approval request violates the bounded request contract');
+    }
+    await this.requireDatabase().collection('platform_admin_approvals').insertOne({
+      approvalId: input.approvalId, requestedBy: input.requestedBy, operation: input.operation,
+      targetType: input.targetType, targetId: input.targetId, status: 'PENDING', expiresAt: input.expiresAt,
+    });
+  }
+
+  async decidePlatformAdminApproval(input: {
+    approvalId: string; approverId: string; decision: 'APPROVED' | 'REJECTED'; now: Date;
+  }): Promise<boolean> {
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.approverId.trim() ||
+      input.approverId.length > 256 || !Number.isFinite(input.now.getTime())) return false;
+    const result = await this.requireDatabase().collection('platform_admin_approvals').updateOne({
+      approvalId: input.approvalId, requestedBy: { $ne: input.approverId },
+      status: 'PENDING', expiresAt: { $gt: input.now }, approvedBy: { $exists: false },
+    }, { $set: { status: input.decision, ...(input.decision === 'APPROVED' ? { approvedBy: input.approverId } : {}) } });
+    return result.modifiedCount === 1;
   }
 
   async consumePlatformAdminApproval(input: {
