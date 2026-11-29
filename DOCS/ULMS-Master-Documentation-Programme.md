@@ -5744,7 +5744,7 @@ The three foundation-only modules are Institutional Identity and Tenant Manageme
 | Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION | Request, approve, reject and consume state transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI and live MongoDB acceptance remain open. |
 | Phase 19 onward | NOT STARTED | Governed bootstrap/rotation, grant inventory, trusted target loaders, protected MAC/MAD routes and handler outcome audit remain to be implemented. |
 
-**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), open and not merged. Phase 18 is based directly on the Phase 17 PR #20 head; PR #21 will target `implementation/mac-demo-data-governance-2026-11-29` and remains unmerged. CI evidence is recorded after verification. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
+**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), open and not merged. Phase 18 is PR [#21](https://github.com/helloinnovators4/ulms/pull/21), based directly on the Phase 17 PR #20 head and targeting `implementation/mac-demo-data-governance-2026-11-29`; it is open and unmerged. CI evidence is recorded after verification. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
 
 ## Status interpretation
 
