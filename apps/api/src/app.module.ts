@@ -24,6 +24,8 @@ import { MacDemoDataController } from './security/mac-demo-data.controller';
 import { TenantDemoFixtureController } from './security/tenant-demo-fixture.controller';
 import { TenantDemoFixtureService } from './security/tenant-demo-fixture.service';
 import { TenantAuthorizationTargetLoader } from './security/tenant-authorization-target-loader';
+import { MasterAdminDashboardController } from './security/master-admin-dashboard.controller';
+import { MasterAdminDashboardService } from './security/master-admin-dashboard.service';
 
 @Controller('health')
 export class HealthController {
@@ -44,7 +46,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, TenantDemoFixtureController],
+  controllers: [HealthController, MacDemoDataController, TenantDemoFixtureController, MasterAdminDashboardController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -62,6 +64,7 @@ export class HealthController {
     PlatformDemoDataService,
     TenantDemoFixtureService,
     TenantAuthorizationTargetLoader,
+    MasterAdminDashboardService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -82,6 +85,7 @@ export class HealthController {
     PlatformDemoDataService,
     TenantDemoFixtureService,
     TenantAuthorizationTargetLoader,
+    MasterAdminDashboardService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,

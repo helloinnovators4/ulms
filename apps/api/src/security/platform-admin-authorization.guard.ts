@@ -13,10 +13,13 @@ const PLATFORM_REQUIREMENT = 'ulms:platform-admin-requirement';
 export interface RequiredPlatformAdminAction {
   operation: PlatformAdminOperation;
   targetType: PlatformAdminTargetType;
+  targetId?: string;
 }
 export const RequirePlatformAdminAction = (
-  operation: PlatformAdminOperation, targetType: PlatformAdminTargetType,
-) => SetMetadata(PLATFORM_REQUIREMENT, { operation, targetType } satisfies RequiredPlatformAdminAction);
+  operation: PlatformAdminOperation, targetType: PlatformAdminTargetType, targetId?: string,
+) => SetMetadata(PLATFORM_REQUIREMENT, {
+  operation, targetType, ...(targetId === undefined ? {} : { targetId }),
+} satisfies RequiredPlatformAdminAction);
 
 export interface PlatformAdminApiRequest extends AuthenticatedApiRequest {
   platformAdminTarget?: { readonly id: string; readonly type: PlatformAdminTargetType };
@@ -37,11 +40,11 @@ export class PlatformAdminAuthorizationGuard implements CanActivate {
       PLATFORM_REQUIREMENT, [context.getHandler(), context.getClass()],
     );
     const actorId = request.user?.sub;
-    const targetId = request.platformAdminTarget?.id;
-    const trustedTarget = !!required && !!actorId && !!targetId &&
-      isPlatformAdminTargetValid(required.operation, required.targetType) &&
-      request.platformAdminTarget?.type === required.targetType &&
-      typeof targetId === 'string' && !!targetId.trim();
+    const targetId = required?.targetId ?? request.platformAdminTarget?.id;
+    const targetTypeMatches = required?.targetId !== undefined ||
+      request.platformAdminTarget?.type === required?.targetType;
+    const trustedTarget = !!required && !!actorId && typeof targetId === 'string' && !!targetId.trim() &&
+      isPlatformAdminTargetValid(required.operation, required.targetType) && targetTypeMatches;
 
     if (!trustedTarget) {
       throw new ForbiddenException('An explicit platform action and trusted target are required');

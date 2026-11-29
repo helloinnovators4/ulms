@@ -602,3 +602,76 @@ describe('MongoDatabaseService tenant authorization policy lookup', () => {
     expect(find).not.toHaveBeenCalled();
   });
 });
+
+
+describe('MongoDatabaseService Master Admin Dashboard read model', () => {
+  const now = new Date('2026-11-29T12:00:00.000Z');
+
+  it('returns aggregate counts only and binds active records to the evaluation window', async () => {
+    const calls: Array<{ collection: string; query: Record<string, unknown> }> = [];
+    const collections = new Map<string, { countDocuments: jest.Mock }>();
+    const database = new MongoDatabaseService();
+    const db = {
+      collection: jest.fn((name: string) => {
+        if (!collections.has(name)) {
+          collections.set(name, {
+            countDocuments: jest.fn((query: Record<string, unknown>) => {
+              calls.push({ collection: name, query });
+              if (name === 'platform_admin_grants') return Promise.resolve(4);
+              if (name === 'platform_admin_approvals') return Promise.resolve(2);
+              if (name === 'tenant_memberships') return Promise.resolve(9);
+              if (name === 'platform_audit_events') {
+                return Promise.resolve(query.outcome === 'SUCCESS' ? 20 : query.outcome === 'DENIED' ? 4 : 2);
+              }
+              if (name === 'platform_demo_datasets') {
+                if (query.enabled === true) return Promise.resolve(7);
+                if (query.enabled === false) return Promise.resolve(5);
+                if (query.hidden === true) return Promise.resolve(3);
+                if (query.hidden === false) return Promise.resolve(9);
+                if (query.environment === 'TEST') return Promise.resolve(8);
+                if (query.environment === 'SANDBOX') return Promise.resolve(4);
+                return Promise.resolve(12);
+              }
+              return Promise.resolve(0);
+            }),
+          });
+        }
+        return collections.get(name)!;
+      }),
+    };
+    (database as unknown as { database: Db }).database = db as unknown as Db;
+
+    await expect(database.getMasterAdminDashboardCounts(now)).resolves.toEqual({
+      activePlatformGrants: 4,
+      pendingPlatformApprovals: 2,
+      activeTenantMemberships: 9,
+      demoDatasets: { total: 12, enabled: 7, disabled: 5, hidden: 3, visible: 9, test: 8, sandbox: 4 },
+      platformAdminActions: { success: 20, denied: 4, failure: 2 },
+    });
+    expect(calls).toContainEqual({
+      collection: 'platform_admin_grants',
+      query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
+    });
+    expect(calls).toContainEqual({
+      collection: 'tenant_memberships',
+      query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
+    });
+    expect(calls).toContainEqual({
+      collection: 'platform_admin_approvals',
+      query: { status: 'PENDING', expiresAt: { $gt: now } },
+    });
+    expect(calls).toContainEqual({
+      collection: 'platform_audit_events',
+      query: { action: 'platform.admin_action', outcome: 'DENIED' },
+    });
+  });
+
+  it('rejects invalid evaluation time before accessing collections', async () => {
+    const collection = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = { collection } as unknown as Db;
+    await expect(database.getMasterAdminDashboardCounts(new Date(Number.NaN)))
+      .rejects.toThrow('Master Admin Dashboard query requires a valid evaluation time');
+    expect(collection).not.toHaveBeenCalled();
+  });
+});
