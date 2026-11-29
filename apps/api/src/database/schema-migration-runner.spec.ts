@@ -41,7 +41,7 @@ function makeDatabase(options?: {
     collection: jest.fn((name: string) => name === 'schema_migrations' ? history : memberships),
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
-      next: jest.fn().mockResolvedValue({ options: {
+      next: jest.fn().mockImplementation(async () => name === 'tenant_authorization_policies' ? null : ({ options: {
         validator: { $jsonSchema: { required: ['actorId', 'permission', 'status', 'validFrom', 'validUntil'], properties: {
           grantReference: { bsonType: 'string', minLength: 36, maxLength: 36 },
           permission: { enum: ['audit.read', 'platform.action.approve'] },
@@ -50,7 +50,7 @@ function makeDatabase(options?: {
           targetType: { enum: ['audit', 'identity'] },
         } } },
         validationLevel: 'strict', validationAction: 'error', name,
-      } }),
+      } })),
     })),
     createCollection: jest.fn().mockResolvedValue({}),
     command: jest.fn().mockResolvedValue({ ok: 1 }),
