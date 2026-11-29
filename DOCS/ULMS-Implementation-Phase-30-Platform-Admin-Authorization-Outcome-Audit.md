@@ -2,7 +2,7 @@
 
 **Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29
-**Merge evidence:** PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`; CI run [46269516032](https://github.com/helloinnovators4/ulms/actions/runs/46269516032) passed dependency installation, docs:check, lint, typecheck, tests and build.  
+**Merge evidence:** PR [#58](https://github.com/helloinnovators4/ulms/pull/58), merge commit `3352b5cc1287f3cfc7c3eef195a14a5dc8442b57`; CI run [46269672049](https://github.com/helloinnovators4/ulms/actions/runs/46269516032) passed dependency installation, docs:check, lint, typecheck, tests and build.  
 **Dependency:** Phase 28 typed tenant authorization outcomes, Phase 29 trusted membership target resolution, platform-admin grants/approvals and integrity-protected platform audit infrastructure.
 
 ## Objective
@@ -31,7 +31,7 @@ Bring privileged MAC/platform-admin authorization decisions to the same auditabl
 
 ## Verification
 
-Full CI must pass dependency installation, docs:check, lint, typecheck, API/web tests and production build on the current PR head. Live MongoDB audit privilege verification and production acceptance remain separate gates.
+PR #58 merged with CI run [46269672049](https://github.com/helloinnovators4/ulms/actions/runs/46269672049) passing all six gates. Runtime-input validation hardening is tracked separately in PR #64. Live MongoDB audit privilege verification and production acceptance remain separate gates.
 
 ## Explicit non-deliverables
 
