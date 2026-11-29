@@ -14,6 +14,7 @@ import { verifyAuditIntegrity } from '../security/audit-event-integrity';
 import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
 import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
+import { AuthorizationDecisionInput, AuthorizationPolicyRule } from '../security/authorization.types';
 
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
