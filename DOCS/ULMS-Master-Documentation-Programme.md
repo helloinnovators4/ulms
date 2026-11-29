@@ -5724,8 +5724,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current stacked implementation line | 18 |
-| Latest phase pull request | Phase 19 design foundation recorded in draft PR [#22](https://github.com/helloinnovators4/ulms/pull/22), stacked on Phase 18 PR #21; CI pending |
+| Enabling implementation phases delivered in the current stacked implementation line | 19 |
+| Latest phase pull request | Phase 20 grant inventory service in progress on branch `implementation/phase-20-platform-grant-inventory-2026-11-29`; PR #24 creation and CI verification pending |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
@@ -5742,9 +5742,9 @@ The three foundation-only modules are Institutional Identity and Tenant Manageme
 | Phase 16: platform administrator grant lifecycle | IMPLEMENTED FOUNDATION | Dual-approved issue/suspend/revoke/renew services and transactional mutation-success audit. Bootstrap, grant inventory/read APIs, trusted targets and live environment acceptance remain open. |
 | Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION | Isolated synthetic fixtures, MAC-oriented dataset inventory and approved enable/disable, hide/unhide and remove operations with transactional audit. No MAC UI/routes; production demo data is refused. |
 | Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION | Request, approve, reject and consume state transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI and live MongoDB acceptance remain open. |
-| Phase 19 | DESIGN FOUNDATION RECORDED | Draft PR #22 defines fail-closed out-of-band bootstrap/rotation controls; no executable bootstrap, grants, routes or operational acceptance. |\n| Phase 20 onward | NOT STARTED | Grant inventory/read APIs, trusted target loaders, protected MAC/MAD routes and handler outcome audit remain to be implemented. |
+| Phase 19 | DESIGN FOUNDATION MERGED INTO STACKED FEATURE BRANCH | PR #22 merged into the Phase 17 feature branch; CI passed. It defines fail-closed out-of-band bootstrap/rotation controls only; no executable bootstrap, grants, routes or operational acceptance. |\n| Phase 20 | IMPLEMENTATION IN PROGRESS | Adds internal audited grant inventory/read service with MFA, `platform.grant.manage`, bounded filters and cursor pagination; no routes/UI. Current-head CI pending. |\n| Phase 21 onward | NOT STARTED | Trusted target loaders, protected MAC/MAD routes, handler outcome audit and remaining operational acceptance remain next. |
 
-**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), open and not merged. Phase 18 is PR [#21](https://github.com/helloinnovators4/ulms/pull/21), based directly on the Phase 17 PR #20 head and targeting `implementation/mac-demo-data-governance-2026-11-29`; it is open, mergeable and unmerged. Phase 19 is draft PR [#22](https://github.com/helloinnovators4/ulms/pull/22), based directly on the Phase 18 PR #21 head; it records an operational design foundation only, with CI pending. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
+**Pull request governance:** PRs #2–#12 and #14–#21 have been merged into their immediate stacked base branches in dependency order; PR #22 has been merged into the updated Phase 17 feature branch. These merges do not mean the stack has landed on `main`: root documentation PR #1 remains open pending a main-branch dependency/typecheck repair. PR #13 is a conflicting parallel implementation of the membership-failure audit and is not merged. PR #23 is the main-branch dependency repair; current-head CI must pass before it is merged. Phase 20 is being developed on a new branch stacked above the merged Phase 19 branch. Never equate a stacked-branch merge with release, deployment, or production acceptance.
 
 ## Status interpretation
 
