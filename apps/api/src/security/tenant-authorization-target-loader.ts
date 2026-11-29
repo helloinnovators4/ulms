@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { MongoDatabaseService } from '../database/mongo-database.service';
+import { MongoDatabaseService, TenantInstitutionalResourceRecord } from '../database/mongo-database.service';
 import { AuthorizationResource } from './authorization.types';
 import { TenantRequestContext } from './tenant-request-context';
 
@@ -46,6 +46,43 @@ export class TenantAuthorizationTargetLoader {
       },
     };
   }
+  /**
+   * Resolves an institutional resource exclusively from the verified tenant's
+   * persisted registry. The caller cannot select its tenant, type or attributes.
+   */
+  async loadInstitutionalResourceTarget(resourceId: string): Promise<AuthorizationResource | null> {
+    if (!this.tenantContext.isEstablished || typeof resourceId !== 'string' ||
+      !/^[0-9a-f-]{36}$/i.test(resourceId)) return null;
+
+    const record = await this.database.findTenantInstitutionalResource(resourceId, this.tenantContext);
+    if (!record || record.tenantId !== this.tenantContext.tenantId ||
+      record.resourceId !== resourceId || record.status !== 'ACTIVE' ||
+      !['institution', 'campus', 'faculty', 'department', 'program', 'academic_year',
+        'term', 'course', 'course_offering', 'enrollment'].includes(record.resourceType) ||
+      !this.isSafeInstitutionalAttributes(record.attributes)) return null;
+
+    return {
+      tenantId: this.tenantContext.tenantId,
+      type: 'institutional_resource',
+      id: record.resourceId,
+      attributes: { resourceType: record.resourceType, status: record.status, ...record.attributes },
+    };
+  }
+
+  private isSafeInstitutionalAttributes(
+    attributes: TenantInstitutionalResourceRecord['attributes'],
+  ): boolean {
+    if (!attributes || typeof attributes !== 'object' || Array.isArray(attributes)) return false;
+    const allowed = new Set([
+      'code', 'visibility', 'level', 'academicYear', 'termCode',
+      'deliveryMode', 'published', 'parentResourceId',
+    ]);
+    return Object.entries(attributes).every(([key, value]) =>
+      allowed.has(key) && (value === null || typeof value === 'string' ||
+        typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))) &&
+      !(typeof value === 'string' && value.length > 128));
+  }
+
   /**
    * Loads the current verified membership as an authorization resource.
    * The lookup is scoped exclusively by the established actor and tenant;
