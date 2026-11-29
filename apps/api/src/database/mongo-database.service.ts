@@ -16,6 +16,14 @@ import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../secur
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 import { AuthorizationDecisionInput, AuthorizationPolicyRule } from '../security/authorization.types';
 
+export type TenantInstitutionalResourceType = 'institution' | 'campus' | 'faculty' | 'department' | 'program' | 'academic_year' | 'term' | 'course' | 'course_offering' | 'enrollment';
+export interface TenantInstitutionalResourceRecord extends TenantDocument {
+  resourceId: string;
+  resourceType: TenantInstitutionalResourceType;
+  status: 'ACTIVE' | 'ARCHIVED';
+  attributes: Record<string, string | number | boolean | null>;
+}
+
 export interface TenantMembershipRecord extends TenantDocument {
   actorId: string; membershipId: string; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
   roleIds: string[]; validFrom?: Date; validUntil?: Date;
@@ -76,6 +84,22 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return rows;
   }
 
+  async findTenantInstitutionalResource(
+    resourceId: string,
+    tenantContext: TenantRequestContext,
+  ): Promise<TenantInstitutionalResourceRecord | null> {
+    if (!tenantContext?.isEstablished || typeof resourceId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resourceId)) return null;
+    const registry = this.tenantCollection<TenantInstitutionalResourceRecord>(
+      'tenant_resource_registry',
+      tenantContext,
+    );
+    return registry.findOne(
+      { resourceId, status: 'ACTIVE' },
+      { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 } },
+    );
+  }
+
   async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {
     const actor = typeof actorId === 'string' ? actorId.trim() : '';
     const tenant = typeof requestedTenantId === 'string' ? requestedTenantId.trim() : '';
@@ -98,7 +122,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!Number.isInteger(input.limit) || input.limit < 1 || input.limit > 100 ||
       !Number.isFinite(input.now.getTime()) ||
       (input.actorId !== undefined && (!input.actorId.trim() || input.actorId.length > 256)) ||
-      (input.afterGrantReference !== undefined && !/^[0-9a-f-]{36}$/i.test(input.afterGrantReference))) {
+      (input.afterGrantReference !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.afterGrantReference))) {
       throw new Error('Platform grant inventory query violates pagination or filter bounds');
     }
     const query: Record<string, unknown> = {};
@@ -137,7 +161,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   async getPlatformAdminApprovalScope(approvalId: string): Promise<{
     operation: PlatformAdminOperation; targetType: PlatformAdminTargetType;
   } | null> {
-    if (typeof approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(approvalId)) return null;
+    if (typeof approvalId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(approvalId)) return null;
     const approval = await this.requireDatabase().collection<{
       operation: PlatformAdminOperation; targetType: PlatformAdminTargetType;
     }>('platform_admin_approvals').findOne({ approvalId }, {
@@ -152,7 +176,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     event: PlatformAuditEvent;
   }): Promise<void> {
     const lifetime = input.expiresAt.getTime() - input.now.getTime();
-    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) ||
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.approvalId) ||
       !input.requestedBy.trim() || input.requestedBy.length > 256 ||
       !input.targetId.trim() || input.targetId.length > 256 ||
       !isHighImpactPlatformOperation(input.operation) || !isPlatformAdminTargetValid(input.operation, input.targetType) ||
@@ -183,7 +207,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     approvalId: string; approverId: string; decision: 'APPROVED' | 'REJECTED'; now: Date;
     event: PlatformAuditEvent;
   }): Promise<boolean> {
-    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.approverId.trim() ||
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.approvalId) || !input.approverId.trim() ||
       input.approverId.length > 256 || (input.decision !== 'APPROVED' && input.decision !== 'REJECTED') ||
       !Number.isFinite(input.now.getTime())) return false;
     const operation = input.decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject';
@@ -215,7 +239,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     approvalId: string; requestedBy: string; operation: PlatformAdminOperation;
     targetType: PlatformAdminTargetType; targetId: string; now: Date; event: PlatformAuditEvent;
   }): Promise<boolean> {
-    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) || !input.requestedBy.trim() || input.requestedBy.length > 256 ||
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.approvalId) || !input.requestedBy.trim() || input.requestedBy.length > 256 ||
       !input.targetId.trim() || input.targetId.length > 256 || !isHighImpactPlatformOperation(input.operation) ||
       !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(input.now.getTime()) ||
       !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.consume', input.requestedBy, input.approvalId, input.now)) return false;
@@ -251,7 +275,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
       'platform.configuration.manage', 'identity.platform_access.manage', 'platform.demo_data.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
       grant.status !== 'ACTIVE' || !grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
-      grant.grantedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(grant.grantReference) ||
+      grant.grantedBy.length > 256 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(grant.grantReference) ||
       !Number.isFinite(grant.validFrom.getTime()) || !Number.isFinite(grant.validUntil.getTime()) ||
       grant.validUntil <= grant.validFrom ||
       !this.isPlatformGrantLifecycleEvent(event, 'platform.grant.issue', grant.grantedBy, grant.actorId, grant.permission, grant.grantReference)) {
@@ -275,7 +299,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     nextStatus: 'SUSPENDED' | 'REVOKED'; changedBy: string; now: Date; event: PlatformAuditEvent;
   }): Promise<boolean> {
     if (!input.actorId.trim() || input.actorId.length > 256 || !input.changedBy.trim() ||
-      input.changedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(input.grantReference) ||
+      input.changedBy.length > 256 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.grantReference) ||
       !Number.isFinite(input.now.getTime())) return false;
     const operation = input.nextStatus === 'SUSPENDED' ? 'platform.grant.suspend' : 'platform.grant.revoke';
     if (!this.isPlatformGrantLifecycleEvent(
@@ -306,7 +330,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     changedBy: string; now: Date; newValidUntil: Date; event: PlatformAuditEvent;
   }): Promise<boolean> {
     if (!input.actorId.trim() || input.actorId.length > 256 || !input.changedBy.trim() ||
-      input.changedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(input.grantReference) ||
+      input.changedBy.length > 256 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.grantReference) ||
       !Number.isFinite(input.now.getTime()) || !Number.isFinite(input.newValidUntil.getTime()) ||
       input.newValidUntil <= input.now || input.newValidUntil.getTime() > input.now.getTime() + 365 * 24 * 60 * 60 * 1000 ||
       !this.isPlatformGrantLifecycleEvent(
@@ -404,7 +428,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     records: Array<{ fixtureId: string; entityType: 'institution' | 'student' | 'course' | 'enrolment';
       demoOnly: true; displayName: string; attributes: Record<string, string | number | boolean> }>;
   } | null> {
-    if (typeof datasetId !== 'string' || !/^[0-9a-f-]{36}$/i.test(datasetId)) return null;
+    if (typeof datasetId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(datasetId)) return null;
     const dataset = await this.requireDatabase().collection('platform_demo_datasets').findOne({
       datasetId, enabled: true, hidden: false, environment: { $in: ['TEST', 'SANDBOX'] },
     }, {
@@ -448,7 +472,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }): Promise<void> {
     const dataset = input.dataset;
     if (process.env.NODE_ENV === 'production' || !dataset ||
-      !/^[0-9a-f-]{36}$/i.test(dataset.datasetId) || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dataset.datasetId) || typeof dataset.name !== 'string' || !dataset.name.trim() || dataset.name.length > 120 ||
       typeof dataset.description !== 'string' || dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment) ||
       dataset.enabled !== false || dataset.hidden !== true || typeof dataset.createdBy !== 'string' || !dataset.createdBy.trim() ||
       !(dataset.createdAt instanceof Date) || !Number.isFinite(dataset.createdAt.getTime()) ||
@@ -485,7 +509,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     event: PlatformAuditEvent;
   }): Promise<boolean> {
     const keys = Object.keys(input.patch);
-    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
+    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.datasetId) ||
       !input.actorId.trim() || !Number.isFinite(input.now.getTime()) || keys.length !== 1 ||
       !keys.every(key => key === 'enabled' || key === 'hidden') ||
       Object.values(input.patch).some(value => typeof value !== 'boolean')) return false;
@@ -517,7 +541,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   async removeDemoDataDatasetWithAudit(input: {
     datasetId: string; actorId: string; now: Date; event: PlatformAuditEvent;
   }): Promise<boolean> {
-    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
+    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.datasetId) ||
       !input.actorId.trim() || !Number.isFinite(input.now.getTime()) ||
       !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.remove', input.actorId, input.datasetId, input.now)) return false;
     const client = this.client;
@@ -592,7 +616,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(grantEvent.operation);
     const grantLifecycleAttribution = grantLifecycleOperation && grantEvent
       ? typeof grantEvent.subjectActorId === 'string' && !!grantEvent.subjectActorId.trim() && grantEvent.subjectActorId.length <= 256 &&
-        typeof grantEvent.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(grantEvent.grantReference) &&
+        typeof grantEvent.grantReference === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(grantEvent.grantReference) &&
         typeof grantEvent.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
           'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage', 'platform.demo_data.manage',
           'audit.read', 'audit.export'].includes(grantEvent.permission) &&
@@ -616,7 +640,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
       ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
       (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));
-    if (!event || !/^[0-9a-f-]{36}$/i.test(event.eventId) ||
+    if (!event || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event.eventId) ||
       !(event.occurredAt instanceof Date) || !Number.isFinite(event.occurredAt.getTime()) ||
       !/^[a-f0-9]{64}$/.test(event.integrityHash) ||
       !(authenticationSuccess || authenticationFailure || membershipFailure || platformAdminAction) ||

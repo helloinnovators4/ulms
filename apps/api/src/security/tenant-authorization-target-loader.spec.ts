@@ -81,6 +81,7 @@ describe('TenantAuthorizationTargetLoader current membership target', () => {
       {
         findConsumableDemoDataDataset: jest.fn(),
         findTenantMembershipCandidates: findMemberships,
+        findTenantInstitutionalResource: jest.fn(),
       } as unknown as MongoDatabaseService,
       context,
     );
@@ -152,5 +153,61 @@ describe('TenantAuthorizationTargetLoader current membership target', () => {
     await expect(loader.loadCurrentMembershipTarget(now)).resolves.toBeNull();
     findMemberships.mockResolvedValue([{ ...membership, validUntil: 'not-a-date' as unknown as Date }]);
     await expect(loader.loadCurrentMembershipTarget(now)).resolves.toBeNull();
+  });
+});
+
+
+describe('TenantAuthorizationTargetLoader institutional resource target', () => {
+  const resourceId = '123e4567-e89b-42d3-a456-426614174099';
+  let context: TenantRequestContext;
+  let findResource: jest.Mock;
+  let loader: TenantAuthorizationTargetLoader;
+
+  beforeEach(() => {
+    context = new TenantRequestContext();
+    findResource = jest.fn().mockResolvedValue({
+      tenantId: 'tenant-a', resourceId, resourceType: 'course',
+      status: 'ACTIVE', attributes: { code: 'CS101', deliveryMode: 'ONLINE', published: true },
+    });
+    loader = new TenantAuthorizationTargetLoader(
+      { findTenantInstitutionalResource: findResource } as unknown as MongoDatabaseService,
+      context,
+    );
+  });
+
+  it('derives the institutional resource target from persisted state and verified tenant context', async () => {
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['registrar'],
+    });
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toEqual({
+      tenantId: 'tenant-a', type: 'institutional_resource', id: resourceId,
+      attributes: { resourceType: 'course', status: 'ACTIVE', code: 'CS101', deliveryMode: 'ONLINE', published: true },
+    });
+    expect(findResource).toHaveBeenCalledWith(resourceId, context);
+  });
+
+  it('does not query without verified context or for malformed identifiers', async () => {
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['registrar'],
+    });
+    await expect(loader.loadInstitutionalResourceTarget('../tenant-b')).resolves.toBeNull();
+    expect(findResource).not.toHaveBeenCalled();
+  });
+
+  it('rejects missing, archived, cross-tenant and malformed persisted resources', async () => {
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['registrar'],
+    });
+    findResource.mockResolvedValueOnce(null);
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
+    findResource.mockResolvedValueOnce({ tenantId: 'tenant-a', resourceId, resourceType: 'course', status: 'ARCHIVED', attributes: {} });
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
+    findResource.mockResolvedValueOnce({ tenantId: 'tenant-b', resourceId, resourceType: 'course', status: 'ACTIVE', attributes: {} });
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
+    findResource.mockResolvedValueOnce({ tenantId: 'tenant-a', resourceId, resourceType: 'course', status: 'ACTIVE', attributes: { email: 'private@example.invalid' } });
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
+    findResource.mockResolvedValueOnce({ tenantId: 'tenant-a', resourceId, resourceType: 'course', status: 'ACTIVE', attributes: { deliveryMode: 'UNSAFE' } });
+    await expect(loader.loadInstitutionalResourceTarget(resourceId)).resolves.toBeNull();
   });
 });

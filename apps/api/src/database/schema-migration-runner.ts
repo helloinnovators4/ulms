@@ -1,4 +1,5 @@
 import { Db, Document, MongoServerError } from 'mongodb';
+import { applyTenantInstitutionalResourceMigration, TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
 import { applyTenantAuthorizationPolicyMigration, TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { applyPlatformAdminAuthorizationOutcomeMigration, PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
 import {
@@ -92,6 +93,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION,
     apply: () => applyPlatformAdminAuthorizationOutcomeMigration(db),
+  }, {
+    version: TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
+    apply: () => applyTenantInstitutionalResourceMigration(db),
   }];
 
   for (const migration of migrations) {
