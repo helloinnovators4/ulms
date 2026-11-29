@@ -61,6 +61,8 @@ export class HealthController {
     TenantRequestContext,
     AuditEventService,
     PlatformAuditEventService,
+    PlatformAdminAuthorizationService,
+    PlatformAdminAuthorizationGuard,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
