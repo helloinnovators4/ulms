@@ -127,7 +127,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }): Promise<void> {
     const { grant, event } = input;
     if (!['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
-      'platform.configuration.manage', 'identity.platform_access.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
+      'platform.configuration.manage', 'identity.platform_access.manage', 'platform.demo_data.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
       grant.status !== 'ACTIVE' || !grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
       grant.grantedBy.length > 256 || !/^[0-9a-f-]{36}$/i.test(grant.grantReference) ||
       !Number.isFinite(grant.validFrom.getTime()) || !Number.isFinite(grant.validUntil.getTime()) ||
@@ -210,6 +210,113 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  async createDemoDataDatasetWithAudit(input: {
+    dataset: {
+      datasetId: string; name: string; description: string; environment: 'TEST' | 'SANDBOX';
+      records: Array<{ fixtureId: string; entityType: 'institution' | 'student' | 'course' | 'enrolment'; demoOnly: true; displayName: string; attributes: Record<string, string | number | boolean> }>;
+      enabled: false; hidden: true; createdBy: string; createdAt: Date; updatedAt: Date;
+    };
+    event: PlatformAuditEvent;
+  }): Promise<void> {
+    const dataset = input.dataset;
+    if (process.env.NODE_ENV === 'production' ||
+      !/^[0-9a-f-]{36}$/i.test(dataset.datasetId) || !dataset.name.trim() || dataset.name.length > 120 ||
+      dataset.description.length > 500 || !['TEST', 'SANDBOX'].includes(dataset.environment) ||
+      dataset.enabled !== false || dataset.hidden !== true || !dataset.createdBy.trim() ||
+      !Number.isFinite(dataset.createdAt.getTime()) || !Number.isFinite(dataset.updatedAt.getTime()) ||
+      !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500 ||
+      dataset.records.some(record => record.demoOnly !== true || !/^[a-z0-9][a-z0-9-]{2,63}$/.test(record.fixtureId) ||
+        !['institution', 'student', 'course', 'enrolment'].includes(record.entityType) ||
+        !record.displayName.trim() || !record.attributes || typeof record.attributes !== 'object') ||
+      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId)) {
+      throw new Error('Demo dataset creation violates the isolated fixture persistence contract');
+    }
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
+    const session = client.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await this.requireDatabase().collection('platform_demo_datasets').insertOne({ ...dataset }, { session });
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+      });
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async updateDemoDataDatasetWithAudit(input: {
+    datasetId: string; actorId: string; now: Date;
+    patch: { enabled?: boolean; hidden?: boolean };
+    event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    const keys = Object.keys(input.patch);
+    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
+      !input.actorId.trim() || !Number.isFinite(input.now.getTime()) || keys.length !== 1 ||
+      !keys.every(key => key === 'enabled' || key === 'hidden') ||
+      Object.values(input.patch).some(value => typeof value !== 'boolean')) return false;
+    const operation = input.patch.enabled === true ? 'platform.demo_data.enable'
+      : input.patch.enabled === false ? 'platform.demo_data.disable'
+      : input.patch.hidden === true ? 'platform.demo_data.hide' : 'platform.demo_data.unhide';
+    if (!this.isDemoDataAuditEvent(input.event, operation, input.actorId, input.datasetId)) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let changed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_demo_datasets').updateOne(
+          { datasetId: input.datasetId },
+          { $set: { ...input.patch, updatedAt: input.now } },
+          { session },
+        );
+        if (result.modifiedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        changed = true;
+      });
+      return changed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async removeDemoDataDatasetWithAudit(input: {
+    datasetId: string; actorId: string; now: Date; event: PlatformAuditEvent;
+  }): Promise<boolean> {
+    if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
+      !input.actorId.trim() || !Number.isFinite(input.now.getTime()) ||
+      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.remove', input.actorId, input.datasetId)) return false;
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
+    const session = client.startSession();
+    try {
+      let removed = false;
+      await session.withTransaction(async () => {
+        const result = await this.requireDatabase().collection('platform_demo_datasets').deleteOne(
+          { datasetId: input.datasetId, enabled: false, hidden: true },
+          { session },
+        );
+        if (result.deletedCount !== 1) return;
+        await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events').insertOne({ ...input.event }, { session });
+        removed = true;
+      });
+      return removed;
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  private isDemoDataAuditEvent(
+    event: PlatformAuditEvent,
+    operation: 'platform.demo_data.create' | 'platform.demo_data.enable' | 'platform.demo_data.disable' |
+      'platform.demo_data.hide' | 'platform.demo_data.unhide' | 'platform.demo_data.remove',
+    actorId: string,
+    datasetId: string,
+  ): boolean {
+    return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
+      event.actorId === actorId && event.operation === operation && event.targetType === 'demo_dataset' &&
+      event.targetId === datasetId && verifyPlatformAuditIntegrity(event);
+  }
+
   private isPlatformGrantLifecycleEvent(
     event: PlatformAuditEvent, operation: 'platform.grant.issue' | 'platform.grant.suspend' | 'platform.grant.revoke' | 'platform.grant.renew',
     actorId: string, subjectActorId: string, permission: PlatformAdminPermission, grantReference: string,
@@ -234,20 +341,21 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       ? typeof grantEvent.subjectActorId === 'string' && !!grantEvent.subjectActorId.trim() && grantEvent.subjectActorId.length <= 256 &&
         typeof grantEvent.grantReference === 'string' && /^[0-9a-f-]{36}$/i.test(grantEvent.grantReference) &&
         typeof grantEvent.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
-          'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage',
+          'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage', 'platform.demo_data.manage',
           'audit.read', 'audit.export'].includes(grantEvent.permission) &&
         grantEvent.targetId === grantEvent.grantReference && grantEvent.targetType === 'identity'
       : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
         !(event && 'grantReference' in event && event.grantReference !== undefined) &&
         !(event && 'permission' in event && event.permission !== undefined);
+    const demoDataOperation = event?.action === 'platform.admin_action' && event.operation.startsWith('platform.demo_data.');
     const platformAdminAction = event?.action === 'platform.admin_action' &&
       (event.outcome === 'SUCCESS' || event.outcome === 'FAILURE') &&
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
       typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
       ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
-        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(event.operation) &&
-      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'].includes(event.targetType) &&
-      isPlatformAdminTargetValid(event.operation, event.targetType) && grantLifecycleAttribution;
+        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew', 'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable', 'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove'].includes(event.operation) &&
+      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit', 'demo_dataset'].includes(event.targetType) &&
+      isPlatformAdminTargetValid(event.operation, event.targetType) && grantLifecycleAttribution && !demoDataOperation;
     const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
       ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&
       (event.actorId === undefined || (typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256));
