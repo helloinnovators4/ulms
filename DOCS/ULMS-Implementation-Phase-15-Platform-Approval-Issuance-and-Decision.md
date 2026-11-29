@@ -24,7 +24,7 @@
 
 ## Explicit acceptance gaps
 
-- The service is not a complete approval governance workflow: there is no approver delegation catalogue, grant issuance/revocation API, grant lifecycle service, or break-glass process.
+- At the close of Phase 15, there was no approver delegation catalogue, grant issuance/revocation API, grant lifecycle service, or break-glass process. Phase 16 subsequently added an internal dual-approved grant issue/suspend/revoke/renew service; operational bootstrap and the remaining governance controls are still open.
 - Request/decision state changes are not yet coupled transactionally to platform audit evidence. Do not expose these methods through routes until an append-only approval-event contract and transaction/outbox strategy are implemented and tested.
 - The dedicated `platform.action.approve` permission must be provisioned through a separately controlled administrative process; this phase does not create a bootstrap operator or self-service grant path.
 - Production OIDC provider ACR/AMR semantics remain unvalidated.
