@@ -31,6 +31,23 @@ describe('MongoDatabaseService configuration', () => {
     expect(() => service.tenantCollection('records', context)).toThrow('A verified tenant request context is required');
   });
 
+  it('builds tenant collections only from the verified request context', async () => {
+    const findOne = jest.fn().mockResolvedValue(null);
+    const collection = jest.fn().mockReturnValue({ findOne });
+    const service = new MongoDatabaseService();
+    (service as unknown as { database: Db }).database = { collection } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'],
+    });
+    const repository = service.tenantCollection<any>('institutional_records', context);
+    await repository.findOne({ recordId: 'record-1' });
+    expect(collection).toHaveBeenCalledWith('institutional_records');
+    expect(findOne).toHaveBeenCalledWith({
+      $and: [{ recordId: 'record-1' }, { tenantId: 'tenant-a' }],
+    }, undefined);
+  });
+
   it('requires a database URI in production', async () => {
     delete process.env.MONGODB_URI;
     process.env.NODE_ENV = 'production';
