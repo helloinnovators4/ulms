@@ -171,3 +171,18 @@ The committed source extraction artifacts contain **733 verbatim list statements
 A zero count means the extraction method found no matching list under the scanned requirement/acceptance headings; it does **not** mean that the document has no requirements. Those 12 documents require manual review and decomposition. The other 110 documents also require manual decomposition: the coverage artifact marks manual decomposition as required, and verbatim list capture does not establish atomicity, completeness, priority, ownership, testability, or implementation traceability.
 
 All 733 trace rows currently show design, implementation, test, and acceptance-evidence status as OPEN. These rows are source statements, not proof that all requirements have been decomposed or verified.
+
+
+## 4. Requirement-level provenance namespace correction
+
+The initial source requirement CSV retained the original `DOC-xxx` labels for all extracted statements. For source statements originating in the colliding detailed sections, that label was ambiguous: original `DOC-017`–`DOC-122` refers to the supplemental source series, not the canonical chronological register. The requirement and coverage CSVs have therefore been reconciled as follows:
+
+- Original source IDs `DOC-001`–`DOC-016` remain canonical `DOC-001`–`DOC-016`.
+- Original source IDs `DOC-017`–`DOC-122` are represented as `SUPP-DOC-017`–`SUPP-DOC-122`.
+- Each extracted row carries a reconciled trace ID and source ID alongside its preserved legacy trace ID and legacy source ID.
+- Each coverage row carries the reconciled source ID alongside its preserved legacy source ID.
+- The 733 original statements, source sections, source lines, statement text, and lifecycle statuses are retained. No requirement text is rewritten by this namespace correction.
+- No automatic equivalence between a supplemental source and a same-numbered canonical document is asserted. Any canonical requirement mapping remains subject to manual review and approval.
+
+The integrity checker validates namespace mapping, unique reconciled trace IDs, source/section/line provenance, status values, all 122 reconciled coverage rows, per-source count equality, and the overall 733-row total. The 12 zero-extraction canonical source IDs remain explicitly assigned to manual decomposition.
+
