@@ -81,6 +81,7 @@ export class HealthController {
     PlatformAdminGrantInventoryService,
     PlatformDemoDataService,
     TenantDemoFixtureService,
+    TenantAuthorizationTargetLoader,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
