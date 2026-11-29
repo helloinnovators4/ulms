@@ -5727,7 +5727,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Enabling implementation phases delivered in the current implementation line | 27 |
 | Latest implemented phase | Phase 27 — trusted tenant authorization target loader and fail-closed fixture target resolution; merged into `main` |
 | Latest merged phase pull request | Phase 27 PR [#38](https://github.com/helloinnovators4/ulms/pull/38) MERGED into `main`; CI run [46266971663](https://github.com/helloinnovators4/ulms/actions/runs/46266971663) passed |
-| Current phase pull request | None open at this snapshot; next increment is general institutional resource loaders, protected MAD workflows and handler outcome audit |
+| Current phase in implementation | Phase 28 — explicit authorization outcomes and failure auditing; implementation branch active, PR validation pending |
+| Current phase pull request | Phase 28 authorization outcome audit PR is open; current-head CI/review pending |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 adds merged trusted target loading for fixture authorization and DENY-first policy lookup hardening. Controlled policy provisioning, full platform administration workflows, protected MAD workflows and live acceptance remain outstanding. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
