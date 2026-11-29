@@ -13,7 +13,7 @@
 4. Adds separately approved enable/disable controls.
 5. Adds separately approved hide/unhide controls.
 6. Adds separately approved permanent removal.
-7. Adds an independent approval-decision endpoint backed by `PlatformAdminApprovalService`; the existing service enforces distinct requester/approver identities, active approval permission, recent MFA and one-time decision transitions.
+7. Adds an independent approval-decision endpoint backed by `PlatformAdminApprovalService`; the existing service enforces distinct requester/approver identities, active approval permission, recent MFA, one-time decision transitions, and a trusted database lookup that restricts this route to demo-dataset operations before decision.
 8. Keeps all authorization, recent MFA, non-production enforcement, approval binding, transactional audit and fixture validation in `PlatformDemoDataService`; the controller does not access MongoDB.
 9. Creates datasets disabled and hidden by default, preserving the production fail-closed policy and isolated registry.
 10. Adds controller tests for verified identity forwarding, exact-target approval requests, independent approval decisions, state-change/removal outcomes, rejected mutations and missing identity.
@@ -37,7 +37,7 @@ Mutation requests must carry the approval identifier returned by the approval wo
 
 - Every endpoint requires a verified bearer token through the existing OIDC guard.
 - The service requires recent configured MFA and the `platform.demo_data.manage` platform grant for each operation.
-- High-impact mutations require a distinct independent approval bound to the exact action and target.
+- High-impact mutations require a distinct independent approval bound to the exact action and target. The MAC demo-data decision route refuses approval IDs belonging to tenant, identity, grant, audit, or other non-demo operations.
 - Dataset IDs, fixture manifests, demo-only markers, attribute allowlists and payload bounds are validated by the service/persistence layer.
 - New datasets start disabled and hidden.
 - The demo registry is separate from institutional collections; no cross-write or fixture consumer is introduced.
