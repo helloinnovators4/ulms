@@ -1,3 +1,4 @@
+import { TenantRequestContext } from '../security/tenant-request-context';
 import {
   Collection,
   DeleteOptions,
@@ -57,8 +58,11 @@ function assertTenantImmutable(update: UpdateFilter<TenantDocument>): void {
 export class TenantScopedCollection<T extends TenantDocument> {
   private readonly tenantId: string;
 
-  constructor(private readonly collection: Collection<T>, tenantId: string) {
-    this.tenantId = assertTenantId(tenantId);
+  constructor(private readonly collection: Collection<T>, tenantContext: TenantRequestContext) {
+    if (!(tenantContext instanceof TenantRequestContext) || !tenantContext.isEstablished) {
+      throw new Error('A verified tenant request context is required');
+    }
+    this.tenantId = assertTenantId(tenantContext.requireTenantId());
   }
 
   private scope(filter: Filter<T> = {} as Filter<T>): Filter<T> {
