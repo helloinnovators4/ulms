@@ -23,7 +23,7 @@ describe('PlatformAuditEventService', () => {
       targetId: '123e4567-e89b-42d3-a456-426614174000', occurredAt,
     });
     expect(verifyPlatformAuditIntegrity(event)).toBe(true);
-    expect(verifyPlatformAuditIntegrity({ ...event, operation: 'platform.approval.approve' })).toBe(false);
+    expect(verifyPlatformAuditIntegrity({ ...event, operation: 'platform.approval.approve' } as typeof event)).toBe(false);
     expect(() => service.createPlatformApprovalEvent({
       verifiedActorId: 'approver-1', operation: 'platform.approval.approve',
       approvalId: 'not-a-uuid', occurredAt,
