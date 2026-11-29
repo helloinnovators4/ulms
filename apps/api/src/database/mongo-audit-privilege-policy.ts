@@ -64,9 +64,13 @@ export function hasDistinctAuthenticatedPrincipals(
   runtimeUsers: MongoAuthenticatedUser[],
   migrationUsers: MongoAuthenticatedUser[],
 ): boolean {
-  const identity = (users: MongoAuthenticatedUser[]) =>
-    [...new Set(users.map((user) => `${user.db ?? ''}/${user.user ?? ''}`))].sort().join('|');
+  const identities = (users: MongoAuthenticatedUser[]) =>
+    new Set(users
+      .filter((user) => typeof user.user === 'string' && !!user.user && typeof user.db === 'string' && !!user.db)
+      .map((user) => `${user.db}/${user.user}`));
 
-  if (runtimeUsers.length === 0 || migrationUsers.length === 0) return false;
-  return identity(runtimeUsers) !== identity(migrationUsers);
+  const runtime = identities(runtimeUsers);
+  const migration = identities(migrationUsers);
+  if (runtime.size === 0 || migration.size === 0) return false;
+  return [...runtime].every((identity) => !migration.has(identity));
 }
