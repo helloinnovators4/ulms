@@ -2,7 +2,8 @@
 
 **Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 23 MAC demo-data console shell and the existing API-side OIDC/JWKS bearer verifier.\n**Merge evidence:** PR [#34](https://github.com/helloinnovators4/ulms/pull/34), merge commit `6ceda318aeb1ae7737913af8a0291e6abffb9611`; CI run [46242258083](https://github.com/helloinnovators4/ulms/actions/runs/46242258083) passed docs:check, lint, typecheck, tests and build.
+**Dependency:** Phase 23 MAC demo-data console shell and the existing API-side OIDC/JWKS bearer verifier.
+**Merge evidence:** PR [#34](https://github.com/helloinnovators4/ulms/pull/34), merge commit `6ceda318aeb1ae7737913af8a0291e6abffb9611`; CI run [46242258083](https://github.com/helloinnovators4/ulms/actions/runs/46242258083) passed docs:check, lint, typecheck, tests and build.
 
 ## Delivered in this phase
 
