@@ -1,4 +1,5 @@
-import { ExecutionContext, ForbiddenException, Reflector } from '@nestjs/common';
+import { ExecutionContext, ForbiddenException } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { PlatformAdminAuthorizationGuard } from './platform-admin-authorization.guard';
 import { PlatformAdminAuthorizationService } from './platform-admin-authorization.service';
 import { PlatformAuditEventService } from './platform-audit-event.service';
