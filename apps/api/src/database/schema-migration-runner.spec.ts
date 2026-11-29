@@ -6,6 +6,7 @@ import {
 } from './migrations/tenant-memberships-20261128';
 import { runSchemaMigrations } from './schema-migration-runner';
 import { TENANT_AUDIT_MIGRATION_VERSION } from './migrations/tenant-audit-events-20261128';
+import { PLATFORM_AUDIT_MIGRATION_VERSION } from './migrations/platform-audit-events-20261128';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -124,6 +125,7 @@ describe('tenant membership schema migration', () => {
     await expect(runSchemaMigrations(first.db)).resolves.toEqual([
       TENANT_MEMBERSHIP_MIGRATION_VERSION,
       TENANT_AUDIT_MIGRATION_VERSION,
+      PLATFORM_AUDIT_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
@@ -131,6 +133,10 @@ describe('tenant membership schema migration', () => {
     });
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_AUDIT_MIGRATION_VERSION,
+      appliedAt: expect.any(Date),
+    });
+    expect(first.history.insertOne).toHaveBeenCalledWith({
+      version: PLATFORM_AUDIT_MIGRATION_VERSION,
       appliedAt: expect.any(Date),
     });
 

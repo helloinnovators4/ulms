@@ -6,6 +6,17 @@ import {
 import jwt, { GetPublicKeyOrSecret, JwtPayload } from 'jsonwebtoken';
 import jwksClient from 'jwks-rsa';
 
+export function isJwksAvailabilityError(error: unknown): boolean {
+  const errorName = typeof error === 'object' && error !== null && 'name' in error
+    ? String((error as { name?: unknown }).name)
+    : '';
+  const message = typeof error === 'object' && error !== null && 'message' in error
+    ? String((error as { message?: unknown }).message)
+    : '';
+  return ['JwksError', 'JwksRateLimitError', 'JwksTimeoutError'].includes(errorName) ||
+    message.includes('ULMS_JWKS_UNAVAILABLE:');
+}
+
 @Injectable()
 export class OidcJwtVerificationService {
   private keyClient?: ReturnType<typeof jwksClient>;
@@ -61,7 +72,10 @@ export class OidcJwtVerificationService {
       }
       client.getSigningKey(header.kid, (error, key) => {
         if (error || !key) {
-          callback(error ?? new Error('JWT signing key was not found'));
+          const keyError = error ?? new Error('JWT signing key was not found');
+          callback(isJwksAvailabilityError(keyError)
+            ? new Error(`ULMS_JWKS_UNAVAILABLE: ${keyError.message}`)
+            : keyError);
           return;
         }
         callback(null, key.getPublicKey());
@@ -79,7 +93,15 @@ export class OidcJwtVerificationService {
           clockTolerance: 5,
         },
         (error, decoded) => {
-          if (error || typeof decoded !== 'object' || decoded === null) {
+          if (error) {
+            if (isJwksAvailabilityError(error)) {
+              reject(new ServiceUnavailableException('OIDC signing keys are temporarily unavailable'));
+            } else {
+              reject(new UnauthorizedException('Bearer token is invalid or expired'));
+            }
+            return;
+          }
+          if (typeof decoded !== 'object' || decoded === null) {
             reject(new UnauthorizedException('Bearer token is invalid or expired'));
             return;
           }

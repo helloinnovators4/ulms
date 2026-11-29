@@ -3,7 +3,7 @@
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
 **Baseline inventory:** default branch `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` (historical snapshot)  
-**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, `implementation/tenant-membership-schema-migrations-2026-11-28`, and `implementation/append-only-audit-evidence-2026-11-28`, and `implementation/security-event-instrumentation-2026-11-28`.  
+**Follow-up implementation branches:** `implementation/tenant-safe-mongodb-foundation-2026-11-28`, `implementation/oidc-auth-tenant-membership-2026-11-28`, `implementation/deny-by-default-authorization-2026-11-28`, `implementation/trusted-request-tenant-context-2026-11-28`, `implementation/tenant-membership-schema-migrations-2026-11-28`, `implementation/append-only-audit-evidence-2026-11-28`, `implementation/security-event-instrumentation-2026-11-28`, and `implementation/platform-authentication-audit-2026-11-28`.  
 **Scope:** Tracked repository inventory, source/configuration review, numbered requirements documents, implementation-vs-requirement gap analysis, and follow-up security/data-access implementation.  
 **Baseline verification:** Initial implementation audit run [46183053713](https://github.com/helloinnovators4/ulms/actions/runs/46183053713) passed install, docs:check, lint, typecheck, tests, and build. Subsequent phase-specific verification is recorded in each implementation update below. No live database, issuer, deployment, or production environment was available for verification.
 
@@ -106,12 +106,12 @@ The follow-on implementation branch adds provider-neutral JWT verification confi
 The identity provider is not selected or provisioned. The guards are registered but are not globally applied and no tenant routes are enabled. RBAC/ABAC, resource-level authorization, login/session/revocation/MFA flows, domain-wide schema/index/migration governance beyond the tenant-membership collection, and live issuer/database integration tests remain outstanding. A membership role ID is context, not an authorization grant. CI passed on implementation commit `96ca535e6dbd871c18a810a046ad1632e739e7f6` in [workflow run 46177603189](https://github.com/helloinnovators4/ulms/actions/runs/46177603189): install, docs:check, lint, typecheck, tests, and build.
 
 
-## Current implementation acceptance snapshot — 2026-11-28
+## Historical initial implementation acceptance snapshot — 2026-11-28
 
 - **Documentation reconciliation:** PR #1 — canonical/supplemental ID and 733-row source traceability reconciliation; CI run 46175321373 passed.
 - **MongoDB foundation:** PR #2 — MongoDB lifecycle, restricted tenant-scoped collection operations, liveness/readiness; CI run 46176316155 passed.
 - **OIDC/membership boundary:** PR #3 — configurable asymmetric JWT/JWKS verification, tenant membership checks, removal of superseded HS256 and tenant-filter helpers; CI run 46177603189 passed.
-- **All three pull requests remain open and unmerged.** PR #2 depends on PR #1; PR #3 depends on PR #2.
+- At this historical snapshot, the first three pull requests were open and unmerged. PR #2 depended on PR #1; PR #3 depended on PR #2.
 - **Tenant-facing routes remain disabled.** OIDC provider selection/configuration, RBAC/ABAC, trusted request-context repository construction, real issuer/database integration tests, and full cross-tenant security testing are required before enabling them.
 - **No production-readiness claim.** No live database, external identity provider, infrastructure deployment, security penetration test, backup/restore exercise, or disaster-recovery test has been performed.
 
@@ -164,3 +164,12 @@ GitHub Actions [run 46184646853](https://github.com/helloinnovators4/ulms/action
 Branch `implementation/security-event-instrumentation-2026-11-28` instruments successful tenant membership selection and authorization allow/deny/context-mismatch/missing-requirement decisions. Each event is appended synchronously through the trusted-context audit service. If evidence persistence fails, tenant context is cleared or authorization is not granted; the guard returns service unavailable rather than silently dropping the event. Tests cover authorization allow/deny evidence, missing policy metadata, membership selection, context mismatch, and fail-closed persistence behavior. GitHub Actions [run 46186664275](https://github.com/helloinnovators4/ulms/actions/runs/46186664275) passed install, docs:check, lint, typecheck, tests, and build on commit `088104782ea21ea8bc6a42d7d08156878bd81d96`.
 
 Coverage remains deliberately bounded. OIDC authentication and failed membership selection occur before trusted tenant context exists and are not written into the tenant-scoped collection. No tenant business routes are enabled, so domain mutation events are not yet covered. MAC/MAD and platform administration, exports, integrations, audit reads, retention/legal hold, external immutable evidence, database privilege separation, and transactional outbox coupling remain outstanding. This is partial CL-008 / SUPP-DOC-095 evidence, not a complete audit programme.
+
+
+## Phase 08 implementation update — platform authentication audit context
+
+Branch `implementation/platform-authentication-audit-2026-11-28` adds a platform-scoped `platform_audit_events` collection, separate from tenant audit records, with migration `202611280003`, strict schema validation, legacy-data preflight, duplicate event-ID detection, and unique/time/actor indexes. The OIDC guard records successful authentication only after JWT verification, attributing the event to the verified subject. Missing/malformed bearer headers and invalid/expired tokens produce failure events without attributing an unverified actor. Raw bearer tokens, authorization headers, JWT claims, request bodies, and arbitrary metadata are not persisted.
+
+The request identity is attached only after successful-authentication evidence is persisted. Failure to persist success or failure evidence returns service unavailable and prevents the guard from continuing. Recognized JWKS availability/rate-limit/timeout failures are distinguished from invalid credentials and propagate as service-unavailable errors. The platform audit service is registered in the API module and migration runner; migration remains explicit.
+
+The event digest is unkeyed SHA-256, not a signature or administrator-resistant tamper control. Runtime insert-only database privileges, separate migration credentials, platform audit query/read/export controls, retention/legal hold, SIEM/alerting, privileged MAC/MAD event coverage, failed membership-selection evidence, and live database/identity-provider tests remain outstanding. The OIDC guard is opt-in and no protected tenant routes are enabled. This is partial CL-003 / CL-008 / SUPP-DOC-095 evidence; no production-readiness claim is made.

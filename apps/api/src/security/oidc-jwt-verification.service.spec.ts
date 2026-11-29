@@ -1,5 +1,5 @@
 import { ServiceUnavailableException } from '@nestjs/common';
-import { OidcJwtVerificationService } from './oidc-jwt-verification.service';
+import { isJwksAvailabilityError, OidcJwtVerificationService } from './oidc-jwt-verification.service';
 
 describe('OidcJwtVerificationService configuration', () => {
   const originalIssuer = process.env.OIDC_ISSUER;
@@ -35,5 +35,25 @@ describe('OidcJwtVerificationService configuration', () => {
     await expect(new OidcJwtVerificationService().verify('header.payload.signature')).rejects.toThrow(
       'OIDC issuer and JWKS endpoints must use HTTPS',
     );
+  });
+});
+
+
+describe('JWKS availability error classification', () => {
+  it.each(['JwksError', 'JwksRateLimitError', 'JwksTimeoutError'])(
+    'classifies %s as an identity-provider availability failure',
+    (name) => expect(isJwksAvailabilityError({ name })).toBe(true),
+  );
+
+  it.each(['JsonWebTokenError', 'TokenExpiredError', 'SigningKeyNotFoundError', 'Error'])(
+    'does not classify %s as a JWKS availability failure',
+    (name) => expect(isJwksAvailabilityError({ name, message: 'invalid token' })).toBe(false),
+  );
+
+  it('recognizes a JWKS outage marker preserved inside jsonwebtoken callback wrapping', () => {
+    expect(isJwksAvailabilityError({
+      name: 'JsonWebTokenError',
+      message: 'error in secret or public key callback: ULMS_JWKS_UNAVAILABLE: request timed out',
+    })).toBe(true);
   });
 });
