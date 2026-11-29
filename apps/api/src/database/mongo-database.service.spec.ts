@@ -2,6 +2,8 @@ import { MongoDatabaseService } from './mongo-database.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { PlatformAuditEvent } from '../security/platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
+import { createAuditIntegrityHash } from '../security/audit-event-integrity';
+import { TenantAuditEvent } from '../security/audit-event.types';
 import { Db } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
@@ -128,6 +130,63 @@ describe('MongoDatabaseService platform audit write boundary', () => {
       action: 'authentication.failed', outcome: 'FAILURE', actorId: 'unverified',
       reasonCode: 'INVALID_OR_EXPIRED_TOKEN',
     } as unknown as Partial<PlatformAuditEvent>))).rejects.toThrow('violates the platform evidence contract');
+    expect(insertOne).not.toHaveBeenCalled();
+  });
+});
+
+describe('MongoDatabaseService tenant audit write boundary', () => {
+  const makeTenantEvent = (context: TenantRequestContext): TenantAuditEvent => {
+    const payload = {
+      schemaVersion: 1 as const,
+      eventId: '123e4567-e89b-42d3-a456-426614174001',
+      occurredAt: new Date(),
+      tenantId: context.tenantId,
+      actorId: context.actorId,
+      membershipId: context.membershipId,
+      action: 'tenant.membership.selected',
+      resourceType: 'tenant_membership',
+      resourceId: context.membershipId,
+      outcome: 'SUCCESS' as const,
+    };
+    return { ...payload, integrityHash: createAuditIntegrityHash(payload) };
+  };
+
+  it('requires trusted context and a valid tenant audit digest before inserting', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: ['student'],
+    });
+    const event = makeTenantEvent(context);
+    await database.appendTenantAuditEvent(event, context);
+    expect(insertOne).toHaveBeenCalledWith({ ...event });
+
+    const tampered = { ...event, integrityHash: 'c'.repeat(64) } as TenantAuditEvent;
+    await expect(database.appendTenantAuditEvent(tampered, context)).rejects.toThrow(
+      'Audit event attribution must match the verified request context',
+    );
+    expect(insertOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects tenant audit attribution that differs from the request context', async () => {
+    const insertOne = jest.fn();
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: [],
+    });
+    const event = makeTenantEvent(context);
+    const forged = { ...event, tenantId: 'tenant-2' } as TenantAuditEvent;
+    await expect(database.appendTenantAuditEvent(forged, context)).rejects.toThrow(
+      'Audit event attribution must match the verified request context',
+    );
     expect(insertOne).not.toHaveBeenCalled();
   });
 });
