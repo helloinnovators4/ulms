@@ -35,7 +35,7 @@ export class PlatformAdminAuthorizationService {
     }
 
     if (!isHighImpactPlatformOperation(input.operation)) return true;
-    if (typeof input.approvalId !== 'string' || !input.approvalId.trim() || input.approvalId.length > 64) return false;
+    if (typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
 
     return this.database.consumePlatformAdminApproval({
       approvalId: input.approvalId.trim(),
