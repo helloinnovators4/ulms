@@ -24,6 +24,13 @@ export class MacDemoDataController {
     return this.demoData.listDatasets(this.identity(request));
   }
 
+  @Get('fixtures/standard')
+  async standardFixtureTemplate(@Req() request: MacDemoDataRequest) {
+    const dataset = await this.demoData.standardFixtureTemplate(this.identity(request));
+    if (!dataset) throw new ForbiddenException('Demo fixture template access was not authorized or accepted');
+    return dataset;
+  }
+
   @Post('approvals')
   async requestApproval(
     @Req() request: MacDemoDataRequest,
