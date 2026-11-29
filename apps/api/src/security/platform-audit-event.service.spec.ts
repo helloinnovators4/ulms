@@ -116,6 +116,20 @@ describe('PlatformAuditEventService', () => {
     expect(database.appendPlatformAuditEvent).not.toHaveBeenCalled();
   });
 
+  it('records grant inventory reads as bounded platform audit actions', async () => {
+    await service.recordPlatformAdminAction({
+      verifiedActorId: 'grant-manager-1', operation: 'platform.grant.read',
+      targetType: 'identity', targetId: 'inventory', outcome: 'SUCCESS',
+    });
+    const event = database.appendPlatformAuditEvent.mock.calls[0][0];
+    expect(event).toMatchObject({
+      action: 'platform.admin_action', actorId: 'grant-manager-1',
+      operation: 'platform.grant.read', targetType: 'identity',
+      targetId: 'inventory', outcome: 'SUCCESS',
+    });
+    expect(verifyPlatformAuditIntegrity(event)).toBe(true);
+  });
+
   it('propagates persistence failures so guards can fail closed', async () => {
     database.appendPlatformAuditEvent.mockRejectedValue(new Error('database unavailable'));
     await expect(service.recordAuthenticationSuccess('actor-1')).rejects.toThrow('database unavailable');
