@@ -59,6 +59,16 @@ describe('PlatformAdminAuthorizationService', () => {
     })).resolves.toBe(false);
     expect(database.hasActivePlatformAdminGrant).not.toHaveBeenCalled();
   });
+  it('denies malformed runtime operation and clock values before database access', async () => {
+    const database = databaseMock();
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
+    const input = { actorId: 'admin-1', operation: 'audit.read' as const, targetType: 'audit' as const, targetId: 'audit-stream' };
+    await expect(service.evaluate({ ...input, now: {} as Date })).resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+    await expect(service.evaluate({ ...input, operation: 42 as never })).resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+    await expect(service.evaluate({ ...input, targetType: null as never })).resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+    expect(database.hasActivePlatformAdminGrant).not.toHaveBeenCalled();
+  });
+
 });
 
 
