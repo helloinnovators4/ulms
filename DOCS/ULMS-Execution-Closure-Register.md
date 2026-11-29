@@ -208,13 +208,13 @@ MAC/MAD clarifications: DOC-070 MAC is FOUNDATION ONLY after Phase 17 internal p
 | 09 | IMPLEMENTED AND RECONCILED | One authoritative migration retained; competing variant reconciled. |
 | 10–12 | IMPLEMENTED FOUNDATION | Live MongoDB effective privilege and production operational evidence remain open. |
 | 13–14 | IMPLEMENTED FOUNDATION | No enabled MAC/MAD routes or globally enabled platform-admin guard. |
-| 15 | IMPLEMENTED FOUNDATION | Approval request/decision/rejection audit coupling remains OPEN. |
+| 15 | IMPLEMENTED FOUNDATION | Approval issuance and decision state machine are delivered; request/decision/rejection/consumption success audit coupling is delivered by Phase 18. No routes/UI; live transaction acceptance remains open. |
 | 16 | IMPLEMENTED FOUNDATION | Grant lifecycle mutation audit is transactional; operational bootstrap, inventory/read APIs, target loaders and production validation remain OPEN. |
 | 17 | IMPLEMENTED FOUNDATION | Isolated synthetic demo data and MAC-governed inventory/toggles/hide/remove with approval and transactional audit; no UI/routes, no production seeding. |
 | 18 | IMPLEMENTED FOUNDATION | Approval request, approval, rejection and one-time consumption transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI; live MongoDB acceptance remains open. |
 | 19 onward | NOT STARTED | Governed bootstrap/rotation, grant inventory, trusted target loaders, protected MAC/MAD routes and handler outcome audit remain next. |
 
-Phase 16 PR #18 and Phase 17 PR #20 are OPEN, mergeable and NOT MERGED. PR #20 is stacked on PR #19, which is stacked on Phase 16 PR #18. CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
+Phase 16 PR #18, Phase 17 PR #20 and Phase 18's pending PR are separate, stacked and NOT MERGED. Phase 18 is based on the Phase 17 implementation head (PR #20 branch); CI passing on a branch is not a merge, release, deployment, or production acceptance. The phase stack must retain its dependency order.
 
 ## New closure control
 
@@ -224,7 +224,7 @@ Phase 16 PR #18 and Phase 17 PR #20 are OPEN, mergeable and NOT MERGED. PR #20 i
 | CL-029 | P1 | MAC-governed isolated demo data for autonomous testing | Isolated synthetic fixture registry; MAC inventory; approved enable/disable, hide/unhide and remove; transactional audit; test fixture suite; production fail-closed and no cross-write into institutional data | CL-003–CL-008, CL-010, CL-014, CL-015 | IN PROGRESS |
 | CL-030 | P1 | Transactional platform approval lifecycle audit | Request, approval, rejection and consumption state changes each commit atomically with integrity-protected audit evidence; no-op transitions emit no success event; generic append path rejects approval events; strict migration and automated tests | CL-008, CL-010, CL-025, CL-026 | IN PROGRESS |
 
-CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. CL-029 is an internal MAC control-plane foundation and does not complete DOC-070 or any other functional module. CL-030 is an internal platform-security foundation and does not complete a functional module. It is not complete until the inventory is reconciled with atomic requirement decomposition and every future status transition has linked implementation/test/acceptance evidence.
+CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. CL-029 is an internal MAC control-plane foundation and does not complete DOC-070 or any other functional module. CL-030 is an internal platform-security foundation and does not complete a functional module. Its implementation is in progress pending final CI, stacked PR review, live MongoDB transaction/migration acceptance and operational evidence. It is not complete until all acceptance criteria and evidence are satisfied.
 
 ## Status synchronization rule
 
