@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 
 const dataset = {
@@ -30,7 +30,7 @@ describe('MacDemoDataConsole', () => {
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
   it('does not request or persist credentials when no verified OIDC session is supplied', () => {
     render(<MacDemoDataConsole />);
@@ -59,13 +59,21 @@ describe('MacDemoDataConsole', () => {
       .mockImplementationOnce(() => response([]));
 
     render(<MacDemoDataConsole accessToken="verified-session-token" />);
-    fireEvent.click(await screen.findByRole('button', { name: /load fixture template/i }));
+    const loadButton = await screen.findByRole('button', { name: /load fixture template/i });
+    await waitFor(() => expect(loadButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(loadButton);
     expect(await screen.findByText('Northstar Demo Institute')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /request approval to create dataset/i }));
+    const requestButton = screen.getByRole('button', { name: /request approval to create dataset/i });
+    await waitFor(() => expect(requestButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(requestButton);
     expect(await screen.findByText(/a different authorized platform administrator must decide/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /approve as second administrator/i }));
+    const approveButton = screen.getByRole('button', { name: /approve as second administrator/i });
+    await waitFor(() => expect(approveButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(approveButton);
     expect(await screen.findByText(/approval granted by the second administrator/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /execute approved operation/i }));
+    const executeButton = screen.getByRole('button', { name: /execute approved operation/i });
+    await waitFor(() => expect(executeButton.hasAttribute('disabled')).toBe(false));
+    fireEvent.click(executeButton);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(6));
     expect(fetchMock.mock.calls[2][1]).toEqual(expect.objectContaining({
       method: 'POST',
