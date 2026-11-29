@@ -16,8 +16,8 @@ const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'p
 const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
   'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
 ];
-type PlatformAuditEventInput = PlatformAuditEvent extends infer T
-  ? T extends PlatformAuditEvent ? Omit<T, 'schemaVersion' | 'eventId' | 'occurredAt' | 'integrityHash'> : never
+type PlatformAuditEventInput<T = PlatformAuditEvent> = T extends unknown
+  ? Omit<T, 'schemaVersion' | 'eventId' | 'occurredAt' | 'integrityHash'>
   : never;
 
 @Injectable()
@@ -51,14 +51,14 @@ export class PlatformAuditEventService {
     operation: PlatformAdminOperation;
     targetType: PlatformAdminTargetType;
     targetId: string;
-    outcome: 'SUCCESS' | 'FAILURE';
+    outcome: 'SUCCESS' | 'DENIED' | 'FAILURE';
     requestId?: string;
   }): Promise<void> {
     if (!PLATFORM_ADMIN_OPERATIONS.includes(input.operation) ||
       ['platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew'].includes(input.operation) ||
       !PLATFORM_ADMIN_TARGETS.includes(input.targetType) ||
       !isPlatformAdminTargetValid(input.operation, input.targetType) ||
-      (input.outcome !== 'SUCCESS' && input.outcome !== 'FAILURE')) {
+      (!['SUCCESS', 'DENIED', 'FAILURE'].includes(input.outcome))) {
       throw new BadRequestException('Unsupported platform administrator action');
     }
     await this.append({
