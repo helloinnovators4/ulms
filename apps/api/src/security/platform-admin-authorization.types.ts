@@ -55,6 +55,7 @@ export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Record<PlatformAdm
   'platform.demo_data.hide': 'platform.demo_data.manage',
   'platform.demo_data.unhide': 'platform.demo_data.manage',
   'platform.demo_data.remove': 'platform.demo_data.manage',
+  'platform.demo_data.read': 'platform.demo_data.manage',
 };
 
 export const HIGH_IMPACT_PLATFORM_OPERATIONS: readonly PlatformAdminOperation[] = [
