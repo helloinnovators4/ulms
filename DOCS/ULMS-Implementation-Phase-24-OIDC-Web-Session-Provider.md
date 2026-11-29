@@ -1,10 +1,10 @@
 # Implementation Phase 24 — OIDC Web Session Provider
 
-**Status:** IMPLEMENTATION IN PROGRESS — REVIEW AND CI PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 23 MAC demo-data console shell and the existing API-side OIDC/JWKS bearer verifier.
+**Dependency:** Phase 23 MAC demo-data console shell and the existing API-side OIDC/JWKS bearer verifier.\n**Merge evidence:** PR [#34](https://github.com/helloinnovators4/ulms/pull/34), merge commit `6ceda318aeb1ae7737913af8a0291e6abffb9611`; CI run [46242258083](https://github.com/helloinnovators4/ulms/actions/runs/46242258083) passed docs:check, lint, typecheck, tests and build.
 
-## Delivered in this phase branch
+## Delivered in this phase
 
 1. Adds a browser OIDC session provider using Authorization Code flow with PKCE S256 and a public client; no client secret is shipped to the browser.
 2. Discovers authorization, token and JWKS endpoints from the configured issuer and rejects issuer mismatches or non-HTTPS production endpoints.
@@ -27,7 +27,7 @@
 
 ## Acceptance requirements
 
-- Web typecheck, lint, unit tests and production build pass.
+- Web typecheck, lint, unit tests and production build passed in CI run [46242258083](https://github.com/helloinnovators4/ulms/actions/runs/46242258083).
 - Missing OIDC configuration fails closed and displays a configuration-required state.
 - Callback state mismatch, missing verifier/nonce, issuer mismatch, invalid ID-token signature, wrong audience, expired/not-yet-valid token and nonce mismatch are rejected.
 - The access token is held in memory only and is cleared on sign-out.
