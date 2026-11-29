@@ -126,6 +126,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Implementation Phase 29 — Trusted Tenant Membership Target Loader](ULMS-Implementation-Phase-29-Trusted-Tenant-Membership-Target-Loader.md) — merged current-membership target loader derives actor/tenant from verified context, verifies persisted membership ID, roles and effective window; PR #49 and all six CI gates passed.
 - [Implementation Phase 30 — Platform Admin Authorization Outcome Audit](ULMS-Implementation-Phase-30-Platform-Admin-Authorization-Outcome-Audit.md) — merged typed SUCCESS/DENIED/FAILURE and fail-closed audit semantics to MAC/platform-admin authorization; strict audit schema migration `202611290010`; PR #58 and all six CI gates passed; subsequent runtime-input hardening rejects malformed operation, target and clock values before database access. Runtime-input hardening PR #65 and all six CI gates passed.
 - [Implementation Phase 31 — MAD Read-Only Operations Overview](ULMS-Implementation-Phase-31-MAD-Read-Only-Operations-Overview.md) — merged protected aggregate overview API; OIDC, recent MFA, `audit.read`, fixed target, bounded read-only counts and fail-closed audit. PR #71 and all six CI gates passed.
+- [Implementation Phase 32 — MAD Read-Only Overview UI](ULMS-Implementation-Phase-32-MAD-Read-Only-Overview-UI.md) — web workspace for aggregate MAD metrics using the in-memory OIDC token; GET-only refresh, strict payload validation, no raw records or demo-data mutation. PR/CI validation pending.
 
 ## Module delivery and roadmap status
 
