@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { MongoDatabaseService } from '../database/mongo-database.service';
-import { PlatformAdminOperation, PlatformAdminTargetType } from './platform-audit-event.types';
+import { PlatformAdminOperation, PlatformAdminTargetType, isPlatformAdminTargetValid } from './platform-audit-event.types';
 import {
   isHighImpactPlatformOperation,
   PLATFORM_ADMIN_PERMISSION_BY_OPERATION,
@@ -21,8 +21,9 @@ export class PlatformAdminAuthorizationService {
 
   async authorize(input: PlatformAdminAuthorizationInput): Promise<boolean> {
     const now = input.now ?? new Date();
-    if (!input.actorId.trim() || !input.targetId.trim() ||
-      !Number.isFinite(now.getTime())) return false;
+    if (typeof input.actorId !== 'string' || !input.actorId.trim() || input.actorId.length > 256 ||
+      typeof input.targetId !== 'string' || !input.targetId.trim() || input.targetId.length > 256 ||
+      !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(now.getTime())) return false;
 
     const permission = PLATFORM_ADMIN_PERMISSION_BY_OPERATION[input.operation];
     if (!permission || !(await this.database.hasActivePlatformAdminGrant(input.actorId, permission, now))) {
@@ -30,7 +31,7 @@ export class PlatformAdminAuthorizationService {
     }
 
     if (!isHighImpactPlatformOperation(input.operation)) return true;
-    if (!input.approvalId || !input.approvalId.trim()) return false;
+    if (typeof input.approvalId !== 'string' || !input.approvalId.trim() || input.approvalId.length > 64) return false;
 
     return this.database.consumePlatformAdminApproval({
       approvalId: input.approvalId.trim(),
