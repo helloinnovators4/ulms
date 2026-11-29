@@ -5,7 +5,7 @@ import { PlatformAdminAuthorizationService } from './platform-admin-authorizatio
 import { PlatformAdminApprovalService, VerifiedPlatformStepUpIdentity } from './platform-admin-approval.service';
 import { PlatformAuditEventService } from './platform-audit-event.service';
 import { PlatformAdminOperation } from './platform-audit-event.types';
-import { DemoDataFixtureRecord } from '../testing/demo-data-fixtures';
+import { DemoDataFixtureRecord } from './platform-demo-data.types';
 
 export type DemoDataEnvironment = 'TEST' | 'SANDBOX';
 export type DemoDataOperation = 'create' | 'enable' | 'disable' | 'hide' | 'unhide' | 'remove';
