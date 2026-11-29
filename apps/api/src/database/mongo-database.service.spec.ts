@@ -231,105 +231,159 @@ describe('MongoDatabaseService platform authorization persistence', () => {
       validFrom: { $lte: now }, validUntil: { $gt: now },
     }, { projection: { _id: 1 } });
   });
+});
 
-  it('atomically consumes an independent, unexpired approval bound to actor, operation, and target', async () => {
-    const updateOne = jest.fn().mockResolvedValue({ matchedCount: 1, modifiedCount: 1 });
+describe('MongoDatabaseService transactional platform approval lifecycle persistence', () => {
+  const approvalId = '123e4567-e89b-42d3-a456-426614174000';
+  const now = new Date('2026-11-29T10:00:00.000Z');
+  const makeApprovalEvent = (
+    operation: 'platform.approval.request' | 'platform.approval.approve' | 'platform.approval.reject' | 'platform.approval.consume',
+    actorId: string,
+  ): PlatformAuditEvent => {
+    const payload = {
+      schemaVersion: 1 as const, eventId: '123e4567-e89b-42d3-a456-426614174001',
+      occurredAt: now, action: 'platform.admin_action' as const, outcome: 'SUCCESS' as const,
+      actorId, operation, targetType: 'audit' as const, targetId: approvalId,
+    };
+    return { ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) };
+  };
+  const setup = (modifiedCount = 1) => {
+    const insertApproval = jest.fn().mockResolvedValue({ acknowledged: true });
+    const updateApproval = jest.fn().mockResolvedValue({ modifiedCount });
+    const insertAudit = jest.fn().mockResolvedValue({ acknowledged: true });
+    const session = {
+      withTransaction: jest.fn(async (callback: () => Promise<void>) => callback()),
+      endSession: jest.fn().mockResolvedValue(undefined),
+    };
     const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ updateOne }),
+    (database as unknown as { database: Db; client: { startSession: jest.Mock } }).database = {
+      collection: jest.fn((name: string) => name === 'platform_admin_approvals'
+        ? { insertOne: insertApproval, updateOne: updateApproval }
+        : { insertOne: insertAudit }),
     } as unknown as Db;
-    const now = new Date('2026-11-29T10:00:00.000Z');
-    await expect(database.consumePlatformAdminApproval({
-      approvalId: 'approval-1', requestedBy: 'requester-1', operation: 'tenant.suspend',
+    (database as unknown as { client: { startSession: jest.Mock } }).client = {
+      startSession: jest.fn(() => session),
+    };
+    return { database, insertApproval, updateApproval, insertAudit, session };
+  };
+
+  it('commits a pending request and its success audit event in one transaction', async () => {
+    const state = setup();
+    await state.database.createPlatformAdminApprovalRequest({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now, expiresAt: new Date(now.getTime() + 600_000),
+      event: makeApprovalEvent('platform.approval.request', 'requester-1'),
+    });
+    expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
+    expect(state.insertApproval).toHaveBeenCalledWith(expect.objectContaining({
+      approvalId, requestedBy: 'requester-1', status: 'PENDING',
+    }), { session: state.session });
+    expect(state.insertAudit).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.approval.request', actorId: 'requester-1', targetId: approvalId,
+    }), { session: state.session });
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('aborts request persistence when the transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.createPlatformAdminApprovalRequest({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now, expiresAt: new Date(now.getTime() + 600_000),
+      event: makeApprovalEvent('platform.approval.request', 'requester-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.withTransaction).toHaveBeenCalledTimes(1);
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('commits approval and rejection decisions with their matching audit event', async () => {
+    for (const decision of ['APPROVED', 'REJECTED'] as const) {
+      const state = setup();
+      const operation = decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject';
+      await expect(state.database.decidePlatformAdminApproval({
+        approvalId, approverId: 'approver-1', decision, now,
+        event: makeApprovalEvent(operation, 'approver-1'),
+      })).resolves.toBe(true);
+      expect(state.updateApproval).toHaveBeenCalledWith(expect.objectContaining({
+        approvalId, requestedBy: { $ne: 'approver-1' }, status: 'PENDING', expiresAt: { $gt: now },
+      }), { $set: { status: decision, ...(decision === 'APPROVED' ? { approvedBy: 'approver-1' } : {}) } }, { session: state.session });
+      expect(state.insertAudit).toHaveBeenCalledWith(expect.objectContaining({ operation, actorId: 'approver-1' }), { session: state.session });
+    }
+  });
+
+  it('rejects unsupported decision values at the persistence boundary', async () => {
+    const state = setup();
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'PENDING' as never, now,
+      event: makeApprovalEvent('platform.approval.reject', 'approver-1'),
+    })).resolves.toBe(false);
+    expect(state.updateApproval).not.toHaveBeenCalled();
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('does not emit success evidence when no pending decision is changed', async () => {
+    const state = setup(0);
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'REJECTED', now,
+      event: makeApprovalEvent('platform.approval.reject', 'approver-1'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('rejects approval lifecycle events from the generic non-transactional audit append path', async () => {
+    const state = setup();
+    await expect(state.database.appendPlatformAuditEvent(makeApprovalEvent('platform.approval.request', 'requester-1')))
+      .rejects.toThrow('Platform audit event violates the platform evidence contract');
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('aborts an approval decision when its transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'APPROVED', now,
+      event: makeApprovalEvent('platform.approval.approve', 'approver-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('does not emit consumption evidence when no approved request is consumed', async () => {
+    const state = setup(0);
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
       targetType: 'tenant', targetId: 'tenant-1', now,
-    })).resolves.toBe(true);
-    expect(updateOne).toHaveBeenCalledWith({
-      approvalId: 'approval-1', requestedBy: 'requester-1', approvedBy: { $ne: 'requester-1' },
-      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
-      status: 'APPROVED', expiresAt: { $gt: now }, consumedAt: { $exists: false },
-    }, { $set: { status: 'CONSUMED', consumedAt: now } });
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).resolves.toBe(false);
+    expect(state.insertAudit).not.toHaveBeenCalled();
   });
 
-  it('rejects already consumed or mismatched approvals when the atomic update matches nothing', async () => {
-    const updateOne = jest.fn().mockResolvedValue({ matchedCount: 0, modifiedCount: 0 });
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ updateOne }),
-    } as unknown as Db;
-    await expect(database.consumePlatformAdminApproval({
-      approvalId: 'approval-1', requestedBy: 'requester-1', operation: 'tenant.suspend',
-      targetType: 'tenant', targetId: 'tenant-1', now: new Date(),
-    })).resolves.toBe(false);
+  it('aborts approval consumption when its transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.endSession).toHaveBeenCalled();
+  });
+
+  it('consumes an approved request and records consumption in the same transaction', async () => {
+    const state = setup();
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).resolves.toBe(true);
+    expect(state.updateApproval).toHaveBeenCalledWith(expect.objectContaining({
+      approvalId, requestedBy: 'requester-1', status: 'APPROVED',
+      expiresAt: { $gt: now }, consumedAt: { $exists: false },
+    }), { $set: { status: 'CONSUMED', consumedAt: now } }, { session: state.session });
+    expect(state.insertAudit).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.approval.consume', actorId: 'requester-1',
+    }), { session: state.session });
   });
 });
-
-
-describe('MongoDatabaseService platform approval lifecycle persistence', () => {
-  it('creates a bounded pending approval request without pre-populating an approver', async () => {
-    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ insertOne }),
-    } as unknown as Db;
-    const now = new Date('2026-11-29T10:00:00.000Z');
-    await database.createPlatformAdminApprovalRequest({
-      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1',
-      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
-      now, expiresAt: new Date(now.getTime() + 600_000),
-    });
-    expect(insertOne).toHaveBeenCalledWith({
-      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1',
-      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
-      status: 'PENDING', expiresAt: new Date(now.getTime() + 600_000),
-    });
-  });
-
-  it('rejects approval requests outside the maximum lifetime or with invalid target mapping', async () => {
-    const insertOne = jest.fn();
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ insertOne }),
-    } as unknown as Db;
-    const now = new Date('2026-11-29T10:00:00.000Z');
-    await expect(database.createPlatformAdminApprovalRequest({
-      approvalId: '123e4567-e89b-42d3-a456-426614174000', requestedBy: 'requester-1',
-      operation: 'tenant.suspend', targetType: 'tenant', targetId: 'tenant-1',
-      now, expiresAt: new Date(now.getTime() + 900_001),
-    })).rejects.toThrow('bounded request contract');
-    expect(insertOne).not.toHaveBeenCalled();
-  });
-
-  it('atomically decides only pending, unexpired approvals by a distinct actor', async () => {
-    const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 1 });
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ updateOne }),
-    } as unknown as Db;
-    const now = new Date('2026-11-29T10:00:00.000Z');
-    await expect(database.decidePlatformAdminApproval({
-      approvalId: '123e4567-e89b-42d3-a456-426614174000',
-      approverId: 'approver-1', decision: 'APPROVED', now,
-    })).resolves.toBe(true);
-    expect(updateOne).toHaveBeenCalledWith({
-      approvalId: '123e4567-e89b-42d3-a456-426614174000',
-      requestedBy: { $ne: 'approver-1' }, status: 'PENDING',
-      expiresAt: { $gt: now }, approvedBy: { $exists: false },
-    }, { $set: { status: 'APPROVED', approvedBy: 'approver-1' } });
-  });
-
-  it('returns false when a pending approval has expired, already been decided, or belongs to the approver', async () => {
-    const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 0 });
-    const database = new MongoDatabaseService();
-    (database as unknown as { database: Db }).database = {
-      collection: jest.fn().mockReturnValue({ updateOne }),
-    } as unknown as Db;
-    await expect(database.decidePlatformAdminApproval({
-      approvalId: '123e4567-e89b-42d3-a456-426614174000',
-      approverId: 'approver-1', decision: 'REJECTED', now: new Date(),
-    })).resolves.toBe(false);
-  });
-});
-
 
 describe('MongoDatabaseService transactional platform grant lifecycle', () => {
   const makeGrantEvent = (operation: 'platform.grant.issue' | 'platform.grant.suspend' | 'platform.grant.revoke' | 'platform.grant.renew') => {

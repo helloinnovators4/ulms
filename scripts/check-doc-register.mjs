@@ -151,14 +151,14 @@ if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0)
 }
 if (!moduleRegister.includes('Total outstanding to complete (partial + not started) | **32**')) errors.push('Module register outstanding count is inconsistent');
 if (!readme.includes('ULMS-Module-Delivery-Register.md')) errors.push('Documentation index does not link the module delivery register');
-if (!closure.includes('CL-028') || !closure.includes('CL-029') ||
+if (!closure.includes('CL-028') || !closure.includes('CL-029') || !closure.includes('CL-030') ||
   !closure.includes('DOC-049–DOC-080: **32 module entries**') ||
   !closure.includes('FOUNDATION ONLY | 3') || !closure.includes('NOT STARTED | 29')) {
   errors.push('Execution closure register lacks reconciled module counts or demo-data governance control');
 }
 if (!master.includes('Canonical functional/platform module entries (DOC-049–DOC-080) | 32') ||
   !master.includes('Fully completed modules | 0') || !master.includes('Foundation-only modules | 3') ||
-  !master.includes('Not-started modules | 29') || !master.includes('Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION')) {
+  !master.includes('Not-started modules | 29') || !master.includes('Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION') || !master.includes('Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION')) {
   errors.push('Master roadmap snapshot lacks reconciled module counts or Phase 17 execution status');
 }
 if (!moduleRegister.includes('| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY |')) {
@@ -166,6 +166,9 @@ if (!moduleRegister.includes('| DOC-070 | MAC — Master Admin Console | FOUNDAT
 }
 if (!readme.includes('ULMS-Implementation-Phase-17-MAC-Demo-Data-Governance.md')) {
   errors.push('Documentation index does not link the Phase 17 demo-data implementation record');
+}
+if (!readme.includes('ULMS-Implementation-Phase-18-Platform-Approval-Audit-Coupling.md')) {
+  errors.push('Documentation index does not link the Phase 18 approval audit implementation record');
 }
 
 if (errors.length) {

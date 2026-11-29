@@ -24,6 +24,10 @@ export type PlatformAdminOperation =
   | 'platform.grant.suspend'
   | 'platform.grant.revoke'
   | 'platform.grant.renew'
+  | 'platform.approval.request'
+  | 'platform.approval.approve'
+  | 'platform.approval.reject'
+  | 'platform.approval.consume'
   | 'platform.demo_data.create'
   | 'platform.demo_data.enable'
   | 'platform.demo_data.disable'
@@ -64,5 +68,6 @@ export function isPlatformAdminTargetValid(
   if (operation === 'platform.configuration.update') return targetType === 'platform_configuration';
   if (operation.startsWith('identity.') || operation.startsWith('platform.grant.')) return targetType === 'identity';
   if (operation.startsWith('platform.demo_data.')) return targetType === 'demo_dataset';
+  if (operation.startsWith('platform.approval.')) return targetType === 'audit';
   return targetType === 'audit';
 }

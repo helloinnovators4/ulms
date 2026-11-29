@@ -33,6 +33,7 @@ import {
 } from './migrations/platform-audit-membership-failure-20261129';
 
 import { applyPlatformDemoDataMigration, PLATFORM_DEMO_DATA_MIGRATION_VERSION } from './migrations/platform-demo-data-governance-20261129';
+import { applyPlatformAdminApprovalAuditMigration, PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION } from './migrations/platform-admin-approval-audit-coupling-20261129';
 
 interface SchemaMigrationRecord extends Document {
   version: string;
@@ -76,6 +77,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: PLATFORM_DEMO_DATA_MIGRATION_VERSION,
     apply: () => applyPlatformDemoDataMigration(db),
+  }, {
+    version: PLATFORM_ADMIN_APPROVAL_AUDIT_MIGRATION_VERSION,
+    apply: () => applyPlatformAdminApprovalAuditMigration(db),
   }];
 
   for (const migration of migrations) {

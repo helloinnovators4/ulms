@@ -68,6 +68,33 @@ export class PlatformAuditEventService {
     });
   }
 
+  createPlatformApprovalEvent(input: {
+    verifiedActorId: string;
+    operation: 'platform.approval.request' | 'platform.approval.approve' |
+      'platform.approval.reject' | 'platform.approval.consume';
+    approvalId: string;
+    occurredAt: Date;
+  }): PlatformAuditEvent {
+    if (!/^[0-9a-f-]{36}$/i.test(input.approvalId) ||
+      !['platform.approval.request', 'platform.approval.approve',
+        'platform.approval.reject', 'platform.approval.consume'].includes(input.operation) ||
+      !Number.isFinite(input.occurredAt.getTime())) {
+      throw new BadRequestException('Unsupported transaction-bound approval audit event');
+    }
+    const payload = Object.freeze({
+      schemaVersion: 1 as const,
+      eventId: randomUUID(),
+      occurredAt: input.occurredAt,
+      action: 'platform.admin_action' as const,
+      outcome: 'SUCCESS' as const,
+      actorId: this.bounded(input.verifiedActorId, 'verified administrator identifier', 256),
+      operation: input.operation,
+      targetType: 'audit' as const,
+      targetId: input.approvalId,
+    });
+    return Object.freeze({ ...payload, integrityHash: createPlatformAuditIntegrityHash(payload) }) as PlatformAuditEvent;
+  }
+
   createPlatformAdminEvent(input: {
     verifiedActorId: string;
     operation: PlatformAdminOperation;

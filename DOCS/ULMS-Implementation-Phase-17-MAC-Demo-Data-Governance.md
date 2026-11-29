@@ -51,7 +51,7 @@ Visibility and availability are independent. A hidden dataset may be disabled or
 - No automatic seeding occurs at application startup. Test harnesses must explicitly create fixtures through the test-only fixture set and authorized service workflow.
 - Production-like sandbox operation requires a separately isolated non-production database/environment and approved MAC grants. The service intentionally refuses `NODE_ENV=production`.
 - The existing operational bootstrap for `platform.demo_data.manage` and `platform.action.approve` remains outstanding.
-- The approval request/decision/rejection audit-coupling gap from Phase 15 remains open and is the next security foundation phase.
+- The approval request/decision/rejection/consumption audit-coupling gap identified during Phase 17 has been addressed by Phase 18; see `ULMS-Implementation-Phase-18-Platform-Approval-Audit-Coupling.md`. Live MongoDB transaction acceptance remains outstanding.
 - Live MongoDB transaction, migration and privilege validation remain outstanding.
 
 **Module accounting:** DOC-070 is FOUNDATION ONLY, not COMPLETE. This implementation does not change the 32-module denominator and does not count as a completed module. CL-010 remains BLOCKED until the full privileged MAC application, trusted target loaders, route/UI authorization, audit handling and acceptance are delivered.

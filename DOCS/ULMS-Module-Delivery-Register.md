@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** Repository tree at Phase 17 verified implementation/test head `44e61aef29a0f7be2f0b35eab06bbd1bf545d6b1`  
+**Evidence baseline:** Repository tree at Phase 18 verified code/test head `b4f12becc77b27bc699affa14f786ef1ea351a35`; CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed docs:check, lint, typecheck, tests and build  
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
@@ -76,7 +76,7 @@
 
 ## Relationship to implementation phases
 
-Implementation phases 01–17 are enabling platform/security foundations and do **not** mean 17 of the 32 functional modules are complete. At this snapshot Phase 16 is on open PR #18 and Phase 17 is on open PR #20, each stacked and unmerged; production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
+Implementation phases 01–18 are enabling platform/security foundations and do **not** mean 17 of the 32 functional modules are complete. At this snapshot Phase 16 is on open PR #18, Phase 17 on open PR #20, and Phase 18 is open PR #21 stacked on PR #20; none is merged in this implementation chain, and production acceptance remains outstanding. See the execution closure register for phase-level status and evidence.
 
 ## Known acceptance boundary
 

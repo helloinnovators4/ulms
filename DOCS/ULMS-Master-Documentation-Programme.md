@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** repository implementation branch `implementation/mac-demo-data-governance-2026-11-29`, Phase 17 verified implementation/test head `44e61aef29a0f7be2f0b35eab06bbd1bf545d6b1`.  
+**Status source:** repository implementation branch `implementation/platform-approval-audit-coupling-2026-11-29`, Phase 18 verified code/test head `b4f12becc77b27bc699affa14f786ef1ea351a35`; CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed docs:check, lint, typecheck, tests and build.  
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
@@ -5724,8 +5724,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current stacked implementation line | 17 |
-| Latest phase pull request | #20 — OPEN, mergeable, NOT MERGED |
+| Enabling implementation phases delivered in the current stacked implementation line | 18 |
+| Latest phase pull request | Phase 18 implementation in progress; PR creation follows final CI verification |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit and isolated demo-data governance foundations, but no console, navigation, routes or UI; none of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
@@ -5738,12 +5738,13 @@ The three foundation-only modules are Institutional Identity and Tenant Manageme
 | Phases 10–12: separate migration identity, request-scoped tenant isolation verification and effective MongoDB audit privilege verification | IMPLEMENTED; LIVE ENVIRONMENT EVIDENCE PENDING | Automated checks exist; effective production privilege verification and operational evidence remain open. |
 | Phase 13: MAC/MAD privileged-action audit foundation | IMPLEMENTED FOUNDATION | No MAC/MAD UI, route or complete administrative workflow. |
 | Phase 14: platform admin authorization and approval gates | IMPLEMENTED FOUNDATION | Opt-in guard and internal authorization services; no privileged routes enabled. |
-| Phase 15: approval issuance and decision state machine | IMPLEMENTED FOUNDATION; AUDIT COUPLING GAP OPEN | Internal service exists; request/decision/rejection state transitions are not transactionally coupled to audit events. |
+| Phase 15: approval issuance and decision state machine | IMPLEMENTED FOUNDATION; PHASE 18 AUDIT COUPLING DELIVERED | Internal service and request/decision/rejection/consumption transactional audit coupling exist; route and live-environment acceptance remain open. |
 | Phase 16: platform administrator grant lifecycle | IMPLEMENTED FOUNDATION | Dual-approved issue/suspend/revoke/renew services and transactional mutation-success audit. Bootstrap, grant inventory/read APIs, trusted targets and live environment acceptance remain open. |
 | Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION | Isolated synthetic fixtures, MAC-oriented dataset inventory and approved enable/disable, hide/unhide and remove operations with transactional audit. No MAC UI/routes; production demo data is refused. |
-| Phase 18 onward | NOT STARTED | Next implementation closes approval-event audit coupling, then progresses through governed bootstrap, grant inventory/read controls, trusted target loaders, protected MAC/MAD routes and functional module delivery. |
+| Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION | Request, approve, reject and consume state transitions are transactionally coupled to integrity-protected audit evidence; no routes/UI and live MongoDB acceptance remain open. |
+| Phase 19 onward | NOT STARTED | Governed bootstrap/rotation, grant inventory, trusted target loaders, protected MAC/MAD routes and handler outcome audit remain to be implemented. |
 
-**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), based on PR #19. Both are open and not merged. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
+**Pull request governance:** Phase 16 is PR [#18](https://github.com/helloinnovators4/ulms/pull/18), based on PR #17. Phase 17 is PR [#20](https://github.com/helloinnovators4/ulms/pull/20), open and not merged. Phase 18 is PR [#21](https://github.com/helloinnovators4/ulms/pull/21), based directly on the Phase 17 PR #20 head and targeting `implementation/mac-demo-data-governance-2026-11-29`; it is open, mergeable and unmerged. CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed all six required checks. Earlier phase PRs form a dependency stack; do not treat open PRs or passing CI as merged/released production capabilities.
 
 ## Status interpretation
 

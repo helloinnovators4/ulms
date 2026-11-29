@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
+import { PlatformAuditEventService } from './platform-audit-event.service';
 import { PlatformAdminOperation, PlatformAdminTargetType, isPlatformAdminTargetValid } from './platform-audit-event.types';
 import { PLATFORM_ADMIN_PERMISSION_BY_OPERATION, isHighImpactPlatformOperation } from './platform-admin-authorization.types';
 
@@ -13,7 +14,10 @@ export interface VerifiedPlatformStepUpIdentity {
 
 @Injectable()
 export class PlatformAdminApprovalService {
-  constructor(private readonly database: MongoDatabaseService) {}
+  constructor(
+    private readonly database: MongoDatabaseService,
+    private readonly auditEvents: PlatformAuditEventService,
+  ) {}
 
   async request(input: {
     requester: VerifiedPlatformStepUpIdentity;
@@ -31,12 +35,13 @@ export class PlatformAdminApprovalService {
       !Number.isFinite(now.getTime())) return null;
 
     const permission = PLATFORM_ADMIN_PERMISSION_BY_OPERATION[input.operation];
-    if (!(await this.database.hasActivePlatformAdminGrant(actor, permission, now))) return null;
+    if (!permission || !(await this.database.hasActivePlatformAdminGrant(actor, permission, now))) return null;
 
     const approvalId = randomUUID();
     await this.database.createPlatformAdminApprovalRequest({
       approvalId, requestedBy: actor, operation: input.operation, targetType: input.targetType,
       targetId: input.targetId.trim(), now, expiresAt: new Date(now.getTime() + 10 * 60 * 1000),
+      event: this.auditEvents.createPlatformApprovalEvent({ verifiedActorId: actor, operation: 'platform.approval.request', approvalId, occurredAt: now }),
     });
     return approvalId;
   }
@@ -57,6 +62,9 @@ export class PlatformAdminApprovalService {
     if (!(await this.database.hasActivePlatformAdminGrant(actor, 'platform.action.approve', now))) return false;
     return this.database.decidePlatformAdminApproval({
       approvalId: input.approvalId, approverId: actor, decision: input.decision, now,
+      event: this.auditEvents.createPlatformApprovalEvent({ verifiedActorId: actor,
+        operation: input.decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject',
+        approvalId: input.approvalId, occurredAt: now }),
     });
   }
 
