@@ -46,6 +46,22 @@ export class PlatformAdminApprovalService {
     return approvalId;
   }
 
+  async decideDemoData(input: {
+    approver: VerifiedPlatformStepUpIdentity;
+    approvalId: string;
+    decision: 'APPROVED' | 'REJECTED';
+    now?: Date;
+  }): Promise<boolean> {
+    if (typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
+    const scope = await this.database.getPlatformAdminApprovalScope(input.approvalId);
+    const demoOperations: readonly PlatformAdminOperation[] = [
+      'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',
+      'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove',
+    ];
+    if (!scope || scope.targetType !== 'demo_dataset' || !demoOperations.includes(scope.operation)) return false;
+    return this.decide(input);
+  }
+
   async decide(input: {
     approver: VerifiedPlatformStepUpIdentity;
     approvalId: string;
