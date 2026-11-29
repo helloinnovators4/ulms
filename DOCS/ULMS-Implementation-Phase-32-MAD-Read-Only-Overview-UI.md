@@ -1,8 +1,9 @@
 # Implementation Phase 32 — MAD Read-Only Overview UI
 
-**Status:** IMPLEMENTATION IN PROGRESS — PULL REQUEST VALIDATION PENDING  
+**Status:** IMPLEMENTED UI FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 31 protected MAD read-only overview API and the existing OIDC web session provider.
+**Dependency:** Phase 31 protected MAD read-only overview API and the existing OIDC web session provider.  
+**Merge evidence:** PR [#73](https://github.com/helloinnovators4/ulms/pull/73), merge commit `28a9f7de167e81b86de6982d4c0583e4d43f8b84`; CI run [46274552174](https://github.com/helloinnovators4/ulms/actions/runs/46274552174) passed dependency installation, docs:check, lint, typecheck, tests and build.
 
 ## Objective
 
@@ -33,7 +34,7 @@ Expose the Phase 31 aggregate MAD overview through the ULMS web workspace while 
 
 ## Verification
 
-Current-head CI must pass dependency installation, docs:check, lint, typecheck, API/web tests and production build.
+PR #73 CI run [46274552174](https://github.com/helloinnovators4/ulms/actions/runs/46274552174) passed dependency installation, docs:check, lint, typecheck, API/web tests and production build.
 
 ## Module accounting
 
