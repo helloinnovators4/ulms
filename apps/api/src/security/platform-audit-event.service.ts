@@ -16,8 +16,8 @@ const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'p
 const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
   'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
 ];
-type PlatformAuditEventInput = PlatformAuditEvent extends infer T
-  ? T extends PlatformAuditEvent ? Omit<T, 'schemaVersion' | 'eventId' | 'occurredAt' | 'integrityHash'> : never
+type PlatformAuditEventInput<T = PlatformAuditEvent> = T extends unknown
+  ? Omit<T, 'schemaVersion' | 'eventId' | 'occurredAt' | 'integrityHash'>
   : never;
 
 @Injectable()
