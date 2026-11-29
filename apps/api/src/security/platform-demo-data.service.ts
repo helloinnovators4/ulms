@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { PlatformAdminAuthorizationService } from './platform-admin-authorization.service';
 import { PlatformAdminApprovalService, VerifiedPlatformStepUpIdentity } from './platform-admin-approval.service';
@@ -57,16 +57,22 @@ export class PlatformDemoDataService {
     requester: VerifiedPlatformStepUpIdentity;
     action: DemoDataOperation;
     datasetId: string;
+    dataset?: DemoDataDatasetInput;
     now?: Date;
   }): Promise<string | null> {
     const now = input.now ?? new Date();
     if (process.env.NODE_ENV === 'production' || !this.validDatasetId(input.datasetId) ||
       !Object.prototype.hasOwnProperty.call(OPERATION_BY_ACTION, input.action) || !this.approvals.hasRecentMfa(input.requester, now)) return null;
+    const targetId = input.action === 'create'
+      ? input.dataset && input.dataset.datasetId === input.datasetId && this.validDataset(input.dataset)
+        ? this.datasetApprovalTarget(input.dataset) : null
+      : input.datasetId;
+    if (!targetId) return null;
     return this.approvals.request({
       requester: input.requester,
       operation: OPERATION_BY_ACTION[input.action],
       targetType: 'demo_dataset',
-      targetId: input.datasetId,
+      targetId,
       now,
     });
   }
@@ -80,7 +86,7 @@ export class PlatformDemoDataService {
     const now = input.now ?? new Date();
     const actor = this.actor(input.administrator);
     if (process.env.NODE_ENV === 'production' || !actor || !this.approvals.hasRecentMfa(input.administrator, now) ||
-      !this.validDataset(input.dataset) || !(await this.authorize(actor, 'create', input.dataset.datasetId, input.approvalId, now))) return false;
+      !this.validDataset(input.dataset) || !(await this.authorize(actor, 'create', this.datasetApprovalTarget(input.dataset), input.approvalId, now))) return false;
     await this.database.createDemoDataDatasetWithAudit({
       dataset: {
         ...input.dataset,
@@ -163,6 +169,25 @@ export class PlatformDemoDataService {
       actorId, operation: OPERATION_BY_ACTION[action], targetType: 'demo_dataset',
       targetId: datasetId, approvalId, now,
     });
+  }
+
+  private datasetApprovalTarget(dataset: DemoDataDatasetInput): string {
+    const records = dataset.records
+      .map(record => ({
+        fixtureId: record.fixtureId,
+        entityType: record.entityType,
+        demoOnly: record.demoOnly,
+        displayName: record.displayName,
+        attributes: Object.fromEntries(Object.entries(record.attributes).sort(([left], [right]) => left.localeCompare(right))),
+      }))
+      .sort((left, right) => left.fixtureId.localeCompare(right.fixtureId));
+    return createHash('sha256').update(JSON.stringify({
+      datasetId: dataset.datasetId,
+      name: dataset.name.trim(),
+      description: dataset.description,
+      environment: dataset.environment,
+      records,
+    }), 'utf8').digest('hex');
   }
 
   private validDataset(dataset: DemoDataDatasetInput): boolean {
