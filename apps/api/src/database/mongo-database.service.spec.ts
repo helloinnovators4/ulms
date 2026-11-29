@@ -520,3 +520,40 @@ describe('MongoDatabaseService transactional platform grant lifecycle', () => {
     expect(state.insertAudit).not.toHaveBeenCalled();
   });
 });
+
+
+describe('MongoDatabaseService tenant demo fixture read boundary', () => {
+  const datasetId = '123e4567-e89b-42d3-a456-426614174000';
+  const dataset = {
+    datasetId, name: 'ULMS autonomous test fixtures', description: 'Fictional data', environment: 'TEST',
+    records: [{ fixtureId: 'demo-student-001', entityType: 'student', demoOnly: true,
+      displayName: 'Avery Example', attributes: { studentNumber: 'DEMO-STU-001', email: 'avery@example.invalid' } }],
+  };
+
+  it('queries only enabled and visible TEST/SANDBOX datasets and returns validated demo records', async () => {
+    const findOne = jest.fn().mockResolvedValue(dataset);
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ findOne }),
+    } as unknown as Db;
+    await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toEqual(dataset);
+    expect(findOne).toHaveBeenCalledWith({
+      datasetId, enabled: true, hidden: false, environment: { $in: ['TEST', 'SANDBOX'] },
+    }, { projection: { _id: 0, datasetId: 1, name: 1, description: 1, environment: 1, records: 1 } });
+  });
+
+  it('rejects unavailable or malformed fixture datasets and invalid identifiers', async () => {
+    const findOne = jest.fn().mockResolvedValue(null);
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ findOne }),
+    } as unknown as Db;
+    await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toBeNull();
+    findOne.mockResolvedValue({ ...dataset, records: [{ ...dataset.records[0], demoOnly: false }] });
+    await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toBeNull();
+    findOne.mockResolvedValue({ ...dataset, records: [{ ...dataset.records[0], attributes: { password: 'not-allowed' } }] });
+    await expect(database.findConsumableDemoDataDataset(datasetId)).resolves.toBeNull();
+    await expect(database.findConsumableDemoDataDataset('invalid')).resolves.toBeNull();
+    expect(findOne).toHaveBeenCalledTimes(3);
+  });
+});
