@@ -2,7 +2,7 @@
 
 **Baseline:** Canonical functional/platform module catalogue DOC-049–DOC-080  
 **Snapshot date:** 2026-11-29  
-**Evidence baseline:** Repository tree at Phase 18 implementation head (pending CI and PR review)  
+**Evidence baseline:** Repository tree at Phase 18 verified code/test head `b4f12becc77b27bc699affa14f786ef1ea351a35`; CI run [46228562617](https://github.com/helloinnovators4/ulms/actions/runs/46228562617) passed docs:check, lint, typecheck, tests and build  
 **Status vocabulary:** COMPLETE, FOUNDATION ONLY, NOT STARTED. Documentation-only presence, a security primitive, a migration, or a module name does not qualify as a completed module.
 
 ## Executive delivery position
