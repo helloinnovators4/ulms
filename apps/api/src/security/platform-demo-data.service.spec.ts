@@ -70,10 +70,26 @@ describe('PlatformDemoDataService', () => {
     }));
   });
 
+  it('binds create approval to the exact canonical fixture manifest', async () => {
+    await expect(service().requestApproval({
+      requester: admin, action: 'create', datasetId, dataset: dataset(), now,
+    })).resolves.toBe(approvalId);
+    const approvedTarget = approvals.request.mock.calls[0][0].targetId as string;
+    expect(approvedTarget).toMatch(/^[a-f0-9]{64}$/);
+    const changed = { ...dataset(), records: [...dataset().records].reverse() };
+    await expect(service().createDataset({ administrator: admin, dataset: changed, approvalId, now })).resolves.toBe(true);
+    expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({ targetId: approvedTarget }));
+  });
+
+  it('does not issue a create approval without a valid fixture manifest', async () => {
+    await expect(service().requestApproval({ requester: admin, action: 'create', datasetId, now })).resolves.toBeNull();
+    expect(approvals.request).not.toHaveBeenCalled();
+  });
+
   it('creates fixtures disabled and hidden by default in the isolated demo registry', async () => {
     await expect(service().createDataset({ administrator: admin, dataset: dataset(), approvalId, now })).resolves.toBe(true);
     expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({
-      actorId: admin.actorId, operation: 'platform.demo_data.create', targetType: 'demo_dataset', targetId: datasetId, approvalId,
+      actorId: admin.actorId, operation: 'platform.demo_data.create', targetType: 'demo_dataset', targetId: expect.stringMatching(/^[a-f0-9]{64}$/), approvalId,
     }));
     expect(database.createDemoDataDatasetWithAudit).toHaveBeenCalledWith(expect.objectContaining({
       dataset: expect.objectContaining({
