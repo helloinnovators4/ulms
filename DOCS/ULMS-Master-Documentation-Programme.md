@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-29
 
-**Status source:** `main` after Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44), merge commit `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed dependency installation, docs:check, lint, typecheck, tests and build. Phases 27 and 28 roadmap reconciliation records are merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
+**Status source:** `main` after Phase 29 PR [#49](https://github.com/helloinnovators4/ulms/pull/49), merge commit `904230ba88a8f52844611959645cab81ee07c6f3`; CI run [46268449116](https://github.com/helloinnovators4/ulms/actions/runs/46268449116) passed dependency installation, docs:check, lint, typecheck, tests and build. Phases 27 and 28 implementation and reconciliation records are merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
@@ -5724,8 +5724,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 29 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current implementation line | 28 |
-| Latest implemented phase | Phase 28 — authorization evaluation outcome audit; merged into `main` |
+| Enabling implementation phases delivered in the current implementation line | 29 |
+| Latest implemented phase | Phase 29 — trusted tenant membership authorization target loader; merged into `main` |
 | Latest merged phase pull request | Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44) MERGED into `main`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed all six gates |
 | Current phase pull request | Phase 29 membership target loader implementation active; PR/CI validation pending |
 
