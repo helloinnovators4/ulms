@@ -46,4 +46,54 @@ export class TenantAuthorizationTargetLoader {
       },
     };
   }
+  /**
+   * Loads the current verified membership as an authorization resource.
+   * The lookup is scoped exclusively by the established actor and tenant;
+   * callers cannot select another actor's membership.
+   */
+  async loadCurrentMembershipTarget(now = new Date()): Promise<AuthorizationResource | null> {
+    if (!this.tenantContext.isEstablished || !(now instanceof Date) || !Number.isFinite(now.getTime())) return null;
+
+    const candidates = await this.database.findTenantMembershipCandidates(
+      this.tenantContext.actorId,
+      this.tenantContext.tenantId,
+    );
+    if (candidates.length !== 1) return null;
+
+    const membership = candidates[0];
+    if (membership.tenantId !== this.tenantContext.tenantId ||
+      membership.actorId !== this.tenantContext.actorId ||
+      membership.membershipId !== this.tenantContext.membershipId ||
+      membership.status !== 'ACTIVE' ||
+      !Array.isArray(membership.roleIds) ||
+      membership.roleIds.some((role) => typeof role !== 'string' || !role.trim() || role.length > 128)) {
+      return null;
+    }
+
+    const persistedRoles = [...new Set(membership.roleIds.map((role) => role.trim()))].sort();
+    const verifiedRoles = [...this.tenantContext.roleIds].sort();
+    if (persistedRoles.length !== verifiedRoles.length ||
+      persistedRoles.some((role, index) => role !== verifiedRoles[index])) return null;
+
+    if (membership.validFrom !== undefined &&
+      (!(membership.validFrom instanceof Date) || !Number.isFinite(membership.validFrom.getTime()) ||
+        membership.validFrom.getTime() > now.getTime())) return null;
+    if (membership.validUntil !== undefined &&
+      (!(membership.validUntil instanceof Date) || !Number.isFinite(membership.validUntil.getTime()) ||
+        membership.validUntil.getTime() <= now.getTime())) return null;
+
+    return {
+      tenantId: this.tenantContext.tenantId,
+      type: 'tenant_membership',
+      id: membership.membershipId,
+      attributes: {
+        actorId: membership.actorId,
+        status: membership.status,
+        roleIds: persistedRoles,
+        validFrom: membership.validFrom?.toISOString() ?? null,
+        validUntil: membership.validUntil?.toISOString() ?? null,
+      },
+    };
+  }
+
 }
