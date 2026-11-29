@@ -1,4 +1,12 @@
-import { CanActivate, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, ServiceUnavailableException, SetMetadata } from '@nestjs/common';
+import {
+  CanActivate,
+  createParamDecorator,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  ServiceUnavailableException,
+  SetMetadata,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthenticatedApiRequest } from './oidc-authentication.guard';
 import { AuthorizationService } from './authorization.service';
@@ -66,7 +74,7 @@ export class AuthorizationGuard implements CanActivate {
       throw new ForbiddenException('Verified tenant membership and a tenant-scoped resource are required');
     }
 
-    const allowed = await this.authorization.isAllowed({
+    const decision = await this.authorization.evaluate({
       action: required.action,
       subject: { actorId: this.tenantContext.actorId, membershipId: this.tenantContext.membershipId,
         roleIds: [...this.tenantContext.roleIds] },
@@ -75,19 +83,23 @@ export class AuthorizationGuard implements CanActivate {
     });
 
     await this.record({
-      action: allowed ? 'authorization.allowed' : 'authorization.denied',
+      action: decision.outcome === 'FAILURE' ? 'authorization.evaluation_failed'
+        : decision.allowed ? 'authorization.allowed' : 'authorization.denied',
       resourceType: required.resourceType,
       resourceId: resource.id,
-      outcome: allowed ? 'SUCCESS' : 'DENIED',
+      outcome: decision.outcome,
       requestId: request.id,
     });
-    if (!allowed) throw new ForbiddenException('The requested action is not authorized');
+    if (decision.outcome === 'FAILURE') {
+      throw new ServiceUnavailableException('Authorization decision could not be completed');
+    }
+    if (!decision.allowed) throw new ForbiddenException('The requested action is not authorized');
     return true;
   }
 
   private async record(input: {
     action: string; resourceType: string; resourceId?: string;
-    outcome: 'SUCCESS' | 'DENIED'; requestId?: string;
+    outcome: 'SUCCESS' | 'DENIED' | 'FAILURE'; requestId?: string;
   }): Promise<void> {
     try {
       await this.auditEvents.append(input);
