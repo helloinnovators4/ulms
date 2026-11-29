@@ -22,5 +22,10 @@
     "eslint": "^9.17.0",
     "globals": "^15.14.0",
     "typescript-eslint": "^8.18.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "rollup": "4.34.8"
+    }
   }
 }

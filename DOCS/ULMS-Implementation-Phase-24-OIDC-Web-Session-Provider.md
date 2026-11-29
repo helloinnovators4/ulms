@@ -1,0 +1,39 @@
+# Implementation Phase 24 — OIDC Web Session Provider
+
+**Status:** IMPLEMENTATION IN PROGRESS — REVIEW AND CI PENDING  
+**Date:** 2026-11-29  
+**Dependency:** Phase 23 MAC demo-data console shell and the existing API-side OIDC/JWKS bearer verifier.
+
+## Delivered in this phase branch
+
+1. Adds a browser OIDC session provider using Authorization Code flow with PKCE S256 and a public client; no client secret is shipped to the browser.
+2. Discovers authorization, token and JWKS endpoints from the configured issuer and rejects issuer mismatches or non-HTTPS production endpoints.
+3. Generates and checks one-time state, PKCE verifier/challenge and nonce values; transient flow values are held only in session storage and cleared after callback processing.
+4. Validates the ID-token RS256 signature against the issuer's published JWKS and validates issuer, audience/authorized party, expiry, not-before and nonce claims.
+5. Keeps the API access token in React memory only; it is not placed in local storage, session storage, cookies or URL state.
+6. Connects the session token to the existing MAC demo-data console and provides explicit sign-in/sign-out controls.
+7. Adds public Vite configuration keys to `apps/web/.env.example`; the identity provider must register the exact redirect URI and issue an API-audience access token accepted by the backend verifier.
+
+## Security and integration boundaries
+
+- Authorization Code + PKCE is used; implicit and resource-owner-password flows are not implemented.
+- Browser configuration contains only a public client ID. No client secret is accepted or stored.
+- State, verifier and nonce are short-lived session-storage values; access and ID tokens are never persisted by the application.
+- ID-token signature and required claims are checked before the access token reaches the MAC console.
+- The API remains authoritative for access-token signature/issuer/audience validation, MFA freshness, platform-admin grants, permission checks, independent approvals and audit persistence.
+- A valid OIDC login does not itself grant MAC permissions.
+- Local sign-out clears the in-memory token and transient flow values; upstream identity-provider SSO logout and refresh-token rotation are not implemented.
+- No production issuer/client registration or live IdP/MongoDB acceptance is claimed.
+
+## Acceptance requirements
+
+- Web typecheck, lint, unit tests and production build pass.
+- Missing OIDC configuration fails closed and displays a configuration-required state.
+- Callback state mismatch, missing verifier/nonce, issuer mismatch, invalid ID-token signature, wrong audience, expired/not-yet-valid token and nonce mismatch are rejected.
+- The access token is held in memory only and is cleared on sign-out.
+- Unauthenticated MAC requests remain suppressed; authenticated API requests use the bearer header.
+- Existing MAC approval separation and backend authorization/audit tests remain green.
+
+## Explicit non-deliverables
+
+Complete MAC navigation, broader platform-administration workflows, MAD dashboard, tenant fixture consumer integration, upstream SSO logout, refresh-token lifecycle, production identity-provider registration, live MongoDB/IdP acceptance and production deployment remain outstanding. DOC-070 remains FOUNDATION ONLY; no functional module is counted complete by this phase.
