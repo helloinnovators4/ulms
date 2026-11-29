@@ -4,7 +4,7 @@ export const PLATFORM_DEMO_DATA_MIGRATION_VERSION = '202611290006';
 
 const demoOperations = [
   'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',
-  'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove',
+  'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove', 'platform.demo_data.read',
 ];
 const demoPermission = 'platform.demo_data.manage';
 const demoTarget = 'demo_dataset';
