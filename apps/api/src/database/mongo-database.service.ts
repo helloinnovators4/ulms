@@ -640,9 +640,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
 
   tenantCollection<T extends TenantDocument>(collectionName: string, tenantContext: TenantRequestContext): TenantScopedCollection<T> {
     if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(collectionName)) throw new Error('Invalid tenant collection name');
-    const verifiedTenantId = tenantContext.requireTenantId();
+    if (!tenantContext.isEstablished) throw new Error('A verified tenant request context is required');
     const collection: Collection<T> = this.requireDatabase().collection<T>(collectionName);
-    return new TenantScopedCollection(collection, verifiedTenantId);
+    return new TenantScopedCollection(collection, tenantContext);
   }
 
   async onModuleDestroy(): Promise<void> {

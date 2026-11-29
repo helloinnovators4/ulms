@@ -4,7 +4,7 @@ import { PlatformAuditEvent } from '../security/platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
 import { createAuditIntegrityHash } from '../security/audit-event-integrity';
 import { TenantAuditEvent } from '../security/audit-event.types';
-import { Db } from 'mongodb';
+import { Db, Document } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
   const originalUri = process.env.MONGODB_URI;
@@ -28,7 +28,24 @@ describe('MongoDatabaseService configuration', () => {
     expect(service.isReady).toBe(false);
     await expect(service.checkReady()).resolves.toBe(false);
     const context = new TenantRequestContext();
-    expect(() => service.tenantCollection('records', context)).toThrow('Verified tenant request context is not established');
+    expect(() => service.tenantCollection('records', context)).toThrow('A verified tenant request context is required');
+  });
+
+  it('builds tenant collections only from the verified request context', async () => {
+    const findOne = jest.fn().mockResolvedValue(null);
+    const collection = jest.fn().mockReturnValue({ findOne });
+    const service = new MongoDatabaseService();
+    (service as unknown as { database: Db }).database = { collection } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'],
+    });
+    const repository = service.tenantCollection<{ tenantId: string; recordId: string } & Document>('institutional_records', context);
+    await repository.findOne({ recordId: 'record-1' });
+    expect(collection).toHaveBeenCalledWith('institutional_records');
+    expect(findOne).toHaveBeenCalledWith({
+      $and: [{ recordId: 'record-1' }, { tenantId: 'tenant-a' }],
+    }, undefined);
   });
 
   it('requires a database URI in production', async () => {
