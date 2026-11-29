@@ -60,6 +60,20 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return this.database;
   }
 
+  async findAuthorizationPolicies(input: AuthorizationDecisionInput, now = new Date()): Promise<AuthorizationPolicyRule[]> {
+    if (!input?.context?.tenantId?.trim() || input.context.tenantId.length > 128 ||
+      !input.action?.trim() || input.action.length > 128 || !input.resource?.type?.trim() ||
+      input.resource.type.length > 128 || !Number.isFinite(now.getTime())) return [];
+    const rows = await this.requireDatabase().collection<AuthorizationPolicyRule & {
+      tenantId: string; status: 'ACTIVE' | 'DISABLED'; validFrom: Date; validUntil: Date;
+    }>('tenant_authorization_policies').find({
+      tenantId: input.context.tenantId, status: 'ACTIVE', action: input.action,
+      resourceType: input.resource.type, validFrom: { $lte: now }, validUntil: { $gt: now },
+    }, { projection: { _id: 0, id: 1, effect: 1, action: 1, resourceType: 1, roleIds: 1, conditions: 1 } })
+      .limit(100).toArray();
+    return rows;
+  }
+
   async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {
     const actor = typeof actorId === 'string' ? actorId.trim() : '';
     const tenant = typeof requestedTenantId === 'string' ? requestedTenantId.trim() : '';
