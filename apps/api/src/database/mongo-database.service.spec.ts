@@ -4,7 +4,7 @@ import { PlatformAuditEvent } from '../security/platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
 import { createAuditIntegrityHash } from '../security/audit-event-integrity';
 import { TenantAuditEvent } from '../security/audit-event.types';
-import { Db } from 'mongodb';
+import { Db, Document } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
   const originalUri = process.env.MONGODB_URI;
@@ -40,7 +40,7 @@ describe('MongoDatabaseService configuration', () => {
     context.establishVerifiedMembership({
       actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'],
     });
-    const repository = service.tenantCollection<any>('institutional_records', context);
+    const repository = service.tenantCollection<{ tenantId: string; recordId: string } & Document>('institutional_records', context);
     await repository.findOne({ recordId: 'record-1' });
     expect(collection).toHaveBeenCalledWith('institutional_records');
     expect(findOne).toHaveBeenCalledWith({
