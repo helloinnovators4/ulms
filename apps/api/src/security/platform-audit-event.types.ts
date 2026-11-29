@@ -24,6 +24,7 @@ export type PlatformAdminOperation =
   | 'platform.grant.suspend'
   | 'platform.grant.revoke'
   | 'platform.grant.renew'
+  | 'platform.grant.read'
   | 'platform.approval.request'
   | 'platform.approval.approve'
   | 'platform.approval.reject'
