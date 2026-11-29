@@ -68,6 +68,47 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return collection.find({ tenantId: tenant, actorId: actor, status: 'ACTIVE' }).limit(2).toArray();
   }
 
+  async listPlatformAdminGrants(input: {
+    actorId?: string; permission?: PlatformAdminPermission;
+    status?: 'ACTIVE' | 'SUSPENDED' | 'REVOKED' | 'EXPIRED';
+    afterGrantReference?: string; limit: number; now: Date;
+  }): Promise<{
+    items: Array<{
+      actorId: string; permission: PlatformAdminPermission; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+      validFrom: Date; validUntil: Date; grantedBy: string; grantReference: string;
+    }>;
+    nextCursor: string | null;
+  }> {
+    if (!Number.isInteger(input.limit) || input.limit < 1 || input.limit > 100 ||
+      !Number.isFinite(input.now.getTime()) ||
+      (input.actorId !== undefined && (!input.actorId.trim() || input.actorId.length > 256)) ||
+      (input.afterGrantReference !== undefined && !/^[0-9a-f-]{36}$/i.test(input.afterGrantReference))) {
+      throw new Error('Platform grant inventory query violates pagination or filter bounds');
+    }
+    const query: Record<string, unknown> = {};
+    if (input.actorId !== undefined) query.actorId = input.actorId.trim();
+    if (input.permission !== undefined) query.permission = input.permission;
+    if (input.afterGrantReference !== undefined) query.grantReference = { $gt: input.afterGrantReference };
+    if (input.status === 'ACTIVE') {
+      query.status = 'ACTIVE'; query.validFrom = { $lte: input.now }; query.validUntil = { $gt: input.now };
+    } else if (input.status === 'EXPIRED') {
+      query.status = 'ACTIVE'; query.validUntil = { $lte: input.now };
+    } else if (input.status === 'SUSPENDED' || input.status === 'REVOKED') {
+      query.status = input.status;
+    } else if (input.status !== undefined) {
+      throw new Error('Unsupported platform grant inventory status');
+    }
+    const rows = await this.requireDatabase().collection<{
+      actorId: string; permission: PlatformAdminPermission; status: 'ACTIVE' | 'SUSPENDED' | 'REVOKED';
+      validFrom: Date; validUntil: Date; grantedBy: string; grantReference: string;
+    }>('platform_admin_grants').find(query, {
+      projection: { _id: 0, actorId: 1, permission: 1, status: 1, validFrom: 1, validUntil: 1, grantedBy: 1, grantReference: 1 },
+    }).sort({ grantReference: 1 }).limit(input.limit + 1).toArray();
+    const hasMore = rows.length > input.limit;
+    const items = hasMore ? rows.slice(0, input.limit) : rows;
+    return { items, nextCursor: hasMore ? items[items.length - 1].grantReference : null };
+  }
+
   async hasActivePlatformAdminGrant(actorId: string, permission: PlatformAdminPermission, now: Date): Promise<boolean> {
     const actor = typeof actorId === 'string' ? actorId.trim() : '';
     if (!actor || actor.length > 256 || !Number.isFinite(now.getTime())) return false;
