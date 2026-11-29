@@ -76,9 +76,12 @@ describe('PlatformDemoDataService', () => {
     })).resolves.toBe(approvalId);
     const approvedTarget = approvals.request.mock.calls[0][0].targetId as string;
     expect(approvedTarget).toMatch(/^[a-f0-9]{64}$/);
-    const changed = { ...dataset(), records: [...dataset().records].reverse() };
+    const changed = { ...dataset(), records: dataset().records.map((record, index) => index === 0
+      ? { ...record, displayName: record.displayName + ' altered' } : record) };
     await expect(service().createDataset({ administrator: admin, dataset: changed, approvalId, now })).resolves.toBe(true);
-    expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({ targetId: approvedTarget }));
+    const executionTarget = authorization.authorize.mock.calls[0][0].targetId as string;
+    expect(executionTarget).toMatch(/^[a-f0-9]{64}$/);
+    expect(executionTarget).not.toBe(approvedTarget);
   });
 
   it('does not issue a create approval without a valid fixture manifest', async () => {
