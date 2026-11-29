@@ -1,8 +1,8 @@
 # Implementation Phase 23 — MAC Demo Data Governance Console
 
-**Status:** IMPLEMENTATION IN PROGRESS — CI AND REVIEW PENDING  
+**Status:** IMPLEMENTED UI FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 21 MAC management API and Phase 22 standard fixture catalog, merged into `main`.
+**Dependency:** Phase 21 MAC management API and Phase 22 standard fixture catalog, merged into `main`.\n**Merge evidence:** PR [#31](https://github.com/helloinnovators4/ulms/pull/31), merge commit `4432fd0776553ab2a288321458b12e27dc3234d3`; CI run [46238780992](https://github.com/helloinnovators4/ulms/actions/runs/46238780992) passed docs:check, lint, typecheck, tests and build.
 
 ## Delivered in this phase branch
 
@@ -36,7 +36,7 @@
 - Creation and lifecycle actions require an approval ID and a separately recorded approved decision.
 - Rejected or denied operations are not reported as successful.
 - Backend authorization and audit tests remain green.
-- Current-head CI must pass before merge.
+- Current-head CI passed before merge.
 
 ## Explicit non-deliverables
 
