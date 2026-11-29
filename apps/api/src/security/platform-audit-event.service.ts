@@ -7,7 +7,12 @@ import { createPlatformAuditIntegrityHash } from './platform-audit-event-integri
 const AUTHENTICATION_FAILURE_CODES: readonly AuthenticationFailureCode[] = [
   'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
 ];
-const PLATFORM_ADMIN_OPERATIONS: readonly PlatformAdminOperation[] = [\n  'tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update',\n  'platform.policy.update', 'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export',\n];\nconst PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'];\nconst MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
+const PLATFORM_ADMIN_OPERATIONS: readonly PlatformAdminOperation[] = [
+  'tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update',
+  'platform.policy.update', 'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export',
+];
+const PLATFORM_ADMIN_TARGETS: readonly PlatformAdminTargetType[] = ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit'];
+const MEMBERSHIP_FAILURE_CODES: readonly MembershipSelectionFailureCode[] = [
   'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
 ];
 type PlatformAuditEventInput = PlatformAuditEvent extends infer T
