@@ -28,6 +28,9 @@ describe('platform membership failure audit migration', () => {
     const validator = command.mock.calls[0][0].validator.$jsonSchema;
     expect(validator.properties.action.enum).toContain('tenant.membership_selection.failed');
     expect(validator.properties.reasonCode.enum).toContain('MEMBERSHIP_LOOKUP_UNAVAILABLE');
+    expect(validator.oneOf[1].properties.reasonCode.enum).toEqual([
+      'MISSING_BEARER_TOKEN', 'MALFORMED_AUTHORIZATION_HEADER', 'INVALID_OR_EXPIRED_TOKEN',
+    ]);
     expect(validator.oneOf[2].properties.reasonCode.enum).toEqual([
       'REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE',
     ]);
