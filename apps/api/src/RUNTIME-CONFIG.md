@@ -35,3 +35,11 @@ The verifier accepts RS256 and ES256 only, validates issuer, audience, expiry, s
 Copy `.env.example` to a local `.env` only as a starting template. Replace provider placeholders and configure local services deliberately. Never commit real credentials, tokens, private keys, or production connection strings. `.env` files are ignored by Git.
 
 This is process configuration documentation, not evidence of production deployment, a complete identity/session lifecycle, or tenant data isolation.
+
+## Platform administrator step-up
+
+- `OIDC_PLATFORM_ADMIN_ACR` must exactly match the production identity provider's approved MFA authentication-context class. It is intentionally unset in `.env.example`; platform-admin actions deny when it is missing.
+- `PLATFORM_ADMIN_STEP_UP_MAX_AGE_SECONDS` defaults to `300` and accepts only integer values from 60 through 900 seconds. The verified OIDC token must contain the configured `acr`, a recent numeric `auth_time`, and strong `amr` evidence (`mfa`, or `pwd` together with `otp`/`hwk`). Validate these semantics against the chosen identity provider before deployment; a syntactically present claim is not proof until provider behavior is verified.
+- Platform grants live in `platform_admin_grants` and are explicit, permission-specific, ACTIVE, and time-bounded. The repository seeds no grants. Tenant memberships and tenant role IDs never imply platform permissions.
+- High-impact operations require a one-time, unexpired, target-bound approval record in `platform_admin_approvals`; requester and approver must differ. The guard atomically consumes the approval before the handler runs. A failed operation therefore requires a fresh approval.
+- The opt-in platform-admin guard is registered but not globally enabled or attached to routes. A server-side target loader must set the typed `platformAdminTarget`; route params and request bodies are not trusted target evidence. Do not expose routes until approval issuance, route loaders, handler audit outcomes, and negative authorization tests are implemented.
