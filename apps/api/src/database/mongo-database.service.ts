@@ -241,6 +241,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       dataset.enabled !== false || dataset.hidden !== true || !dataset.createdBy.trim() ||
       !Number.isFinite(dataset.createdAt.getTime()) || !Number.isFinite(dataset.updatedAt.getTime()) ||
       !Array.isArray(dataset.records) || dataset.records.length < 1 || dataset.records.length > 500 ||
+      new Set(dataset.records.map(record => record?.fixtureId)).size !== dataset.records.length ||
+      JSON.stringify(dataset.records).length > 1024 * 1024 ||
       dataset.records.some(record => !record || record.demoOnly !== true || !/^demo-[a-z0-9-]{2,59}$/.test(record.fixtureId) ||
         !['institution', 'student', 'course', 'enrolment'].includes(record.entityType) ||
         typeof record.displayName !== 'string' || !record.displayName.trim() || !record.attributes ||
@@ -248,7 +250,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         Object.keys(record.attributes).some(key => /(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) ||
         Object.entries(record.attributes).some(([key, value]) => key === 'email' &&
           !(typeof value === 'string' && /@example\.(invalid|test)$/.test(value)))) ||
-      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId)) {
+      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId, dataset.createdAt)) {
       throw new Error('Demo dataset creation violates the isolated fixture persistence contract');
     }
     const client = this.client;
@@ -277,7 +279,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const operation = input.patch.enabled === true ? 'platform.demo_data.enable'
       : input.patch.enabled === false ? 'platform.demo_data.disable'
       : input.patch.hidden === true ? 'platform.demo_data.hide' : 'platform.demo_data.unhide';
-    if (!this.isDemoDataAuditEvent(input.event, operation, input.actorId, input.datasetId)) return false;
+    if (!this.isDemoDataAuditEvent(input.event, operation, input.actorId, input.datasetId, input.now)) return false;
     const client = this.client;
     if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
     const session = client.startSession();
@@ -304,7 +306,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }): Promise<boolean> {
     if (process.env.NODE_ENV === 'production' || !/^[0-9a-f-]{36}$/i.test(input.datasetId) ||
       !input.actorId.trim() || !Number.isFinite(input.now.getTime()) ||
-      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.remove', input.actorId, input.datasetId)) return false;
+      !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.remove', input.actorId, input.datasetId, input.now)) return false;
     const client = this.client;
     if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
     const session = client.startSession();
@@ -331,10 +333,11 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       'platform.demo_data.hide' | 'platform.demo_data.unhide' | 'platform.demo_data.remove',
     actorId: string,
     datasetId: string,
+    occurredAt: Date,
   ): boolean {
     return !!event && event.action === 'platform.admin_action' && event.outcome === 'SUCCESS' &&
       event.actorId === actorId && event.operation === operation && event.targetType === 'demo_dataset' &&
-      event.targetId === datasetId && verifyPlatformAuditIntegrity(event);
+      event.targetId === datasetId && event.occurredAt.getTime() === occurredAt.getTime() && verifyPlatformAuditIntegrity(event);
   }
 
   private isPlatformGrantLifecycleEvent(
