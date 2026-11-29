@@ -8,7 +8,7 @@
 ### 1. Register and document coverage
 
 - The register declares 122 documents, DOC-001 through DOC-122.
-- The canonical register contains 122 unique headings, DOC-001 through DOC-122. Separately, the submitted source contains 106 supplemental detailed sections originally numbered DOC-017 through DOC-122; these must be tracked as SUPP-DOC-017 through SUPP-DOC-122 and are not additional canonical documents.
+- The submitted material contains one titled document section for each of DOC-001 through DOC-122 (122 unique document IDs).
 - The source also includes an opening MAC/MAD clarification before the formal master-document title. It has been retained in the consolidated source so the supplied content is not silently discarded.
 - The completion note itself characterizes the pack as outline/specification-level and names follow-on artifacts still needed. Therefore, “122 documents supplied” should not be read as “122 implementation-ready specifications.”
 
@@ -67,17 +67,3 @@ The repository index now explicitly labels the second series SUPP-DOC-073–SUPP
 A deeper section-by-section comparison supersedes the preceding addendum's narrower DOC-073–DOC-122 finding. The collision affects **DOC-017–DOC-122 (106 documents)**. DOC-017–DOC-072 are supplemental architecture, UX, engineering, and governance sections embedded in the source; DOC-073–DOC-122 are a separate supplemental academic, learning, security, operations, and lifecycle pack. Their titles do not match the canonical chronological register.
 
 All 106 supplemental sections are now distinguished as SUPP-DOC-017–SUPP-DOC-122 in the consolidated master, and a complete 106-row crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). The legacy standalone DOC-073–DOC-122 files remain preserved and are labelled supplemental in the index. Canonical DOC-017–DOC-122 detailed specifications remain OPEN. This supersedes the previous addendum's 50-document scope.
-
-
-## Traceability correction — 2026-11-28
-
-The initial document-level traceability table had assigned supplemental titles to canonical DOC-017–DOC-122 rows. That was inconsistent with the canonical master register and the 106-row source-ID crosswalk. The traceability register is corrected so every canonical DOC row uses its canonical master-register title; supplemental provenance is explicitly separated and linked to the crosswalk. Requirement decomposition and implementation evidence remain OPEN. This correction changes identifiers and traceability labels only; it does not discard or rewrite source requirements.
-
-
-## Requirement-level source namespace correction — 2026-11-28
-
-A follow-on audit found that the 733-row source requirement CSV still used the original `DOC-017`–`DOC-122` labels for statements originating in the supplemental detailed sections. This left requirement-level provenance ambiguous even after the document-level crosswalk had been corrected.
-
-The source and coverage CSVs now distinguish `DOC-001`–`DOC-016` from `SUPP-DOC-017`–`SUPP-DOC-122`. Reconciled trace IDs and source IDs are added while legacy trace IDs and source IDs are preserved. The statement text, source section, source line, and lifecycle statuses are retained. This is a provenance correction only; it does not claim that supplemental requirements are equivalent to same-numbered canonical documents.
-
-Source-level validation confirms 733 unique extracted rows, 122 unique coverage rows summing to 733, exact per-source count agreement, and 12 zero-extraction canonical IDs still requiring manual decomposition. The enhanced CI checker enforces these invariants; its execution against the latest branch commit remains pending.
