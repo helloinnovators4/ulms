@@ -38,7 +38,7 @@ No item is marked VERIFIED in this initial register because this file records th
 | CL-018 | P2 | AI/agent governance | Approved data-use boundaries, provider governance, tool permissions, human approval, evaluation, monitoring, incident handling and disablement controls | CL-008, policy approval | DECISION REQUIRED |
 | CL-019 | P2 | Accessibility, localization, and offline safety | Numeric accessibility acceptance, locale/time rules, offline data policy, sync conflict behavior, logout/account-switch cleanup, server validation for official records | CL-001, CL-002, CL-009 | OPEN |
 | CL-020 | P2 | Service lifecycle and ownership | Named accountable roles for product, academic, engineering, security, privacy, data, operations and support; review cadence, deprecation/export/archive procedures | Governance approval | DECISION REQUIRED |
-| CL-021 | P0 | Source/document consistency sweep | Cross-reference every DOC-001–122 definition and requirement; record each contradiction/ambiguity as a finding, disposition, and linked change; rerun after edits | CL-001, CL-002 | OPEN |
+| CL-021 | P0 | Source/document consistency sweep | Cross-reference all 122 canonical DOC documents and all 106 supplemental source sections; record every contradiction/ambiguity with source ID, canonical ID (where applicable), disposition, and linked change; rerun after edits | CL-001, CL-002 | OPEN |
 | CL-022 | P0 | Acceptance and release decision | Evidence-based go/no-go with approvers, unresolved risks, exceptions, rollback readiness and explicit scope | CL-007, CL-008, CL-013–CL-015, CL-020–CL-021 | BLOCKED |
 
 ## Immediate repository baseline
@@ -58,6 +58,7 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Date | CL ID | Commit / PR | Verification evidence | Status change |
 |---|---|---|---|---|
 | — | — | — | Initial register; no implementation evidence recorded in this file | — |
+| 2026-11-28 | CL-023 / CL-024 | PR [#1](https://github.com/helloinnovators4/ulms/pull/1), verified commit `30dc47ab499d5d5e8d66ac73a7508ffbb7be84c9`; [CI run 46175321373](https://github.com/helloinnovators4/ulms/actions/runs/46175321373) | Reconciled 733 extracted statements and 122 coverage rows to `DOC-001`–`DOC-016` plus `SUPP-DOC-017`–`SUPP-DOC-122`; preserved every legacy trace/source ID; source-level validation confirmed 733 unique reconciled trace IDs, 122 unique coverage rows, exact per-source count equality, and 12 zero-extraction sources assigned manual decomposition. CI passed install, docs:check, lint, typecheck, tests, and build. | Partial evidence only; CL-021 and CL-023 remain IN PROGRESS; CL-024 remains OPEN. CI does not establish semantic completeness, implementation acceptance, or production readiness. |
 
 ## Completion rule
 
@@ -69,30 +70,22 @@ Append one entry per verified change. Each entry must include date, CL ID, commi
 | Control | Evidence | Result | Scope limit |
 |---|---|---|---|
 | Documentation register integrity check | [CI run 46168178635](https://github.com/helloinnovators4/ulms/actions/runs/46168178635); `scripts/check-doc-register.mjs`; `pnpm docs:check` | **PASS** | Verifies unique and complete DOC-001–DOC-122 headings in the consolidated master, plus presence and index links for DOC-073–DOC-122. It does not verify requirement-level extraction, implementation, or acceptance. |
+| Reconciled source provenance and repository quality gates | [CI run 46175321373](https://github.com/helloinnovators4/ulms/actions/runs/46175321373); `scripts/check-doc-register.mjs`; `pnpm docs:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | **PASS** | Validates canonical/supplemental source namespaces, 733 unique reconciled statements, 122 coverage rows, per-source count equality, provenance, and manual-decomposition flags; all configured repository gates passed. It does not certify semantic completeness, runtime tenant isolation, domain acceptance, or production readiness. |
 
 
-## Additional source-integrity work package
-
-| ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
-|---|---|---|---|---|---|
-| CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Approved 50-row crosswalk; canonical DOC-073–122 detailed specifications authored or explicitly dispositioned; supplemental source material preserved; index and CI checks prevent recurrence | CL-001, CL-007, CL-021 | IN PROGRESS |
-
-The crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Identifier ambiguity is documented; canonical DOC-073–DOC-122 detailed specifications remain OPEN.
-
-
-## Superseding source-integrity work package
+## Canonical/supplemental source-integrity work package
 
 | ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
 |---|---|---|---|---|---|
-| CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Complete 106-row crosswalk for DOC-017–DOC-122; all supplemental content preserved under SUPP-DOC IDs; canonical DOC-017–122 detailed specifications authored or explicitly dispositioned; index and CI checks prevent recurrence | CL-001, CL-007, CL-021 | IN PROGRESS |
+| CL-023 | P0 | Canonical/supplemental document identifier reconciliation | Maintain the complete 106-row crosswalk for canonical DOC-017–DOC-122 versus supplemental SUPP-DOC-017–SUPP-DOC-122; preserve every supplemental source; keep canonical detailed specifications OPEN until authored or formally dispositioned; synchronize the documentation index, traceability register, and CI checks | CL-001, CL-007, CL-021 | IN PROGRESS |
 
-The 106-row crosswalk is recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). This supersedes the earlier 50-document scope. Canonical DOC-017–DOC-122 detailed specifications remain OPEN.
+The 106-row crosswalk in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md) is the sole current scope for CL-023. The earlier 50-document scope is retained only as historical context and is not an active work-package definition.
 
 
 ## Requirement extraction and decomposition work package
 
 | ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
 |---|---|---|---|---|---|
-| CL-024 | P0 | Complete source requirement decomposition | Manually review all 122 canonical source documents; resolve the 12 zero-extraction documents; validate all 733 captured statements; create atomic requirement IDs, priority, owner, dependencies, testable acceptance criteria, canonical/supplemental mapping, design/code/test/evidence links, and approved dispositions | CL-001, CL-007, CL-021, CL-023 | OPEN |
+| CL-024 | P0 | Complete source requirement decomposition | Manually review all 122 canonical document entries and all 106 supplemental detailed source sections; resolve the 12 zero-extraction source IDs; validate all 733 captured statements; create atomic requirement IDs, priority, owner, dependencies, testable acceptance criteria, canonical/supplemental mapping, design/code/test/evidence links, and approved dispositions | CL-001, CL-007, CL-021, CL-023 | OPEN |
 
-The 12 zero-extraction document IDs and the 733-statement baseline are recorded in [ULMS Source Identifier Reconciliation](ULMS-Source-ID-Reconciliation.md). Zero extraction is a review gap, not evidence of zero requirements.
+The 12 zero-extraction source IDs and the 733-statement baseline are recorded in [Source Extraction Coverage](ULMS-Source-Extraction-Coverage.csv) and [Source Requirement Traceability](ULMS-Source-Requirement-Traceability.csv). Zero extraction is a review gap, not evidence of zero requirements. CL-024 must preserve source IDs and map supplemental requirements to canonical documents without overwriting provenance.

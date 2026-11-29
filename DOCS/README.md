@@ -1,6 +1,8 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
-This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The original source reuses DOC-017–DOC-122 for a different 106-document series; the supplemental material is distinguished with the SUPP-DOC prefix.
+- [Implementation Phase 01 — Tenant-Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
+
+This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The source contains 106 supplemental detailed sections originally numbered DOC-017–DOC-122; these are distinguished as SUPP-DOC-017–SUPP-DOC-122 and must not be confused with canonical document IDs. Legacy standalone paths DOC-073.md–DOC-122.md are retained for compatibility, but their contents are supplemental.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)
 - [SUPP-DOC-074 — Academic Calendar and Term Management](DOC-074.md)
 - [SUPP-DOC-075 — Curriculum and Program Management](DOC-075.md)
@@ -60,7 +62,8 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 ## Traceability
 
-- [Requirement-to-Evidence Traceability Register — all DOC-001–DOC-122](ULMS-Requirement-to-Evidence-Traceability-Register.md)
+- [Requirement-to-Evidence Traceability Register — canonical DOC-001–DOC-122](ULMS-Requirement-to-Evidence-Traceability-Register.md)
+- [Source Identifier Reconciliation — complete 106-row canonical/supplemental crosswalk](ULMS-Source-ID-Reconciliation.md)
 
 ## Execution control
 
@@ -82,5 +85,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 ## Requirement extraction artifacts
 
-- [Source requirement and acceptance-criteria traceability (CSV)](ULMS-Source-Requirement-Traceability.csv) — 733 extracted list statements, verbatim, with source document/section/line and open design, implementation, test, and evidence statuses.
-- [Source extraction coverage (CSV)](ULMS-Source-Extraction-Coverage.csv) — coverage row for all 122 document IDs; explicitly flags documents with no matching list under scanned requirement/acceptance headings.
+- [Source requirement and acceptance-criteria traceability (CSV)](ULMS-Source-Requirement-Traceability.csv) — 733 initially extracted list statements, verbatim, with reconciled source IDs (`DOC-001`–`DOC-016` and `SUPP-DOC-017`–`SUPP-DOC-122`), preserved legacy IDs, section/line provenance, and open design, implementation, test, and evidence statuses; this is not complete requirement decomposition.
+- [Source extraction coverage (CSV)](ULMS-Source-Extraction-Coverage.csv) — coverage row for all 122 reconciled source IDs; preserves legacy IDs, explicitly flags documents with no matching list under scanned requirement/acceptance headings, and must reconcile exactly to the extracted-statement counts.
