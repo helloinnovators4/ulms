@@ -311,6 +311,16 @@ describe('MongoDatabaseService transactional platform approval lifecycle persist
     }
   });
 
+  it('rejects unsupported decision values at the persistence boundary', async () => {
+    const state = setup();
+    await expect(state.database.decidePlatformAdminApproval({
+      approvalId, approverId: 'approver-1', decision: 'PENDING' as never, now,
+      event: makeApprovalEvent('platform.approval.reject', 'approver-1'),
+    })).resolves.toBe(false);
+    expect(state.updateApproval).not.toHaveBeenCalled();
+    expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
   it('does not emit success evidence when no pending decision is changed', async () => {
     const state = setup(0);
     await expect(state.database.decidePlatformAdminApproval({
@@ -345,6 +355,17 @@ describe('MongoDatabaseService transactional platform approval lifecycle persist
       event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
     })).resolves.toBe(false);
     expect(state.insertAudit).not.toHaveBeenCalled();
+  });
+
+  it('aborts approval consumption when its transaction-bound audit insert fails', async () => {
+    const state = setup();
+    state.insertAudit.mockRejectedValue(new Error('audit unavailable'));
+    await expect(state.database.consumePlatformAdminApproval({
+      approvalId, requestedBy: 'requester-1', operation: 'tenant.suspend',
+      targetType: 'tenant', targetId: 'tenant-1', now,
+      event: makeApprovalEvent('platform.approval.consume', 'requester-1'),
+    })).rejects.toThrow('audit unavailable');
+    expect(state.session.endSession).toHaveBeenCalled();
   });
 
   it('consumes an approved request and records consumption in the same transaction', async () => {
