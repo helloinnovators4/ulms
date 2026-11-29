@@ -17,7 +17,7 @@ import { PlatformAuditEventService } from './security/platform-audit-event.servi
 import { PlatformAdminAuthorizationService } from './security/platform-admin-authorization.service';
 import { PlatformAdminAuthorizationGuard } from './security/platform-admin-authorization.guard';
 import { PlatformAdminApprovalService } from './security/platform-admin-approval.service';
-import { PlatformAdminGrantService } from './security/platform-admin-grant.service';
+import { PlatformAdminGrantService } from './security/platform-admin-grant.service';\nimport { PlatformDemoDataService } from './security/platform-demo-data.service';
 
 @Controller('health')
 export class HealthController {
@@ -51,7 +51,7 @@ export class HealthController {
     PlatformAdminAuthorizationService,
     PlatformAdminAuthorizationGuard,
     PlatformAdminApprovalService,
-    PlatformAdminGrantService,
+    PlatformAdminGrantService,\n    PlatformDemoDataService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
