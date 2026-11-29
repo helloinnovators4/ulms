@@ -26,7 +26,7 @@ export class TenantAuthorizationTargetLoader {
 
   async loadDemoDatasetTarget(datasetId: string): Promise<LoadedTenantAuthorizationTarget | null> {
     if (!this.tenantContext.isEstablished || typeof datasetId !== 'string' ||
-      !/^[0-9a-f-]{36}$/i.test(datasetId)) return null;
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(datasetId)) return null;
 
     const dataset = await this.database.findConsumableDemoDataDataset(datasetId);
     if (!dataset) return null;
@@ -52,7 +52,7 @@ export class TenantAuthorizationTargetLoader {
    */
   async loadInstitutionalResourceTarget(resourceId: string): Promise<AuthorizationResource | null> {
     if (!this.tenantContext.isEstablished || typeof resourceId !== 'string' ||
-      !/^[0-9a-f-]{36}$/i.test(resourceId)) return null;
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resourceId)) return null;
 
     const record = await this.database.findTenantInstitutionalResource(resourceId, this.tenantContext);
     if (!record || record.tenantId !== this.tenantContext.tenantId ||
@@ -87,7 +87,7 @@ export class TenantAuthorizationTargetLoader {
         case 'termCode': return typeof value === 'string' && value.length <= 32;
         case 'deliveryMode': return value === 'IN_PERSON' || value === 'ONLINE' || value === 'HYBRID';
         case 'published': return typeof value === 'boolean';
-        case 'parentResourceId': return typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value);
+        case 'parentResourceId': return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
         default: return false;
       }
     });
