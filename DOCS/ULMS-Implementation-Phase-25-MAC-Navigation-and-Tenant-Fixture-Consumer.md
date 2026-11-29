@@ -1,14 +1,14 @@
 # Implementation Phase 25 — MAC Navigation and Tenant Demo-Fixture Consumer
 
-**Status:** IMPLEMENTATION IN PROGRESS — CI, REVIEW AND MERGE PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-29  
-**Dependency:** Phase 21 MAC demo-data API, Phase 22 standard synthetic fixture template, Phase 23 console shell, Phase 24 OIDC browser session, and the verified tenant-membership/request-context foundation.
+**Dependency:** Phase 21 MAC demo-data API, Phase 22 standard synthetic fixture template, Phase 23 console shell, Phase 24 OIDC browser session, and the verified tenant-membership/request-context foundation.\n**Merge evidence:** PR [#35](https://github.com/helloinnovators4/ulms/pull/35), merge commit `d00b87f35a15b4a47465ecc3bbb58127c6cd39b1`; CI run [46249691462](https://github.com/helloinnovators4/ulms/actions/runs/46249691462) passed dependency installation, docs:check, lint, typecheck, tests and build.
 
 ## Objective
 
 Connect the existing MAC demo-data governance foundation to a navigable application workspace and provide a tenant-scoped, read-only consumer for MAC-approved synthetic datasets. MAC remains the authority for dataset lifecycle; a tenant cannot activate, hide, unhide, edit or remove a dataset.
 
-## Delivered in this implementation branch
+## Delivered in this phase
 
 1. Adds application navigation between the Master Admin Console and a tenant test-fixture workspace.
 2. Adds a tenant fixture consumer UI that sends the OIDC bearer token, a requested tenant identifier and a selected MAC dataset identifier to the API.
@@ -31,7 +31,7 @@ Connect the existing MAC demo-data governance foundation to a navigable applicat
 
 ## Acceptance and verification
 
-- API and web unit tests are added; current-head CI must pass docs:check, lint, typecheck, tests and build before merge.
+- API and web unit tests are added; CI run [46249691462](https://github.com/helloinnovators4/ulms/actions/runs/46249691462) passed docs:check, lint, typecheck, tests and build.
 - Missing OIDC token, missing/ambiguous/suspended tenant membership, invalid tenant identifier, disabled/hidden dataset, production environment, policy denial and audit persistence failure must not disclose fixture records.
 - MAC lifecycle remains independently approved and audited.
 - The tenant consumer must not write to institutional tenant collections.
