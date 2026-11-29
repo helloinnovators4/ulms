@@ -5727,7 +5727,8 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Enabling implementation phases delivered in the current implementation line | 28 |
 | Latest implemented phase | Phase 28 — authorization evaluation outcome audit; merged into `main` |
 | Latest merged phase pull request | Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44) MERGED into `main`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed all six gates |
-| Current phase pull request | None; next increment is general institutional resource loaders and protected MAD workflows |
+| Current phase in implementation | Phase 29 — platform-admin authorization outcome audit parity; implementation branch active, CI/review pending |
+| Current phase pull request | Phase 29 implementation branch phase-29-platform-admin-outcome-audit; PR creation and current-head CI pending |
 
 The three foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), and MAC (DOC-070). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 adds merged trusted target loading for fixture authorization and DENY-first policy lookup hardening. Controlled policy provisioning, full platform administration workflows, protected MAD workflows and live acceptance remain outstanding. None of these three is a completed functional module. MAD (DOC-071) has no dashboard implementation.
 
@@ -5770,8 +5771,8 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 
 ## Implementation roadmap execution snapshot — 2026-11-29
 
-- Phases 01–28: merged enabling platform/security foundations. Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44) merged as `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed all six gates.
-- Phase 29 is the next implementation increment: general institutional resource loaders and protected MAD workflows; live MongoDB/IdP, controlled policy provisioning and operational acceptance remain separate gates.
+- Phases 01–28: merged enabling platform/security foundations. Phase 28 PR [#44](https://github.com/helloinnovators4/ulms/pull/44) merged as `ad0889dda65baf8e398e40d5c76b735f856728bd`; CI run [46267752151](https://github.com/helloinnovators4/ulms/actions/runs/46267752151) passed all six gates. Documentation evidence PR #47 is also merged.
+- Phase 29: IN PROGRESS on phase-29-platform-admin-outcome-audit. Extends typed authorization outcomes and success/denial/failure audit parity to MAC/platform-admin authorization; migration 202611290010 safely extends the strict platform audit schema. General institutional resource loaders, protected MAD workflows and live MongoDB/IdP acceptance remain separate gates.
 - Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 3 foundation-only, 29 not started, 32 outstanding. Phase progress does not change module completion counts.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
 - No production readiness, live MongoDB/IdP acceptance, or complete MAC/MAD module delivery is asserted.
