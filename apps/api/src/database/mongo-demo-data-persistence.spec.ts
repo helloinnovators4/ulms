@@ -59,6 +59,21 @@ describe('MongoDB demo-data transactional persistence', () => {
     expect(state.insertOne).not.toHaveBeenCalled();
   });
 
+  it('rejects case-variant email keys containing non-synthetic addresses at persistence', async () => {
+    const state = setup();
+    await expect(state.database.createDemoDataDatasetWithAudit({
+      dataset: {
+        datasetId, name: 'Autonomous fixtures', description: 'Synthetic fixtures only', environment: 'TEST',
+        records: [{ ...ULMS_DEMO_FIXTURE_RECORDS[0], attributes: {
+          ...ULMS_DEMO_FIXTURE_RECORDS[0].attributes, EMAIL: 'person@example.com',
+        } }], enabled: false, hidden: true, createdBy: 'platform-admin-1', createdAt: now, updatedAt: now,
+      },
+      event: event('platform.demo_data.create'),
+    })).rejects.toThrow('Demo dataset creation violates the isolated fixture persistence contract');
+    expect(state.session.withTransaction).not.toHaveBeenCalled();
+    expect(state.insertOne).not.toHaveBeenCalled();
+  });
+
   it('commits a visibility or availability change with its matching audit record', async () => {
     const state = setup();
     await expect(state.database.updateDemoDataDatasetWithAudit({
