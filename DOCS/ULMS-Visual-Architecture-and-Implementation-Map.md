@@ -111,6 +111,16 @@ flowchart TB
     RETRY --> SCOPE
   end
 
+  subgraph STUDENT_RELEASED["Phase 68 — staff-authorized released student history (implementation in review)"]
+    STUDENT_SCOPE["Active trusted student resource + dedicated permission"]
+    STUDENT_SNAPSHOTS["Student-linked immutable snapshots"]
+    EFFECTIVE["Current RELEASED state pointer only"]
+    VERIFY_EVENT["Verify snapshot hash + release-event provenance/hash"]
+    PRIVACY["Filter to one student; omit peer rows and internal ID"]
+    PAGE_STUDENT["Bounded keyset pages · 100 candidate snapshots"]
+    STUDENT_SCOPE --> STUDENT_SNAPSHOTS --> EFFECTIVE --> VERIFY_EVENT --> PRIVACY --> PAGE_STUDENT
+  end
+
   subgraph CONSUMERS["Governed result consumers"]
     CURRENT["Authorized current released-results read"]
     RELEASE_HISTORY["Bounded, integrity-verified release history"]
@@ -126,6 +136,8 @@ flowchart TB
   LEDGER --> MONO
   LEDGER --> CURSOR
   LEDGER --> RELEASE_HISTORY
+  POINTER --> EFFECTIVE
+  PAGES --> STUDENT_SNAPSHOTS
   CURRENT -. "Future dependency only" .-> TRANSCRIPTS
 ```
 
@@ -147,7 +159,7 @@ The following must not be inferred from the diagrams above:
 
 - The complete university LMS domain catalogue is not complete.
 - DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts remain **FOUNDATION ONLY**.
-- Official transcript aggregation and issuance are not implemented or enabled. The Phase 66 release workflow is staff-facing only; it does not expose student self-service.
+- Official transcript aggregation and issuance are not implemented or enabled. Phase 68 adds a staff-authorized released-only student history read model; it does not expose student self-service. Trusted account-to-student linking/proofing and a student-principal authorization model remain prerequisites.
 - GPA/CGPA, credit calculations, course-attempt/resit/appeal history, awards/standing, programme and academic-period aggregation, eligibility/hold rules, approved transcript templates, and transcript revocation/reissue governance require further authoritative domain work.
 - Full MAC/MAD experiences, all university functional workspaces, all integration adapters, offline/device synchronization, and production infrastructure acceptance must be tracked against their own implementation evidence.
 - A successful CI run is not production deployment or institutional acceptance.
