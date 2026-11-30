@@ -53,10 +53,6 @@ The repository is a starter foundation, not a production ULMS. The following are
 
 ## Evidence log
 
-| 2026-11-30 | CL-025 | Phase 42 branch `implementation/phase-42-bounded-mac-audit-export` | Adds MAC-only `GET /api/platform/mac/audit/events/export`, guarded by `audit.export`, recent MFA, an independently approved one-time high-impact approval, 31-day range, max 100/page and UUID cursor. Exports integrity-verified events without exposing integrity hashes; records correlated SUCCESS/FAILURE `audit.export` outcomes and fails closed on audit persistence failure. Regression tests added; PR/CI pending. | IN PROGRESS; live DB privilege, retention, external evidence and end-to-end security-event coverage remain open. |
-
-## Evidence log
-
 Append one entry per verified change. Each entry must include date, CL ID, commit/PR, changed paths, commands/tests and results, review/approval reference, remaining risks, and verifier. Do not convert a status to VERIFIED without evidence.
 
 | Date | CL ID | Commit / PR | Verification evidence | Status change |
