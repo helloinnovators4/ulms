@@ -171,7 +171,7 @@ describe('GradebookWorkspace',()=>{
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/snapshots',expect.objectContaining({method:'POST',headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
  it('loads integrity-verified result snapshot history',async()=>{
-  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[snapshot],limit:50})});
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[snapshot],limit:50,hasMore:false,nextCursor:null})});
   render(<GradebookWorkspace accessToken="verified-token"/>);
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
@@ -180,6 +180,21 @@ describe('GradebookWorkspace',()=>{
   expect(document.body.textContent).toContain('Faculty scale');
  });
 
+ it('loads additional course result snapshot pages using the cursor and appends without duplicates',async()=>{
+  const second={...snapshot,snapshotId:'123e4567-e89b-42d3-a456-426614174030',createdAt:'2026-11-29T00:00:00.000Z'};
+  const firstPage={items:[snapshot],limit:50,hasMore:true,nextCursor:snapshot.snapshotId};
+  const secondPage={items:[second],limit:50,hasMore:false,nextCursor:null};
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>firstPage}).mockResolvedValueOnce({ok:true,status:200,json:async()=>secondPage});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
+  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/load more result snapshots/i}));
+  expect(await screen.findByText('Snapshot '+second.snapshotId)).toBeTruthy();
+  expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/snapshots?cursor='+snapshot.snapshotId,expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
+  expect(screen.queryByRole('button',{name:/load more result snapshots/i})).toBeNull();
+ });
  it('loads student identity projections only through the separate permission-controlled route',async()=>{
   fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId,student:{displayName:'Ada Lovelace',studentNumber:'STU-001'}}],limit:200})});
   render(<GradebookWorkspace accessToken="verified-token"/>);
