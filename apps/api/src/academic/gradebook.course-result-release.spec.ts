@@ -20,12 +20,18 @@ describe('GradebookService institutional course result release', () => {
   let audit: { append: jest.Mock };
   let service: GradebookService;
 
-  function makeEvent(eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE' = 'RELEASE'): CourseResultReleaseEvent {
+  function makeEvent(
+    eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE' = 'RELEASE',
+    releaseEventId = '123e4567-e89b-42d3-a456-426614174003',
+    previousReleaseEventId?: string,
+    occurredAt = now,
+  ): CourseResultReleaseEvent {
     const payload = {
-      schemaVersion: 1 as const, releaseEventId: '123e4567-e89b-42d3-a456-426614174003',
+      schemaVersion: 1 as const, releaseEventId,
       tenantId: 'tenant-a', courseOfferingId: offeringId, snapshotId, sourceHash: snapshot.sourceHash,
-      eventType, idempotencyKey, actorId: 'approver-1', membershipId: 'membership-1',
-      reason: 'Approved by academic registrar', occurredAt: now,
+      eventType, ...(previousReleaseEventId ? { previousReleaseEventId } : {}),
+      idempotencyKey, actorId: 'approver-1', membershipId: 'membership-1',
+      reason: 'Approved by academic registrar', occurredAt,
     };
     return { ...payload, integrityHash: createCourseResultReleaseIntegrityHash(payload) };
   }
