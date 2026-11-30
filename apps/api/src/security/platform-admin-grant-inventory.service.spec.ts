@@ -73,6 +73,26 @@ describe('PlatformAdminGrantInventoryService', () => {
     expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'DENIED' }));
   });
 
+
+  it('records authorization provider failure as FAILURE without querying grant data', async () => {
+    const state = makeService();
+    state.authorization.evaluate.mockResolvedValue({ allowed: false, outcome: 'FAILURE' });
+    await expect(state.service.list({ administrator, now })).resolves.toBeNull();
+    expect(state.database.listPlatformAdminGrants).not.toHaveBeenCalled();
+    expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.grant.read', outcome: 'FAILURE',
+    }));
+  });
+
+  it('records grant inventory query failure and does not report a successful read', async () => {
+    const state = makeService();
+    state.database.listPlatformAdminGrants.mockRejectedValue(new Error('database unavailable'));
+    await expect(state.service.list({ administrator, now })).rejects.toThrow('database unavailable');
+    expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.grant.read', outcome: 'FAILURE',
+    }));
+  });
+
   it('fails closed when inventory audit persistence is unavailable', async () => {
     const state = makeService();
     state.audit.recordPlatformAdminAction.mockRejectedValue(new Error('audit unavailable'));
