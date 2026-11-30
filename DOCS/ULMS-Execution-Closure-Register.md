@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 61 (merged)
+## Latest implementation increment — Phase 62 (merged)
 
   Phase   Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -333,7 +333,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 |---|---|---|---|
 | 61 | Add tenant-scoped keyset continuation for staff-authorized student academic history, integrity-verified cursor anchors, strict cursor input typing, bounded 100-snapshot pages, next-cursor metadata, and a validated Gradebook “Load more academic history” flow with tenant/student context clearing. | PR [#137](https://github.com/helloinnovators4/ulms/pull/137) merged as `81ff9419576997dc19f7785fb2b5c54c343c5e4f`; CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed dependency installation, docs:check, lint, typecheck, tests and production build. Follow-up hardening PR [#139](https://github.com/helloinnovators4/ulms/pull/139) merged as `69cbec5f8923b9c9d4f9443203e4577c8d3ffada`; CI run [46410190961](https://github.com/helloinnovators4/ulms/actions/runs/46410190961) passed all six gates. | DOC-052/DOC-057 remain FOUNDATION ONLY; module counts unchanged (0 complete, 7 foundation-only, 25 not started). |
 
-| 62 | Add tenant/course-scoped keyset continuation to immutable course-result snapshot history, integrity-verified cursor anchors, strict cursor input validation, bounded 50-snapshot pages, next-cursor metadata and a Gradebook “Load more result snapshots” flow. | Implementation and regression tests are proposed in the Phase 62 pull request; required CI gates are pending. Do not treat this row as merged or verified until the PR merge commit and successful CI evidence are recorded. | DOC-056/DOC-057 remain FOUNDATION ONLY; module counts unchanged (0 complete, 7 foundation-only, 25 not started). |
+| 62 | Add tenant/course-scoped keyset continuation to immutable course-result snapshot history, integrity-verified cursor anchors, strict cursor input validation, bounded 50-snapshot pages, next-cursor metadata and a Gradebook “Load more result snapshots” flow. | **MERGED** through PR [#142](https://github.com/helloinnovators4/ulms/pull/142), merge commit `3bdf7c8a4f6e1534ce01c50d0b265beb90f1e6f7`. Both latest-head verification runs [46416933159](https://github.com/helloinnovators4/ulms/actions/runs/46416933159) and [46416919514](https://github.com/helloinnovators4/ulms/actions/runs/46416919514) passed dependency installation, docs:check, lint, typecheck, tests and production build. | DOC-056/DOC-057 remain FOUNDATION ONLY; module counts unchanged (0 complete, 7 foundation-only, 25 not started). |
 
 ## Status synchronization rule
 
