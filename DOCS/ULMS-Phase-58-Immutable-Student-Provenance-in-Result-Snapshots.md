@@ -1,6 +1,6 @@
 # Phase 58 — Immutable Student Provenance in Academic Result Snapshots
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#131](https://github.com/helloinnovators4/ulms/pull/131) merged as `5d6c0a3280633aeb774c37cb724e30b4c02c200f`; CI runs [46385248137](https://github.com/helloinnovators4/ulms/actions/runs/46385248137) and [46385240491](https://github.com/helloinnovators4/ulms/actions/runs/46385240491) passed all required gates.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 56 trusted student resource projection and Phase 54 append-only course-result snapshots.
 
