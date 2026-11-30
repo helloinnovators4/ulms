@@ -5,6 +5,7 @@ import { GradebookWorkspace } from './GradebookWorkspace';
 const offeringId='123e4567-e89b-42d3-a456-426614174000';
 const assessmentId='123e4567-e89b-42d3-a456-426614174001';
 const enrollmentId='123e4567-e89b-42d3-a456-426614174002';
+const snapshot={snapshotId:'123e4567-e89b-42d3-a456-426614174003',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:{gradingSchemeId:assessmentId,version:4,name:'Faculty scale',bands:[{grade:'F',minimumPercentage:0,gradePoint:0},{grade:'A',minimumPercentage:85,gradePoint:4}]},items:[{enrollmentId,weightedPercentage:91,grade:'A',gradePoint:4}],createdBy:'lecturer-1',createdAt:'2026-11-30T00:00:00.000Z',sourceHash:'a'.repeat(64)};
 const assessment={assessmentId,courseOfferingId:offeringId,name:'Final examination',maxScore:100,weightPercentage:100,status:'OPEN',createdAt:'2026-11-30T00:00:00.000Z',updatedAt:'2026-11-30T00:00:00.000Z'};
 describe('GradebookWorkspace',()=>{
  const fetchMock=vi.fn();
@@ -157,6 +158,26 @@ describe('GradebookWorkspace',()=>{
   expect(screen.getByRole('status').textContent).toContain('Mapped using Faculty scale version 3');
   expect(screen.getByText('A')).toBeTruthy();
   expect(screen.getByText('4')).toBeTruthy();
+ });
+
+ it('creates an immutable result snapshot with tenant context and shows its integrity hash',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:201,json:async()=>snapshot});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/create immutable result snapshot/i}));
+  expect(await screen.findByText(/immutable result snapshot .* created with source integrity hash/i)).toBeTruthy();
+  expect(document.body.textContent).toContain('a'.repeat(64));
+  expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/snapshots',expect.objectContaining({method:'POST',headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
+ it('loads integrity-verified result snapshot history',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[snapshot],limit:50})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
+  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  expect(document.body.textContent).toContain('Faculty scale');
  });
 
 });

@@ -37,6 +37,48 @@ function isGradingSchemeList(value: unknown, offeringId: string): value is Gradi
   return Array.isArray(result.items) && result.items.length <= 100 && result.items.every(item => isGradingScheme(item, offeringId)) && result.limit === 100;
 }
 
+
+type CourseResultSnapshot = {
+  snapshotId: string; courseOfferingId: string; assessmentIds: string[]; assessmentCount: number;
+  gradingScheme: { gradingSchemeId: string; version: number; name: string; bands: GradeBand[] } | null;
+  items: Array<{ enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number }>;
+  createdBy: string; createdAt: string; sourceHash: string;
+};
+type CourseResultSnapshotList = { items: CourseResultSnapshot[]; limit: number };
+function isCourseResultSnapshot(value: unknown, offeringId: string): value is CourseResultSnapshot {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  if (typeof item.snapshotId !== 'string' || !UUID.test(item.snapshotId) || item.courseOfferingId !== offeringId ||
+      !Array.isArray(item.assessmentIds) || item.assessmentIds.length < 1 || item.assessmentIds.length > 200 ||
+      !item.assessmentIds.every(id => typeof id === 'string' && UUID.test(id)) ||
+      new Set(item.assessmentIds).size !== item.assessmentIds.length ||
+      item.assessmentCount !== item.assessmentIds.length ||
+      !Array.isArray(item.items) || item.items.length < 1 || item.items.length > 200 ||
+      typeof item.createdBy !== 'string' || !item.createdBy.trim() || typeof item.createdAt !== 'string' ||
+      typeof item.sourceHash !== 'string' || !/^[a-f0-9]{64}$/.test(item.sourceHash)) return false;
+  if (item.gradingScheme !== null) {
+    if (!item.gradingScheme || typeof item.gradingScheme !== 'object') return false;
+    const scheme = item.gradingScheme as Record<string, unknown>;
+    if (typeof scheme.gradingSchemeId !== 'string' || !UUID.test(scheme.gradingSchemeId) ||
+        typeof scheme.version !== 'number' || !Number.isInteger(scheme.version) || scheme.version < 1 ||
+        typeof scheme.name !== 'string' || !scheme.name.trim() || !Array.isArray(scheme.bands) ||
+        scheme.bands.length < 2 || scheme.bands.length > 20 || !scheme.bands.every(isGradeBand)) return false;
+  }
+  return item.items.every(row => !!row && typeof row === 'object' &&
+    typeof (row as { enrollmentId?: unknown }).enrollmentId === 'string' &&
+    UUID.test((row as { enrollmentId: string }).enrollmentId) &&
+    typeof (row as { weightedPercentage?: unknown }).weightedPercentage === 'number' &&
+    Number.isFinite((row as { weightedPercentage: number }).weightedPercentage) &&
+    (row as { weightedPercentage: number }).weightedPercentage >= 0 &&
+    (row as { weightedPercentage: number }).weightedPercentage <= 100);
+}
+function isCourseResultSnapshotList(value: unknown, offeringId: string): value is CourseResultSnapshotList {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Record<string, unknown>;
+  return Array.isArray(result.items) && result.items.length <= 50 &&
+    result.items.every(item => isCourseResultSnapshot(item, offeringId)) && result.limit === 50;
+}
+
 type CourseResults = { courseOfferingId: string; assessmentCount: number; gradingScheme?: { gradingSchemeId: string; version: number; name: string } | null; items: Array<{ enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number }>; limit: number };
 function isCourseResults(value: unknown, expectedOfferingId: string): value is CourseResults {
   if (!value || typeof value !== 'object') return false;
@@ -94,6 +136,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [enrollments, setEnrollments] = useState<string[]>([]);
   const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
   const [courseResults, setCourseResults] = useState<CourseResults>();
+  const [resultSnapshots, setResultSnapshots] = useState<CourseResultSnapshot[]>([]);
   const [gradingSchemes, setGradingSchemes] = useState<GradingScheme[]>([]);
   const [gradingSchemeName, setGradingSchemeName] = useState('');
   const [gradeBandsJson, setGradeBandsJson] = useState('[{"grade":"F","minimumPercentage":0,"gradePoint":0},{"grade":"A","minimumPercentage":80,"gradePoint":4}]');
@@ -156,6 +199,33 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   };
 
 
+
+
+  const loadCourseResultSnapshots = async () => {
+    setBusy(true); setError(''); setNotice(''); setResultSnapshots([]);
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/snapshots');
+      if (!isCourseResultSnapshotList(result, offeringId)) throw new Error('The result snapshot API returned an invalid response.');
+      setResultSnapshots(result.items);
+      setNotice('Loaded ' + result.items.length + ' integrity-verified immutable result snapshot(s).');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load result snapshots.'); }
+    finally { setBusy(false); }
+  };
+
+  const createCourseResultSnapshot = async () => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/snapshots', 'POST');
+      if (!isCourseResultSnapshot(result, offeringId)) throw new Error('The result snapshot API returned an invalid created snapshot.');
+      setResultSnapshots(current => [result, ...current.filter(item => item.snapshotId !== result.snapshotId)].slice(0, 50));
+      setNotice('Immutable result snapshot ' + result.snapshotId + ' created with source integrity hash ' + result.sourceHash + '.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create result snapshot.'); }
+    finally { setBusy(false); }
+  };
 
   const loadGradingSchemes = async () => {
     setBusy(true); setError(''); setNotice(''); setGradingSchemes([]);
@@ -338,8 +408,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setGradingSchemes([]); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
@@ -376,6 +446,21 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
               {courseResults.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{courseResults.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>)}
             </tbody></table>
           : <p className="mac-muted">No active enrolments were returned.</p>}
+      </section>}
+
+      {courseOfferingId && <section className="mac-panel" aria-labelledby="course-result-snapshots-title">
+        <div className="mac-section-heading"><div><h2 id="course-result-snapshots-title">Immutable result snapshots</h2><p className="mac-muted">Preserve the published assessment inputs, grading-scheme version and calculated course results for reproducible historical review.</p></div>
+          <button type="button" disabled={busy || !accessToken} onClick={() => void loadCourseResultSnapshots()}>Load snapshot history</button></div>
+        <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void createCourseResultSnapshot()}>Create immutable result snapshot</button></div>
+        {resultSnapshots.length > 0 ? <div className="mac-dataset-list">{resultSnapshots.map(snapshot => <article className="mac-dataset" key={snapshot.snapshotId}>
+          <div className="mac-dataset-top"><div><h3>Snapshot {snapshot.snapshotId}</h3><p className="mac-muted">{new Date(snapshot.createdAt).toLocaleString()} · {snapshot.assessmentCount} published assessment(s) · {snapshot.items.length} enrolment(s)</p></div><span className="mac-status-pill">IMMUTABLE</span></div>
+          <p className="mac-muted">{snapshot.gradingScheme ? 'Grading scheme: ' + snapshot.gradingScheme.name + ' · Version ' + snapshot.gradingScheme.version : 'No active grading scheme; percentage-only snapshot.'}</p>
+          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
+            {snapshot.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>)}
+          </tbody></table>
+          <p className="mac-id">Created by: {snapshot.createdBy}</p>
+          <p className="mac-id">Source SHA-256: {snapshot.sourceHash}</p>
+        </article>)}</div> : <p className="mac-muted">No result snapshots loaded for this course offering.</p>}
       </section>}
       {items.length > 0 && <section className="mac-panel" aria-labelledby="gradebook-assessments-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-assessments-title">Assessments</h2><p className="mac-muted">Maximum 200 items. Status labels are explicit and are not represented by colour alone.</p></div><span className="mac-count">{items.length} assessments</span></div>
