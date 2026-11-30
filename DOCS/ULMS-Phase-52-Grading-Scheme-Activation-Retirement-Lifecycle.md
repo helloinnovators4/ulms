@@ -1,6 +1,6 @@
 # Phase 52 — Grading Scheme Activation and Retirement Lifecycle
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#119](https://github.com/helloinnovators4/ulms/pull/119) merged as `bd3cf3c6ddeabce9229b1d78b084444843badc3d`. CI runs [46377691594](https://github.com/helloinnovators4/ulms/actions/runs/46377691594) and [46377698600](https://github.com/helloinnovators4/ulms/actions/runs/46377698600) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 50 versioned grading schemes and Phase 51 grading-scheme workspace UI.
 
