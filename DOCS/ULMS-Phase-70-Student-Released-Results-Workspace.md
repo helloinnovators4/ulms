@@ -53,7 +53,7 @@ Provide an accessible student-facing workspace for viewing only the current, ins
 
 ## Next increment
 
-Phase 71 should close the institutional identity lifecycle and student support loop: approved identity proofing, link correction/revocation/transfer, audited re-link approval, and a student-initiated correction/appeal request workflow with explicit status and deadlines. Do not silently modify immutable results; corrections must use the governed academic moderation and release lifecycle.
+Phase 71 hardens the self-service authorization boundary by requiring the student role and a distinct self-read policy action. Phase 72 should close the institutional identity lifecycle and student support loop: approved identity proofing, link correction/revocation/transfer, audited re-link approval, and a student-initiated correction/appeal request workflow with explicit status and deadlines. Do not silently modify immutable results; corrections must use the governed academic moderation and release lifecycle.
 
 ## Module accounting
 
