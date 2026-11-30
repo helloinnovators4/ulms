@@ -1,5 +1,6 @@
 import { ConflictException, BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
+import type { Filter } from 'mongodb';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantDocument } from '../database/tenant-scoped-collection';
 import { AuthorizationService } from '../security/authorization.service';
@@ -289,7 +290,7 @@ export class GradebookService {
  async listStudentResultHistory(studentResourceId:string,requestId?:string,cursor?:string){
   const student=await this.authorizeStudent('academic.records.student-result-history.read',studentResourceId,requestId);
   const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
-  let query:Record<string,unknown>={'items.studentResourceId':student.id};
+  let query:Filter<AcademicResultSnapshot>={'items.studentResourceId':student.id};
   if(cursor!==undefined){
    if(!UUID.test(cursor))throw new BadRequestException('A valid academic-history continuation cursor is required');
    const anchor=await snapshots.findOne({snapshotId:cursor,'items.studentResourceId':student.id});
