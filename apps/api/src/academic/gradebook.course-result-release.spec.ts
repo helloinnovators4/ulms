@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { GradebookService, AcademicResultSnapshot } from './gradebook.service';
 import { CourseResultReleaseEvent, createCourseResultReleaseIntegrityHash } from './course-result-release.types';
