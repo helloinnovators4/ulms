@@ -1,4 +1,5 @@
 import { Db, Document, MongoServerError } from 'mongodb';
+import { applyAcademicGradingSchemeMigration, ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION } from './migrations/academic-grade-schemes-20261130';
 import { applyAcademicGradebookMigration, ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { applyAcademicRosterLookupMigration, ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
 import { applyAcademicGradeWorkflowMigration, ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
@@ -108,6 +109,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,
     apply: () => applyAcademicGradeWorkflowMigration(db),
+  }, {
+    version: ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,
+    apply: () => applyAcademicGradingSchemeMigration(db),
   }];
 
   for (const migration of migrations) {
