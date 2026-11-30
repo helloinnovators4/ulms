@@ -69,7 +69,7 @@ Provide an explicit, verifiable binding between an authenticated tenant membersh
 
 ## Next increment
 
-Phase 70 should implement the student-facing released-results experience on the approved ULMS interface: show only the authenticated student's released results, include release/version context, support bounded cursor continuation, clear state on tenant/membership changes, and provide accessible loading, empty, unavailable and revoked states. Do not expose draft results or introduce transcript issuance before transcript policy is approved.
+Phase 71 should complete the institutional identity lifecycle and student support loop: approved identity proofing, link correction/revocation/transfer, audited re-link approval, and a student-initiated correction/appeal request workflow with explicit status and deadlines. Do not silently modify immutable results; corrections must use the governed academic moderation and release lifecycle.
 
 ## Module accounting
 
