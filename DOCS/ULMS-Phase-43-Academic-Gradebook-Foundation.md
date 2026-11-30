@@ -1,6 +1,6 @@
 # Phase 43 — Academic Gradebook Foundation
 
-**Status:** Implementation increment opened; acceptance pending CI and review.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#100](https://github.com/helloinnovators4/ulms/pull/100) merged as `27b3977fc3aa562fcddb2fd44e94ba0c3e64bc17`. CI run [46366668170](https://github.com/helloinnovators4/ulms/actions/runs/46366668170) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management (enabling slice) and DOC-057 Grading, Results, and Transcripts (grade-entry foundation).  
 **Design authority:** ULMS Approved Visual Design Baseline and Academic/Institutional Module Specifications.
 
@@ -42,4 +42,4 @@ Roster listing, bulk import, grade submission, moderation, independent approval,
 
 ## Verification and release gate
 
-Required gates: docs:check, lint, typecheck, tests, build, cross-tenant negative tests, authorization-policy tests, migration idempotency/strict-validator tests, and review of trusted enrolment/course-offering relationships and audit failure paths. A passing CI run and review are required before merge. Module counts remain unchanged until complete module acceptance criteria are met.
+CI verification passed: dependency installation, docs:check, lint, typecheck, tests and production build (run 46366668170). Focused service and migration tests cover tenant ownership, trusted offering/enrolment matching, score bounds, policy denial/failure and strict schema validation. Live MongoDB migration/privilege verification, end-to-end IdP/MFA acceptance, full roster and workflow integration, and formal academic-owner acceptance remain outstanding. DOC-056 and DOC-057 are FOUNDATION ONLY; no module is COMPLETE.
