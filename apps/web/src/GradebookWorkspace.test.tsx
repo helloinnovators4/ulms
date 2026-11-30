@@ -81,6 +81,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
   fireEvent.click(await screen.findByRole('button',{name:/review results/i}));
+  await screen.findByText(/Loaded 0 result entry record/i);
   fireEvent.change(screen.getByLabelText(/moderation note/i),{target:{value:'Correct the rubric'}});
   fireEvent.click(screen.getByRole('button',{name:/reject with reason/i}));
   expect(await screen.findByText(/assessment rejected with the moderation reason/i)).toBeTruthy();
