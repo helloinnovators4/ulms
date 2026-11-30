@@ -200,7 +200,9 @@ The previous 305-file inventory remains historically correct for its earlier com
 - The Gradebook staff workspace adds a released-results panel, validates response shape, supports continuation, and clears/rejects stale results after tenant/student scope changes.
 - PR [#158](https://github.com/helloinnovators4/ulms/pull/158) merged as `85a9567bc815e1700befa0b969f868d4907078e9`.
 
-### Canonical module delivery position — unchanged
+### Canonical module delivery position at the Phase 68 snapshot — historical
+
+The following count and statements are preserved as the Phase 68 historical snapshot; the module count remains unchanged, but the identity/self-service status is superseded by the Phase 69–72 update below.
 
 | Measure | Current value |
 |---|---:|
@@ -210,11 +212,11 @@ The previous 305-file inventory remains historically correct for its earlier com
 | Not started as deliverable modules | **25** |
 | Outstanding to complete | **32** |
 
-Phase 68 is a staff-facing academic-record foundation. It does not complete DOC-052 or DOC-057, and it does not enable student self-service or transcript issuance.
+At the Phase 68 snapshot, the work was staff-facing only. It did not complete DOC-052 or DOC-057 and student self-service had not yet been implemented. The later Phase 69–72 correction below supersedes this historical statement.
 
 ### Remaining identity and academic-record boundaries
 
-1. **Student self-service remains disabled.** The repository still requires an institutionally governed account-to-student linking/proofing lifecycle and a student-principal authorization model. Do not infer identity from OIDC subject, email, display name or student number.
+1. **At the Phase 68 snapshot, student self-service was not yet implemented.** Phases 69–71 subsequently added bounded identity-bound self-service for currently released results; see the superseding correction below. Institutional proofing and lifecycle governance remain outstanding. Do not infer identity from OIDC subject, email, display name or student number.
 2. **Transcript issuance remains disabled.** Approved institutional transcript templates, credit/GPA/CGPA policy, programme/period aggregation, holds, signatures, issuance/revocation/reissue authority and verification disclosures remain unimplemented.
 3. **Student notifications and acknowledgement** for release/revocation require institutional policy and delivery-channel decisions.
 4. **Live production acceptance** remains separate: replica-set transaction rehearsals, migrations/index validation, backup/restore, runtime-role checks, secrets controls, security testing, observability and disaster recovery are not established by CI.
@@ -281,3 +283,11 @@ Phases 69–72 add meaningful academic/student foundations but do not satisfy fu
 ### Verification limits
 
 This refresh verifies the current main branch SHA, recursive tracked-file counts, current phase documents, relevant source files, merged PR state, open-PR count and successful main CI run. It does not claim a full line-by-line review of all 316 files, live replica-set acceptance, institution-specific policy approval, penetration testing, backup/restore rehearsal, production deployment or completion of all 32 modules. Those remain explicit work items.
+
+## Whole-tree audit refresh — post Phase 72 and demo-fixture hardening (2026-11-30)
+
+**Audited main commit:** `00243eece70c78402c005945d0fc9a4dac228a8d`. **Main-branch CI:** [run 46499470500](https://github.com/helloinnovators4/ulms/actions/runs/46499470500) completed successfully on that exact commit; the run passed dependency installation, `docs:check`, lint, typecheck, tests and build. PR [#177](https://github.com/helloinnovators4/ulms/pull/177) also passed all six gates in [run 46499269048](https://github.com/helloinnovators4/ulms/actions/runs/46499269048) before merge.
+
+The complete recursive Git tree contains **317 tracked files** (not truncated): 141 under `DOCS/`, 142 Markdown files repository-wide, 167 `apps/` paths including directories, 157 application source files and 72 files matching the spec/test filename convention. One GitHub Actions workflow is tracked. No pnpm/npm/yarn lockfile is present; CI therefore still uses `pnpm install --no-frozen-lockfile` and dependency resolution is not reproducible from a committed lockfile.
+
+PR [#173](https://github.com/helloinnovators4/ulms/pull/173) and PR [#175](https://github.com/helloinnovators4/ulms/pull/175) are merged, as are the audit refreshes in PR [#176](https://github.com/helloinnovators4/ulms/pull/176). The exact mainline CI evidence above covers the code state through PR #177. The canonical delivery register remains 32 modules, 0 complete, 7 foundation-only and 25 not started. The 157 source files were inventoried and scanned for common markers; this does not equal a semantic, line-by-line security review of every source line. Live replica-set operations, institution-specific policy approval, penetration testing, backup/restore rehearsal, production deployment, browser E2E and full institutional acceptance remain unverified.
