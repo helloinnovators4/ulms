@@ -6,7 +6,7 @@ import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
-interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
+export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'; createdBy:string; createdAt:Date; updatedAt:Date; }
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
