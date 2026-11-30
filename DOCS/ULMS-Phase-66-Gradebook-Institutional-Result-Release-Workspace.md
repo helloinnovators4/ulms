@@ -1,6 +1,6 @@
 # Phase 66 — Gradebook Institutional Result-Release Workspace
 
-**Status:** IMPLEMENTATION IN PROGRESS — staff-facing UI, response validation, lifecycle tests and documentation are on the current PR; merge is gated on all required exact-head CI checks.
+**Status:** IMPLEMENTED UI FOUNDATION — merged through PR [#153](https://github.com/helloinnovators4/ulms/pull/153), merge commit `895bcece9128fbd4cf919f2084e2d69e1effae5e`. Both exact-head CI runs [46428783983](https://github.com/helloinnovators4/ulms/actions/runs/46428783983) and [46428799993](https://github.com/helloinnovators4/ulms/actions/runs/46428799993) passed dependency installation, docs:check, lint, typecheck, tests, and production build.
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts. This is a staff-facing workflow foundation, not module completion.
 **Module accounting:** 32 total, 0 complete, 7 foundation-only, 25 not started.
 
