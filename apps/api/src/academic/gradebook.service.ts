@@ -298,7 +298,13 @@ export class GradebookService {
    throw new BadRequestException('A target actor and active tenant membership are required');
   const student=await this.authorizeStudent('academic.records.student-identity.link',studentResourceId,requestId);
   const memberships=await this.database.findTenantMembershipCandidates(actorId,this.tenant.tenantId);
-  if(memberships.length!==1||memberships[0].membershipId!==membershipId)
+  const targetMembership=memberships.length===1?memberships[0]:undefined;
+  const now=Date.now();
+  if(!targetMembership||targetMembership.tenantId!==this.tenant.tenantId||targetMembership.actorId!==actorId||
+   targetMembership.membershipId!==membershipId||targetMembership.status!=='ACTIVE'||
+   !Array.isArray(targetMembership.roleIds)||targetMembership.roleIds.length===0||
+   (targetMembership.validFrom!==undefined&&(!(targetMembership.validFrom instanceof Date)||!Number.isFinite(targetMembership.validFrom.getTime())||targetMembership.validFrom.getTime()>now))||
+   (targetMembership.validUntil!==undefined&&(!(targetMembership.validUntil instanceof Date)||!Number.isFinite(targetMembership.validUntil.getTime())||targetMembership.validUntil.getTime()<=now)))
    throw new NotFoundException('The target active tenant membership was not found');
   const links=this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant);
   const link:StudentIdentityLink={tenantId:this.tenant.tenantId,actorId,membershipId,studentResourceId:student.id,
