@@ -360,11 +360,17 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 |---|---|---|---|
 | 70 | Add the authenticated student-facing released-results workspace using Phase 69's `/me/released-result-history`; validate release/snapshot provenance before display; show weighted result, grade, grade point and release context; support bounded cursor continuation even when a filtered page is empty; clear tenant state and ignore stale responses; provide accessible loading, empty, unlinked, denied, unavailable and malformed-response states. | **MERGED — IMPLEMENTED UI FOUNDATION.** PR [#163](https://github.com/helloinnovators4/ulms/pull/163) merged as `5e804d4e7fe305ad37050f7929a3c2f82bafa3bd`; exact-head runs [46444067652](https://github.com/helloinnovators4/ulms/actions/runs/46444067652), [46444056755](https://github.com/helloinnovators4/ulms/actions/runs/46444056755) and post-merge main CI [46443940416](https://github.com/helloinnovators4/ulms/actions/runs/46443940416) passed all six gates. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
 
-### Phase 71 — student self-service authorization hardening (implementation in review)
+### Phase 71 — student self-service authorization hardening (merged)
 
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
-| 71 | Require the verified `student` role for the current self-service membership and target account membership; use a distinct `academic.records.student-released-results.self.read` policy action rather than reusing staff read permission; preserve shared release/snapshot integrity, tenant isolation, pagination, privacy filtering and audit. | Service and regression-test hardening committed to `phase-69-self-read-authorization-hardening`; exact-head PR/CI evidence pending. Tenant policy catalogue provisioning and live replica-set acceptance remain outstanding. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
+| 71 | Require the verified `student` role for the current self-service membership and target account membership; use a distinct `academic.records.student-released-results.self.read` policy action rather than reusing staff read permission; preserve shared release/snapshot integrity, tenant isolation, pagination, privacy filtering and audit. | **MERGED — IMPLEMENTED SECURITY FOUNDATION.** PR [#164](https://github.com/helloinnovators4/ulms/pull/164) merged as `d27bdca415f94663d4f8cd640f4ad365f4aa473c`; exact-head runs [46445537850](https://github.com/helloinnovators4/ulms/actions/runs/46445537850), [46445659573](https://github.com/helloinnovators4/ulms/actions/runs/46445659573) and post-merge main CI [46445877955](https://github.com/helloinnovators4/ulms/actions/runs/46445877955) passed all six gates. Tenant policy catalogue provisioning and live replica-set acceptance remain outstanding. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
+
+### Phase 72 — student identity lifecycle and academic support (planned)
+
+| Phase | Change | Evidence state | Module accounting |
+|---|---|---|---|
+| 72 | Implement governed identity proofing, correction, unlink/revoke/transfer, duplicate resolution, audited re-link approval and student-initiated correction/appeal requests with explicit status and deadlines. Corrections must preserve immutable result snapshots and proceed through moderation and release governance. | Planned boundary only; implementation not started. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
 
 ## Status synchronization rule
 
