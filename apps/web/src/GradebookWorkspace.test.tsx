@@ -314,6 +314,26 @@ describe('GradebookWorkspace',()=>{
   expect(screen.queryByText('91.00%')).toBeNull();
  });
 
+ it('does not repopulate released student results after the tenant scope changes during a request',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174050';
+  let resolveResponse:(value:{ok:boolean;status:number;json:()=>Promise<unknown>})=>void=()=>undefined;
+  fetchMock.mockImplementationOnce(()=>new Promise(resolve=>{resolveResponse=resolve;}));
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  const tenant=screen.getByLabelText(/tenant identifier/i);
+  fireEvent.change(tenant,{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load currently released results/i}));
+  fireEvent.change(tenant,{target:{value:'tenant-b'}});
+  await act(async()=>{
+   resolveResponse({ok:true,status:200,json:async()=>({items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174051',courseOfferingId:offeringId,
+    assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],
+    createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'a'.repeat(64),
+    release:{releaseEventId:'123e4567-e89b-42d3-a456-426614174052',releaseVersion:1,releasedAt:'2026-11-30T09:00:00.000Z'}}],
+    limit:100,hasMore:false,nextCursor:null})});
+   await Promise.resolve();
+  });
+  expect(screen.queryByText('91.00%')).toBeNull();
+ });
  it('loads the institutional release state and validates bounded release history',async()=>{
   const event={releaseEventId:'123e4567-e89b-42d3-a456-426614174030',courseOfferingId:offeringId,snapshotId:snapshot.snapshotId,
    sourceHash:snapshot.sourceHash,eventType:'RELEASE',actorId:'registrar-1',membershipId:'membership-1',
