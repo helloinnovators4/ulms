@@ -81,6 +81,9 @@ describe('PlatformDemoDataService', () => {
     approvals.hasRecentMfa.mockReturnValue(false);
     await expect(service().standardFixtureTemplate(admin, now)).resolves.toBeNull();
     expect(authorization.evaluate).toHaveBeenCalledTimes(1);
+    expect(audit.recordPlatformAdminAction).toHaveBeenLastCalledWith(expect.objectContaining({
+      targetId: 'standard-fixture-template', outcome: 'DENIED',
+    }));
   });
 
   it('uses independent approval, MFA, MAC permission and an exact dataset target for each action', async () => {
