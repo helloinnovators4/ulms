@@ -1,6 +1,6 @@
 # Phase 47 — Grade Results Review and Moderation UI
 
-**Status:** Implementation increment; acceptance pending CI.  
+**Status:** IMPLEMENTED UI FOUNDATION — MERGED. PR [#108](https://github.com/helloinnovators4/ulms/pull/108) merged as `39ad029fe5e4f662e0b41fea44d72846ff11f8d4`. CI run [46370784387](https://github.com/helloinnovators4/ulms/actions/runs/46370784387) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 43–46 gradebook API, roster and workflow foundations.
 
@@ -25,6 +25,10 @@ Expose the server-enforced assessment submission, independent moderation, revisi
 DRAFT → OPEN → SUBMITTED → APPROVED → PUBLISHED
 
 SUBMITTED → REJECTED → OPEN (authorized revision).
+
+## Verification
+
+CI passed all six repository gates: dependency installation, docs:check, lint, typecheck, tests and production build. Component tests cover submission, result review and rejection-reason handling.
 
 ## Explicitly outstanding
 
