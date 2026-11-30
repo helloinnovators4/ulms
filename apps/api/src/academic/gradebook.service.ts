@@ -388,16 +388,22 @@ export class GradebookService {
   const resource=await this.authorize('academic.gradebook.course-results.released.read',courseOfferingId,requestId);
   const states=this.database.tenantCollection<CourseResultReleaseState>('tenant_course_result_release_state',this.tenant);
   const state=await states.findOne({courseOfferingId:resource.id});
-  if(!state||state.status==='REVOKED'){
+  if(!state){
    await this.audit.append({action:'academic.gradebook.course-results.released.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-   return {status:state?.status??'NOT_RELEASED',courseOfferingId:resource.id,releaseEventId:state?.latestEventId??null,snapshot:null};
+   return {status:'NOT_RELEASED',courseOfferingId:resource.id,releaseEventId:null,snapshot:null};
+  }
+  const releaseEvents=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
+  const event=await releaseEvents.findOne({releaseEventId:state.latestEventId,courseOfferingId:resource.id});
+  if(!event||event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
+   event.snapshotId!==state.snapshotId||event.sourceHash!==state.sourceHash||!verifyCourseResultReleaseIntegrity(event))
+   throw new ServiceUnavailableException('The course-result release state references invalid or unverifiable decision evidence');
+  if(state.status==='REVOKED'){
+   if(event.eventType!=='REVOKE')throw new ServiceUnavailableException('The revoked course-result state does not reference a revocation event');
+   await this.audit.append({action:'academic.gradebook.course-results.released.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+   return {status:'REVOKED',courseOfferingId:resource.id,releaseEventId:state.latestEventId,snapshot:null};
   }
   const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
-  const [snapshot,event]=await Promise.all([
-   snapshots.findOne({snapshotId:state.snapshotId,courseOfferingId:resource.id}),
-   this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant)
-    .findOne({releaseEventId:state.latestEventId,courseOfferingId:resource.id}),
-  ]);
+  const snapshot=await snapshots.findOne({snapshotId:state.snapshotId,courseOfferingId:resource.id});
   if(!snapshot||!event)throw new ServiceUnavailableException('The effective course-result release references missing source evidence');
   this.verifySnapshotIntegrity(snapshot);
   if(snapshot.sourceHash!==state.sourceHash||event.snapshotId!==snapshot.snapshotId||event.sourceHash!==snapshot.sourceHash||
