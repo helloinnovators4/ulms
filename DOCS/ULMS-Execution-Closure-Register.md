@@ -346,7 +346,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
-| 68 | Add a dedicated staff-authorized student academic-record endpoint that returns only the exact currently effective institutional release for each candidate student snapshot; verify snapshot and release-event integrity; suppress unreleased, revoked and superseded results; exclude peer rows and internal student IDs; preserve bounded keyset pagination. | Implementation and regression tests committed to branch `phase-68-released-student-results-read`; PR/CI evidence pending. Student self-service remains explicitly disabled because trusted account-to-student linking and student-principal authorization are not yet implemented. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
+| 68 | Add a dedicated staff-authorized student academic-record endpoint and Gradebook released-results panel. Return only the exact currently effective institutional release for each candidate student snapshot; verify snapshot and release-event integrity; suppress unreleased, revoked and superseded results; exclude peer rows and internal student IDs; preserve bounded keyset pagination and clear stale tenant/student UI state. | Implementation and regression tests committed to branch `phase-68-released-student-results-read`; PR/CI evidence pending. Student self-service remains explicitly disabled because trusted account-to-student linking and student-principal authorization are not yet implemented. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
 
 ## Status synchronization rule
 
