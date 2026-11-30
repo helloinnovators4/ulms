@@ -69,9 +69,21 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
   const [notice, setNotice] = useState('');
   const requestSequence = useRef(0);
   const scope = useRef({ tenantId: '', accessToken });
+  const previousToken = useRef(accessToken);
 
   useEffect(() => {
+    const tokenChanged = previousToken.current !== accessToken;
+    previousToken.current = accessToken;
     scope.current = { tenantId: tenantId.trim(), accessToken };
+    if (tokenChanged) {
+      requestSequence.current += 1;
+      setItems([]);
+      setNextCursor(null);
+      setHasMore(false);
+      setError('');
+      setNotice('');
+      setBusy(false);
+    }
   }, [tenantId, accessToken]);
 
   const changeTenant = (value: string) => {
