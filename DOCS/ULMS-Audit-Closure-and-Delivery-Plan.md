@@ -5,7 +5,7 @@
 
 ## Current boundary
 
-The repository is a starter foundation: React/TypeScript/Vite frontend, NestJS/Fastify API starter, CI checks, requirements and architecture documentation, and a JWT verification guard utility. The JWT guard is not registered as an application-wide guard and there is no end-to-end identity/session issuance flow. The repository does not yet contain a production database integration/schema/migrations/repositories, complete academic workflows, or deployable production infrastructure.
+The repository has progressed beyond the initial starter baseline. Verified implementation evidence now includes a React/TypeScript/Vite web application, NestJS/Fastify API, OIDC authentication and tenant-membership guards, request-scoped tenant context, deny-by-default authorization foundations, tenant-scoped MongoDB access and versioned migrations, audit evidence, MAC privileged-control foundations, a read-only MAD operations overview, and an academic Gradebook foundation through staff-facing student academic-history access. Phases 59–60 are merged; Phase 61 cursor pagination is in review. This is still a partial platform: the canonical 32-module register reports 0 complete, 7 foundation-only and 25 not started. Production deployment, live environment acceptance, complete university workflows, full MAC/MAD operations, and multiple architecture/operations closure decisions remain outstanding. CI success validates the checked code gates; it does not establish production readiness.
 
 ## Delivery sequence
 
