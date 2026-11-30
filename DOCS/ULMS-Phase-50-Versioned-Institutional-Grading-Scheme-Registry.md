@@ -1,6 +1,6 @@
 # Phase 50 — Versioned Institutional Grading Scheme Registry
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#115](https://github.com/helloinnovators4/ulms/pull/115) merged as `6f617c629e2bd05d8910072c740177daf752c1fb`. CI run [46376197059](https://github.com/helloinnovators4/ulms/actions/runs/46376197059) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phases 43–49 tenant-scoped gradebook, moderation/publication and weighted course-results foundation.
 
