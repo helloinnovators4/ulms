@@ -1,6 +1,6 @@
 # Phase 48 — Weighted Course Results Calculation API
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#111](https://github.com/helloinnovators4/ulms/pull/111) merged as `d9cf9885b342505a78166ca77c9fe3e37090418e`. CI run [46374288173](https://github.com/helloinnovators4/ulms/actions/runs/46374288173) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phases 43–47 tenant-scoped gradebook, trusted roster, independent moderation and publication.
 
