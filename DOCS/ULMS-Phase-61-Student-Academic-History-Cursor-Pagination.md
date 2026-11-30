@@ -14,7 +14,7 @@ Remove the hard stop at the first 100 student academic-history snapshots while r
 - Preserve the existing first-page behavior and 100-record page bound.
 - Fetch at most 101 rows to determine whether another page exists; return no more than 100 snapshots.
 - Use deterministic descending keyset ordering by `createdAt` and `snapshotId`, matching the existing tenant/student compound index.
-- Resolve a supplied cursor only inside the current tenant-scoped snapshot collection and only when its anchor contains the requested student identity.
+- Resolve a supplied cursor only inside the current tenant-scoped snapshot collection and only when its anchor contains the requested student identity; reject non-string/repeated query values rather than coercing them.
 - Verify the cursor anchor's SHA-256 integrity before using its ordering fields. Reject malformed, missing, expired, cross-student or cross-tenant cursors; never silently restart at page one.
 - Return `hasMore` and `nextCursor`; the cursor is the final snapshot ID in the current page when another page exists, otherwise null.
 - Keep student identity projection private: result rows omit internal student-resource IDs and peer-student results.

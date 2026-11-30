@@ -287,12 +287,12 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.course-results.snapshot.created',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'SUCCESS',requestId});
   return this.publicSnapshot(snapshot);
  }
- async listStudentResultHistory(studentResourceId:string,requestId?:string,cursor?:string){
+ async listStudentResultHistory(studentResourceId:string,requestId?:string,cursor?:unknown){
   const student=await this.authorizeStudent('academic.records.student-result-history.read',studentResourceId,requestId);
   const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
   let query:Filter<AcademicResultSnapshot>={'items.studentResourceId':student.id};
   if(cursor!==undefined){
-   if(!UUID.test(cursor))throw new BadRequestException('A valid academic-history continuation cursor is required');
+   if(typeof cursor!=='string'||!UUID.test(cursor))throw new BadRequestException('A valid academic-history continuation cursor is required');
    const anchor=await snapshots.findOne({snapshotId:cursor,'items.studentResourceId':student.id});
    if(!anchor)throw new BadRequestException('The academic-history continuation cursor is invalid or expired');
    this.verifySnapshotIntegrity(anchor);
