@@ -22,7 +22,7 @@ describe('PlatformAuditReadService', () => {
   });
 
   it('returns a bounded event page without exposing integrity hashes and audits the read', async () => {
-    const result = await service.list({ actorId: 'mac-admin', from, to });
+    const result = await service.list({ actorId: 'mac-admin', requestId: 'req-audit-123', from, to });
     expect(result.items).toHaveLength(1);
     expect(result.items[0]).not.toHaveProperty('integrityHash');
     expect(database.listPlatformAuditEvents).toHaveBeenCalledWith({
@@ -30,7 +30,7 @@ describe('PlatformAuditReadService', () => {
     });
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
       verifiedActorId: 'mac-admin', operation: 'audit.read', targetType: 'audit',
-      targetId: 'platform-audit-events', outcome: 'SUCCESS',
+      targetId: 'platform-audit-events', outcome: 'SUCCESS', requestId: 'req-audit-123',
     }));
   });
 
@@ -49,8 +49,10 @@ describe('PlatformAuditReadService', () => {
 
   it('records query and integrity failures as FAILURE', async () => {
     database.listPlatformAuditEvents.mockRejectedValue(new Error('integrity mismatch'));
-    await expect(service.list({ actorId: 'admin', from, to })).rejects.toBeInstanceOf(ServiceUnavailableException);
-    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'FAILURE' }));
+    await expect(service.list({ actorId: 'admin', requestId: 'req-audit-failure', from, to })).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      outcome: 'FAILURE', requestId: 'req-audit-failure', targetId: 'platform-audit-events',
+    }));
   });
 
   it('does not disclose records when readiness is unavailable', async () => {

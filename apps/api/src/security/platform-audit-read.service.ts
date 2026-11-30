@@ -10,7 +10,7 @@ export class PlatformAuditReadService {
   ) {}
 
   async list(input: {
-    actorId: string; from: string; to: string; afterEventId?: string; limit?: string;
+    actorId: string; requestId?: string; from: string; to: string; afterEventId?: string; limit?: string;
   }) {
     if (typeof input.actorId !== 'string' || !input.actorId.trim() || input.actorId.length > 256) {
       throw new BadRequestException('A verified platform administrator identity is required');
@@ -34,6 +34,7 @@ export class PlatformAuditReadService {
       await this.audit.recordPlatformAdminAction({
         verifiedActorId: input.actorId.trim(), operation: 'audit.read',
         targetType: 'audit', targetId: 'platform-audit-events', outcome: 'SUCCESS',
+        ...(input.requestId ? { requestId: input.requestId } : {}),
       });
       return {
         items: result.items.map(event => {
@@ -48,6 +49,7 @@ export class PlatformAuditReadService {
         await this.audit.recordPlatformAdminAction({
           verifiedActorId: input.actorId.trim(), operation: 'audit.read',
           targetType: 'audit', targetId: 'platform-audit-events', outcome: 'FAILURE',
+          ...(input.requestId ? { requestId: input.requestId } : {}),
         });
       } catch {
         throw new ServiceUnavailableException('Platform audit read evidence could not be persisted');
