@@ -13,7 +13,7 @@ describe('GradebookService',()=>{
  const database={tenantCollection:jest.fn(()=>collection),findTenantInstitutionalResource:jest.fn(),listTenantInstitutionalResources:jest.fn(),findTenantMembershipCandidates:jest.fn(),withTenantTransaction:jest.fn(async(operation:(session:never)=>Promise<unknown>)=>operation({} as never))};
  const authorization={evaluate:jest.fn().mockResolvedValue({allowed:true,outcome:'SUCCESS'})},audit={append:jest.fn().mockResolvedValue({})};
  const tenant=new TenantRequestContext(),service=()=>new GradebookService(database as unknown as MongoDatabaseService,authorization as unknown as AuthorizationService,tenant,audit as unknown as AuditEventService);
- beforeEach(()=>{tenant.clear();tenant.establishVerifiedMembership({actorId:'lecturer-1',tenantId:'tenant-a',membershipId:'member-1',roleIds:['lecturer']});cursor.toArray.mockReset().mockResolvedValue([]);collection.findOne.mockReset();collection.insertOne.mockReset().mockResolvedValue({acknowledged:true});collection.deleteOne.mockReset().mockResolvedValue({deletedCount:1});collection.updateOne.mockReset().mockResolvedValue({matchedCount:1,modifiedCount:1});database.listTenantInstitutionalResources.mockReset().mockResolvedValue([{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}}]);database.findTenantInstitutionalResource.mockReset().mockImplementation(async(id:string)=>id===offeringId?{tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{code:'CS101'}}:id===enrollmentId?{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}}:id==='123e4567-e89b-42d3-a456-426614174099'?{tenantId:'tenant-a',resourceId:id,resourceType:'student',status:'ACTIVE',attributes:{}}:null);database.findTenantMembershipCandidates.mockReset().mockResolvedValue([{tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',status:'ACTIVE',roleIds:['student']}]);authorization.evaluate.mockReset().mockResolvedValue({allowed:true,outcome:'SUCCESS'});audit.append.mockReset().mockResolvedValue({});});
+ beforeEach(()=>{collection.find.mockClear();tenant.clear();tenant.establishVerifiedMembership({actorId:'lecturer-1',tenantId:'tenant-a',membershipId:'member-1',roleIds:['lecturer']});cursor.toArray.mockReset().mockResolvedValue([]);collection.findOne.mockReset();collection.insertOne.mockReset().mockResolvedValue({acknowledged:true});collection.deleteOne.mockReset().mockResolvedValue({deletedCount:1});collection.updateOne.mockReset().mockResolvedValue({matchedCount:1,modifiedCount:1});database.listTenantInstitutionalResources.mockReset().mockResolvedValue([{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}}]);database.findTenantInstitutionalResource.mockReset().mockImplementation(async(id:string)=>id===offeringId?{tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{code:'CS101'}}:id===enrollmentId?{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}}:id==='123e4567-e89b-42d3-a456-426614174099'?{tenantId:'tenant-a',resourceId:id,resourceType:'student',status:'ACTIVE',attributes:{}}:null);database.findTenantMembershipCandidates.mockReset().mockResolvedValue([{tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',status:'ACTIVE',roleIds:['student']}]);authorization.evaluate.mockReset().mockResolvedValue({allowed:true,outcome:'SUCCESS'});audit.append.mockReset().mockResolvedValue({});});
  it('lists only active enrolments belonging to the authorized course offering',async()=>{await expect(service().listEnrollments(offeringId,'roster-req')).resolves.toEqual({items:[{enrollmentId}],limit:200});expect(database.listTenantInstitutionalResources).toHaveBeenCalledWith('enrollment',offeringId,tenant,200);expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.roster.read',resourceId:offeringId,outcome:'SUCCESS',requestId:'roster-req'}));});
  it('creates a draft assessment with verified tenant ownership and audit evidence',async()=>{const result=await service().createAssessment(offeringId,{name:'Final examination',maxScore:100,weightPercentage:100},'req-1');expect(result).toMatchObject({name:'Final examination',status:'DRAFT',weightPercentage:100});expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({tenantId:'tenant-a',createdBy:'lecturer-1',status:'DRAFT'}));expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.create'}));expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.created',outcome:'SUCCESS'}));});
  it('rejects assessment weights that would exceed 100 percent',async()=>{cursor.toArray.mockResolvedValue([{weightPercentage:75}]);await expect(service().createAssessment(offeringId,{name:'Project',maxScore:50,weightPercentage:30})).rejects.toBeInstanceOf(BadRequestException);expect(collection.insertOne).not.toHaveBeenCalled();});
@@ -308,8 +308,9 @@ describe('GradebookService',()=>{
  });
 
  it('does not resolve self-service academic history without exactly one active membership-bound student identity',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
   await expect(service().listMyStudentReleasedResultHistory('self-read-1')).rejects.toBeInstanceOf(NotFoundException);
-  expect(collection.find).toHaveBeenCalledWith({actorId:'lecturer-1',membershipId:'member-1',status:'ACTIVE'});
+  expect(collection.find).toHaveBeenCalledWith({actorId:'student-actor',membershipId:'student-membership',status:'ACTIVE'});
   expect(audit.append).not.toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-released-results.read'}));
  });
 
@@ -321,5 +322,33 @@ describe('GradebookService',()=>{
   expect(collection.deleteOne).toHaveBeenCalledWith(expect.objectContaining({
    actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,status:'ACTIVE',
   }));
+ });
+
+ it('requires a student role before self-service released-result lookup',async()=>{
+  await expect(service().listMyStudentReleasedResultHistory('self-read-1')).rejects.toBeInstanceOf(ForbiddenException);
+  expect(collection.find).not.toHaveBeenCalled();
+ });
+ it('authorizes self-service reads with a distinct student policy action and the verified identity link',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  cursor.toArray.mockReset().mockResolvedValueOnce([{
+   tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,
+   status:'ACTIVE',linkedAt:new Date(),linkedBy:'lecturer-1',
+  }]).mockResolvedValueOnce([]);
+  await expect(service().listMyStudentReleasedResultHistory('self-read-2')).resolves.toMatchObject({items:[],limit:100,hasMore:false});
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-released-results.self.read',resource:expect.objectContaining({id:studentId,type:'student'}),
+  }));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-released-results.read',resourceId:studentId,outcome:'SUCCESS',
+  }));
+ });
+
+ it('rejects identity assignment to a tenant membership without the student role',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  database.findTenantMembershipCandidates.mockResolvedValue([{tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',status:'ACTIVE',roleIds:['lecturer']}]);
+  await expect(service().createStudentIdentityLink(studentId,{actorId:'student-actor',membershipId:'student-membership'}))
+   .rejects.toBeInstanceOf(NotFoundException);
+  expect(collection.insertOne).not.toHaveBeenCalled();
  });
 });
