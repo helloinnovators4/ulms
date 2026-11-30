@@ -66,3 +66,8 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .mac-field select { width: 100%; max-width: 560px; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
 .mac-panel > button { padding: .7rem 1rem; border: 1px solid #314e76; border-radius: 9px; background: #eaf0f8; color: #18385f; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
 .mac-panel > button:disabled { opacity: .55; cursor: not-allowed; }
+
+
+/* Academic gradebook workspace */
+.mac-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .35rem 1rem; }
+.mac-status-pill { display: inline-flex; align-items: center; padding: .3rem .65rem; border: 1px solid #d5deea; border-radius: 999px; background: #f3f6fa; color: #334963; font-size: .78rem; font-weight: 700; letter-spacing: .02em; }

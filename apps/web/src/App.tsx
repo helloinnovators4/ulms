@@ -4,9 +4,10 @@ import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
+import { GradebookWorkspace } from './GradebookWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 
-type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad';
+type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook';
 
 function AuthenticatedApp() {
   const session = useOidcSession();
@@ -38,6 +39,10 @@ function AuthenticatedApp() {
           className={workspace === 'tenant' ? 'workspace-active' : ''} onClick={() => setWorkspace('tenant')}>
           Tenant test workspace
         </button>
+        <button type="button" aria-current={workspace === 'gradebook' ? 'page' : undefined}
+          className={workspace === 'gradebook' ? 'workspace-active' : ''} onClick={() => setWorkspace('gradebook')}>
+          Academic gradebook
+        </button>
         <button type="button" aria-current={workspace === 'mad' ? 'page' : undefined}
           className={workspace === 'mad' ? 'workspace-active' : ''} onClick={() => setWorkspace('mad')}>
           Master Admin Dashboard
@@ -53,7 +58,9 @@ function AuthenticatedApp() {
             ? <MacPlatformAuditConsole accessToken={session.accessToken} />
             : workspace === 'tenant'
               ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
-            : <MadOperationsOverview accessToken={session.accessToken} />}
+            : workspace === 'gradebook'
+              ? <GradebookWorkspace accessToken={session.accessToken} />
+              : <MadOperationsOverview accessToken={session.accessToken} />}
     </>
   );
 }
