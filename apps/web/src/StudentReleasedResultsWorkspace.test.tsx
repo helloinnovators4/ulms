@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, rerender, screen } from '@testing-library/react';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 
 const snapshotId = '123e4567-e89b-42d3-a456-426614174000';
@@ -88,5 +88,15 @@ describe('StudentReleasedResultsWorkspace', () => {
     });
     expect(screen.queryByText('87.50%')).toBeNull();
     expect(screen.getByLabelText(/tenant identifier/i)).toHaveProperty('value', 'tenant-b');
+  });
+
+  it('clears previously loaded results when the authenticated account changes', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => page });
+    const view = render(<StudentReleasedResultsWorkspace accessToken="verified-token-one" />);
+    fireEvent.change(screen.getByLabelText(/tenant identifier/i), { target: { value: 'tenant-a' } });
+    fireEvent.click(screen.getByRole('button', { name: /load my released results/i }));
+    expect(await screen.findByText('87.50%')).toBeTruthy();
+    view.rerender(<StudentReleasedResultsWorkspace accessToken="verified-token-two" />);
+    expect(screen.queryByText('87.50%')).toBeNull();
   });
 });
