@@ -175,17 +175,8 @@ describe('GradebookService institutional course result release', () => {
     expect(cursor.limit).toHaveBeenCalledWith(51);
   });
   it('continues release history from an integrity-verified tenant/course cursor anchor', async () => {
-    const anchor = makeEvent();
-    const olderPayload = { ...anchor, releaseEventId: '123e4567-e89b-42d3-a456-426614174006', occurredAt: new Date(now.getTime() - 1000) };
-    const olderSource = {
-      schemaVersion: olderPayload.schemaVersion, releaseEventId: olderPayload.releaseEventId,
-      tenantId: olderPayload.tenantId, courseOfferingId: olderPayload.courseOfferingId,
-      snapshotId: olderPayload.snapshotId, sourceHash: olderPayload.sourceHash,
-      eventType: olderPayload.eventType, idempotencyKey: olderPayload.idempotencyKey,
-      actorId: olderPayload.actorId, membershipId: olderPayload.membershipId,
-      reason: olderPayload.reason, occurredAt: olderPayload.occurredAt,
-    };
-    const older = { ...olderSource, integrityHash: createCourseResultReleaseIntegrityHash(olderSource) };
+    const older = makeEvent('REVOKE', '123e4567-e89b-42d3-a456-426614174006', undefined, new Date(now.getTime() - 1000));
+    const anchor = makeEvent('SUPERSEDE', '123e4567-e89b-42d3-a456-426614174003', older.releaseEventId);
     eventCollection.findOne.mockResolvedValue(anchor);
     cursor.toArray.mockResolvedValue([older]);
     await expect(service.listCourseResultReleaseHistory(offeringId, 'history-page-2', anchor.releaseEventId)).resolves.toMatchObject({
