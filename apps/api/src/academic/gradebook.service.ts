@@ -11,7 +11,7 @@ interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseO
 export interface AcademicResultSnapshot extends TenantDocument {
  snapshotId:string;courseOfferingId:string;assessmentIds:string[];assessmentCount:number;
  gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
- items:Array<{enrollmentId:string;weightedPercentage:number;grade?:string;gradePoint?:number}>;
+ items:Array<{enrollmentId:string;weightedPercentage:number;grade?:string;gradePoint?:number;studentResourceId?:string}>;
  createdBy:string;createdAt:Date;sourceHash:string;
 }
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
@@ -219,7 +219,7 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.grading-scheme.retired',resourceType:'grading_scheme',resourceId:gradingSchemeId,outcome:'SUCCESS',requestId});
   return {gradingSchemeId,courseOfferingId:resource.id,status:'RETIRED' as const,retiredAt:now};
  }
- async calculateCourseResults(courseOfferingId:string,requestId?:string){
+ async calculateCourseResults(courseOfferingId:string,requestId?:string,captureStudentIdentity=false){
   const resource=await this.authorize('academic.gradebook.course-results.read',courseOfferingId,requestId);
   const assessments=await this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant)
     .find({courseOfferingId:resource.id,status:'PUBLISHED'}).sort({updatedAt:1}).limit(201).toArray();
@@ -254,10 +254,18 @@ export class GradebookService {
       !Number.isFinite(band.gradePoint)||band.gradePoint<0||band.gradePoint>10||
       (index>0&&band.minimumPercentage<=activeScheme.bands[index-1].minimumPercentage))))
    throw new ServiceUnavailableException('The active institutional grading scheme is invalid');
+  const trustedStudentIds=new Map<string,string>();
+  if(captureStudentIdentity)await Promise.all(roster.map(async enrollment=>{
+   const linkedId=enrollment.attributes.studentResourceId;
+   if(typeof linkedId!=='string'||!UUID.test(linkedId))return;
+   const student=await this.database.findTenantInstitutionalResource(linkedId,this.tenant);
+   if(student&&student.resourceType==='student'&&student.status==='ACTIVE'&&student.resourceId===linkedId)trustedStudentIds.set(enrollment.resourceId,linkedId);
+  }));
   const items=enrollmentIds.sort().map(enrollmentId=>{
    const weightedPercentage=Math.round((resultByEnrollment.get(enrollmentId)??0)*100)/100;
    const band=activeScheme?.bands.reduce<GradeBand|undefined>((selected,candidate)=>candidate.minimumPercentage<=weightedPercentage?candidate:selected,undefined);
-   return {enrollmentId,weightedPercentage,...(band?{grade:band.grade,gradePoint:band.gradePoint}:{})};
+   const studentResourceId=trustedStudentIds.get(enrollmentId);
+   return {enrollmentId,weightedPercentage,...(band?{grade:band.grade,gradePoint:band.gradePoint}:{}),...(studentResourceId?{studentResourceId}:{})};
   });
   await this.audit.append({action:'academic.gradebook.course-results.calculated',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
   return {courseOfferingId:resource.id,assessmentCount:assessments.length,assessmentIds:assessments.map(item=>item.assessmentId).sort(),
@@ -267,7 +275,7 @@ export class GradebookService {
 
  async createCourseResultsSnapshot(courseOfferingId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.course-results.snapshot.create',courseOfferingId,requestId);
-  const calculated=await this.calculateCourseResults(courseOfferingId,requestId);
+  const calculated=await this.calculateCourseResults(courseOfferingId,requestId,true);
   const snapshotId=randomUUID(),createdAt=new Date();
   const source={tenantId:this.tenant.tenantId,snapshotId,courseOfferingId:resource.id,assessmentIds:calculated.assessmentIds,
    assessmentCount:calculated.assessmentCount,gradingScheme:calculated.gradingScheme,items:calculated.items,
@@ -276,7 +284,7 @@ export class GradebookService {
   const snapshot:AcademicResultSnapshot={...source,sourceHash};
   await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant).insertOne(snapshot);
   await this.audit.append({action:'academic.gradebook.course-results.snapshot.created',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'SUCCESS',requestId});
-  return snapshot;
+  return this.publicSnapshot(snapshot);
  }
  async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.course-results.snapshot.read',courseOfferingId,requestId);
@@ -289,8 +297,9 @@ export class GradebookService {
    if(expected!==row.sourceHash)throw new ServiceUnavailableException('An academic result snapshot failed its integrity check');
   }
   await this.audit.append({action:'academic.gradebook.course-results.snapshots.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-  return {items:rows,limit:50};
+  return {items:rows.map(row=>this.publicSnapshot(row)),limit:50};
  }
+ private publicSnapshot(snapshot:AcademicResultSnapshot){return {...snapshot,items:snapshot.items.map(({studentResourceId,...item})=>item)};}
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.results.read',courseOfferingId,requestId);
   if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
