@@ -30,7 +30,7 @@ describe('PlatformAuditReadService', () => {
     });
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
       verifiedActorId: 'mac-admin', operation: 'audit.read', targetType: 'audit',
-      targetId: 'platform-audit-events', outcome: 'SUCCESS', requestId: 'req-audit-123', requestId: 'req-audit-123',
+      targetId: 'platform-audit-events', outcome: 'SUCCESS', requestId: 'req-audit-123', requestId: 'req-audit-123', requestId: 'req-audit-123',
     }));
   });
 
