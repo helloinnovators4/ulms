@@ -340,7 +340,10 @@ export class GradebookService {
  }
  private publicSnapshot(snapshot:AcademicResultSnapshot){return {...snapshot,items:snapshot.items.map(item=>{const safe={...item};delete safe.studentResourceId;return safe;})};}
  async transitionCourseResultRelease(courseOfferingId:string,snapshotId:string,input:{decision:unknown;reason:unknown;idempotencyKey:unknown},requestId?:string){
-  const decision=input?.decision;
+  if(!input||typeof input!=='object'||Array.isArray(input)||
+   Object.keys(input).some(key=>!['decision','reason','idempotencyKey'].includes(key)))
+   throw new BadRequestException('Release decisions contain unsupported properties');
+  const decision=input.decision;
   if(!['RELEASE','SUPERSEDE','REVOKE'].includes(decision as string))throw new BadRequestException('A RELEASE, SUPERSEDE or REVOKE decision is required');
   if(!UUID.test(snapshotId)||typeof input?.idempotencyKey!=='string'||!UUID.test(input.idempotencyKey))
    throw new BadRequestException('Valid snapshot and idempotency identifiers are required');
