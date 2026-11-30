@@ -186,6 +186,33 @@ describe('GradebookService',()=>{
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-result-history.read',resourceId:studentId,outcome:'SUCCESS',requestId:'history-1'}));
 
  });
+ it('continues student history from a verified tenant-scoped keyset cursor',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174040';
+  const anchorSource={tenantId:'tenant-a',snapshotId:'123e4567-e89b-42d3-a456-426614174041',courseOfferingId:offeringId,
+   assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:91,studentResourceId:studentId}],
+   createdBy:'lecturer-1',createdAt:new Date('2026-11-30T08:00:00.000Z')};
+  const anchor={...anchorSource,sourceHash:createHash('sha256').update(JSON.stringify(anchorSource)).digest('hex')};
+  const olderSource={...anchorSource,snapshotId:'123e4567-e89b-42d3-a456-426614174042',createdAt:new Date('2026-11-29T08:00:00.000Z')};
+  const older={...olderSource,sourceHash:createHash('sha256').update(JSON.stringify(olderSource)).digest('hex')};
+  database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{}});
+  collection.findOne.mockResolvedValueOnce(anchor);
+  cursor.toArray.mockResolvedValueOnce([older]);
+  const history=await service().listStudentResultHistory(studentId,'history-cursor-1',anchor.snapshotId);
+  expect(collection.findOne).toHaveBeenCalledWith({snapshotId:anchor.snapshotId,'items.studentResourceId':studentId});
+  expect(collection.find).toHaveBeenCalledWith(expect.objectContaining({'items.studentResourceId':studentId,$or:[
+   {createdAt:{$lt:anchor.createdAt}},{createdAt:anchor.createdAt,snapshotId:{$lt:anchor.snapshotId}}
+  ]}));
+  expect(history).toMatchObject({limit:100,hasMore:false,nextCursor:null,items:[{snapshotId:older.snapshotId}]});
+ });
+ it('rejects malformed or expired student history cursors without falling back to the first page',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174043';
+  database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{}});
+  await expect(service().listStudentResultHistory(studentId,undefined,'not-a-uuid')).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.findOne).not.toHaveBeenCalled();
+  collection.findOne.mockResolvedValueOnce(null);
+  await expect(service().listStudentResultHistory(studentId,undefined,'123e4567-e89b-42d3-a456-426614174044')).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.find).not.toHaveBeenCalled();
+ });
  it('fails closed when a student history snapshot fails integrity verification',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174014';
   database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{}});
