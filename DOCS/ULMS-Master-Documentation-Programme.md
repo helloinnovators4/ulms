@@ -5829,8 +5829,8 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 
 This execution snapshot supplements the chronological baseline above; it does not rewrite the original product requirements or imply that the programme is complete.
 
-- **Latest merged increment at the snapshot baseline:** Phase 60 — Student Academic History Workspace UI, PR [#135](https://github.com/helloinnovators4/ulms/pull/135).
-- **Current work under review:** Phase 61 — Student Academic History Cursor Pagination. It adds tenant-scoped keyset continuation, integrity-verified cursor anchors, bounded 100-snapshot API pages and a staff-facing “Load more academic history” action. It remains in review until required CI gates pass and it is merged.
+- **Latest merged increment at the snapshot baseline:** Phase 61 — Student Academic History Cursor Pagination, PR [#137](https://github.com/helloinnovators4/ulms/pull/137), merge commit `81ff9419576997dc19f7785fb2b5c54c343c5e4f`.
+- **Phase 61 verification:** CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed dependency installation, docs:check, lint, typecheck, tests and production build. The implementation adds tenant-scoped keyset continuation, integrity-verified cursor anchors, bounded 100-snapshot API pages and a staff-facing “Load more academic history” action.
 - **Functional/platform module delivery:** 32 specified modules; 0 complete, 7 foundation-only, 25 not started. Foundation-only modules are not counted as built or complete. See [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 - **Governance boundary:** MAC (Master Admin Console) controls and configures the platform; MAD (Master Admin Dashboard) provides operational visibility. They remain distinct platform-level interfaces using shared platform services and security/audit foundations.
 - **Demo-data boundary:** synthetic demo data remains isolated from production and managed through MAC controls (enable/disable, hide/unhide and remove); no automatic production seeding.
