@@ -60,7 +60,7 @@ export class GradebookService {
   const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
   const existing=await entries.findOne({assessmentId,enrollmentId,courseOfferingId:resource.id});
   const now=new Date();
-  if(existing){const result=await entries.updateOne({entryId:existing.entryId},{$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now}});if(result.modifiedCount!==1)throw new BadRequestException('Grade entry changed concurrently; reload before retrying');}
+  if(existing){const result=await entries.updateOne({entryId:existing.entryId},{$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now}});if(result.matchedCount!==1)throw new BadRequestException('Grade entry changed concurrently; reload before retrying');}
   else await entries.insertOne({tenantId:this.tenant.tenantId,entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,score:rawScore,status:'DRAFT',updatedBy:this.tenant.actorId,createdAt:now,updatedAt:now});
   await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:existing?.entryId??enrollmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,enrollmentId,score:rawScore,status:'DRAFT' as const};
@@ -70,7 +70,7 @@ export class GradebookService {
   const target=await this.database.findTenantInstitutionalResource(courseOfferingId,this.tenant);
   if(!target||target.resourceType!=='course_offering')throw new NotFoundException('Course offering not found');
   const decision=await this.authorization.evaluate({action,subject:{actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,roleIds:[...this.tenant.roleIds]},context:{tenantId:this.tenant.tenantId,requestId},resource:{tenantId:this.tenant.tenantId,type:'course_offering',id:target.resourceId,attributes:target.attributes}});
-  if(decision.outcome==='FAILURE')throw new ServiceUnavailableException('Academic authorization could not be completed');
+  if(decision.outcome==='FAILURE'){await this.audit.append({action:'academic.gradebook.authorization.failed',resourceType:'course_offering',resourceId:courseOfferingId,outcome:'FAILURE',requestId});throw new ServiceUnavailableException('Academic authorization could not be completed');}
   if(!decision.allowed){await this.audit.append({action:'academic.gradebook.authorization.denied',resourceType:'course_offering',resourceId:courseOfferingId,outcome:'DENIED',requestId});throw new ForbiddenException('The requested academic gradebook action is not authorized');}
   return {id:target.resourceId,attributes:target.attributes};
  }

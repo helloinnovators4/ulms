@@ -18,6 +18,7 @@ import { PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/p
 import { TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
 import { TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
+import { ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -44,7 +45,7 @@ function makeDatabase(options?: {
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
       next: jest.fn().mockImplementation(async () => {
-        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry') return null;
+        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry' || name === 'tenant_grade_assessments' || name === 'tenant_grade_entries') return null;
         return {
           options: {
             validator: {
@@ -178,6 +179,7 @@ describe('tenant membership schema migration', () => {
       TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION,
       PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION,
       TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
+      ACADEMIC_GRADEBOOK_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
