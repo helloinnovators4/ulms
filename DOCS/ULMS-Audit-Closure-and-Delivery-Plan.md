@@ -50,3 +50,31 @@ For each architecture decision, record: decision ID, date, status, context, opti
 ## Completion rule
 
 This plan is closed only when each workstream has verifiable exit evidence and every requirement is either verified or explicitly dispositioned with an approved rationale. A plan, generated document, or successful CI run alone is not proof that the full ULMS product is complete or production-ready.
+
+## Application configuration audit snapshot — 2026-11-30
+
+**Audited revision:** `bee73466d67d8c2ee17838ba5378f33cce2b4c5d`  
+**Mainline CI:** workflow run `46499902285` completed successfully on this exact revision; dependency installation, documentation check, lint, type-check, tests, and build all passed.
+
+The workspace and application manifests were inspected directly:
+
+- The workspace is pnpm 9.15.0, requires Node.js >=20.11.0, and includes `apps/*` and `packages/*`.
+- The API package is NestJS 11 with the Fastify adapter and MongoDB driver 6; its package scripts expose build, type-check, Jest tests, migrations, and audit-privilege verification.
+- The web package is React 19 with Vite 6 and Vitest; its current dependencies do not include Tailwind CSS or a PWA/service-worker plugin.
+- The web Vite configuration currently installs only the React plugin. The tracked web source includes the current MAC, MAD, authorization, audit, tenant demo, gradebook, and released-results screens; no tracked Tailwind configuration, web app manifest, service-worker/Workbox implementation, IndexedDB/offline synchronization implementation, or Device SDK path was found in the recursive tree.
+- No root or package-level lockfile is tracked. CI still runs `pnpm install --no-frozen-lockfile`; TOOL-001 remains open until an approved pnpm toolchain generates and verifies a real lockfile and CI switches to frozen installation.
+
+These findings describe the tracked configuration and tree at the audited revision. They do not establish that no capability exists in an external deployment or untracked environment. The successful CI run is code-gate evidence only; it does not validate a live MongoDB replica set, browser PWA lifecycle, offline conflict resolution, hardware integration, or production deployment.
+
+## Follow-up audit items
+
+1. **TOOL-001 remains blocking:** obtain an approved executable repository/toolchain environment, generate the pnpm lockfile with pnpm 9.15.0, commit it, and require frozen-lockfile installation in CI.
+2. **WEB-001:** implement and verify the approved Tailwind-based design system and responsive application shell without changing the user-approved ULMS interface direction.
+3. **PWA-001:** define and implement the web manifest, service-worker lifecycle, installability, update strategy, offline cache boundaries, and browser acceptance tests.
+4. **OFFLINE-001:** define IndexedDB data ownership, durable mutation queue, retry/idempotency, conflict resolution, tenant isolation, logout/account-switch cleanup, and recovery tests before claiming offline support.
+5. **DEVICE-001:** specify the ULMS Device SDK trust model, browser/native bridge boundary, device enrollment/revocation, capability permissions, and supported hardware acceptance tests.
+6. **MIG-001:** add an explicit operational policy preventing unsafe concurrent migration execution, or provide evidence that every migration is safe under concurrent execution; retain unique migration-version enforcement and failure-recovery tests.
+7. **OIDC-001:** document and test the supported signing-algorithm contract across browser ID-token verification and API access-token verification, including key rotation and provider interoperability. The current browser verifier accepts RS256 while the API verifier permits RS256 and ES256; provider compatibility must be made explicit rather than assumed.
+
+These items are open work, not module-completion claims. Canonical module accounting remains unchanged until module-level acceptance evidence is satisfied.
+
