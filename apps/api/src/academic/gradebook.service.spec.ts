@@ -208,11 +208,27 @@ describe('GradebookService',()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174043';
   database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{}});
   await expect(service().listStudentResultHistory(studentId,undefined,'not-a-uuid')).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().listStudentResultHistory(studentId,undefined,['123e4567-e89b-42d3-a456-426614174044'] as unknown as string)).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.findOne).not.toHaveBeenCalled();
   collection.findOne.mockResolvedValueOnce(null);
   collection.find.mockClear();
   await expect(service().listStudentResultHistory(studentId,undefined,'123e4567-e89b-42d3-a456-426614174044')).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.find).not.toHaveBeenCalled();
+ });
+ it('returns a continuation cursor at the final displayed snapshot when more than one page exists',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174050';
+  const snapshots=Array.from({length:101},(_,index)=>{
+   const source={tenantId:'tenant-a',snapshotId:'123e4567-e89b-42d3-a456-'+String(index+100).padStart(12,'0'),courseOfferingId:offeringId,
+    assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:90,studentResourceId:studentId}],
+    createdBy:'lecturer-1',createdAt:new Date(Date.UTC(2026,10,30,8,0)-index*60000)};
+   return {...source,sourceHash:createHash('sha256').update(JSON.stringify(source)).digest('hex')};
+  });
+  database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{}});
+  cursor.toArray.mockResolvedValueOnce(snapshots);
+  const history=await service().listStudentResultHistory(studentId);
+  expect(history.items).toHaveLength(100);
+  expect(history.hasMore).toBe(true);
+  expect(history.nextCursor).toBe(snapshots[99].snapshotId);
  });
  it('fails closed when a student history snapshot fails integrity verification',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174014';
