@@ -274,6 +274,12 @@ PRs #1, #23–#29, #31–#38, #40–#41, #44, #47–#49, #51, #53, #55, #58, #61
 
 CL-028 is a documentation/measurement control, not an implementation of the 32 product modules. CL-029 is an internal MAC control-plane foundation and does not complete DOC-070 or any other functional module. CL-030 is an internal platform-security foundation and does not complete a functional module. CL-031 is an operational design foundation only: executable bootstrap remains unavailable until the external authority source, accountable owners and recovery path are approved and independently verified. CL-032 is an internal read-only grant inventory foundation; it does not provision grants or expose routes/UI. CL-028 through CL-045 are closure controls and do not complete any functional module. They remain open until their respective acceptance evidence is satisfied.
 
+## Latest execution evidence — 2026-11-30
+
+| Phase | Change | Evidence state | Module accounting |
+|---|---|---|---|
+| 41 | Propagate the server-generated request correlation ID from the authenticated MAC audit-read request into both SUCCESS and FAILURE audit-of-audit records; add a regression assertion for the correlation ID. | Implemented on branch `implementation/phase-41-audit-read-request-correlation`; pull-request CI and merge are pending. Do not mark verified until all six required gates pass on the final PR head. | MAC security foundation only; no functional module completion-count change. |
+
 ## Status synchronization rule
 
 The module register is the detailed source for per-module delivery state; this closure register is the work-package/acceptance authority; the consolidated master programme is the roadmap snapshot; and DOCS/README.md is the navigation index. Update all four in the same change whenever module or phase status changes. The automated documentation check validates the module denominator and status totals. No document may claim production readiness based solely on phase completion or CI.
