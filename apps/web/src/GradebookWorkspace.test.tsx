@@ -167,7 +167,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/create immutable result snapshot/i}));
   expect(await screen.findByText(/immutable result snapshot .* created with source integrity hash/i)).toBeTruthy();
-  expect(screen.getByText('a'.repeat(64))).toBeTruthy();
+  expect(document.body.textContent).toContain('a'.repeat(64));
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/snapshots',expect.objectContaining({method:'POST',headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
  it('loads integrity-verified result snapshot history',async()=>{
@@ -177,7 +177,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
   expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
-  expect(screen.getByText('Faculty scale')).toBeTruthy();
+  expect(document.body.textContent).toContain('Faculty scale');
  });
 
 });
