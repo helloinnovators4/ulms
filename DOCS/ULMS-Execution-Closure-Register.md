@@ -366,7 +366,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 |---|---|---|---|
 | 71 | Require the verified `student` role for the current self-service membership and target account membership; use a distinct `academic.records.student-released-results.self.read` policy action rather than reusing staff read permission; preserve shared release/snapshot integrity, tenant isolation, pagination, privacy filtering and audit. | **MERGED — IMPLEMENTED SECURITY FOUNDATION.** PR [#164](https://github.com/helloinnovators4/ulms/pull/164) merged as `d27bdca415f94663d4f8cd640f4ad365f4aa473c`; exact-head runs [46445537850](https://github.com/helloinnovators4/ulms/actions/runs/46445537850), [46445659573](https://github.com/helloinnovators4/ulms/actions/runs/46445659573) and post-merge main CI [46445877955](https://github.com/helloinnovators4/ulms/actions/runs/46445877955) passed all six gates. Tenant policy catalogue provisioning and live replica-set acceptance remain outstanding. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
 
-### Phase 72 — student identity lifecycle and academic support (partial implementation in review)
+### Phase 72 — student identity lifecycle and academic support (partial foundation merged)
 
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
