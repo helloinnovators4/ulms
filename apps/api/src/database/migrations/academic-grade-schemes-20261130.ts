@@ -5,8 +5,8 @@ export const GRADING_SCHEME_VALIDATOR:Document={$jsonSchema:{bsonType:'object',r
  _id:{bsonType:'objectId'},tenantId:{bsonType:'string',minLength:1,maxLength:128},
  gradingSchemeId:{bsonType:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'},
  courseOfferingId:{bsonType:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'},
- version:{bsonType:'int',minimum:1},name:{bsonType:'string',minLength:1,maxLength:120},
- bands:{bsonType:'array',minItems:2,maxItems:20,items:{$jsonSchema:{bsonType:'object',required:['grade','minimumPercentage','gradePoint'],additionalProperties:false,properties:{grade:{bsonType:'string',minLength:1,maxLength:16},minimumPercentage:{bsonType:['double','int','long','decimal'],minimum:0,maximum:100},gradePoint:{bsonType:['double','int','long','decimal'],minimum:0,maximum:10}}}}},
+ version:{bsonType:['int','long','double','decimal'],minimum:1,multipleOf:1},name:{bsonType:'string',minLength:1,maxLength:120},
+ bands:{bsonType:'array',minItems:2,maxItems:20,items:{bsonType:'object',required:['grade','minimumPercentage','gradePoint'],additionalProperties:false,properties:{grade:{bsonType:'string',minLength:1,maxLength:16},minimumPercentage:{bsonType:['double','int','long','decimal'],minimum:0,maximum:100},gradePoint:{bsonType:['double','int','long','decimal'],minimum:0,maximum:10}}}},
  status:{enum:['DRAFT']},createdBy:{bsonType:'string',minLength:1,maxLength:256},createdAt:{bsonType:'date'},updatedAt:{bsonType:'date'}
 }}};
 export async function applyAcademicGradingSchemeMigration(db:Db):Promise<void>{
