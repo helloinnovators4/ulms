@@ -331,7 +331,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
-| 61 | Add tenant-scoped keyset continuation for staff-authorized student academic history, integrity-verified cursor anchors, bounded 100-snapshot pages, next-cursor metadata, and a validated Gradebook “Load more academic history” flow with tenant/student context clearing. | PR [#137](https://github.com/helloinnovators4/ulms/pull/137) merged as `81ff9419576997dc19f7785fb2b5c54c343c5e4f`; CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed dependency installation, docs:check, lint, typecheck, tests and production build. | DOC-052/DOC-057 remain FOUNDATION ONLY; module counts unchanged (0 complete, 7 foundation-only, 25 not started). |
+| 61 | Add tenant-scoped keyset continuation for staff-authorized student academic history, integrity-verified cursor anchors, strict cursor input typing, bounded 100-snapshot pages, next-cursor metadata, and a validated Gradebook “Load more academic history” flow with tenant/student context clearing. | PR [#137](https://github.com/helloinnovators4/ulms/pull/137) merged as `81ff9419576997dc19f7785fb2b5c54c343c5e4f`; CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed dependency installation, docs:check, lint, typecheck, tests and production build. | DOC-052/DOC-057 remain FOUNDATION ONLY; module counts unchanged (0 complete, 7 foundation-only, 25 not started). |
 
 ## Status synchronization rule
 
