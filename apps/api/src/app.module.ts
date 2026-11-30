@@ -30,6 +30,8 @@ import { PlatformAuthorizationPolicyService } from './security/platform-authoriz
 import { MacAuthorizationPolicyController } from './security/mac-authorization-policy.controller';
 import { PlatformAuditReadController } from './security/platform-audit-read.controller';
 import { PlatformAuditReadService } from './security/platform-audit-read.service';
+import { GradebookController } from './academic/gradebook.controller';
+import { GradebookService } from './academic/gradebook.service';
 
 @Controller('health')
 export class HealthController {
@@ -50,7 +52,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, GradebookController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -71,6 +73,7 @@ export class HealthController {
     MasterAdminDashboardService,
     PlatformAuthorizationPolicyService,
     PlatformAuditReadService,
+    GradebookService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,

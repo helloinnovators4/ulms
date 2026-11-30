@@ -1,0 +1,17 @@
+import { Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { AuthenticatedApiRequest, OidcAuthenticationGuard } from '../security/oidc-authentication.guard';
+import { TenantContextGuard } from '../security/tenant-context.guard';
+import { GradebookService } from './gradebook.service';
+@Controller('academic/gradebook')
+@UseGuards(OidcAuthenticationGuard,TenantContextGuard)
+export class GradebookController {
+ constructor(private readonly gradebook:GradebookService){}
+ @Get('offerings/:courseOfferingId/assessments')
+ listAssessments(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listAssessments(id,req.id);}
+ @Post('offerings/:courseOfferingId/assessments')
+ createAssessment(@Param('courseOfferingId') id:string,@Body() body:{name:unknown;description?:unknown;maxScore:unknown;weightPercentage:unknown;dueAt?:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.createAssessment(id,body,req.id);}
+ @Post('offerings/:courseOfferingId/assessments/:assessmentId/open')
+ openAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.openAssessment(id,assessmentId,req.id);}
+ @Put('offerings/:courseOfferingId/assessments/:assessmentId/enrollments/:enrollmentId/score')
+ saveDraftScore(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Param('enrollmentId') enrollmentId:string,@Body() body:{score:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.recordDraftScore(id,assessmentId,enrollmentId,body?.score,req.id);}
+}
