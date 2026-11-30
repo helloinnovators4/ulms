@@ -1,6 +1,6 @@
 # Phase 69 — Tenant-Scoped Student Identity Binding and Self-Service Results
 
-**Status:** Backend implementation in review; exact-head CI and merge pending.  
+**Status:** MERGED — IMPLEMENTED BACKEND FOUNDATION. PR [#162](https://github.com/helloinnovators4/ulms/pull/162) merged as `d48d11d5b0ca78188756994322fddbfc2d8fdea1` on 2026-11-30. Exact-head CI runs [46442292283](https://github.com/helloinnovators4/ulms/actions/runs/46442292283) and [46442335183](https://github.com/helloinnovators4/ulms/actions/runs/46442335183) passed all six required gates; post-merge main CI run [46442528194](https://github.com/helloinnovators4/ulms/actions/runs/46442528194) also passed all six gates.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 56 trusted student resource projection, Phase 58 immutable student provenance, Phase 59 staff-authorized student history, Phase 63 institutional result-release governance, and Phase 68 released-only student history.
 

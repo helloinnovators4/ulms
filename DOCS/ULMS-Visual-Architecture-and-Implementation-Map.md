@@ -123,6 +123,24 @@ flowchart TB
     STUDENT_SCOPE --> STUDENT_SNAPSHOTS --> EFFECTIVE --> VERIFY_EVENT --> PRIVACY --> PAGE_STUDENT --> STUDENT_UI --> UI_SCOPE
   end
 
+  subgraph STUDENT_IDENTITY["Phase 69 — tenant-scoped student identity binding"]
+    IDENTITY_LINK["Strict tenant identity link<br/>verified OIDC actor + membership + student resource"]
+    LINK_POLICY["Dedicated identity-link authorization<br/>active membership + validity window"]
+    SELF_READ["/me/released-result-history<br/>no caller-supplied student ID"]
+    LINK_AUDIT["Audited link creation<br/>rollback if audit persistence fails"]
+    IDENTITY_LINK --> LINK_POLICY --> SELF_READ
+    LINK_POLICY --> LINK_AUDIT
+  end
+
+  subgraph STUDENT_PORTAL["Phase 70 — student released-results workspace"]
+    PORTAL_UI["My released results<br/>authenticated student workspace"]
+    VALIDATE["Validate response, snapshot hash<br/>release event, version and timestamp"]
+    RESULTS_UI["Weighted result · grade · grade point<br/>grading scheme + release context"]
+    PORTAL_PAGE["Bounded cursor continuation<br/>including empty filtered pages"]
+    PORTAL_SCOPE["Clear tenant/account state<br/>ignore stale responses"]
+    PORTAL_UI --> VALIDATE --> RESULTS_UI --> PORTAL_PAGE --> PORTAL_SCOPE
+  end
+
   subgraph CONSUMERS["Governed result consumers"]
     CURRENT["Authorized current released-results read"]
     RELEASE_HISTORY["Bounded, integrity-verified release history"]
@@ -140,6 +158,9 @@ flowchart TB
   LEDGER --> RELEASE_HISTORY
   POINTER --> EFFECTIVE
   PAGES --> STUDENT_SNAPSHOTS
+  IDENTITY_LINK --> STUDENT_SCOPE
+  SELF_READ --> EFFECTIVE
+  STUDENT_UI --> PORTAL_UI
   CURRENT -. "Future dependency only" .-> TRANSCRIPTS
 ```
 
@@ -154,6 +175,7 @@ flowchart TB
 | Phase 66 | Staff-facing Gradebook workspace for current institutional release state, reasoned RELEASE/SUPERSEDE/REVOKE actions, idempotency, and cursor-paginated release-event history | PR [#153](https://github.com/helloinnovators4/ulms/pull/153), merged as `895bcece9128fbd4cf919f2084e2d69e1effae5e`; CI runs [46428783983](https://github.com/helloinnovators4/ulms/actions/runs/46428783983) and [46428799993](https://github.com/helloinnovators4/ulms/actions/runs/46428799993) passed all six required gates |
 | Phase 67 | Exact-intent idempotency retry continuity and stale tenant/course response isolation in the staff-facing institutional release workspace | PR [#155](https://github.com/helloinnovators4/ulms/pull/155), merged as `7d5d4ae6f74d15faf0f5314bd3c05e491fa35e4d`; CI runs [46430206703](https://github.com/helloinnovators4/ulms/actions/runs/46430206703) and [46430246681](https://github.com/helloinnovators4/ulms/actions/runs/46430246681) passed all six required gates |
 | Phase 68 | Staff-authorized released-only student history API and Gradebook panel; exact effective release pointer, immutable snapshot and release-event integrity verification; revoked/superseded suppression, peer-row exclusion, cursor pagination and stale tenant/student response protection | PR [#158](https://github.com/helloinnovators4/ulms/pull/158), merged as `85a9567bc815e1700befa0b969f868d4907078e9`; CI runs [46438140891](https://github.com/helloinnovators4/ulms/actions/runs/46438140891) and [46438155666](https://github.com/helloinnovators4/ulms/actions/runs/46438155666) passed all six required gates |
+| Phase 69 | Strict tenant-scoped account-to-student identity links, authorized membership-bound assignment, active membership validity checks, `/me/released-result-history` without caller-selected student ID, audit-failure rollback | PR [#162](https://github.com/helloinnovators4/ulms/pull/162), merged as `d48d11d5b0ca78188756994322fddbfc2d8fdea1`; exact-head CI [46442292283](https://github.com/helloinnovators4/ulms/actions/runs/46442292283), [46442335183](https://github.com/helloinnovators4/ulms/actions/runs/46442335183), and post-merge CI [46442528194](https://github.com/helloinnovators4/ulms/actions/runs/46442528194) passed all six gates |\n| Phase 70 | Authenticated student released-results workspace, strict response validation, release provenance display, bounded continuation, tenant/account scope clearing and stale-response rejection | Implementation in review on branch `phase-70-student-released-results-workspace`; exact-head CI/PR evidence pending |
 | Phase 65 | Monotonic event timestamps and predecessor-link continuity checks within and across paginated release-history pages; reject missing, reordered, and dangling ledger links | PR [#151](https://github.com/helloinnovators4/ulms/pull/151), merged as `e2295a578537994c2dbae147d879800064c9b379`; CI runs [46425937761](https://github.com/helloinnovators4/ulms/actions/runs/46425937761) and [46426013461](https://github.com/helloinnovators4/ulms/actions/runs/46426013461) passed all six required gates |
 
 ## 3. What is not yet accomplished
@@ -162,7 +184,7 @@ The following must not be inferred from the diagrams above:
 
 - The complete university LMS domain catalogue is not complete.
 - DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts remain **FOUNDATION ONLY**.
-- Official transcript aggregation and issuance are not implemented or enabled. Phase 68 adds a staff-authorized released-only student history read model; it does not expose student self-service. Trusted account-to-student linking/proofing and a student-principal authorization model remain prerequisites.
+- Official transcript aggregation and issuance are not implemented or enabled. Phase 68 adds staff-authorized released-only history; Phase 69 adds the identity-bound `/me/released-result-history` API, and Phase 70 adds its student-facing UI. Institutional identity proofing, correction, unlink/revoke/transfer and formal re-link approval workflows remain outstanding.
 - GPA/CGPA, credit calculations, course-attempt/resit/appeal history, awards/standing, programme and academic-period aggregation, eligibility/hold rules, approved transcript templates, and transcript revocation/reissue governance require further authoritative domain work.
 - Full MAC/MAD experiences, all university functional workspaces, all integration adapters, offline/device synchronization, and production infrastructure acceptance must be tracked against their own implementation evidence.
 - A successful CI run is not production deployment or institutional acceptance.

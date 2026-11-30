@@ -77,3 +77,12 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .mac-results-table th, .mac-results-table td { padding: .7rem .65rem; border-bottom: 1px solid #e5eaf1; text-align: left; overflow-wrap: anywhere; }
 .mac-results-table th { color: #40516b; background: #f7f9fc; font-weight: 700; }
 @media (max-width: 640px) { .mac-results-table { display: block; overflow-x: auto; white-space: nowrap; } }
+
+/* Student released-results workspace */
+.mac-student-result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; margin-top: 1rem; }
+.mac-student-result-metric { display: grid; gap: .35rem; padding: .9rem; border: 1px solid #e1e7f0; border-radius: 10px; background: #f8fafd; }
+.mac-student-result-metric span { color: #526581; font-size: .82rem; }
+.mac-student-result-metric strong { color: #12213a; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.mac-dataset details { margin-top: .8rem; color: #40516b; font-size: .86rem; }
+.mac-dataset details summary { cursor: pointer; font-weight: 700; }
+.mac-dataset details p { overflow-wrap: anywhere; }

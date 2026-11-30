@@ -5,9 +5,10 @@ import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { GradebookWorkspace } from './GradebookWorkspace';
+import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 
-type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook';
+type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook' | 'student-results';
 
 function AuthenticatedApp() {
   const session = useOidcSession();
@@ -47,6 +48,10 @@ function AuthenticatedApp() {
           className={workspace === 'mad' ? 'workspace-active' : ''} onClick={() => setWorkspace('mad')}>
           Master Admin Dashboard
         </button>
+        <button type="button" aria-current={workspace === 'student-results' ? 'page' : undefined}
+          className={workspace === 'student-results' ? 'workspace-active' : ''} onClick={() => setWorkspace('student-results')}>
+          My released results
+        </button>
       </nav>
       {session.error && <div className="mac-alert mac-error" role="alert">{session.error}</div>}
       {session.status === 'unconfigured' && <div className="mac-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
@@ -60,7 +65,9 @@ function AuthenticatedApp() {
               ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
             : workspace === 'gradebook'
               ? <GradebookWorkspace accessToken={session.accessToken} />
-              : <MadOperationsOverview accessToken={session.accessToken} />}
+              : workspace === 'student-results'
+                ? <StudentReleasedResultsWorkspace accessToken={session.accessToken} />
+                : <MadOperationsOverview accessToken={session.accessToken} />}
     </>
   );
 }
