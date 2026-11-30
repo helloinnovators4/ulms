@@ -1,5 +1,5 @@
 import { ConflictException, BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantDocument } from '../database/tenant-scoped-collection';
 import { AuthorizationService } from '../security/authorization.service';
@@ -8,6 +8,12 @@ import { AuditEventService } from '../security/audit-event.service';
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
+interface AcademicResultSnapshot extends TenantDocument {
+ snapshotId:string;courseOfferingId:string;assessmentIds:string[];assessmentCount:number;
+ gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
+ items:Array<{enrollmentId:string;weightedPercentage:number;grade?:string;gradePoint?:number}>;
+ createdBy:string;createdAt:Date;sourceHash:string;
+}
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
@@ -234,9 +240,36 @@ export class GradebookService {
    return {enrollmentId,weightedPercentage,...(band?{grade:band.grade,gradePoint:band.gradePoint}:{})};
   });
   await this.audit.append({action:'academic.gradebook.course-results.calculated',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-  return {courseOfferingId:resource.id,assessmentCount:assessments.length,
-   gradingScheme:activeScheme?{gradingSchemeId:activeScheme.gradingSchemeId,version:activeScheme.version,name:activeScheme.name}:null,
+  return {courseOfferingId:resource.id,assessmentCount:assessments.length,assessmentIds:assessments.map(item=>item.assessmentId).sort(),
+   gradingScheme:activeScheme?{gradingSchemeId:activeScheme.gradingSchemeId,version:activeScheme.version,name:activeScheme.name,bands:activeScheme.bands}:null,
    items,limit:200};
+ }
+
+ async createCourseResultsSnapshot(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.course-results.snapshot.create',courseOfferingId,requestId);
+  const calculated=await this.calculateCourseResults(courseOfferingId,requestId);
+  const snapshotId=randomUUID(),createdAt=new Date();
+  const source={tenantId:this.tenant.tenantId,snapshotId,courseOfferingId:resource.id,assessmentIds:calculated.assessmentIds,
+   assessmentCount:calculated.assessmentCount,gradingScheme:calculated.gradingScheme,items:calculated.items,
+   createdBy:this.tenant.actorId,createdAt};
+  const sourceHash=createHash('sha256').update(JSON.stringify(source)).digest('hex');
+  const snapshot:AcademicResultSnapshot={...source,sourceHash};
+  await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant).insertOne(snapshot);
+  await this.audit.append({action:'academic.gradebook.course-results.snapshot.created',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'SUCCESS',requestId});
+  return snapshot;
+ }
+ async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.course-results.snapshot.read',courseOfferingId,requestId);
+  const rows=await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant)
+   .find({courseOfferingId:resource.id}).sort({createdAt:-1,snapshotId:-1}).limit(50).toArray();
+  for(const row of rows){
+   const source={tenantId:row.tenantId,snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,
+    assessmentCount:row.assessmentCount,gradingScheme:row.gradingScheme,items:row.items,createdBy:row.createdBy,createdAt:row.createdAt};
+   const expected=createHash('sha256').update(JSON.stringify(source)).digest('hex');
+   if(expected!==row.sourceHash)throw new ServiceUnavailableException('An academic result snapshot failed its integrity check');
+  }
+  await this.audit.append({action:'academic.gradebook.course-results.snapshots.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {items:rows,limit:50};
  }
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.results.read',courseOfferingId,requestId);
