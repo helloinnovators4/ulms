@@ -161,6 +161,14 @@ describe('PlatformDemoDataService', () => {
     }));
   });
 
+  it('rejects fixture attributes that could contain sensitive personal or financial data', async () => {
+    const unsafe = { ...dataset(), records: [{ ...ULMS_DEMO_FIXTURE_RECORDS[0], attributes: {
+      ...ULMS_DEMO_FIXTURE_RECORDS[0].attributes, dateOfBirth: '2000-01-01', nationalId: 'synthetic-id',
+    } }] };
+    await expect(service().createDataset({ administrator: admin, dataset: unsafe, approvalId, now })).resolves.toBe(false);
+    expect(database.createDemoDataDatasetWithAudit).not.toHaveBeenCalled();
+  });
+
   it('rejects fixtures not explicitly marked as demo-only', async () => {
     const invalid = { ...dataset(), records: [{ ...ULMS_DEMO_FIXTURE_RECORDS[0], demoOnly: false as true }] };
     await expect(service().createDataset({ administrator: admin, dataset: invalid, approvalId, now })).resolves.toBe(false);
