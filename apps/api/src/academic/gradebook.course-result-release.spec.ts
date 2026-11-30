@@ -216,4 +216,25 @@ describe('GradebookService institutional course result release', () => {
     expect(cursor.limit).toHaveBeenCalledWith(51);
   });
 
+  it('rejects a broken predecessor link between release events', async () => {
+    const latest = makeEvent('SUPERSEDE', '123e4567-e89b-42d3-a456-426614174003', '123e4567-e89b-42d3-a456-426614174007');
+    const older = makeEvent('RELEASE', '123e4567-e89b-42d3-a456-426614174006');
+    cursor.toArray.mockResolvedValue([latest, older]);
+    await expect(service.listCourseResultReleaseHistory(offeringId)).rejects.toThrow('broken or reordered event chain');
+  });
+
+  it('rejects a release-history page that ends while the oldest event still points to a predecessor', async () => {
+    const dangling = makeEvent('RELEASE', '123e4567-e89b-42d3-a456-426614174003', '123e4567-e89b-42d3-a456-426614174006');
+    cursor.toArray.mockResolvedValue([dangling]);
+    await expect(service.listCourseResultReleaseHistory(offeringId)).rejects.toThrow('ends before its linked predecessor');
+  });
+
+  it('rejects a cursor page that does not begin with the anchor event predecessor', async () => {
+    const anchor = makeEvent('SUPERSEDE', '123e4567-e89b-42d3-a456-426614174003', '123e4567-e89b-42d3-a456-426614174006');
+    const unrelated = makeEvent('RELEASE', '123e4567-e89b-42d3-a456-426614174007');
+    eventCollection.findOne.mockResolvedValue(anchor);
+    cursor.toArray.mockResolvedValue([unrelated]);
+    await expect(service.listCourseResultReleaseHistory(offeringId, undefined, anchor.releaseEventId)).rejects.toThrow('does not continue the cursor anchor event chain');
+  });
+
 });
