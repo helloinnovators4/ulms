@@ -330,6 +330,7 @@ export class GradebookService {
   const states=this.database.tenantCollection<CourseResultReleaseState>('tenant_course_result_release_state',this.tenant);
   const events=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
   const statePromises=new Map<string,Promise<CourseResultReleaseState|null>>();
+  const eventPromises=new Map<string,Promise<CourseResultReleaseEvent|null>>();
   const items=await Promise.all(page.map(async row=>{
    this.verifySnapshotIntegrity(row);
    let statePromise=statePromises.get(row.courseOfferingId);
@@ -345,12 +346,23 @@ export class GradebookService {
     throw new ServiceUnavailableException('A student result-release state failed tenant or provenance validation');
    if(state.status==='REVOKED')return null;
    if(state.status!=='RELEASED')throw new ServiceUnavailableException('A student result-release state has an unsupported status');
-   if(state.snapshotId!==row.snapshotId||state.sourceHash!==row.sourceHash)return null;
-   const event=await events.findOne({releaseEventId:state.latestEventId,courseOfferingId:row.courseOfferingId});
+   let eventPromise=eventPromises.get(state.latestEventId);
+   if(!eventPromise){
+    eventPromise=events.findOne({releaseEventId:state.latestEventId,courseOfferingId:row.courseOfferingId});
+    eventPromises.set(state.latestEventId,eventPromise);
+   }
+   const event=await eventPromise;
    if(!event||event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==row.courseOfferingId||
-      event.snapshotId!==row.snapshotId||event.sourceHash!==row.sourceHash||
+      event.snapshotId!==state.snapshotId||event.sourceHash!==state.sourceHash||
       !['RELEASE','SUPERSEDE'].includes(event.eventType)||!verifyCourseResultReleaseIntegrity(event))
     throw new ServiceUnavailableException('A student result release failed its decision-evidence integrity check');
+   if(state.snapshotId!==row.snapshotId||state.sourceHash!==row.sourceHash){
+    const currentSnapshot=await snapshots.findOne({snapshotId:state.snapshotId,courseOfferingId:row.courseOfferingId});
+    if(!currentSnapshot||currentSnapshot.sourceHash!==state.sourceHash)
+     throw new ServiceUnavailableException('The effective student result release references missing or mismatched snapshot evidence');
+    this.verifySnapshotIntegrity(currentSnapshot);
+    return null;
+   }
    const results=row.items.filter(item=>item.studentResourceId===student.id)
     .map(item=>{const safe={...item};delete safe.studentResourceId;return safe;});
    if(results.length===0)throw new ServiceUnavailableException('A released academic-history snapshot has no matching student result');
@@ -361,7 +373,7 @@ export class GradebookService {
   }));
   const hasMore=rows.length>100;
   await this.audit.append({action:'academic.records.student-released-results.read',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
-  return {items:items.filter((item):item is NonNullable<typeof item>=>item!==null),limit:100,hasMore,
+  return {items:items.filter(item=>item!==null),limit:100,hasMore,
    nextCursor:hasMore?page[page.length-1].snapshotId:null};
  }
  async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string,cursor?:unknown){
