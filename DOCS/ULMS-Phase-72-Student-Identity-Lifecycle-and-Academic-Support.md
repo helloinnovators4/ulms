@@ -1,6 +1,6 @@
 # Phase 72 — Student Identity Lifecycle and Academic Support
 
-**Status:** Planned; implementation not started.  
+**Status:** Partial implementation in review; exact-head CI and merge pending.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 69 tenant-scoped student identity binding, Phase 70 student results workspace and Phase 71 self-service authorization hardening.
 
@@ -8,7 +8,18 @@
 
 Complete the institutional lifecycle around student-account identity links and provide a governed support path for academic-result disputes and corrections without mutating immutable published result snapshots.
 
-## Planned scope
+## Implemented in this increment
+
+- Adds an additive schema migration `202611300010` that strengthens `tenant_student_identity_links` validation for consistent ACTIVE versus REVOKED states.
+- Requires a revocation timestamp, revoking actor and bounded reason for every REVOKED link; ACTIVE links cannot retain revocation fields.
+- Preflights existing link records and blocks the migration if historical records violate the new lifecycle constraints; it does not silently rewrite records.
+- Adds `POST /academic/gradebook/students/:studentResourceId/identity-links/revoke` with a separately authorized `academic.records.student-identity.revoke` action.
+- Requires explicit target actor, membership and a non-empty reason of at most 500 characters; caller-supplied tenant, status and revocation metadata are rejected.
+- Uses a tenant-scoped compare-and-update of the active link; successful revocation records status, time, actor and reason.
+- Writes a tenant audit event; if audit persistence fails, the service attempts an exact-match rollback and returns service unavailable if rollback cannot be confirmed.
+- Adds migration-runner, lifecycle-validator, authorization, validation, no-active-link and audit-rollback regression tests.
+
+## Remaining planned scope
 
 1. Institutional identity proofing and evidence capture before first account-to-student link.
 2. Controlled correction of erroneous identity links with reason, approver, provenance and audit.
@@ -41,4 +52,4 @@ Complete the institutional lifecycle around student-account identity links and p
 | Not started | 25 |
 | Outstanding to complete | 32 |
 
-This is a planned increment, not implementation evidence or a production-readiness claim.
+This partial increment is not a completed identity lifecycle or a production-readiness claim. Identity proofing, correction, transfer, re-link approval, duplicate resolution and student correction/appeal workflows remain outstanding.

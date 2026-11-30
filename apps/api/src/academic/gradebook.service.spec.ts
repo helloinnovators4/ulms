@@ -351,4 +351,53 @@ describe('GradebookService',()=>{
    .rejects.toBeInstanceOf(NotFoundException);
   expect(collection.insertOne).not.toHaveBeenCalled();
  });
+
+ it('revokes an active student identity link only after separate authorization and records a reason',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  await expect(service().revokeStudentIdentityLink(studentId,{
+   actorId:'student-actor',membershipId:'student-membership',reason:'Institutional identity mismatch confirmed',
+  },'revoke-req')).resolves.toMatchObject({
+   studentResourceId:studentId,actorId:'student-actor',membershipId:'student-membership',status:'REVOKED',
+   revokedBy:'lecturer-1',revokedAt:expect.any(Date),
+  });
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-identity.revoke',resource:expect.objectContaining({id:studentId,type:'student'}),
+  }));
+  expect(collection.updateOne).toHaveBeenCalledWith(
+   {actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,status:'ACTIVE'},
+   {$set:expect.objectContaining({status:'REVOKED',revokedBy:'lecturer-1',revocationReason:'Institutional identity mismatch confirmed',revokedAt:expect.any(Date)})},
+  );
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-identity.revoked',resourceId:studentId,outcome:'SUCCESS',requestId:'revoke-req',
+  }));
+ });
+ it('rolls back identity revocation if its audit evidence cannot be persisted',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  audit.append.mockRejectedValueOnce(new Error('audit unavailable'));
+  await expect(service().revokeStudentIdentityLink(studentId,{
+   actorId:'student-actor',membershipId:'student-membership',reason:'Verified duplicate identity',
+  })).rejects.toThrow('rolled back because audit evidence could not be persisted');
+  expect(collection.updateOne).toHaveBeenNthCalledWith(2,
+   expect.objectContaining({actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,status:'REVOKED',revokedBy:'lecturer-1'}),
+   {$set:{status:'ACTIVE'},$unset:{revokedAt:'',revokedBy:'',revocationReason:''}},
+  );
+ });
+ it('rejects invalid revocation requests and does not change the identity link',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  await expect(service().revokeStudentIdentityLink(studentId,{
+   actorId:'student-actor',membershipId:'student-membership',reason:' ',
+  })).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().revokeStudentIdentityLink(studentId,{
+   actorId:'student-actor',membershipId:'student-membership',reason:'x'.repeat(501),
+  })).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.updateOne).not.toHaveBeenCalled();
+ });
+ it('fails closed when no active identity link can be revoked',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  collection.updateOne.mockResolvedValueOnce({matchedCount:0,modifiedCount:0});
+  await expect(service().revokeStudentIdentityLink(studentId,{
+   actorId:'student-actor',membershipId:'student-membership',reason:'Verified request',
+  })).rejects.toBeInstanceOf(NotFoundException);
+  expect(audit.append).not.toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-identity.revoked'}));
+ });
 });

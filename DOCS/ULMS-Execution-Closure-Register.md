@@ -366,11 +366,11 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 |---|---|---|---|
 | 71 | Require the verified `student` role for the current self-service membership and target account membership; use a distinct `academic.records.student-released-results.self.read` policy action rather than reusing staff read permission; preserve shared release/snapshot integrity, tenant isolation, pagination, privacy filtering and audit. | **MERGED — IMPLEMENTED SECURITY FOUNDATION.** PR [#164](https://github.com/helloinnovators4/ulms/pull/164) merged as `d27bdca415f94663d4f8cd640f4ad365f4aa473c`; exact-head runs [46445537850](https://github.com/helloinnovators4/ulms/actions/runs/46445537850), [46445659573](https://github.com/helloinnovators4/ulms/actions/runs/46445659573) and post-merge main CI [46445877955](https://github.com/helloinnovators4/ulms/actions/runs/46445877955) passed all six gates. Tenant policy catalogue provisioning and live replica-set acceptance remain outstanding. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
 
-### Phase 72 — student identity lifecycle and academic support (planned)
+### Phase 72 — student identity lifecycle and academic support (partial implementation in review)
 
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
-| 72 | Implement governed identity proofing, correction, unlink/revoke/transfer, duplicate resolution, audited re-link approval and student-initiated correction/appeal requests with explicit status and deadlines. Corrections must preserve immutable result snapshots and proceed through moderation and release governance. | Planned boundary only; implementation not started. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
+| 72 | Partial lifecycle increment: strict additive migration v202611300010 adds consistent ACTIVE/REVOKED link-state validation and requires revocation timestamp, actor and bounded reason; add separately authorized tenant-scoped identity-link revocation, with audit-failure rollback. The broader identity-proofing, correction, transfer, duplicate resolution, re-link approval and student appeal scope remains in this phase. | Migration, runner registration, controller/service route, regression tests and docs committed to `phase-72-student-identity-revocation`; exact-head CI/PR evidence pending. Live replica-set migration validation remains outstanding. | DOC-052/DOC-057 remain FOUNDATION ONLY; 32 total, 0 complete, 7 foundation-only, 25 not started. |
 
 ## Status synchronization rule
 

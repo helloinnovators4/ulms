@@ -10,7 +10,7 @@ import { CourseResultReleaseEvent, CourseResultReleaseState, verifyCourseResultR
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
-interface StudentIdentityLink extends TenantDocument { actorId:string; membershipId:string; studentResourceId:string; status:'ACTIVE'|'REVOKED'; linkedAt:Date; linkedBy:string; revokedAt?:Date; revokedBy?:string; }
+interface StudentIdentityLink extends TenantDocument { actorId:string; membershipId:string; studentResourceId:string; status:'ACTIVE'|'REVOKED'; linkedAt:Date; linkedBy:string; revokedAt?:Date; revokedBy?:string; revocationReason?:string; }
 export interface AcademicResultSnapshot extends TenantDocument {
  snapshotId:string;courseOfferingId:string;assessmentIds:string[];assessmentCount:number;
  gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
@@ -324,6 +324,39 @@ export class GradebookService {
    throw new ServiceUnavailableException('Student identity link was rolled back because audit evidence could not be persisted');
   }
   return {studentResourceId:student.id,actorId,membershipId,status:'ACTIVE' as const,linkedAt:link.linkedAt};
+ }
+ async revokeStudentIdentityLink(studentResourceId:string,input:{actorId:unknown;membershipId:unknown;reason:unknown},requestId?:string){
+  if(!input||typeof input!=='object'||Array.isArray(input)||
+   Object.keys(input).some(key=>!['actorId','membershipId','reason'].includes(key)))
+   throw new BadRequestException('Student identity revocation requests contain unsupported properties');
+  const actorId=typeof input.actorId==='string'?input.actorId.trim():'';
+  const membershipId=typeof input.membershipId==='string'?input.membershipId.trim():'';
+  const reason=typeof input.reason==='string'?input.reason.trim():'';
+  if(!actorId||actorId.length>256||!membershipId||membershipId.length>128||!reason||reason.length>500)
+   throw new BadRequestException('A target actor, membership and bounded revocation reason are required');
+  const student=await this.authorizeStudent('academic.records.student-identity.revoke',studentResourceId,requestId);
+  const links=this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant);
+  const revokedAt=new Date();
+  const result=await links.updateOne(
+   {actorId,membershipId,studentResourceId:student.id,status:'ACTIVE'},
+   {$set:{status:'REVOKED',revokedAt,revokedBy:this.tenant.actorId,revocationReason:reason}},
+  );
+  if(result.modifiedCount!==1)throw new NotFoundException('The active student identity link was not found');
+  try{
+   await this.audit.append({action:'academic.records.student-identity.revoked',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
+  }catch{
+   try{
+    const rollback=await links.updateOne(
+     {actorId,membershipId,studentResourceId:student.id,status:'REVOKED',revokedAt,revokedBy:this.tenant.actorId},
+     {$set:{status:'ACTIVE'},$unset:{revokedAt:'',revokedBy:'',revocationReason:''}},
+    );
+    if(rollback.modifiedCount!==1)throw new Error('Identity-link revocation rollback did not match exactly one record');
+   }catch{
+    throw new ServiceUnavailableException('Student identity revocation and its audit evidence could not be completed or safely rolled back');
+   }
+   throw new ServiceUnavailableException('Student identity revocation was rolled back because audit evidence could not be persisted');
+  }
+  return {studentResourceId:student.id,actorId,membershipId,status:'REVOKED' as const,revokedAt,revokedBy:this.tenant.actorId};
  }
  async listMyStudentReleasedResultHistory(requestId?:string,cursor?:unknown){
   if(!this.tenant.isEstablished||!this.tenant.roleIds.includes('student'))throw new ForbiddenException('An active student tenant membership is required');
