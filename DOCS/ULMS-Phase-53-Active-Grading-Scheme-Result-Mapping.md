@@ -1,6 +1,6 @@
 # Phase 53 — Active Grading Scheme Mapping in Course Results
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#121](https://github.com/helloinnovators4/ulms/pull/121) merged as `fba748c3d12ed1534b216cbb55be3d8645f30142`. CI runs [46378489706](https://github.com/helloinnovators4/ulms/actions/runs/46378489706) and [46378497731](https://github.com/helloinnovators4/ulms/actions/runs/46378497731) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 48 weighted results, Phase 50 versioned grading schemes and Phase 52 transactional lifecycle.
 
