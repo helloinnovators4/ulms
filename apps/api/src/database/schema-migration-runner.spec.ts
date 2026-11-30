@@ -18,6 +18,7 @@ import { PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/p
 import { TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
 import { TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
+import { STUDENT_IDENTITY_LINK_MIGRATION_VERSION } from './migrations/student-identity-links-20261130';
 import { STUDENT_IDENTITY_PROJECTION_MIGRATION_VERSION } from './migrations/student-identity-projection-20261130';
 import { ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
@@ -209,6 +210,7 @@ describe('tenant membership schema migration', () => {
       ACADEMIC_COURSE_RESULT_RELEASE_MIGRATION_VERSION,
       ACADEMIC_SNAPSHOT_STUDENT_PROVENANCE_MIGRATION_VERSION,
       ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION,
+      STUDENT_IDENTITY_LINK_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
