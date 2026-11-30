@@ -1,0 +1,138 @@
+# ULMS Visual Architecture and Implementation Map
+
+**Status:** Living architecture view. The target architecture is the approved platform direction; the delivery view is limited to repository-backed implementation evidence as of 2026-11-30.
+**Related authority:** [Architecture Baseline](ULMS-Architecture-Baseline.md), [Domain Architecture and Threat Model](ULMS-Domain-Architecture-and-Threat-Model.md), [Module Delivery Register](ULMS-Module-Delivery-Register.md), and [Execution Closure Register](ULMS-Execution-Closure-Register.md).
+**Terminology:** MAC = Master Admin Console (platform configuration and governance); MAD = Master Admin Dashboard (operational visibility).
+
+## 1. Target platform architecture
+
+This is the intended end-state architecture, not a claim that every box is implemented.
+
+```mermaid
+flowchart TB
+  PEOPLE["University community<br/>Students · Faculty · Staff · Administrators"]
+  EXPERIENCES["Experience layer<br/>React · TypeScript · Vite · Tailwind<br/>Responsive web · PWA · modular multi-card / multi-tab workspaces"]
+  MAC["MAC<br/>Master Admin Console<br/>Platform configuration and governance"]
+  MAD["MAD<br/>Master Admin Dashboard<br/>Platform health and operational visibility"]
+  EDGE["Application edge<br/>REST · OpenAPI · WebSockets"]
+  SECURITY["Identity and security<br/>OIDC · RBAC · ABAC · MFA<br/>Tenant isolation · privileged access · audit · secrets"]
+  DOMAINS["Modular university domains<br/>Admissions · Registry · Curriculum · Teaching · Learning<br/>Assessment · Gradebook · Results · Transcripts<br/>Finance · HR · Library · Research · Communication · Reporting"]
+  SHARED["Shared platform capabilities<br/>Tenant lifecycle · workflow · files · search<br/>notifications · reporting · configuration"]
+  DATA["Native MongoDB data platform<br/>Tenant-scoped collections · replica set<br/>transactions · indexes · versioned migrations · outbox"]
+  CONNECT["Integration ecosystem<br/>Provider adapters · webhooks · durable events<br/>payments · hosting · developer APIs · SDKs"]
+  OFFLINE["Offline and device ecosystem<br/>IndexedDB · Service Workers · durable sync<br/>ULMS Device SDK · Local Device Bridge"]
+  OPERATIONS["Infrastructure and operations<br/>Persistent app / workers · object storage<br/>monitoring · backups · disaster recovery · alerts"]
+  ECOSYSTEM["Extended ecosystem<br/>Cloud & Hosting OS · AI Gateway · governed agents<br/>marketplace · partner / developer platforms"]
+
+  PEOPLE --> EXPERIENCES
+  PEOPLE --> MAC
+  PEOPLE --> MAD
+  EXPERIENCES --> EDGE
+  MAC --> EDGE
+  MAD --> EDGE
+  EDGE --> SECURITY
+  EDGE --> DOMAINS
+  DOMAINS --> SHARED
+  DOMAINS --> DATA
+  SHARED --> DATA
+  DOMAINS --> CONNECT
+  CONNECT --> DATA
+  EXPERIENCES <--> OFFLINE
+  DATA <--> OPERATIONS
+  SHARED <--> OPERATIONS
+  SECURITY --> OPERATIONS
+  ECOSYSTEM <--> CONNECT
+  MAC --> SHARED
+  MAD --> OPERATIONS
+```
+
+### Architectural boundaries
+
+- **MAC configures; MAD observes.** They are separate operational responsibilities, not two names for the same console.
+- **Tenant context is a security boundary.** Tenant-owned reads, writes, indexes, workflows, and audit evidence must retain tenant scope.
+- **Domain modules use shared platform capabilities.** A module should not create a parallel identity, tenant, audit, integration, or workflow foundation.
+- **MongoDB is the native system of record.** Transactional workflows require replica-set transaction support; migrations and indexes are versioned and controlled.
+- **Offline synchronization is explicit.** Local state is not authoritative server state; synchronization must be durable, tenant-aware, and conflict-governed.
+- **External integrations are adapter-based.** Provider-specific behavior must not leak into academic domain contracts.
+
+## 2. Accomplished architecture — repository-verified delivery
+
+This view shows the academic-results implementation slice that has been delivered. It does not imply that the entire target platform or the DOC-057 module is complete.
+
+```mermaid
+flowchart TB
+  subgraph SNAPSHOTS["Result snapshot foundation"]
+    CREATE["Course result snapshot creation"]
+    IMMUTABLE["Immutable snapshot + integrity hash"]
+    HISTORY["Tenant / course-scoped history"]
+    PAGES["Bounded keyset pagination<br/>integrity-verified cursor anchors"]
+    CREATE --> IMMUTABLE --> HISTORY --> PAGES
+  end
+
+  subgraph RELEASE["Institutional result-release governance — Phase 63"]
+    PERMISSION["Dedicated release / supersede / revoke permissions"]
+    SOURCE["Verify tenant, course offering,<br/>snapshot ownership and recomputed hash"]
+    APPROVAL["Separation of duties<br/>snapshot creator cannot approve"]
+    CHOICE["RELEASE · SUPERSEDE · REVOKE"]
+    TRANSACTION["MongoDB ClientSession transaction"]
+    LEDGER["Append-only release-event ledger"]
+    POINTER["Versioned effective-release state"]
+    SUCCESS_AUDIT["Success audit evidence"]
+    PERMISSION --> SOURCE --> APPROVAL --> CHOICE --> TRANSACTION
+    TRANSACTION --> LEDGER
+    TRANSACTION --> POINTER
+    TRANSACTION --> SUCCESS_AUDIT
+  end
+
+  subgraph CONSUMERS["Governed result consumers"]
+    CURRENT["Authorized current released-results read"]
+    RELEASE_HISTORY["Bounded, integrity-verified release history"]
+    TRANSCRIPTS["Official transcript issuance<br/>NOT IMPLEMENTED / NOT ENABLED"]
+  end
+
+  PAGES --> SOURCE
+  POINTER --> CURRENT
+  LEDGER --> RELEASE_HISTORY
+  CURRENT -. "Future dependency only" .-> TRANSCRIPTS
+```
+
+### Verified implementation increments
+
+| Increment | Delivered capability | Delivery evidence |
+|---|---|---|
+| Phase 61 | Student academic-history cursor pagination and hardening | PRs [#137](https://github.com/helloinnovators4/ulms/pull/137) and [#139](https://github.com/helloinnovators4/ulms/pull/139), merged |
+| Phase 62 | Course-result snapshot-history pagination and Gradebook load-more flow | PR [#142](https://github.com/helloinnovators4/ulms/pull/142), merged |
+| Phase 63 | Institutional result-release ledger, independent approval, atomic state/event/success-audit transaction, idempotency, supersession/revocation, authorized released-results/history reads | PR [#146](https://github.com/helloinnovators4/ulms/pull/146), merged as `8e5b21d683beedd4d4f03da8af27e93242279c81`; CI runs [46421458135](https://github.com/helloinnovators4/ulms/actions/runs/46421458135) and [46421471310](https://github.com/helloinnovators4/ulms/actions/runs/46421471310) passed all six required gates |
+
+## 3. What is not yet accomplished
+
+The following must not be inferred from the diagrams above:
+
+- The complete university LMS domain catalogue is not complete.
+- DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts remain **FOUNDATION ONLY**.
+- Official transcript aggregation and issuance are not implemented or enabled.
+- GPA/CGPA, credit calculations, course-attempt/resit/appeal history, awards/standing, programme and academic-period aggregation, eligibility/hold rules, approved transcript templates, and transcript revocation/reissue governance require further authoritative domain work.
+- Full MAC/MAD experiences, all university functional workspaces, all integration adapters, offline/device synchronization, and production infrastructure acceptance must be tracked against their own implementation evidence.
+- A successful CI run is not production deployment or institutional acceptance.
+
+## 4. Canonical module accounting
+
+The current canonical register remains:
+
+- **Total modules:** 32
+- **Complete:** 0
+- **Foundation only:** 7
+- **Not started:** 25
+
+The arithmetic is explicit: 0 + 7 + 25 = 32. Phase-level implementation increments do not automatically promote a functional module to COMPLETE. See the [Module Delivery Register](ULMS-Module-Delivery-Register.md) for per-module status.
+
+## 5. Design and governance invariants
+
+1. Preserve the approved clean, professional, modular, multi-card, multi-tab interface direction across responsive web and PWA experiences.
+2. Keep MAC platform configuration and privileged governance separate from MAD operational monitoring.
+3. Enforce tenant and actor attribution from trusted server context, never caller-supplied body fields.
+4. Keep immutable academic evidence immutable; corrections are represented through linked lifecycle events, not destructive edits.
+5. Require explicit authorization and auditable state transitions for institutional release.
+6. Do not generate an official transcript from an assessment publication or an unreleased result snapshot.
+7. Demo data remains synthetic, isolated, non-production, and MAC-managed (enable/disable, hide/unhide, remove); never seed production automatically.
+8. Treat architecture diagrams as explanatory views; the source code, tests, migration history, and closure register remain the evidence of actual implementation.
