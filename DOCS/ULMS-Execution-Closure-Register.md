@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 60
+## Latest implementation increment — Phase 60 (merged)
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -319,7 +319,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 
 | 59 | Add a separate student-resource authorization path and bounded tenant-scoped result-history API over immutable, integrity-verified snapshots; filter each snapshot to the requested student's result rows only. | PR [#133](https://github.com/helloinnovators4/ulms/pull/133) merged as `eb0245c3fe7d2082c4ff8d6283d5d7d02fe46301`; CI runs [46386366318](https://github.com/helloinnovators4/ulms/actions/runs/46386366318) and [46386357911](https://github.com/helloinnovators4/ulms/actions/runs/46386357911) passed dependency installation, docs:check, lint, typecheck, tests and build. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
 
-| 60 | Add a staff-facing Student Academic History panel in the existing Gradebook workspace, validate the API contract and clear loaded data when tenant context changes. | PR pending; CI and review not yet complete. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
+| 60 | Add a staff-facing Student Academic History panel in the existing Gradebook workspace, validate the API contract and clear loaded data when tenant context changes. | PR [#135](https://github.com/helloinnovators4/ulms/pull/135) merged as `81c319bfb0d477d2fdcfc968318d1c717fe46510`; CI runs [46387190423](https://github.com/helloinnovators4/ulms/actions/runs/46387190423) and [46387181473](https://github.com/helloinnovators4/ulms/actions/runs/46387181473) passed dependency installation, docs:check, lint, typecheck, tests and build. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
 
 ## Status synchronization rule
 

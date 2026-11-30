@@ -159,7 +159,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [Implementation Phase 59 — Student Academic Result History API](ULMS-Phase-59-Student-Academic-Result-History-API.md) — merged separately authorized and bounded tenant-scoped academic-history endpoint using integrity-verified immutable snapshots; only the requested student's result rows are returned, with student self-service explicitly not enabled. PR [#133](https://github.com/helloinnovators4/ulms/pull/133) merged as `eb0245c3fe7d2082c4ff8d6283d5d7d02fe46301`; CI runs [46386366318](https://github.com/helloinnovators4/ulms/actions/runs/46386366318) and [46386357911](https://github.com/helloinnovators4/ulms/actions/runs/46386357911) passed all required gates.
 
-- [Implementation Phase 60 — Student Academic History Workspace UI](ULMS-Phase-60-Student-Academic-History-Workspace-UI.md) — proposed staff-facing history panel using the separately authorized API, strict response validation, peer-result exclusion and tenant-context clearing; student self-service remains disabled.
+- [Implementation Phase 60 — Student Academic History Workspace UI](ULMS-Phase-60-Student-Academic-History-Workspace-UI.md) — merged staff-facing history panel using the separately authorized API, strict response validation, peer-result exclusion and tenant-context clearing; student self-service remains disabled. PR [#135](https://github.com/helloinnovators4/ulms/pull/135) merged as `81c319bfb0d477d2fdcfc968318d1c717fe46510`; CI runs [46387190423](https://github.com/helloinnovators4/ulms/actions/runs/46387190423) and [46387181473](https://github.com/helloinnovators4/ulms/actions/runs/46387181473) passed all required gates.
 
 ## Module delivery and roadmap status
 
