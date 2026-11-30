@@ -5,12 +5,14 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ClientSession, Collection, Db, MongoClient } from 'mongodb';
+import { randomUUID } from 'node:crypto';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
 import { TenantAuditEvent } from '../security/audit-event.types';
 import { PlatformAuditEvent, isPlatformAdminTargetValid } from '../security/platform-audit-event.types';
-import { verifyAuditIntegrity } from '../security/audit-event-integrity';
+import { createAuditIntegrityHash, verifyAuditIntegrity } from '../security/audit-event-integrity';
+import { CourseResultReleaseEvent, CourseResultReleaseState, createCourseResultReleaseIntegrityHash } from '../academic/course-result-release.types';
 import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-integrity';
 import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
@@ -770,6 +772,122 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     }
     const collection: Collection<TenantAuditEvent> = this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
     await collection.insertOne({ ...event });
+  }
+
+  async transitionCourseResultReleaseWithAudit(input: {
+    tenantContext: TenantRequestContext;
+    eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE';
+    courseOfferingId: string;
+    snapshotId: string;
+    sourceHash: string;
+    idempotencyKey: string;
+    reason: string;
+    requestId?: string;
+    occurredAt: Date;
+  }): Promise<CourseResultReleaseEvent | null> {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const context = input?.tenantContext;
+    if (!context?.isEstablished || !uuid.test(input.courseOfferingId) || !uuid.test(input.snapshotId) ||
+      !uuid.test(input.idempotencyKey) || !/^[a-f0-9]{64}$/.test(input.sourceHash) ||
+      !['RELEASE', 'SUPERSEDE', 'REVOKE'].includes(input.eventType) ||
+      typeof input.reason !== 'string' || input.reason.trim().length < 5 || input.reason.trim().length > 2000 ||
+      !(input.occurredAt instanceof Date) || !Number.isFinite(input.occurredAt.getTime()) ||
+      (input.requestId !== undefined && (!input.requestId.trim() || input.requestId.length > 128))) {
+      throw new Error('Course result release transition violates its validated input contract');
+    }
+    const tenantId = context.tenantId;
+    const actorId = context.actorId;
+    const membershipId = context.membershipId;
+    let committedEvent: CourseResultReleaseEvent | null = null;
+    await this.withTenantTransaction(async (session) => {
+      committedEvent = null;
+      const database = this.requireDatabase();
+      const events = database.collection<CourseResultReleaseEvent>('tenant_course_result_release_events');
+      const states = database.collection<CourseResultReleaseState>('tenant_course_result_release_state');
+      const existing = await events.findOne({
+        tenantId, courseOfferingId: input.courseOfferingId, idempotencyKey: input.idempotencyKey,
+      }, { session });
+      if (existing) {
+        const sameRequest = existing.eventType === input.eventType && existing.snapshotId === input.snapshotId &&
+          existing.sourceHash === input.sourceHash && existing.actorId === actorId &&
+          existing.membershipId === membershipId && existing.reason === input.reason.trim();
+        if (!sameRequest) throw new Error('COURSE_RESULT_RELEASE_IDEMPOTENCY_CONFLICT');
+        committedEvent = existing;
+        return;
+      }
+
+      const state = await states.findOne({ tenantId, courseOfferingId: input.courseOfferingId }, { session });
+      if (input.eventType === 'RELEASE' && state?.status === 'RELEASED') return;
+      if (input.eventType === 'SUPERSEDE' &&
+        (!state || state.status !== 'RELEASED' || state.snapshotId === input.snapshotId)) return;
+      if (input.eventType === 'REVOKE' &&
+        (!state || state.status !== 'RELEASED' || state.snapshotId !== input.snapshotId)) return;
+
+      const eventPayload = {
+        schemaVersion: 1 as const,
+        releaseEventId: randomUUID(),
+        tenantId,
+        courseOfferingId: input.courseOfferingId,
+        snapshotId: input.snapshotId,
+        sourceHash: input.sourceHash,
+        eventType: input.eventType,
+        ...(state ? { previousReleaseEventId: state.latestEventId } : {}),
+        idempotencyKey: input.idempotencyKey,
+        actorId,
+        membershipId,
+        reason: input.reason.trim(),
+        occurredAt: input.occurredAt,
+        ...(input.requestId ? { requestId: input.requestId } : {}),
+      };
+      const event: CourseResultReleaseEvent = {
+        ...eventPayload,
+        integrityHash: createCourseResultReleaseIntegrityHash(eventPayload),
+      };
+      const nextState: CourseResultReleaseState = {
+        tenantId,
+        courseOfferingId: input.courseOfferingId,
+        status: input.eventType === 'REVOKE' ? 'REVOKED' : 'RELEASED',
+        latestEventId: event.releaseEventId,
+        snapshotId: input.snapshotId,
+        sourceHash: input.sourceHash,
+        version: (state?.version ?? 0) + 1,
+        updatedAt: input.occurredAt,
+      };
+      if (state) {
+        const changed = await states.updateOne({
+          tenantId, courseOfferingId: input.courseOfferingId,
+          version: state.version, latestEventId: state.latestEventId,
+        }, { $set: {
+          status: nextState.status, latestEventId: nextState.latestEventId,
+          snapshotId: nextState.snapshotId, sourceHash: nextState.sourceHash,
+          version: nextState.version, updatedAt: nextState.updatedAt,
+        } }, { session });
+        if (changed.modifiedCount !== 1) throw new Error('COURSE_RESULT_RELEASE_CONFLICT');
+      } else {
+        await states.insertOne(nextState, { session });
+      }
+      await events.insertOne(event, { session });
+      const auditPayload = {
+        schemaVersion: 1 as const,
+        eventId: randomUUID(),
+        occurredAt: input.occurredAt,
+        tenantId,
+        actorId,
+        membershipId,
+        action: `academic.gradebook.course-results.${input.eventType.toLowerCase()}`,
+        resourceType: 'course_result_release_event',
+        resourceId: event.releaseEventId,
+        outcome: 'SUCCESS' as const,
+        ...(input.requestId ? { requestId: input.requestId } : {}),
+      };
+      const auditEvent: TenantAuditEvent = {
+        ...auditPayload,
+        integrityHash: createAuditIntegrityHash(auditPayload),
+      };
+      await database.collection<TenantAuditEvent>('tenant_audit_events').insertOne(auditEvent, { session });
+      committedEvent = event;
+    });
+    return committedEvent;
   }
 
   async withTenantTransaction<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {

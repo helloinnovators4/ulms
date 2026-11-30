@@ -32,6 +32,12 @@ export class GradebookController {
  activateGradingScheme(@Param('courseOfferingId') id:string,@Param('gradingSchemeId') schemeId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.activateGradingScheme(id,schemeId,req.id);}
  @Post('offerings/:courseOfferingId/grading-schemes/:gradingSchemeId/retire')
  retireGradingScheme(@Param('courseOfferingId') id:string,@Param('gradingSchemeId') schemeId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.retireGradingScheme(id,schemeId,req.id);}
+ @Post('offerings/:courseOfferingId/results/snapshots/:snapshotId/release')
+ transitionCourseResultRelease(@Param('courseOfferingId') id:string,@Param('snapshotId') snapshotId:string,@Body() body:{decision:unknown;reason:unknown;idempotencyKey:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.transitionCourseResultRelease(id,snapshotId,body,req.id);}
+ @Get('offerings/:courseOfferingId/results/released')
+ getReleasedCourseResults(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.getReleasedCourseResults(id,req.id);}
+ @Get('offerings/:courseOfferingId/results/release-history')
+ listCourseResultReleaseHistory(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listCourseResultReleaseHistory(id,req.id);}
  @Post('offerings/:courseOfferingId/results/snapshots')
  createCourseResultsSnapshot(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.createCourseResultsSnapshot(id,req.id);}
  @Get('offerings/:courseOfferingId/results/snapshots')

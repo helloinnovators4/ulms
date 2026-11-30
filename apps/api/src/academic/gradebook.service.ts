@@ -6,6 +6,7 @@ import { TenantDocument } from '../database/tenant-scoped-collection';
 import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
+import { CourseResultReleaseEvent, CourseResultReleaseState, verifyCourseResultReleaseIntegrity } from './course-result-release.types';
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
@@ -338,6 +339,100 @@ export class GradebookService {
   if(expected!==row.sourceHash)throw new ServiceUnavailableException('An academic result snapshot failed its integrity check');
  }
  private publicSnapshot(snapshot:AcademicResultSnapshot){return {...snapshot,items:snapshot.items.map(item=>{const safe={...item};delete safe.studentResourceId;return safe;})};}
+ async transitionCourseResultRelease(courseOfferingId:string,snapshotId:string,input:{decision:unknown;reason:unknown;idempotencyKey:unknown},requestId?:string){
+  if(!input||typeof input!=='object'||Array.isArray(input)||
+   Object.keys(input).some(key=>!['decision','reason','idempotencyKey'].includes(key)))
+   throw new BadRequestException('Release decisions contain unsupported properties');
+  const decision=input.decision;
+  if(!['RELEASE','SUPERSEDE','REVOKE'].includes(decision as string))throw new BadRequestException('A RELEASE, SUPERSEDE or REVOKE decision is required');
+  if(!UUID.test(snapshotId)||typeof input?.idempotencyKey!=='string'||!UUID.test(input.idempotencyKey))
+   throw new BadRequestException('Valid snapshot and idempotency identifiers are required');
+  const reason=typeof input.reason==='string'?input.reason.trim():'';
+  if(reason.length<5||reason.length>2000)throw new BadRequestException('A decision reason between 5 and 2000 characters is required');
+  const eventType=decision as 'RELEASE'|'SUPERSEDE'|'REVOKE';
+  const action=eventType==='RELEASE'?'academic.gradebook.course-results.release':
+   eventType==='SUPERSEDE'?'academic.gradebook.course-results.supersede':'academic.gradebook.course-results.revoke';
+  const resource=await this.authorize(action,courseOfferingId,requestId);
+  const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
+  const snapshot=await snapshots.findOne({snapshotId,courseOfferingId:resource.id});
+  if(!snapshot)throw new NotFoundException('Course result snapshot not found');
+  this.verifySnapshotIntegrity(snapshot);
+  if(snapshot.createdBy===this.tenant.actorId){
+   await this.audit.append({action:'academic.gradebook.course-results.release.self-approval.denied',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'DENIED',requestId});
+   throw new ForbiddenException('The snapshot creator cannot approve its institutional release or release lifecycle transition');
+  }
+  let event:CourseResultReleaseEvent|null;
+  try{
+   event=await this.database.transitionCourseResultReleaseWithAudit({
+    tenantContext:this.tenant,eventType,courseOfferingId:resource.id,snapshotId:snapshot.snapshotId,
+    sourceHash:snapshot.sourceHash,idempotencyKey:input.idempotencyKey,reason,requestId,occurredAt:new Date(),
+   });
+  }catch(error){
+   const idempotencyConflict=error instanceof Error&&error.message.includes('IDEMPOTENCY_CONFLICT');
+   const duplicate=!!(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000);
+   try{await this.audit.append({action:'academic.gradebook.course-results.release.transition.failed',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:idempotencyConflict||duplicate?'DENIED':'FAILURE',requestId});}
+   catch{throw new ServiceUnavailableException('The release transition failed and its audit outcome could not be persisted');}
+   if(idempotencyConflict)throw new ConflictException('This idempotency key was already used for a different release decision');
+   if(duplicate)throw new ConflictException('A competing course-result release transition was committed; reload the release history');
+   throw new ServiceUnavailableException('The release decision and its audit evidence could not be committed; no release transition was committed');
+  }
+  if(!event){
+   await this.audit.append({action:'academic.gradebook.course-results.release.transition.conflict',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'DENIED',requestId});
+   throw new ConflictException('The requested release transition is not valid for the current course-result release state');
+  }
+  if(!verifyCourseResultReleaseIntegrity(event))throw new ServiceUnavailableException('The committed course-result release event failed its integrity check');
+  return {releaseEventId:event.releaseEventId,courseOfferingId:event.courseOfferingId,snapshotId:event.snapshotId,
+   sourceHash:event.sourceHash,eventType:event.eventType,...(event.previousReleaseEventId?{previousReleaseEventId:event.previousReleaseEventId}:{}),
+   idempotencyKey:event.idempotencyKey,actorId:event.actorId,membershipId:event.membershipId,reason:event.reason,
+   occurredAt:event.occurredAt,integrityHash:event.integrityHash};
+ }
+
+ async getReleasedCourseResults(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.course-results.released.read',courseOfferingId,requestId);
+  const states=this.database.tenantCollection<CourseResultReleaseState>('tenant_course_result_release_state',this.tenant);
+  const state=await states.findOne({courseOfferingId:resource.id});
+  if(!state){
+   await this.audit.append({action:'academic.gradebook.course-results.released.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+   return {status:'NOT_RELEASED',courseOfferingId:resource.id,releaseEventId:null,snapshot:null};
+  }
+  const releaseEvents=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
+  const event=await releaseEvents.findOne({releaseEventId:state.latestEventId,courseOfferingId:resource.id});
+  if(!event||event.releaseEventId!==state.latestEventId||event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
+   event.snapshotId!==state.snapshotId||event.sourceHash!==state.sourceHash||!verifyCourseResultReleaseIntegrity(event))
+   throw new ServiceUnavailableException('The course-result release state references invalid or unverifiable decision evidence');
+  if(state.status==='REVOKED'){
+   if(event.eventType!=='REVOKE')throw new ServiceUnavailableException('The revoked course-result state does not reference a revocation event');
+   await this.audit.append({action:'academic.gradebook.course-results.released.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+   return {status:'REVOKED',courseOfferingId:resource.id,releaseEventId:state.latestEventId,snapshot:null};
+  }
+  const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
+  const snapshot=await snapshots.findOne({snapshotId:state.snapshotId,courseOfferingId:resource.id});
+  if(!snapshot||!event)throw new ServiceUnavailableException('The effective course-result release references missing source evidence');
+  this.verifySnapshotIntegrity(snapshot);
+  if(snapshot.sourceHash!==state.sourceHash||event.snapshotId!==snapshot.snapshotId||event.sourceHash!==snapshot.sourceHash||
+   event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
+   !['RELEASE','SUPERSEDE'].includes(event.eventType)||!verifyCourseResultReleaseIntegrity(event))
+   throw new ServiceUnavailableException('The effective course-result release failed its provenance or integrity check');
+  await this.audit.append({action:'academic.gradebook.course-results.released.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {status:'RELEASED',courseOfferingId:resource.id,releaseEventId:event.releaseEventId,
+   releaseVersion:state.version,releasedAt:event.occurredAt,releasedBy:event.actorId,
+   snapshot:this.publicSnapshot(snapshot)};
+ }
+
+ async listCourseResultReleaseHistory(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.course-results.released.read',courseOfferingId,requestId);
+  const events=await this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant)
+   .find({courseOfferingId:resource.id}).sort({occurredAt:-1,releaseEventId:-1}).limit(50).toArray();
+  for(const event of events)if(!verifyCourseResultReleaseIntegrity(event))
+   throw new ServiceUnavailableException('Course-result release history contains an event that failed integrity verification');
+  await this.audit.append({action:'academic.gradebook.course-results.release-history.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {items:events.map(event=>({releaseEventId:event.releaseEventId,courseOfferingId:event.courseOfferingId,
+   snapshotId:event.snapshotId,sourceHash:event.sourceHash,eventType:event.eventType,
+   ...(event.previousReleaseEventId?{previousReleaseEventId:event.previousReleaseEventId}:{}),
+   actorId:event.actorId,membershipId:event.membershipId,reason:event.reason,occurredAt:event.occurredAt,
+   integrityHash:event.integrityHash})),limit:50};
+ }
+
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.results.read',courseOfferingId,requestId);
   if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');

@@ -1,0 +1,171 @@
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { GradebookService, AcademicResultSnapshot } from './gradebook.service';
+import { CourseResultReleaseEvent, createCourseResultReleaseIntegrityHash } from './course-result-release.types';
+import { TenantRequestContext } from '../security/tenant-request-context';
+
+describe('GradebookService institutional course result release', () => {
+  const offeringId = '123e4567-e89b-42d3-a456-426614174000';
+  const snapshotId = '123e4567-e89b-42d3-a456-426614174001';
+  const idempotencyKey = '123e4567-e89b-42d3-a456-426614174002';
+  const now = new Date('2026-11-30T12:00:00.000Z');
+  const tenant = new TenantRequestContext();
+  let snapshot: AcademicResultSnapshot;
+  let snapshotCollection: { findOne: jest.Mock };
+  let stateCollection: { findOne: jest.Mock };
+  let eventCollection: { findOne: jest.Mock; find: jest.Mock };
+  let cursor: { sort: jest.Mock; limit: jest.Mock; toArray: jest.Mock };
+  let database: Record<string, jest.Mock>;
+  let authorization: { evaluate: jest.Mock };
+  let audit: { append: jest.Mock };
+  let service: GradebookService;
+
+  function makeEvent(eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE' = 'RELEASE'): CourseResultReleaseEvent {
+    const payload = {
+      schemaVersion: 1 as const, releaseEventId: '123e4567-e89b-42d3-a456-426614174003',
+      tenantId: 'tenant-a', courseOfferingId: offeringId, snapshotId, sourceHash: snapshot.sourceHash,
+      eventType, idempotencyKey, actorId: 'approver-1', membershipId: 'membership-1',
+      reason: 'Approved by academic registrar', occurredAt: now,
+    };
+    return { ...payload, integrityHash: createCourseResultReleaseIntegrityHash(payload) };
+  }
+
+  beforeEach(() => {
+    tenant.clear();
+    tenant.establishVerifiedMembership({
+      actorId: 'approver-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['registrar'],
+    });
+    const source = {
+      tenantId: 'tenant-a', snapshotId, courseOfferingId: offeringId,
+      assessmentIds: ['123e4567-e89b-42d3-a456-426614174004'], assessmentCount: 1,
+      gradingScheme: null,
+      items: [{ enrollmentId: '123e4567-e89b-42d3-a456-426614174005', weightedPercentage: 86 }],
+      createdBy: 'lecturer-1', createdAt: now,
+    };
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') };
+    snapshotCollection = { findOne: jest.fn().mockResolvedValue(snapshot) };
+    stateCollection = { findOne: jest.fn().mockResolvedValue(null) };
+    eventCollection = { findOne: jest.fn().mockResolvedValue(null), find: jest.fn() };
+    cursor = { sort: jest.fn().mockReturnThis(), limit: jest.fn().mockReturnThis(), toArray: jest.fn().mockResolvedValue([]) };
+    eventCollection.find.mockReturnValue(cursor);
+    database = {
+      tenantCollection: jest.fn((name: string) => name === 'tenant_course_result_snapshots' ? snapshotCollection :
+        name === 'tenant_course_result_release_state' ? stateCollection : eventCollection),
+      findTenantInstitutionalResource: jest.fn().mockResolvedValue({
+        tenantId: 'tenant-a', resourceId: offeringId, resourceType: 'course_offering',
+        status: 'ACTIVE', attributes: { code: 'CS101' },
+      }),
+      transitionCourseResultReleaseWithAudit: jest.fn().mockImplementation(async (input: { eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE' }) =>
+        makeEvent(input.eventType)),
+    };
+    authorization = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) };
+    audit = { append: jest.fn().mockResolvedValue({}) };
+    service = new GradebookService(database as never, authorization as never, tenant, audit as never);
+  });
+
+  it('releases only an integrity-verified tenant/course snapshot with independent approval and idempotency', async () => {
+    const result = await service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
+    }, 'release-req');
+    expect(result).toMatchObject({ eventType: 'RELEASE', snapshotId, sourceHash: snapshot.sourceHash, actorId: 'approver-1' });
+    expect(database.transitionCourseResultReleaseWithAudit).toHaveBeenCalledWith(expect.objectContaining({
+      tenantContext: tenant, eventType: 'RELEASE', courseOfferingId: offeringId, snapshotId,
+      sourceHash: snapshot.sourceHash, idempotencyKey, requestId: 'release-req',
+    }));
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'academic.gradebook.course-results.release',
+    }));
+    expect(audit.append).not.toHaveBeenCalled();
+  });
+
+  it('rejects caller-supplied tenant, actor, release-state and unknown request properties', async () => {
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
+      tenantId: 'tenant-attacker',
+    } as never)).rejects.toBeInstanceOf(BadRequestException);
+    expect(database.transitionCourseResultReleaseWithAudit).not.toHaveBeenCalled();
+  });
+
+  it('prevents the snapshot creator from approving their own release', async () => {
+    const source = { ...snapshot, createdBy: 'approver-1' };
+    delete (source as Partial<AcademicResultSnapshot>).sourceHash;
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') } as AcademicResultSnapshot;
+    snapshotCollection.findOne.mockResolvedValue(snapshot);
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
+    })).rejects.toBeInstanceOf(ForbiddenException);
+    expect(database.transitionCourseResultReleaseWithAudit).not.toHaveBeenCalled();
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.release.self-approval.denied',outcome:'DENIED'}));
+  });
+
+  it('rejects invalid decisions and tampered snapshots before persistence', async () => {
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'PUBLISH', reason: 'Not an accepted decision', idempotencyKey,
+    })).rejects.toBeInstanceOf(BadRequestException);
+    snapshotCollection.findOne.mockResolvedValue({ ...snapshot, sourceHash: 'f'.repeat(64) });
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
+    })).rejects.toThrow('integrity check');
+    expect(database.transitionCourseResultReleaseWithAudit).not.toHaveBeenCalled();
+  });
+
+  it('audits a stale or invalid lifecycle transition as denied', async () => {
+    database.transitionCourseResultReleaseWithAudit.mockResolvedValue(null);
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'SUPERSEDE', reason: 'Replace prior approved results', idempotencyKey,
+    })).rejects.toBeInstanceOf(ConflictException);
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'academic.gradebook.course-results.release.transition.conflict', outcome: 'DENIED',
+    }));
+  });
+
+  it('returns only the current integrity-verified released snapshot with release provenance', async () => {
+    const event = makeEvent();
+    stateCollection.findOne.mockResolvedValue({
+      tenantId: 'tenant-a', courseOfferingId: offeringId, status: 'RELEASED',
+      latestEventId: event.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash, version: 1, updatedAt: now,
+    });
+    eventCollection.findOne.mockResolvedValue(event);
+    const result = await service.getReleasedCourseResults(offeringId, 'released-read');
+    expect(result).toMatchObject({
+      status: 'RELEASED', courseOfferingId: offeringId, releaseEventId: event.releaseEventId,
+      releaseVersion: 1, releasedBy: 'approver-1', snapshot: { snapshotId, sourceHash: snapshot.sourceHash },
+    });
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'academic.gradebook.course-results.released.read', outcome: 'SUCCESS',
+    }));
+  });
+
+  it('does not expose revoked results as currently released', async () => {
+    const revokeEvent = makeEvent('REVOKE');
+    eventCollection.findOne.mockResolvedValue(revokeEvent);
+    stateCollection.findOne.mockResolvedValue({
+      tenantId: 'tenant-a', courseOfferingId: offeringId, status: 'REVOKED',
+      latestEventId: revokeEvent.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash, version: 2, updatedAt: now,
+    });
+    await expect(service.getReleasedCourseResults(offeringId)).resolves.toMatchObject({
+      status: 'REVOKED', snapshot: null,
+    });
+    expect(eventCollection.findOne).toHaveBeenCalledWith(expect.objectContaining({releaseEventId:revokeEvent.releaseEventId,courseOfferingId:offeringId}));
+  });
+
+  it('rejects a release-state pointer whose event provenance does not match the snapshot', async () => {
+    const event = { ...makeEvent(), sourceHash: 'f'.repeat(64) };
+    stateCollection.findOne.mockResolvedValue({
+      tenantId: 'tenant-a', courseOfferingId: offeringId, status: 'RELEASED',
+      latestEventId: event.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash, version: 1, updatedAt: now,
+    });
+    eventCollection.findOne.mockResolvedValue(event);
+    await expect(service.getReleasedCourseResults(offeringId)).rejects.toThrow('invalid or unverifiable decision evidence');
+  });
+
+  it('returns bounded, integrity-verified immutable release history', async () => {
+    const event = makeEvent();
+    cursor.toArray.mockResolvedValue([event]);
+    await expect(service.listCourseResultReleaseHistory(offeringId)).resolves.toMatchObject({
+      items: [{ releaseEventId: event.releaseEventId, eventType: 'RELEASE', snapshotId }],
+      limit: 50,
+    });
+    expect(cursor.limit).toHaveBeenCalledWith(50);
+  });
+});
