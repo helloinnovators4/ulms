@@ -105,6 +105,12 @@ flowchart TB
     PANEL --> HISTORY_UI
   end
 
+  subgraph RELEASE_RELIABILITY["Phase 67 — release UI reliability hardening"]
+    RETRY["Exact-intent idempotency key reuse"]
+    SCOPE["Ignore stale tenant/course responses"]
+    RETRY --> SCOPE
+  end
+
   subgraph CONSUMERS["Governed result consumers"]
     CURRENT["Authorized current released-results read"]
     RELEASE_HISTORY["Bounded, integrity-verified release history"]
@@ -114,6 +120,7 @@ flowchart TB
   PAGES --> SOURCE
   PAGES --> PANEL
   ACTIONS --> PERMISSION
+  PANEL --> RETRY
   RELEASE_HISTORY --> HISTORY_UI
   POINTER --> CURRENT
   LEDGER --> MONO
@@ -131,6 +138,7 @@ flowchart TB
 | Phase 63 | Institutional result-release ledger, independent approval, atomic state/event/success-audit transaction, idempotency, supersession/revocation, authorized released-results/history reads | PR [#146](https://github.com/helloinnovators4/ulms/pull/146), merged as `8e5b21d683beedd4d4f03da8af27e93242279c81`; CI runs [46421458135](https://github.com/helloinnovators4/ulms/actions/runs/46421458135) and [46421471310](https://github.com/helloinnovators4/ulms/actions/runs/46421471310) passed all six required gates |
 | Phase 64 | Deterministic tenant/course-scoped release-history keyset pagination, verified anchors/events, 50-row pages, continuation metadata, fail-closed invalid cursors | PR [#149](https://github.com/helloinnovators4/ulms/pull/149), merged as `0789df0a6be928474f6f11d87b161dc635471859`; CI runs [46424349274](https://github.com/helloinnovators4/ulms/actions/runs/46424349274) and [46424404449](https://github.com/helloinnovators4/ulms/actions/runs/46424404449) passed all six required gates |
 | Phase 66 | Staff-facing Gradebook workspace for current institutional release state, reasoned RELEASE/SUPERSEDE/REVOKE actions, idempotency, and cursor-paginated release-event history | PR [#153](https://github.com/helloinnovators4/ulms/pull/153), merged as `895bcece9128fbd4cf919f2084e2d69e1effae5e`; CI runs [46428783983](https://github.com/helloinnovators4/ulms/actions/runs/46428783983) and [46428799993](https://github.com/helloinnovators4/ulms/actions/runs/46428799993) passed all six required gates |
+| Phase 67 | Exact-intent idempotency retry continuity and stale tenant/course response isolation in the staff-facing institutional release workspace | Implementation on current PR; exact-head CI and merge pending |
 | Phase 65 | Monotonic event timestamps and predecessor-link continuity checks within and across paginated release-history pages; reject missing, reordered, and dangling ledger links | PR [#151](https://github.com/helloinnovators4/ulms/pull/151), merged as `e2295a578537994c2dbae147d879800064c9b379`; CI runs [46425937761](https://github.com/helloinnovators4/ulms/actions/runs/46425937761) and [46426013461](https://github.com/helloinnovators4/ulms/actions/runs/46426013461) passed all six required gates |
 
 ## 3. What is not yet accomplished
