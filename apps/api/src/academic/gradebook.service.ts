@@ -10,6 +10,7 @@ import { CourseResultReleaseEvent, CourseResultReleaseState, verifyCourseResultR
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
+interface StudentIdentityLink extends TenantDocument { actorId:string; membershipId:string; studentResourceId:string; status:'ACTIVE'|'REVOKED'; linkedAt:Date; linkedBy:string; revokedAt?:Date; revokedBy?:string; }
 export interface AcademicResultSnapshot extends TenantDocument {
  snapshotId:string;courseOfferingId:string;assessmentIds:string[];assessmentCount:number;
  gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
@@ -287,6 +288,39 @@ export class GradebookService {
   await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant).insertOne(snapshot);
   await this.audit.append({action:'academic.gradebook.course-results.snapshot.created',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'SUCCESS',requestId});
   return this.publicSnapshot(snapshot);
+ }
+ async createStudentIdentityLink(studentResourceId:string,input:{actorId:unknown;membershipId:unknown},requestId?:string){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['actorId','membershipId'].includes(key)))
+   throw new BadRequestException('Student identity-link requests contain unsupported properties');
+  const actorId=typeof input.actorId==='string'?input.actorId.trim():'';
+  const membershipId=typeof input.membershipId==='string'?input.membershipId.trim():'';
+  if(!actorId||actorId.length>256||!membershipId||membershipId.length>128)
+   throw new BadRequestException('A target actor and active tenant membership are required');
+  const student=await this.authorizeStudent('academic.records.student-identity.link',studentResourceId,requestId);
+  const memberships=await this.database.findTenantMembershipCandidates(actorId,this.tenant.tenantId);
+  if(memberships.length!==1||memberships[0].membershipId!==membershipId)
+   throw new NotFoundException('The target active tenant membership was not found');
+  const links=this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant);
+  const link:StudentIdentityLink={tenantId:this.tenant.tenantId,actorId,membershipId,studentResourceId:student.id,
+   status:'ACTIVE',linkedAt:new Date(),linkedBy:this.tenant.actorId};
+  try{await links.insertOne(link);}catch(error){
+   if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000)
+    throw new ConflictException('The account or student already has an active student identity link');
+   throw error;
+  }
+  await this.audit.append({action:'academic.records.student-identity.linked',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
+  return {studentResourceId:student.id,actorId,membershipId,status:'ACTIVE' as const,linkedAt:link.linkedAt};
+ }
+ async listMyStudentReleasedResultHistory(requestId?:string,cursor?:unknown){
+  if(!this.tenant.isEstablished)throw new ForbiddenException('Verified tenant context is required');
+  const links=await this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant)
+   .find({actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,status:'ACTIVE'}).limit(2).toArray();
+  if(links.length===0)throw new NotFoundException('No active student identity is linked to this tenant membership');
+  if(links.length!==1||links[0].tenantId!==this.tenant.tenantId||
+   !UUID.test(links[0].studentResourceId)||!(links[0].linkedAt instanceof Date)||
+   !Number.isFinite(links[0].linkedAt.getTime())||!links[0].linkedBy)
+   throw new ServiceUnavailableException('The active student identity link is ambiguous or invalid');
+  return this.listStudentReleasedResultHistory(links[0].studentResourceId,requestId,cursor);
  }
  async listStudentResultHistory(studentResourceId:string,requestId?:string,cursor?:unknown){
   const student=await this.authorizeStudent('academic.records.student-result-history.read',studentResourceId,requestId);
