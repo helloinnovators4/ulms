@@ -212,7 +212,7 @@ Branch `implementation/platform-admin-grant-lifecycle-2026-11-29` adds migration
 
 ---
 
-## Roadmap and functional-module execution snapshot — 2026-11-29
+## Roadmap and functional-module execution snapshot — 2026-11-30
 
 The canonical functional/platform module scope is DOC-049–DOC-080: **32 module entries**. The authoritative per-module register is [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
@@ -220,7 +220,7 @@ The canonical functional/platform module scope is DOC-049–DOC-080: **32 module
 |---|---:|---|
 | COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
 | FOUNDATION ONLY | 6 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts; DOC-070 MAC; DOC-071 MAD. Tenant/identity, initial gradebook, MAC privileged-control/demo-data and MAD protected aggregate API foundations exist, but all six modules remain incomplete. |
-| NOT STARTED | 28 | No module-level implementation has been verified in the current repository snapshot. |
+| NOT STARTED | 26 | No module-level implementation has been verified in the current repository snapshot. |
 | TOTAL | 32 | DOC-049–DOC-080, each counted once. |
 | OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
 
