@@ -96,4 +96,23 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByRole('alert')).toHaveProperty('textContent','Access denied. Verify tenant membership and the academic gradebook permission.');
   expect(screen.queryByText('Final examination')).toBeNull();
  });
+ it('calculates and displays weighted course results through the tenant-scoped API',async()=>{
+  fetchMock.mockResolvedValue({ok:true,status:200,json:async()=>({courseOfferingId:offeringId,assessmentCount:2,items:[{enrollmentId,weightedPercentage:87.25}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
+  expect(await screen.findByText('87.25%')).toBeTruthy();
+  expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
+ it('does not display course results after an authorization denial',async()=>{
+  fetchMock.mockResolvedValue({ok:false,status:403,json:async()=>({message:'denied'})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent','Access denied. Verify tenant membership and the academic gradebook permission.');
+  expect(screen.queryByRole('heading',{name:/weighted course results/i})).toBeNull();
+ });
+
 });
