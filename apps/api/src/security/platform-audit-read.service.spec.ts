@@ -34,6 +34,26 @@ describe('PlatformAuditReadService', () => {
     }));
   });
 
+  it('audits a bounded export as audit.export with request correlation and no integrity hash', async () => {
+    const result = await service.export({ actorId: 'mac-admin', requestId: 'req-audit-export', from, to, limit: '25' });
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).not.toHaveProperty('integrityHash');
+    expect(database.listPlatformAuditEvents).toHaveBeenCalledWith({ from: new Date(from), to: new Date(to), limit: 25 });
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      verifiedActorId: 'mac-admin', operation: 'audit.export', targetType: 'audit',
+      targetId: 'platform-audit-events', outcome: 'SUCCESS', requestId: 'req-audit-export',
+    }));
+  });
+
+  it('records bounded export failures as audit.export FAILURE', async () => {
+    database.listPlatformAuditEvents.mockRejectedValue(new Error('export query failed'));
+    await expect(service.export({ actorId: 'mac-admin', requestId: 'req-audit-export-fail', from, to }))
+      .rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'audit.export', outcome: 'FAILURE', requestId: 'req-audit-export-fail',
+    }));
+  });
+
   it('rejects invalid ranges, overlong windows, limits and cursors before querying', async () => {
     await expect(service.list({ actorId: 'admin', from: 'invalid', to })).rejects.toBeInstanceOf(BadRequestException);
     await expect(service.list({ actorId: 'admin', from, to: '2027-01-01T00:00:00.000Z' })).rejects.toBeInstanceOf(BadRequestException);
