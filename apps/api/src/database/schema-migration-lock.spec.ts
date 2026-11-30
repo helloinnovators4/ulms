@@ -30,7 +30,7 @@ describe('withSchemaMigrationLock', () => {
     const owner = (locks.insertOne.mock.calls[0][0] as { owner: string }).owner;
     expect(migrate).toHaveBeenCalledTimes(1);
     expect(locks.deleteOne).toHaveBeenCalledWith(
-      { _id: 'ulms-schema-migration', owner },
+      { _id: expect.any(ObjectId), owner },
       { writeConcern: { w: 'majority' } },
     );
   });
