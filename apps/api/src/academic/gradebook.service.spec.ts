@@ -146,8 +146,12 @@ describe('GradebookService',()=>{
  });
  it('rejects malformed, repeated and course-mismatched snapshot cursors without restarting at page one',async()=>{
   collection.find.mockClear();
+  collection.findOne.mockClear();
   await expect(service().listCourseResultsSnapshots(offeringId,undefined,["123e4567-e89b-42d3-a456-426614174052"])).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.findOne).not.toHaveBeenCalled();
+  expect(collection.find).not.toHaveBeenCalled();
+  collection.find.mockClear();
+  collection.findOne.mockClear();
   collection.findOne.mockResolvedValueOnce(null);
   await expect(service().listCourseResultsSnapshots(offeringId,undefined,'123e4567-e89b-42d3-a456-426614174053')).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.find).not.toHaveBeenCalled();
