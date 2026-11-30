@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { GradebookWorkspace } from './GradebookWorkspace';
 const offeringId='123e4567-e89b-42d3-a456-426614174000';
 const assessmentId='123e4567-e89b-42d3-a456-426614174001';
@@ -452,6 +452,57 @@ describe('GradebookWorkspace',()=>{
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(tenant,{target:{value:'tenant-b'}});
+  expect(screen.queryByText('NOT_RELEASED')).toBeNull();
+ });
+
+ it('reuses the same idempotency key when an institutional release request is retried after a transport failure',async()=>{
+  const event={releaseEventId:'123e4567-e89b-42d3-a456-426614174070',courseOfferingId:offeringId,snapshotId:snapshot.snapshotId,
+   sourceHash:snapshot.sourceHash,eventType:'RELEASE',actorId:'registrar-1',membershipId:'membership-1',
+   reason:'Approved by academic registrar',occurredAt:'2026-11-30T12:30:00.000Z',integrityHash:'8'.repeat(64)};
+  const released={status:'RELEASED',courseOfferingId:offeringId,releaseEventId:event.releaseEventId,
+   releaseVersion:1,releasedAt:event.occurredAt,releasedBy:event.actorId,snapshot};
+  const randomUUID=vi.fn().mockReturnValueOnce('123e4567-e89b-42d3-a456-426614174071')
+   .mockReturnValueOnce('123e4567-e89b-42d3-a456-426614174072');
+  vi.stubGlobal('crypto',{randomUUID});
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[snapshot],limit:50,hasMore:false,nextCursor:null})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({status:'NOT_RELEASED',courseOfferingId:offeringId,releaseEventId:null,snapshot:null})})
+   .mockResolvedValueOnce({ok:false,status:503,json:async()=>({message:'Temporary network interruption'})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>event})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>released})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[event],limit:50,hasMore:false,nextCursor:null})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
+  expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
+  expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
+  fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
+  fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+   'The academic operation is unavailable because authorization or audit evidence could not be verified.');
+  fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
+  expect(await screen.findByText('RELEASED')).toBeTruthy();
+  const transitionCalls=fetchMock.mock.calls.filter(call=>String(call[0]).endsWith('/results/snapshots/'+snapshot.snapshotId+'/release'));
+  expect(transitionCalls).toHaveLength(2);
+  const keys=transitionCalls.map(call=>JSON.parse(call[1].body as string).idempotencyKey);
+  expect(keys).toEqual(['123e4567-e89b-42d3-a456-426614174071','123e4567-e89b-42d3-a456-426614174071']);
+  expect(randomUUID).toHaveBeenCalledTimes(1);
+ });
+
+ it('does not repopulate institutional release state after the tenant scope changes during a request',async()=>{
+  let resolveResponse:(value:{ok:boolean;status:number;json:()=>Promise<unknown>})=>void=()=>undefined;
+  fetchMock.mockImplementationOnce(()=>new Promise(resolve=>{resolveResponse=resolve;}));
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  const tenant=screen.getByLabelText(/tenant identifier/i);
+  fireEvent.change(tenant,{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
+  fireEvent.change(tenant,{target:{value:'tenant-b'}});
+  await act(async()=>{
+   resolveResponse({ok:true,status:200,json:async()=>({status:'NOT_RELEASED',courseOfferingId:offeringId,releaseEventId:null,snapshot:null})});
+   await Promise.resolve();
+  });
   expect(screen.queryByText('NOT_RELEASED')).toBeNull();
  });
 
