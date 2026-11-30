@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, rerender, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 
 const snapshotId = '123e4567-e89b-42d3-a456-426614174000';
