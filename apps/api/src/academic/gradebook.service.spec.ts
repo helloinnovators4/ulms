@@ -179,12 +179,12 @@ describe('GradebookService',()=>{
   database.findTenantInstitutionalResource.mockImplementation(async(id:string)=>id===studentId?
    {tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{displayName:'Ada Lovelace'}}:null);
   cursor.toArray.mockResolvedValueOnce([snapshot]);
-  await expect(service().listStudentResultHistory(studentId,'history-1')).resolves.toMatchObject({limit:100,hasMore:false,items:[{
-   snapshotId:snapshot.snapshotId,courseOfferingId:offeringId,items:[{enrollmentId,weightedPercentage:91}]
-  }]});
+  const history=await service().listStudentResultHistory(studentId,'history-1');
+  expect(history).toMatchObject({limit:100,hasMore:false,items:[{snapshotId:snapshot.snapshotId,courseOfferingId:offeringId,items:[{enrollmentId,weightedPercentage:91}]}]});
+  expect(JSON.stringify(history)).not.toContain(otherStudentId);
   expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-result-history.read',resource:expect.objectContaining({type:'student',id:studentId})}));
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-result-history.read',resourceId:studentId,outcome:'SUCCESS',requestId:'history-1'}));
-  expect(JSON.stringify(await service().listStudentResultHistory).includes(otherStudentId)).toBe(false);
+
  });
  it('fails closed when a student history snapshot fails integrity verification',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174014';
