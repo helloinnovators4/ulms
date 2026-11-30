@@ -89,3 +89,77 @@ The GitHub connection allowed repository inventory, file reads/commits, and GitH
 The implementation branch `implementation/tenant-safe-mongodb-foundation-2026-11-28` adds the native MongoDB driver, NestJS-managed connection lifecycle, production startup failure when `MONGODB_URI` is absent, safe database-name validation, shutdown cleanup, and a database-aware readiness endpoint separate from liveness. It adds a restricted tenant-scoped collection wrapper for `find`, `findOne`, `countDocuments`, `insertOne`, `updateOne`, and `deleteOne`; the raw MongoDB handle is private. Tenant predicates are composed with caller filters using `$and`; inserts stamp the verified tenant; update operations cannot replace or mutate tenant ownership. Aggregation, bulk writes, and unscoped operations are deliberately not exposed through this wrapper.
 
 Unit tests cover tenant filter composition, conflicting client tenant filters, insert stamping, tenant mutation attempts, replacement updates, unavailable database behavior, and liveness/readiness semantics. These are code-level controls only. The implementation does not yet provide an authentication strategy, active membership verification, RBAC/ABAC, a tenant-context provider, production database provisioning, migrations/index governance, transactions/outbox, or end-to-end tenant isolation. Therefore, no tenant data route is enabled and no claim of complete tenant isolation or production readiness is made. CI passed on implementation commit `56d44c6cef1f8fbfb1f5f1a148b3071471cdef49` in [workflow run 46176316155](https://github.com/helloinnovators4/ulms/actions/runs/46176316155): install, docs:check, lint, typecheck, tests, and build.
+
+
+---
+
+## Superseding repository status refresh — 2026-11-30
+
+**Current audited branch:** `main`  
+**Current audited commit:** `a87ec83c33bf4f2ffe69133ad8b94306654cf7cb`  
+**Latest verified workflow:** [ULMS CI run 46430830453](https://github.com/helloinnovators4/ulms/actions/runs/46430830453) — completed successfully on the current main commit.  
+**Latest merged implementation:** Phase 67 — Institutional Release UI Retry and Scope Integrity, PR [#155](https://github.com/helloinnovators4/ulms/pull/155), merge commit `7d5d4ae6f74d15faf0f5314bd3c05e491fa35e4d`. Documentation closure PR [#156](https://github.com/helloinnovators4/ulms/pull/156) is also included in the current main history.  
+**Open pull requests at refresh time:** 0.
+
+This section supersedes the historical inventory, implementation state, and sequencing statements above wherever they conflict. The original 2026-11-28 audit is retained as historical evidence rather than silently rewritten.
+
+### Current repository inventory
+
+The recursive Git tree at the audited main commit contains **305 tracked files**:
+
+| Area | Tracked files |
+|---|---:|
+| `DOCS/` | 135 |
+| `apps/api/` | 139 |
+| `apps/web/` | 22 |
+| Root/workspace/configuration and other paths | 9 |
+| **Total** | **305** |
+
+The earlier 86-file inventory is obsolete and must not be used as the current repository size.
+
+### Current implementation evidence
+
+The repository has progressed materially beyond the original starter state. Verified source and merged implementation records now include:
+
+- OIDC JWT/JWKS authentication and active tenant-membership selection, with fail-closed request-scoped tenant context.
+- Deny-by-default authorization foundations, tenant-scoped MongoDB access, explicit versioned migrations, and tenant/platform audit evidence.
+- MAC privileged administration foundations, approval/grant lifecycle controls, governed synthetic demo-data management, authorization-policy management, and bounded platform audit reads.
+- MAD read-only operational overview foundations.
+- Academic gradebook foundations: trusted course roster and student identity projection, assessment setup and score entry, independent moderation, publication, weighted results, versioned grading schemes, immutable result snapshots, and integrity-verified history.
+- Institutional result-release governance with immutable release events, RELEASE/SUPERSEDE/REVOKE transitions, idempotency, cursor-paginated history, predecessor-chain integrity, and a staff-facing Gradebook release workspace.
+- Phase 67 client hardening: exact-intent idempotency-key reuse on retry and rejection of stale asynchronous results after tenant/course scope changes.
+
+These are implementation foundations and bounded workflows, not evidence that the full named product modules are complete.
+
+### Authoritative module delivery position
+
+The canonical module delivery register remains the authority for product-module counts:
+
+| Measure | Current value |
+|---|---:|
+| Specified functional/platform modules | **32** |
+| Complete modules | **0** |
+| Foundation-only modules | **7** |
+| Not started as deliverable modules | **25** |
+| Outstanding to complete | **32** |
+
+Completion remains **0%** under the register's conservative module-level definition. Implementation phases and technical foundations do not count as completed product modules. The 7 foundation-only modules must not be relabelled as built or complete.
+
+### Current quality and operational gaps
+
+1. **Dependency reproducibility:** the root tree does not contain a committed `pnpm-lock.yaml`; CI still installs with `--no-frozen-lockfile`. A successful build is not equivalent to a reproducible dependency graph.
+2. **Live database acceptance:** no live replica-set, transaction, migration, index, runtime-role, backup/restore, or disaster-recovery exercise is evidenced by the repository CI run.
+3. **Security assurance:** CI's six gates are dependency installation, documentation check, lint, typecheck, tests, and build. They do not establish that dependency vulnerability scanning, penetration testing, threat-model validation, or production secrets/privileged-role controls have passed.
+4. **End-to-end product acceptance:** the full institution lifecycle, admissions, academic structure, learning delivery, student self-service, transcript issuance, finance, HR, library, communications, reporting, and other not-started modules remain undelivered.
+5. **Frontend platform scope:** responsive application foundations exist, but the complete approved modular interface, design system, PWA/offline synchronization, IndexedDB durability, device bridge, accessibility, and browser-level acceptance remain separate delivery requirements.
+6. **Production readiness:** the root README continues to correctly prohibit production deployment. CI success and merged phases do not remove this restriction.
+
+### Recommended next implementation boundary
+
+The next academic increment should close the gap between staff-controlled institutional result release and a student's own authorized access to released results. It must not expose draft, unpublished, superseded, or revoked results; it must resolve the authenticated student to a trusted active student resource within the selected tenant; it must return only that student's records; and it must enforce authorization, audit, pagination, integrity verification, context isolation, and negative privacy tests on the server.
+
+Transcript generation and issuance should follow only after the institution's transcript template, grading/credit policy, holds/fees, signatures, verification disclosures, and issuance authority are explicitly configured. Do not invent institutional policy or mark DOC-057 complete on the strength of a released-results screen.
+
+### Verification limits
+
+This refresh verifies GitHub repository metadata, the recursive tracked-file inventory, current source/documentation files, open-PR state, and the current main-commit CI result. It does **not** claim a local checkout, a fresh local test run, live database connectivity, browser automation, deployed-environment acceptance, or exhaustive line-by-line audit of all 305 tracked files. Those remain explicit verification work rather than assumed successes.
