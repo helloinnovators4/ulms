@@ -24,6 +24,7 @@ import { ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-
 import { ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION, GRADING_SCHEME_VALIDATOR } from './migrations/academic-grade-schemes-20261130';
 import { ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION } from './migrations/academic-grading-scheme-lifecycle-20261130';
 import { ACADEMIC_COURSE_RESULT_SNAPSHOT_MIGRATION_VERSION } from './migrations/academic-course-result-snapshots-20261130';
+import { ACADEMIC_SNAPSHOT_STUDENT_PROVENANCE_MIGRATION_VERSION } from './migrations/academic-snapshot-student-provenance-20261130';
 import { ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { GRADE_ASSESSMENT_VALIDATOR } from './migrations/academic-gradebook-20261130';
 
