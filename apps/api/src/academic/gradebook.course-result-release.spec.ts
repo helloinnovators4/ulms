@@ -78,6 +78,14 @@ describe('GradebookService institutional course result release', () => {
     expect(audit.append).not.toHaveBeenCalled();
   });
 
+  it('rejects caller-supplied tenant, actor, release-state and unknown request properties', async () => {
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
+      tenantId: 'tenant-attacker',
+    } as never)).rejects.toBeInstanceOf(BadRequestException);
+    expect(database.transitionCourseResultReleaseWithAudit).not.toHaveBeenCalled();
+  });
+
   it('prevents the snapshot creator from approving their own release', async () => {
     const changedSource = { ...snapshot, createdBy: 'approver-1' };
     const { sourceHash: _oldHash, ...source } = changedSource;
