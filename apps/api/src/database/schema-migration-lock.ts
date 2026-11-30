@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { Db, Document } from 'mongodb';
+import { Db, Document, ObjectId } from 'mongodb';
 
 interface SchemaMigrationLockRecord extends Document {
+  _id: ObjectId;
   owner: string;
   acquiredAt: Date;
 }
 
 const MIGRATION_LOCK_COLLECTION = 'schema_migration_locks';
-const MIGRATION_LOCK_ID = 'ulms-schema-migration';
+const MIGRATION_LOCK_ID = new ObjectId('000000000000000000000001');
 
 /**
  * Serializes the CLI migration process across application instances.
@@ -20,7 +21,7 @@ export async function withSchemaMigrationLock<T>(
   db: Db,
   migrate: () => Promise<T>,
 ): Promise<T> {
-  const locks = db.collection<SchemaMigrationLockRecord, string>(MIGRATION_LOCK_COLLECTION);
+  const locks = db.collection<SchemaMigrationLockRecord>(MIGRATION_LOCK_COLLECTION);
   const owner = randomUUID();
 
   try {
