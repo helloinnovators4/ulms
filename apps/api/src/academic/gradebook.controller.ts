@@ -37,7 +37,7 @@ export class GradebookController {
  @Get('offerings/:courseOfferingId/results/released')
  getReleasedCourseResults(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.getReleasedCourseResults(id,req.id);}
  @Get('offerings/:courseOfferingId/results/release-history')
- listCourseResultReleaseHistory(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listCourseResultReleaseHistory(id,req.id);}
+ listCourseResultReleaseHistory(@Param('courseOfferingId') id:string,@Query('cursor') cursor:unknown,@Req() req:AuthenticatedApiRequest){return this.gradebook.listCourseResultReleaseHistory(id,req.id,cursor);}
  @Post('offerings/:courseOfferingId/results/snapshots')
  createCourseResultsSnapshot(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.createCourseResultsSnapshot(id,req.id);}
  @Get('offerings/:courseOfferingId/results/snapshots')

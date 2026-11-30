@@ -164,8 +164,69 @@ describe('GradebookService institutional course result release', () => {
     cursor.toArray.mockResolvedValue([event]);
     await expect(service.listCourseResultReleaseHistory(offeringId)).resolves.toMatchObject({
       items: [{ releaseEventId: event.releaseEventId, eventType: 'RELEASE', snapshotId }],
-      limit: 50,
+      limit: 50, hasMore: false, nextCursor: null,
     });
-    expect(cursor.limit).toHaveBeenCalledWith(50);
+    expect(cursor.limit).toHaveBeenCalledWith(51);
   });
+  it('continues release history from an integrity-verified tenant/course cursor anchor', async () => {
+    const anchor = makeEvent();
+    const olderPayload = { ...anchor, releaseEventId: '123e4567-e89b-42d3-a456-426614174006', occurredAt: new Date(now.getTime() - 1000) };
+    const olderSource = {
+      schemaVersion: olderPayload.schemaVersion, releaseEventId: olderPayload.releaseEventId,
+      tenantId: olderPayload.tenantId, courseOfferingId: olderPayload.courseOfferingId,
+      snapshotId: olderPayload.snapshotId, sourceHash: olderPayload.sourceHash,
+      eventType: olderPayload.eventType, idempotencyKey: olderPayload.idempotencyKey,
+      actorId: olderPayload.actorId, membershipId: olderPayload.membershipId,
+      reason: olderPayload.reason, occurredAt: olderPayload.occurredAt,
+    };
+    const older = { ...olderSource, integrityHash: createCourseResultReleaseIntegrityHash(olderSource) };
+    eventCollection.findOne.mockResolvedValue(anchor);
+    cursor.toArray.mockResolvedValue([older]);
+    await expect(service.listCourseResultReleaseHistory(offeringId, 'history-page-2', anchor.releaseEventId)).resolves.toMatchObject({
+      limit: 50, hasMore: false, nextCursor: null, items: [{ releaseEventId: older.releaseEventId }],
+    });
+    expect(eventCollection.findOne).toHaveBeenCalledWith({ releaseEventId: anchor.releaseEventId, courseOfferingId: offeringId });
+    expect(eventCollection.find).toHaveBeenCalledWith(expect.objectContaining({
+      courseOfferingId: offeringId,
+      $or: expect.arrayContaining([
+        expect.objectContaining({ occurredAt: expect.objectContaining({ $lt: anchor.occurredAt }) }),
+      ]),
+    }));
+    expect(cursor.limit).toHaveBeenCalledWith(51);
+  });
+
+  it('rejects malformed, expired and integrity-invalid release-history cursors without restarting at page one', async () => {
+    await expect(service.listCourseResultReleaseHistory(offeringId, undefined, 'not-a-uuid')).rejects.toBeInstanceOf(BadRequestException);
+    eventCollection.findOne.mockResolvedValue(null);
+    await expect(service.listCourseResultReleaseHistory(offeringId, undefined, idempotencyKey)).rejects.toThrow('invalid or expired');
+    const tampered = { ...makeEvent(), reason: 'tampered after approval' };
+    eventCollection.findOne.mockResolvedValue(tampered);
+    await expect(service.listCourseResultReleaseHistory(offeringId, undefined, tampered.releaseEventId)).rejects.toThrow('provenance or integrity');
+    expect(cursor.limit).not.toHaveBeenCalled();
+  });
+
+  it('returns a continuation cursor at the final displayed release event when a 51st event exists', async () => {
+    const rows = Array.from({ length: 51 }, (_, index) => {
+      const payload = {
+        ...makeEvent(), releaseEventId: `123e4567-e89b-42d3-a456-${String(index + 10).padStart(12, '0')}`,
+        occurredAt: new Date(now.getTime() - index * 1000),
+      };
+      const source = {
+        schemaVersion: payload.schemaVersion, releaseEventId: payload.releaseEventId,
+        tenantId: payload.tenantId, courseOfferingId: payload.courseOfferingId,
+        snapshotId: payload.snapshotId, sourceHash: payload.sourceHash,
+        eventType: payload.eventType, idempotencyKey: payload.idempotencyKey,
+        actorId: payload.actorId, membershipId: payload.membershipId,
+        reason: payload.reason, occurredAt: payload.occurredAt,
+      };
+      return { ...source, integrityHash: createCourseResultReleaseIntegrityHash(source) };
+    });
+    cursor.toArray.mockResolvedValue(rows);
+    const history = await service.listCourseResultReleaseHistory(offeringId);
+    expect(history.hasMore).toBe(true);
+    expect(history.nextCursor).toBe(rows[49].releaseEventId);
+    expect(history.items).toHaveLength(50);
+    expect(cursor.limit).toHaveBeenCalledWith(51);
+  });
+
 });

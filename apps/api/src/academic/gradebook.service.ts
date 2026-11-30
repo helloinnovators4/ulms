@@ -419,18 +419,35 @@ export class GradebookService {
    snapshot:this.publicSnapshot(snapshot)};
  }
 
- async listCourseResultReleaseHistory(courseOfferingId:string,requestId?:string){
+ async listCourseResultReleaseHistory(courseOfferingId:string,requestId?:string,rawCursor?:unknown){
   const resource=await this.authorize('academic.gradebook.course-results.released.read',courseOfferingId,requestId);
-  const events=await this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant)
-   .find({courseOfferingId:resource.id}).sort({occurredAt:-1,releaseEventId:-1}).limit(50).toArray();
-  for(const event of events)if(!verifyCourseResultReleaseIntegrity(event))
-   throw new ServiceUnavailableException('Course-result release history contains an event that failed integrity verification');
+  const collection=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
+  const filter:Filter<CourseResultReleaseEvent>={courseOfferingId:resource.id};
+  if(rawCursor!==undefined){
+   if(typeof rawCursor!=='string'||!UUID.test(rawCursor))
+    throw new BadRequestException('A valid course-result release-history cursor is required');
+   const anchor=await collection.findOne({releaseEventId:rawCursor,courseOfferingId:resource.id});
+   if(!anchor)throw new BadRequestException('The course-result release-history cursor is invalid or expired');
+   if(anchor.tenantId!==this.tenant.tenantId||anchor.courseOfferingId!==resource.id||
+    anchor.schemaVersion!==1||!verifyCourseResultReleaseIntegrity(anchor))
+    throw new ServiceUnavailableException('The course-result release-history cursor anchor failed provenance or integrity verification');
+   filter.$or=[
+    {occurredAt:{$lt:anchor.occurredAt}},
+    {occurredAt:anchor.occurredAt,releaseEventId:{$lt:anchor.releaseEventId}},
+   ];
+  }
+  const events=await collection.find(filter).sort({occurredAt:-1,releaseEventId:-1}).limit(51).toArray();
+  for(const event of events)if(event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
+   event.schemaVersion!==1||!verifyCourseResultReleaseIntegrity(event))
+   throw new ServiceUnavailableException('Course-result release history contains an event that failed provenance or integrity verification');
+  const hasMore=events.length>50;
+  const page=events.slice(0,50);
   await this.audit.append({action:'academic.gradebook.course-results.release-history.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-  return {items:events.map(event=>({releaseEventId:event.releaseEventId,courseOfferingId:event.courseOfferingId,
+  return {items:page.map(event=>({releaseEventId:event.releaseEventId,courseOfferingId:event.courseOfferingId,
    snapshotId:event.snapshotId,sourceHash:event.sourceHash,eventType:event.eventType,
    ...(event.previousReleaseEventId?{previousReleaseEventId:event.previousReleaseEventId}:{}),
    actorId:event.actorId,membershipId:event.membershipId,reason:event.reason,occurredAt:event.occurredAt,
-   integrityHash:event.integrityHash})),limit:50};
+   integrityHash:event.integrityHash})),limit:50,hasMore,nextCursor:hasMore?page[page.length-1].releaseEventId:null};
  }
 
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
