@@ -322,4 +322,24 @@ describe('GradebookService',()=>{
    actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,status:'ACTIVE',
   }));
  });
+
+ it('requires a student role before self-service released-result lookup',async()=>{
+  await expect(service().listMyStudentReleasedResultHistory('self-read-1')).rejects.toBeInstanceOf(ForbiddenException);
+  expect(collection.find).not.toHaveBeenCalled();
+ });
+ it('authorizes self-service reads with a distinct student policy action and the verified identity link',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  cursor.toArray.mockReset().mockResolvedValueOnce([{
+   tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,
+   status:'ACTIVE',linkedAt:new Date(),linkedBy:'lecturer-1',
+  }]).mockResolvedValueOnce([]);
+  await expect(service().listMyStudentReleasedResultHistory('self-read-2')).resolves.toMatchObject({items:[],limit:100,hasMore:false});
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-released-results.self.read',resourceId:studentId,
+  }));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-released-results.read',resourceId:studentId,outcome:'SUCCESS',
+  }));
+ });
 });
