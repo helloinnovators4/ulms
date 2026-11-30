@@ -80,6 +80,46 @@ describe('MongoDatabaseService course result release transaction', () => {
     expect(auditCollection.insertOne).not.toHaveBeenCalled();
   });
 
+  it('supersedes the current release by atomically advancing the release pointer and linking prior evidence', async () => {
+    const previousEventId = '123e4567-e89b-42d3-a456-426614174006';
+    stateCollection.findOne.mockResolvedValue({
+      tenantId: 'tenant-a', courseOfferingId, status: 'RELEASED', latestEventId: previousEventId,
+      snapshotId, sourceHash, version: 3, updatedAt: new Date(),
+    });
+    const nextSnapshotId = '123e4567-e89b-42d3-a456-426614174007';
+    const event = await service.transitionCourseResultReleaseWithAudit({
+      tenantContext: tenant, eventType: 'SUPERSEDE', courseOfferingId, snapshotId: nextSnapshotId,
+      sourceHash, idempotencyKey, reason: 'Corrected results approved', occurredAt: new Date(),
+    });
+    expect(event).toMatchObject({ eventType: 'SUPERSEDE', previousReleaseEventId: previousEventId });
+    expect(stateCollection.updateOne).toHaveBeenCalledWith(
+      { tenantId: 'tenant-a', courseOfferingId, version: 3, latestEventId: previousEventId },
+      { $set: expect.objectContaining({ status: 'RELEASED', snapshotId: nextSnapshotId, version: 4 }) },
+      { session },
+    );
+    expect(auditCollection.insertOne).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'academic.gradebook.course-results.supersede' }), { session },
+    );
+  });
+
+  it('revokes only the currently effective snapshot and preserves the release lineage', async () => {
+    const previousEventId = '123e4567-e89b-42d3-a456-426614174008';
+    stateCollection.findOne.mockResolvedValue({
+      tenantId: 'tenant-a', courseOfferingId, status: 'RELEASED', latestEventId: previousEventId,
+      snapshotId, sourceHash, version: 2, updatedAt: new Date(),
+    });
+    const event = await service.transitionCourseResultReleaseWithAudit({
+      tenantContext: tenant, eventType: 'REVOKE', courseOfferingId, snapshotId,
+      sourceHash, idempotencyKey, reason: 'Release withdrawn after review', occurredAt: new Date(),
+    });
+    expect(event).toMatchObject({ eventType: 'REVOKE', previousReleaseEventId: previousEventId });
+    expect(stateCollection.updateOne).toHaveBeenCalledWith(
+      { tenantId: 'tenant-a', courseOfferingId, version: 2, latestEventId: previousEventId },
+      { $set: expect.objectContaining({ status: 'REVOKED', snapshotId, version: 3 }) },
+      { session },
+    );
+  });
+
   it('returns an exact idempotent retry without duplicating event, state or audit writes', async () => {
     const existing = {
       schemaVersion: 1, releaseEventId: '123e4567-e89b-42d3-a456-426614174005',
