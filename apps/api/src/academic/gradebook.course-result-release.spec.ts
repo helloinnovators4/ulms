@@ -127,15 +127,16 @@ describe('GradebookService institutional course result release', () => {
   });
 
   it('does not expose revoked results as currently released', async () => {
-    eventCollection.findOne.mockResolvedValue(makeEvent('REVOKE'));
+    const revokeEvent = makeEvent('REVOKE');
+    eventCollection.findOne.mockResolvedValue(revokeEvent);
     stateCollection.findOne.mockResolvedValue({
       tenantId: 'tenant-a', courseOfferingId: offeringId, status: 'REVOKED',
-      latestEventId: idempotencyKey, snapshotId, sourceHash: snapshot.sourceHash, version: 2, updatedAt: now,
+      latestEventId: revokeEvent.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash, version: 2, updatedAt: now,
     });
     await expect(service.getReleasedCourseResults(offeringId)).resolves.toMatchObject({
       status: 'REVOKED', snapshot: null,
     });
-    expect(eventCollection.findOne).toHaveBeenCalledWith(expect.objectContaining({releaseEventId:idempotencyKey,courseOfferingId:offeringId}));
+    expect(eventCollection.findOne).toHaveBeenCalledWith(expect.objectContaining({releaseEventId:revokeEvent.releaseEventId,courseOfferingId:offeringId}));
   });
 
   it('rejects a release-state pointer whose event provenance does not match the snapshot', async () => {
