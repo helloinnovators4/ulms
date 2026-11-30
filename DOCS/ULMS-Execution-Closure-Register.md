@@ -16,7 +16,7 @@ No item is marked VERIFIED in this initial register because this file records th
 
 ## Latest implementation increment — Phase 61 (merged)
 
-| Phase | Status | Scope | Evidence and module accounting |
+  Phase   Status | Scope | Evidence and module accounting |
 |---|---|---|---|
 | 43 | IMPLEMENTED FOUNDATION — MERGED | Academic gradebook foundation: tenant-scoped assessment setup/list/open and draft score entry, backed by trusted course-offering and enrolment registry targets, deny-by-default authorization, strict schema migration and tenant audit. | PR [#100](https://github.com/helloinnovators4/ulms/pull/100) merged as `27b3977fc3aa562fcddb2fd44e94ba0c3e64bc17`; CI run [46366668170](https://github.com/helloinnovators4/ulms/actions/runs/46366668170) passed all six gates. DOC-056 and DOC-057 are FOUNDATION ONLY; no module completion-count change. |
 | 44 | IMPLEMENTED UI FOUNDATION — MERGED | Authenticated academic gradebook workspace UI for assessment listing, setup, opening and draft score entry, with bearer/tenant headers, API response validation, accessible status/error feedback and component tests. | PR [#102](https://github.com/helloinnovators4/ulms/pull/102) merged as `d0597928d182ccad37a1d79e1c19ef021009e23c`; CI run [46367920357](https://github.com/helloinnovators4/ulms/actions/runs/46367920357) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
