@@ -47,7 +47,7 @@ export class PlatformAdminGrantInventoryService {
     const limit = input.limit ?? 25;
     const filter = input.filter ?? {};
 
-    if (!actorId || !this.approvals.hasRecentMfa(input.administrator, now) ||
+    if (!actorId || 
       !Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 100 ||
       (input.cursor !== undefined && !/^[0-9a-f-]{36}$/i.test(input.cursor)) ||
       (filter.actorId !== undefined && (typeof filter.actorId !== 'string' || !filter.actorId.trim() || filter.actorId.length > 256)) ||
@@ -56,11 +56,15 @@ export class PlatformAdminGrantInventoryService {
       return null;
     }
 
-    const allowed = await this.authorization.authorize({
+    if (!this.approvals.hasRecentMfa(input.administrator, now)) {
+      await this.recordAccess(actorId, 'DENIED');
+      return null;
+    }
+    const decision = await this.authorization.evaluate({
       actorId, operation: 'platform.grant.read', targetType: 'identity', targetId: 'inventory', now,
     });
-    if (!allowed) {
-      await this.recordAccess(actorId, 'FAILURE');
+    if (decision.outcome !== 'SUCCESS' || !decision.allowed) {
+      await this.recordAccess(actorId, decision.outcome);
       return null;
     }
 
@@ -88,7 +92,7 @@ export class PlatformAdminGrantInventoryService {
     }
   }
 
-  private async recordAccess(actorId: string, outcome: 'SUCCESS' | 'FAILURE'): Promise<void> {
+  private async recordAccess(actorId: string, outcome: 'SUCCESS' | 'DENIED' | 'FAILURE'): Promise<void> {
     try {
       await this.audit.recordPlatformAdminAction({
         verifiedActorId: actorId, operation: 'platform.grant.read',

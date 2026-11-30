@@ -15,7 +15,7 @@ describe('PlatformAdminGrantInventoryService', () => {
   };
   const makeService = () => {
     const database = { listPlatformAdminGrants: jest.fn().mockResolvedValue({ items: [item], nextCursor: null }) };
-    const authorization = { authorize: jest.fn().mockResolvedValue(true) };
+    const authorization = { authorize: jest.fn().mockResolvedValue(true), evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) };
     const approvals = { hasRecentMfa: jest.fn().mockReturnValue(true) };
     const audit = { recordPlatformAdminAction: jest.fn().mockResolvedValue(undefined) };
     const service = new PlatformAdminGrantInventoryService(
@@ -31,7 +31,7 @@ describe('PlatformAdminGrantInventoryService', () => {
     const state = makeService();
     await expect(state.service.list({ administrator, filter: { permission: 'audit.read', status: 'ACTIVE' }, limit: 10, now }))
       .resolves.toEqual({ items: [item], nextCursor: null });
-    expect(state.authorization.authorize).toHaveBeenCalledWith({
+    expect(state.authorization.evaluate).toHaveBeenCalledWith({
       actorId: 'grant-manager-1', operation: 'platform.grant.read', targetType: 'identity', targetId: 'inventory', now,
     });
     expect(state.database.listPlatformAdminGrants).toHaveBeenCalledWith({
@@ -52,17 +52,17 @@ describe('PlatformAdminGrantInventoryService', () => {
     });
   });
 
-  it('fails closed and audits denied inventory access', async () => {
+  it('fails closed and records explicit DENIED for unauthorized inventory access', async () => {
     const state = makeService();
-    state.authorization.authorize.mockResolvedValue(false);
+    state.authorization.evaluate.mockResolvedValue({ allowed: false, outcome: 'DENIED' });
     await expect(state.service.list({ administrator, now })).resolves.toBeNull();
     expect(state.database.listPlatformAdminGrants).not.toHaveBeenCalled();
     expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
-      operation: 'platform.grant.read', outcome: 'FAILURE',
+      operation: 'platform.grant.read', outcome: 'DENIED',
     }));
   });
 
-  it('does not query or disclose grants without recent MFA or with invalid pagination', async () => {
+  it('records missing step-up as DENIED and does not query inventory', async () => {
     const state = makeService();
     state.approvals.hasRecentMfa.mockReturnValue(false);
     await expect(state.service.list({ administrator, now })).resolves.toBeNull();
@@ -70,7 +70,27 @@ describe('PlatformAdminGrantInventoryService', () => {
     await expect(state.service.list({ administrator, limit: 101, now })).resolves.toBeNull();
     await expect(state.service.list({ administrator, cursor: 'not-a-reference', now })).resolves.toBeNull();
     expect(state.database.listPlatformAdminGrants).not.toHaveBeenCalled();
-    expect(state.audit.recordPlatformAdminAction).not.toHaveBeenCalled();
+    expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'DENIED' }));
+  });
+
+
+  it('records authorization provider failure as FAILURE without querying grant data', async () => {
+    const state = makeService();
+    state.authorization.evaluate.mockResolvedValue({ allowed: false, outcome: 'FAILURE' });
+    await expect(state.service.list({ administrator, now })).resolves.toBeNull();
+    expect(state.database.listPlatformAdminGrants).not.toHaveBeenCalled();
+    expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.grant.read', outcome: 'FAILURE',
+    }));
+  });
+
+  it('records grant inventory query failure and does not report a successful read', async () => {
+    const state = makeService();
+    state.database.listPlatformAdminGrants.mockRejectedValue(new Error('database unavailable'));
+    await expect(state.service.list({ administrator, now })).rejects.toThrow('database unavailable');
+    expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.grant.read', outcome: 'FAILURE',
+    }));
   });
 
   it('fails closed when inventory audit persistence is unavailable', async () => {
