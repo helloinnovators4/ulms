@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 47
+## Latest implementation increment — Phase 56
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -23,6 +23,7 @@ No item is marked VERIFIED in this initial register because this file records th
 | 45 | IMPLEMENTED FOUNDATION — MERGED | Trusted active-enrolment roster read for a course offering; tenant-scoped, capped at 200, permission-checked and audited; only opaque enrolment IDs are returned until an approved student-profile relationship exists. | PR [#104](https://github.com/helloinnovators4/ulms/pull/104) merged as `5f78026989f8f21efb0c66ab42d44ae121a019a1`; CI run [46368723831](https://github.com/helloinnovators4/ulms/actions/runs/46368723831) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 | 46 | IMPLEMENTED FOUNDATION — MERGED | Grade submission only after every active enrolment has one draft score; independent moderation with self-approval prevention; required rejection reason; authorized revision; approved-only publication; bounded result-entry read and audit. | PR [#106](https://github.com/helloinnovators4/ulms/pull/106) merged as `b94d6a77e112e1385132955c667e28a640cd10f3`; CI run [46369940780](https://github.com/helloinnovators4/ulms/actions/runs/46369940780) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 | 47 | IMPLEMENTED UI FOUNDATION — MERGED | Academic gradebook results/moderation UI for submission, review, independent approve/reject with required reason, rejected-assessment reopening and approved-only publication. | PR [#108](https://github.com/helloinnovators4/ulms/pull/108) merged as `39ad029fe5e4f662e0b41fea44d72846ff11f8d4`; CI run [46370784387](https://github.com/helloinnovators4/ulms/actions/runs/46370784387) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
+| 56 | Trusted student identity projection for academic rosters: add the student resource type and trusted enrollment link, strict MongoDB registry extension, separate permission and audited privacy-minimised identity read. | PR [#127](https://github.com/helloinnovators4/ulms/pull/127) merged as `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates. | DOC-052 moves to FOUNDATION ONLY; DOC-056/DOC-057 remain FOUNDATION ONLY. Overall: 0 complete, 7 foundation-only, 25 not started. |
 
 ## Work packages
 
@@ -223,8 +224,8 @@ The canonical functional/platform module scope is DOC-049–DOC-080: **32 module
 | Status | Count | Counting rule |
 |---|---:|---|
 | COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
-| FOUNDATION ONLY | 6 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts; DOC-070 MAC; DOC-071 MAD. Tenant/identity, initial gradebook, MAC privileged-control/demo-data and MAD protected aggregate API foundations exist, but all six modules remain incomplete. |
-| NOT STARTED | 26 | No module-level implementation has been verified in the current repository snapshot. |
+| FOUNDATION ONLY | 7 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-052 Student Records and Enrolment; DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts; DOC-070 MAC; DOC-071 MAD. Tenant/identity, student identity projection, initial gradebook, MAC privileged-control/demo-data and MAD protected aggregate API foundations exist, but all seven modules remain incomplete. |
+| NOT STARTED | 25 | No module-level implementation has been verified in the current repository snapshot. |
 | TOTAL | 32 | DOC-049–DOC-080, each counted once. |
 | OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
 
@@ -310,6 +311,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 | 53 | Weighted result mapping through the active versioned institutional grading scheme; scheme provenance, letter grade and grade point returned and displayed; percentage-only output retained when no scheme is active. | PR [#121](https://github.com/helloinnovators4/ulms/pull/121) merged as `fba748c3d12ed1534b216cbb55be3d8645f30142`; CI runs [46378489706](https://github.com/helloinnovators4/ulms/actions/runs/46378489706) and [46378497731](https://github.com/helloinnovators4/ulms/actions/runs/46378497731) passed all six gates. | DOC-056/DOC-057 FOUNDATION ONLY; no completion-count change. |
 | 54 | Append-only course-result snapshots preserve source assessment IDs, exact grading-scheme version/bands, enrolment results, actor/time and SHA-256 integrity; reads verify the snapshot hash. | PR [#123](https://github.com/helloinnovators4/ulms/pull/123) merged as `c9c0b229709a26284fec52e32a760a109d638a0d`; CI runs [46379238342](https://github.com/helloinnovators4/ulms/actions/runs/46379238342) and [46379248450](https://github.com/helloinnovators4/ulms/actions/runs/46379248450) passed all six gates. | DOC-056/DOC-057 FOUNDATION ONLY; no completion-count change. |
 | 55 | Academic Gradebook workspace supports tenant/course-scoped immutable result snapshot creation and integrity-verified history; displays snapshot provenance, results and SHA-256 source hash. | PR [#125](https://github.com/helloinnovators4/ulms/pull/125) merged as `12dd30e47799d101cb2194bc3476a82ec4054d6a`; CI runs [46379852470](https://github.com/helloinnovators4/ulms/actions/runs/46379852470) and [46379860722](https://github.com/helloinnovators4/ulms/actions/runs/46379860722) passed all six gates. | DOC-056/DOC-057 FOUNDATION ONLY; no completion-count change. |
+| 56 | Trusted student identity projection for authorized academic rosters; tenant-scoped student resource type, enrollment link, strict validator extension, unique student-number index and privacy-minimised audited read API. | PR [#127](https://github.com/helloinnovators4/ulms/pull/127) merged as `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates. | DOC-052 moves to FOUNDATION ONLY; DOC-056/DOC-057 remain FOUNDATION ONLY. Overall: 0 complete, 7 foundation-only, 25 not started. |
 
 ## Status synchronization rule
 

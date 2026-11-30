@@ -146,19 +146,19 @@ const moduleCounts = moduleRows.reduce((counts, row) => {
 if (moduleRows.length !== 32) errors.push('Expected exactly 32 canonical functional/platform module rows (DOC-049–DOC-080); found ' + moduleRows.length);
 if (new Set(moduleIds).size !== moduleIds.length) errors.push('Duplicate module source ID in module delivery register');
 for (const id of expectedModuleIds) if (moduleIds.filter(found => found === id).length !== 1) errors.push('Expected exactly one module delivery row for ' + id);
-if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 6 || (moduleCounts['NOT STARTED'] ?? 0) !== 26) {
-  errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=6, NOT STARTED=26; found ' + JSON.stringify(moduleCounts));
+if ((moduleCounts.COMPLETE ?? 0) !== 0 || (moduleCounts['FOUNDATION ONLY'] ?? 0) !== 7 || (moduleCounts['NOT STARTED'] ?? 0) !== 25) {
+  errors.push('Module delivery status totals must be COMPLETE=0, FOUNDATION ONLY=7, NOT STARTED=25; found ' + JSON.stringify(moduleCounts));
 }
 if (!moduleRegister.includes('Total outstanding to complete (partial + not started) | **32**')) errors.push('Module register outstanding count is inconsistent');
 if (!readme.includes('ULMS-Module-Delivery-Register.md')) errors.push('Documentation index does not link the module delivery register');
 if (!closure.includes('CL-028') || !closure.includes('CL-029') || !closure.includes('CL-030') ||
   !closure.includes('DOC-049–DOC-080: **32 module entries**') ||
-  !closure.includes('FOUNDATION ONLY | 6') || !closure.includes('NOT STARTED | 26')) {
+  !closure.includes('FOUNDATION ONLY | 7') || !closure.includes('NOT STARTED | 25')) {
   errors.push('Execution closure register lacks reconciled module counts or demo-data governance control');
 }
 if (!master.includes('Canonical functional/platform module entries (DOC-049–DOC-080) | 32') ||
-  !master.includes('Fully completed modules | 0') || !master.includes('Foundation-only modules | 6') ||
-  !master.includes('Not-started modules | 26') || !master.includes('Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION') || !master.includes('Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION')) {
+  !master.includes('Fully completed modules | 0') || !master.includes('Foundation-only modules | 7') ||
+  !master.includes('Not-started modules | 25') || !master.includes('Phase 17: MAC demo-data governance | IMPLEMENTED FOUNDATION') || !master.includes('Phase 18: platform approval audit coupling | IMPLEMENTED FOUNDATION')) {
   errors.push('Master roadmap snapshot lacks reconciled module counts or Phase 17 execution status');
 }
 if (!moduleRegister.includes('| DOC-070 | MAC — Master Admin Console | FOUNDATION ONLY |')) {
