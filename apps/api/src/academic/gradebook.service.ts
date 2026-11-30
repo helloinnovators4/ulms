@@ -309,12 +309,20 @@ export class GradebookService {
   const links=this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant);
   const link:StudentIdentityLink={tenantId:this.tenant.tenantId,actorId,membershipId,studentResourceId:student.id,
    status:'ACTIVE',linkedAt:new Date(),linkedBy:this.tenant.actorId};
-  try{await links.insertOne(link);}catch(error){
+  try{
+   await links.insertOne(link);
+  }catch(error){
    if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000)
     throw new ConflictException('The account or student already has an active student identity link');
    throw error;
   }
-  await this.audit.append({action:'academic.records.student-identity.linked',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
+  try{
+   await this.audit.append({action:'academic.records.student-identity.linked',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
+  }catch{
+   try{await links.deleteOne({actorId,membershipId,studentResourceId:student.id,status:'ACTIVE'});}
+   catch{throw new ServiceUnavailableException('Student identity linking and its audit evidence could not be completed or safely rolled back');}
+   throw new ServiceUnavailableException('Student identity link was rolled back because audit evidence could not be persisted');
+  }
   return {studentResourceId:student.id,actorId,membershipId,status:'ACTIVE' as const,linkedAt:link.linkedAt};
  }
  async listMyStudentReleasedResultHistory(requestId?:string,cursor?:unknown){
@@ -323,7 +331,8 @@ export class GradebookService {
    .find({actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,status:'ACTIVE'}).limit(2).toArray();
   if(links.length===0)throw new NotFoundException('No active student identity is linked to this tenant membership');
   if(links.length!==1||links[0].tenantId!==this.tenant.tenantId||
-   !UUID.test(links[0].studentResourceId)||!(links[0].linkedAt instanceof Date)||
+   links[0].actorId!==this.tenant.actorId||links[0].membershipId!==this.tenant.membershipId||
+   links[0].status!=='ACTIVE'||!UUID.test(links[0].studentResourceId)||!(links[0].linkedAt instanceof Date)||
    !Number.isFinite(links[0].linkedAt.getTime())||!links[0].linkedBy)
    throw new ServiceUnavailableException('The active student identity link is ambiguous or invalid');
   return this.listStudentReleasedResultHistory(links[0].studentResourceId,requestId,cursor);
