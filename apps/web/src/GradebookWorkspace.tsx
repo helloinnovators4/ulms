@@ -298,9 +298,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const releaseScopeRef = useRef({ tenantId: '', courseOfferingId: '' });
+  const releasedHistoryScopeRef = useRef({ tenantId: '', studentResourceId: '' });
   const pendingReleaseIntentRef = useRef<PendingReleaseIntent | null>(null);
   const isCurrentReleaseScope = (tenant: string, offeringId: string) =>
     releaseScopeRef.current.tenantId.trim() === tenant && releaseScopeRef.current.courseOfferingId.trim() === offeringId;
+  const isCurrentReleasedHistoryScope = (tenant: string, studentId: string) =>
+    releasedHistoryScopeRef.current.tenantId.trim() === tenant && releasedHistoryScopeRef.current.studentResourceId.trim() === studentId;
 
   const request = async (path: string, method = 'GET', body?: Record<string, unknown>) => {
     if (!accessToken) throw new Error('A verified OIDC session is required.');
@@ -397,11 +400,14 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     if (!append) { setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); }
     try {
       const studentId = historyStudentResourceId.trim();
+      const requestedTenant = tenantId.trim();
       if (!UUID.test(studentId)) throw new Error('Enter a valid student-resource identifier.');
+      releasedHistoryScopeRef.current = { tenantId: requestedTenant, studentResourceId: studentId };
       if (append && !releasedHistoryNextCursor) throw new Error('Load the first released-result history page before requesting more.');
       const path = '/api/academic/gradebook/students/' + encodeURIComponent(studentId) + '/released-result-history' +
         (append ? '?cursor=' + encodeURIComponent(releasedHistoryNextCursor as string) : '');
       const result = await request(path);
+      if (!isCurrentReleasedHistoryScope(requestedTenant, studentId)) return;
       if (!isStudentReleasedHistoryList(result)) throw new Error('The released student-result API returned an invalid response.');
       setReleasedStudentHistory(current => append ? [...current, ...result.items.filter(item => !current.some(existing => existing.snapshotId === item.snapshotId))] : result.items);
       setReleasedHistoryHasMore(result.hasMore);
@@ -717,7 +723,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
         <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
@@ -725,7 +731,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="student-academic-history-title">
         <h2 id="student-academic-history-title">Student academic history</h2>
         <p className="mac-muted">Staff-facing, separately permission-controlled history from integrity-verified immutable result snapshots. This is not student self-service and does not publish or release results.</p>
-        <label className="mac-field">Student resource identifier<input value={historyStudentResourceId} onChange={event=>{setHistoryStudentResourceId(event.target.value);setStudentHistory([]);setHistoryHasMore(false);setHistoryNextCursor(null);setReleasedStudentHistory([]);setReleasedHistoryHasMore(false);setReleasedHistoryNextCursor(null);}} maxLength={36} autoComplete="off"/></label>
+        <label className="mac-field">Student resource identifier<input value={historyStudentResourceId} onChange={event=>{releasedHistoryScopeRef.current = { tenantId, studentResourceId: event.target.value };setHistoryStudentResourceId(event.target.value);setStudentHistory([]);setHistoryHasMore(false);setHistoryNextCursor(null);setReleasedStudentHistory([]);setReleasedHistoryHasMore(false);setReleasedHistoryNextCursor(null);}} maxLength={36} autoComplete="off"/></label>
         <div className="mac-actions"><button type="button" disabled={busy||!accessToken} onClick={()=>void loadStudentAcademicHistory()}>Load student academic history</button></div>
         {studentHistory.length>0?<div className="mac-dataset-list">{studentHistory.map(snapshot=><article className="mac-dataset" key={snapshot.snapshotId}>
           <div className="mac-dataset-top"><div><h3>Result snapshot</h3><p className="mac-muted">Created {new Date(snapshot.createdAt).toLocaleString()}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
