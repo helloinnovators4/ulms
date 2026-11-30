@@ -145,6 +145,7 @@ describe('GradebookService',()=>{
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.snapshots.read',resourceId:offeringId,outcome:'SUCCESS',requestId:'snapshot-history-1'}));
  });
  it('rejects malformed, repeated and course-mismatched snapshot cursors without restarting at page one',async()=>{
+  collection.find.mockClear();
   await expect(service().listCourseResultsSnapshots(offeringId,undefined,["123e4567-e89b-42d3-a456-426614174052"])).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.findOne).not.toHaveBeenCalled();
   collection.findOne.mockResolvedValueOnce(null);
