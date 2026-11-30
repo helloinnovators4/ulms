@@ -119,6 +119,37 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.results.published',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,status:'PUBLISHED' as const,publishedAt:now};
  }
+
+ async calculateCourseResults(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.course-results.read',courseOfferingId,requestId);
+  const assessments=await this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant)
+    .find({courseOfferingId:resource.id,status:'PUBLISHED'}).sort({updatedAt:1}).limit(201).toArray();
+  if(assessments.length===0)throw new BadRequestException('Course results require at least one published assessment');
+  if(assessments.length>200)throw new BadRequestException('The course exceeds the supported 200-assessment result limit');
+  const totalWeight=assessments.reduce((sum,item)=>sum+item.weightPercentage,0);
+  if(Math.abs(totalWeight-100)>0.000001)throw new BadRequestException('Published assessment weights must total exactly 100 percent before course results can be calculated');
+  const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201);
+  if(roster.length===0)throw new BadRequestException('Course results require active enrolments');
+  if(roster.length>200)throw new BadRequestException('The course roster exceeds the supported 200-enrolment result limit');
+  const enrollmentIds=roster.map(row=>row.resourceId);
+  const resultByEnrollment=new Map(enrollmentIds.map(id=>[id,0]));
+  const entryCollection=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
+  for(const assessment of assessments){
+   if(!Number.isFinite(assessment.maxScore)||assessment.maxScore<=0||!Number.isFinite(assessment.weightPercentage)||assessment.weightPercentage<0)
+    throw new ServiceUnavailableException('A published assessment contains invalid grading configuration');
+   const entries=await entryCollection.find({assessmentId:assessment.assessmentId,courseOfferingId:resource.id}).limit(201).toArray();
+   if(entries.length!==enrollmentIds.length||entries.some(entry=>!resultByEnrollment.has(entry.enrollmentId))||
+      new Set(entries.map(entry=>entry.enrollmentId)).size!==enrollmentIds.length)
+    throw new ServiceUnavailableException('Published assessment score coverage no longer matches the active course roster');
+   for(const entry of entries){
+    if(!Number.isFinite(entry.score)||entry.score<0||entry.score>assessment.maxScore)
+     throw new ServiceUnavailableException('A published score is outside its assessment bounds');
+    resultByEnrollment.set(entry.enrollmentId,(resultByEnrollment.get(entry.enrollmentId)??0)+(entry.score/assessment.maxScore)*assessment.weightPercentage);
+   }
+  }
+  await this.audit.append({action:'academic.gradebook.course-results.calculated',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {courseOfferingId:resource.id,assessmentCount:assessments.length,items:enrollmentIds.sort().map(enrollmentId=>({enrollmentId,weightedPercentage:Math.round((resultByEnrollment.get(enrollmentId)??0)*100)/100})),limit:200};
+ }
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.results.read',courseOfferingId,requestId);
   if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
