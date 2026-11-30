@@ -87,9 +87,9 @@ describe('GradebookService institutional course result release', () => {
   });
 
   it('prevents the snapshot creator from approving their own release', async () => {
-    const changedSource = { ...snapshot, createdBy: 'approver-1' };
-    const { sourceHash: _oldHash, ...source } = changedSource;
-    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') };
+    const source = { ...snapshot, createdBy: 'approver-1' };
+    delete (source as Partial<AcademicResultSnapshot>).sourceHash;
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') } as AcademicResultSnapshot;
     snapshotCollection.findOne.mockResolvedValue(snapshot);
     await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
       decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
