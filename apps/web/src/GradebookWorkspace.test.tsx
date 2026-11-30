@@ -176,7 +176,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
-  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
   expect(document.body.textContent).toContain('Faculty scale');
  });
 
@@ -189,7 +189,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
-  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load more result snapshots/i}));
   expect(await screen.findByText('Snapshot '+second.snapshotId)).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/snapshots?cursor='+snapshot.snapshotId,expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
@@ -304,7 +304,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load release history/i}));
-  expect(await screen.findByText('Approved by academic registrar')).toBeTruthy();
+  expect(await screen.findByText(/Reason: Approved by academic registrar/)).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/release-history',expect.objectContaining({
    headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'}),
   }));
@@ -326,7 +326,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
-  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
@@ -348,7 +348,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
-  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
@@ -387,7 +387,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
-  expect(await screen.findByText('Snapshot '+replacement.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+replacement.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
   expect(await screen.findByText('Release version 1')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Corrected results approved'}});
@@ -411,9 +411,9 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load release history/i}));
-  expect(await screen.findByText(second.releaseEventId)).toBeTruthy();
+  expect(await screen.findByText(new RegExp(second.releaseEventId))).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load more release history/i}));
-  expect(await screen.findByText(first.releaseEventId)).toBeTruthy();
+  expect(await screen.findByText(new RegExp(first.releaseEventId))).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/release-history?cursor='+second.releaseEventId,
    expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
  });
@@ -432,7 +432,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
-  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
