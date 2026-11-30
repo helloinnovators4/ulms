@@ -272,7 +272,7 @@ describe('GradebookService institutional course result release', () => {
     }));
   });
 
-  it('never returns a revoked student's result as currently released', async () => {
+  it("never returns a revoked student's result as currently released", async () => {
     const studentResourceId = '123e4567-e89b-42d3-a456-426614174020';
     const source = { ...snapshot, items: [{ ...snapshot.items[0], studentResourceId }] };
     delete (source as Partial<AcademicResultSnapshot>).sourceHash;
