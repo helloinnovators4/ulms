@@ -5711,7 +5711,7 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 
 # ROADMAP EXECUTION STATUS SNAPSHOT — 2026-11-30
 
-**Status source:** `main` after Phase 56 PR [#127](https://github.com/helloinnovators4/ulms/pull/127), merge commit `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
+**Status source:** `main` after documentation-audit PR [#172](https://github.com/helloinnovators4/ulms/pull/172), commit `424ec3487852fbe27a5350e0275cf894e4541e8e`; post-merge CI [46491133325](https://github.com/helloinnovators4/ulms/actions/runs/46491133325) passed all six gates. Latest merged product implementation remains Phase 72 PR [#166](https://github.com/helloinnovators4/ulms/pull/166). Phase 73 student result-correction request intake is in progress on branch `phase-73-student-result-correction-intake`, not merged. Live MongoDB/IdP/controlled policy-provisioning/production acceptance remains open.
 **Authoritative module inventory:** [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
 
 ## Delivery status summary
@@ -5724,11 +5724,11 @@ The canonical chronological register remains DOC-001–DOC-122. The separately s
 | Not-started modules | 25 |
 | Outstanding modules (foundation-only + not started) | 32 |
 | Module completion | 0% |
-| Enabling implementation phases delivered in the current implementation line | 56 |
-| Latest implemented phase | Phase 56 — trusted student identity projection for academic rosters; merged into `main` |
-| Latest merged phase pull request | Phase 56 PR [#127](https://github.com/helloinnovators4/ulms/pull/127) MERGED into `main` as `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates |
-| Next planned phase | Phase 57 — identity-aware academic roster/results workspace UI; planned, not yet opened |
-| Next phase pull request | Not yet opened; Phase 56 PR #127 is merged and all required CI gates passed |
+| Enabling implementation phases delivered in the current implementation line | 72 merged phases; Phase 73 in progress |
+| Latest merged implementation phase | Phase 72 — student identity lifecycle and academic support (revocation slice); merged into `main` |
+| Latest merged implementation PR | Phase 72 PR [#166](https://github.com/helloinnovators4/ulms/pull/166) merged as `8d846c7d08e25f08ff49a95cf6ad86255097025a`; exact-head and post-merge CI passed all six gates |
+| Current in-progress phase | Phase 73 — Student Result-Correction Request Intake; branch `phase-73-student-result-correction-intake`, not merged |
+| Phase 73 pull request | Not yet opened; create only after exact-head CI and review pass |
 
 The seven foundation-only modules are Institutional Identity and Tenant Management (DOC-049), Identity and Access Management (DOC-050), Student Records and Enrolment (DOC-052), Assessment and Examination Management (DOC-056), Grading, Results, and Transcripts (DOC-057), MAC (DOC-070), and MAD (DOC-071). MAC now has internal privileged authorization/approval/grant/audit, isolated demo-data governance, authenticated demo-data API routes, a limited demo-data console UI shell, OIDC web session provider, MAC/tenant workspace navigation and a tenant-scoped read-only fixture consumer. Phase 26 adds the merged read-only tenant-scoped policy provider. Phase 27 adds merged trusted target loading for fixture authorization and DENY-first policy lookup hardening. Phase 30 adds merged platform-admin SUCCESS/DENIED/FAILURE audit outcomes and strict migration `202611290010`. Phase 31 adds the protected read-only MAD overview API with bounded aggregate counts and audited fail-closed reads. Phase 36 adds the internal controlled policy provisioning foundation; Phase 37 exposes its approved lifecycle through MAC-only OIDC-authenticated endpoints; Phase 38 adds the authenticated MAC policy-management workspace and is merged. Phase 39 implements typed privileged inventory read outcomes under CL-025/CL-050 and is merged. Phase 40 adds a bounded MAC platform audit-read API/UI with integrity verification and fail-closed read auditing; Phase 41 adds request-correlation continuity to its audit-of-audit evidence. Full MAC administration workflows, full MAD UI workflows and live acceptance remain outstanding. None of these six is a completed functional module. MAD (DOC-071) now has a protected read-only aggregate overview API and web-workspace foundation; the full metrics/alerting pipeline and broader operational workflows remain outstanding.
 
