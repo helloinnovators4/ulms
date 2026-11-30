@@ -73,8 +73,17 @@ These findings describe the tracked configuration and tree at the audited revisi
 3. **PWA-001:** define and implement the web manifest, service-worker lifecycle, installability, update strategy, offline cache boundaries, and browser acceptance tests.
 4. **OFFLINE-001:** define IndexedDB data ownership, durable mutation queue, retry/idempotency, conflict resolution, tenant isolation, logout/account-switch cleanup, and recovery tests before claiming offline support.
 5. **DEVICE-001:** specify the ULMS Device SDK trust model, browser/native bridge boundary, device enrollment/revocation, capability permissions, and supported hardware acceptance tests.
-6. **MIG-001:** add an explicit operational policy preventing unsafe concurrent migration execution, or provide evidence that every migration is safe under concurrent execution; retain unique migration-version enforcement and failure-recovery tests.
+6. **MIG-001:** the migration CLI now acquires a majority-acknowledged, database-wide singleton lock before running migrations and releases only its own lock. The lock intentionally has no TTL; crash recovery is a documented, manual, fail-closed operation. Validate the new lock against the production migration role, MongoDB replica-set failover, and an actual concurrent-runner integration test before production use.
 7. **OIDC-001:** document and test the supported signing-algorithm contract across browser ID-token verification and API access-token verification, including key rotation and provider interoperability. The current browser verifier accepts RS256 while the API verifier permits RS256 and ES256; provider compatibility must be made explicit rather than assumed.
 
 These items are open work, not module-completion claims. Canonical module accounting remains unchanged until module-level acceptance evidence is satisfied.
 
+
+
+## Migration concurrency hardening — 2026-11-30
+
+The migration CLI is now wrapped by `withSchemaMigrationLock`, which inserts a fixed singleton lock record into `schema_migration_locks` using majority write concern before any schema migration begins. MongoDB's unique `_id` constraint makes concurrent acquisition mutually exclusive. A duplicate-key response fails the second runner before it invokes the migration sequence. Release is constrained by both the lock identifier and the random owner token and is also majority-acknowledged; an unconfirmed release fails the command.
+
+The lock deliberately has **no TTL or automatic stale-lock takeover**. A lease can expire while a paused process is still executing, allowing a second runner to overlap it. If a process terminates without releasing the lock, the database remains blocked until an operator verifies that no migration process or in-flight migration operation remains and performs an approved manual recovery. Never delete a lock merely because it is old. The migration database identity must be authorized to insert and delete the lock record in addition to its existing migration privileges.
+
+This hardening applies to the repository's `db:migrate` CLI entrypoint. Do not invoke the lower-level migration runner through an alternate production entrypoint. Automated unit tests cover acquisition, duplicate-owner rejection, owner-scoped release, migration failure cleanup, and unconfirmed release. They do not replace replica-set integration testing, role validation, failover testing, or operational recovery rehearsal. MIG-001 therefore remains open for those acceptance activities; the migration concurrency defect is not declared production-closed.
