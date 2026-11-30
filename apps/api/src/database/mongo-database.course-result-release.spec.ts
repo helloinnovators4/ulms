@@ -82,16 +82,18 @@ describe('MongoDatabaseService course result release transaction', () => {
 
   it('supersedes the current release by atomically advancing the release pointer and linking prior evidence', async () => {
     const previousEventId = '123e4567-e89b-42d3-a456-426614174006';
+    const previousAt = new Date('2026-11-30T12:00:00.000Z');
     stateCollection.findOne.mockResolvedValue({
       tenantId: 'tenant-a', courseOfferingId, status: 'RELEASED', latestEventId: previousEventId,
-      snapshotId, sourceHash, version: 3, updatedAt: new Date(),
+      snapshotId, sourceHash, version: 3, updatedAt: previousAt,
     });
     const nextSnapshotId = '123e4567-e89b-42d3-a456-426614174007';
     const event = await service.transitionCourseResultReleaseWithAudit({
       tenantContext: tenant, eventType: 'SUPERSEDE', courseOfferingId, snapshotId: nextSnapshotId,
-      sourceHash, idempotencyKey, reason: 'Corrected results approved', occurredAt: new Date(),
+      sourceHash, idempotencyKey, reason: 'Corrected results approved', occurredAt: new Date('2026-11-30T11:00:00.000Z'),
     });
     expect(event).toMatchObject({ eventType: 'SUPERSEDE', previousReleaseEventId: previousEventId });
+    expect(event?.occurredAt).toEqual(new Date(previousAt.getTime() + 1));
     expect(stateCollection.updateOne).toHaveBeenCalledWith(
       { tenantId: 'tenant-a', courseOfferingId, version: 3, latestEventId: previousEventId },
       { $set: expect.objectContaining({ status: 'RELEASED', snapshotId: nextSnapshotId, version: 4 }) },
@@ -148,4 +150,19 @@ describe('MongoDatabaseService course result release transaction', () => {
     })).rejects.toThrow('IDEMPOTENCY_CONFLICT');
     expect(eventCollection.insertOne).not.toHaveBeenCalled();
   });
+  it('rejects a release state with an invalid timestamp before creating a linked event', async () => {
+    stateCollection.findOne.mockResolvedValue({
+      tenantId: 'tenant-a', courseOfferingId, status: 'RELEASED', latestEventId: '123e4567-e89b-42d3-a456-426614174006',
+      snapshotId, sourceHash, version: 1, updatedAt: 'not-a-date',
+    });
+    await expect(service.transitionCourseResultReleaseWithAudit({
+      tenantContext: tenant, eventType: 'SUPERSEDE', courseOfferingId,
+      snapshotId: '123e4567-e89b-42d3-a456-426614174007', sourceHash,
+      idempotencyKey: '123e4567-e89b-42d3-a456-426614174009',
+      reason: 'Corrected results approved', occurredAt: new Date(),
+    })).rejects.toThrow('STATE_TIMESTAMP_INVALID');
+    expect(eventCollection.insertOne).not.toHaveBeenCalled();
+    expect(stateCollection.updateOne).not.toHaveBeenCalled();
+  });
+
 });
