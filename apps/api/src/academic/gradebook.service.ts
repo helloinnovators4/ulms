@@ -313,13 +313,23 @@ export class GradebookService {
   await this.audit.append({action:'academic.records.student-result-history.read',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
   return {items,limit:100,hasMore,nextCursor:hasMore?page[page.length-1].snapshotId:null};
  }
- async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string){
+ async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string,cursor?:unknown){
   const resource=await this.authorize('academic.gradebook.course-results.snapshot.read',courseOfferingId,requestId);
-  const rows=await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant)
-   .find({courseOfferingId:resource.id}).sort({createdAt:-1,snapshotId:-1}).limit(50).toArray();
-  for(const row of rows)this.verifySnapshotIntegrity(row);
+  const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
+  let query:Filter<AcademicResultSnapshot>={courseOfferingId:resource.id};
+  if(cursor!==undefined){
+   if(typeof cursor!=='string'||!UUID.test(cursor))throw new BadRequestException('A valid course-result snapshot continuation cursor is required');
+   const anchor=await snapshots.findOne({snapshotId:cursor,courseOfferingId:resource.id});
+   if(!anchor)throw new BadRequestException('The course-result snapshot continuation cursor is invalid or expired');
+   this.verifySnapshotIntegrity(anchor);
+   query={...query,$or:[{createdAt:{$lt:anchor.createdAt}},{createdAt:anchor.createdAt,snapshotId:{$lt:cursor}}]};
+  }
+  const rows=await snapshots.find(query).sort({createdAt:-1,snapshotId:-1}).limit(51).toArray();
+  const page=rows.slice(0,50);
+  for(const row of page)this.verifySnapshotIntegrity(row);
+  const hasMore=rows.length>50;
   await this.audit.append({action:'academic.gradebook.course-results.snapshots.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-  return {items:rows.map(row=>this.publicSnapshot(row)),limit:50};
+  return {items:page.map(row=>this.publicSnapshot(row)),limit:50,hasMore,nextCursor:hasMore?page[page.length-1].snapshotId:null};
  }
  private verifySnapshotIntegrity(row:AcademicResultSnapshot){
   const source={tenantId:row.tenantId,snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,

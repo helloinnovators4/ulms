@@ -165,4 +165,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md) — authoritative 32-entry functional/platform module inventory, evidence-based built/partial/remaining counts, per-module status, counting rules and delivery waves. Technical foundation phases are tracked separately from completed product modules.
 
+- [Phase 62 — Course Result Snapshot History Pagination](ULMS-Phase-62-Course-Result-Snapshot-History-Pagination.md) — tenant/course-scoped keyset pagination, integrity-verified cursor anchors, bounded 50-snapshot pages and Gradebook load-more UI; currently under review.
 - [Phase 61 — Student Academic History Cursor Pagination](ULMS-Phase-61-Student-Academic-History-Cursor-Pagination.md) — merged tenant-scoped keyset pagination, integrity-verified cursor anchors, strict cursor input validation, 100/101 page-boundary coverage and staff-facing Gradebook load-more UI. PRs [#137](https://github.com/helloinnovators4/ulms/pull/137) and [#139](https://github.com/helloinnovators4/ulms/pull/139) merged; all six required CI gates passed.
