@@ -87,3 +87,17 @@ The migration CLI is now wrapped by `withSchemaMigrationLock`, which inserts a f
 The lock deliberately has **no TTL or automatic stale-lock takeover**. A lease can expire while a paused process is still executing, allowing a second runner to overlap it. If a process terminates without releasing the lock, the database remains blocked until an operator verifies that no migration process or in-flight migration operation remains and performs an approved manual recovery. Never delete a lock merely because it is old. The migration database identity must be authorized to insert and delete the lock record in addition to its existing migration privileges.
 
 This hardening applies to the repository's `db:migrate` CLI entrypoint. Do not invoke the lower-level migration runner through an alternate production entrypoint. Automated unit tests cover acquisition, duplicate-owner rejection, owner-scoped release, migration failure cleanup, and unconfirmed release. They do not replace replica-set integration testing, role validation, failover testing, or operational recovery rehearsal. MIG-001 therefore remains open for those acceptance activities; the migration concurrency defect is not declared production-closed.
+
+
+## Post-merge verification — PR #180 — 2026-11-30
+
+**Audited main revision:** `0db0b0ae957960a573313835cc1fbcd1b1e21c8e`  
+**Exact-head PR CI:** [46503268924](https://github.com/helloinnovators4/ulms/actions/runs/46503268924) — success  
+**Exact-head push CI:** [46503257485](https://github.com/helloinnovators4/ulms/actions/runs/46503257485) — success  
+**Post-merge main CI:** [46503486582](https://github.com/helloinnovators4/ulms/actions/runs/46503486582) — success
+
+All six repository gates passed on the exact PR head and post-merge main revision: dependency installation, `docs:check`, lint, typecheck, tests and production build. PR #180 adds a fail-closed singleton lock to the migration CLI and a documented manual recovery policy. Its automated tests cover lock acquisition, duplicate-key contention, owner-scoped release, migration failure cleanup, unconfirmed release, and simultaneous migration/release failure reporting.
+
+The merge does not close production migration acceptance. A live MongoDB replica-set concurrency test, primary-failover behavior, least-privilege migration-role verification, process-termination recovery rehearsal, and confirmation that all deployment entrypoints use the protected CLI remain open. No migration was run against a live institutional database as part of this repository change.
+
+The canonical module tally remains **32 specified, 0 complete, 7 foundation-only, 25 not started (0% complete)**. PR #180 is cross-cutting infrastructure hardening and does not qualify any functional module as complete.
