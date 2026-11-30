@@ -278,7 +278,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
-| 41 | Propagate the server-generated request correlation ID from the authenticated MAC audit-read request into both SUCCESS and FAILURE audit-of-audit records; add a regression assertion for the correlation ID. | Implemented on branch `implementation/phase-41-audit-read-request-correlation`; pull-request CI and merge are pending. Do not mark verified until all six required gates pass on the final PR head. | MAC security foundation only; no functional module completion-count change. |
+| 41 | Propagate the server-generated request correlation ID from the authenticated MAC audit-read request into both SUCCESS and FAILURE audit-of-audit records; add a regression assertion for the correlation ID. | PR [#94](https://github.com/helloinnovators4/ulms/pull/94) merged as `ae91870a05bab9ca19837395cee780bdba23bc7f`; CI run [46362062331](https://github.com/helloinnovators4/ulms/actions/runs/46362062331) passed dependency installation, docs:check, lint, typecheck, tests and production build. | MAC security foundation only; no functional module completion-count change. |
 
 ## Status synchronization rule
 
