@@ -164,9 +164,9 @@ describe('GradebookService institutional course result release', () => {
     cursor.toArray.mockResolvedValue([event]);
     await expect(service.listCourseResultReleaseHistory(offeringId)).resolves.toMatchObject({
       items: [{ releaseEventId: event.releaseEventId, eventType: 'RELEASE', snapshotId }],
-      limit: 50,
+      limit: 50, hasMore: false, nextCursor: null,
     });
-    expect(cursor.limit).toHaveBeenCalledWith(50);
+    expect(cursor.limit).toHaveBeenCalledWith(51);
   });
   it('continues release history from an integrity-verified tenant/course cursor anchor', async () => {
     const anchor = makeEvent();
