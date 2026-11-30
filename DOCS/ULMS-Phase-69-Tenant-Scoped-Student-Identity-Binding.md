@@ -67,9 +67,13 @@ Provide an explicit, verifiable binding between an authenticated tenant membersh
 - Confirm tenant policy provisioning for `academic.records.student-identity.link` and `academic.records.student-released-results.read` in the deployment's approved policy catalogue.
 - Release notification/acknowledgement policy, programme and academic-period aggregation, credits/GPA/CGPA, transcript templates and issuance governance, appeals/resits, retention policy and institutional end-to-end acceptance remain outstanding.
 
+## Follow-up hardening
+
+Phase 71 separately tightens the self-service authorization boundary: the current membership and target linked membership must carry the `student` role, and self-service reads require `academic.records.student-released-results.self.read`, distinct from the staff read action. See [Phase 71 — Student Self-Service Authorization Hardening](ULMS-Phase-71-Student-Self-Service-Authorization-Hardening.md). This follow-up does not rewrite the Phase 69 merged implementation record.
+
 ## Next increment
 
-Phase 70 should implement the student-facing released-results experience on the approved ULMS interface: show only the authenticated student's released results, include release/version context, support bounded cursor continuation, clear state on tenant/membership changes, and provide accessible loading, empty, unavailable and revoked states. Do not expose draft results or introduce transcript issuance before transcript policy is approved.
+Phase 70 is now merged through PR [#163](https://github.com/helloinnovators4/ulms/pull/163) as `5e804d4e7fe305ad37050f7929a3c2f82bafa3bd`; it delivers the authenticated student released-results workspace. Subsequent work is tracked in Phase 71 and Phase 72. Do not expose draft results or introduce transcript issuance before transcript policy is approved.
 
 ## Module accounting
 
