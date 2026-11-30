@@ -1,6 +1,6 @@
 # Implementation Phase 40 — Bounded MAC Platform Audit Read Workspace
 
-**Status:** IMPLEMENTED ON BRANCH — CI AND MERGE PENDING  
+**Status:** MERGED INTO MAIN — CI VERIFIED  
 **Date:** 2026-11-30  
 **Requirement alignment:** CL-025 (P0), CL-008 (P0), DOC-070 MAC administration and DOC-095 audit/evidence.  
 **Dependencies:** Existing platform audit schema, integrity digest, audit-read permission mapping, OIDC verification, platform-admin MFA guard and Phase 39 typed audit outcomes.
@@ -9,7 +9,7 @@
 
 Provide an authenticated, read-only MAC workspace for bounded retrieval of platform audit events, with integrity verification and fail-closed audit-of-audit behavior. This is a first bounded read slice; it does not claim complete CL-025 security-event coverage.
 
-## Delivered on this branch
+## Delivered
 
 1. Add a MAC-only GET /api/platform/mac/audit/events endpoint protected by OIDC authentication, platform-admin authorization, the audit.read operation, the fixed platform-audit-events target and recent MFA.
 2. Require an explicit ISO-8601 UTC range no longer than 31 days; page size defaults to 50 and is capped at 100; optional pagination cursor must be a UUID.
@@ -30,7 +30,7 @@ Provide an authenticated, read-only MAC workspace for bounded retrieval of platf
 
 ## Verification
 
-Pending pull-request CI. Focused tests are added in platform-audit-read.service.spec.ts. Do not mark this phase merged or verified until dependency installation, docs:check, lint, typecheck, tests and production build pass on the final PR head.
+PR [#92](https://github.com/helloinnovators4/ulms/pull/92) merged to main as `c9becef8bc96c2416afe4eec0a55bb4c2ab9e055`. CI run [46360163382](https://github.com/helloinnovators4/ulms/actions/runs/46360163382) passed dependency installation, docs:check, lint, typecheck, tests and production build. An initial lint run found one unused destructuring binding; it was corrected and the final-head CI passed all six gates. Live IdP/MFA, MongoDB and production acceptance remain outstanding.
 
 ## Module accounting
 
