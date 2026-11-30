@@ -442,13 +442,13 @@ export class GradebookService {
   for(const event of events)if(event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
    event.schemaVersion!==1||!verifyCourseResultReleaseIntegrity(event))
    throw new ServiceUnavailableException('Course-result release history contains an event that failed provenance or integrity verification');
-  if(anchor?.previousReleaseEventId!==events[0]?.releaseEventId)
+  if(anchor&&anchor.previousReleaseEventId!==events[0]?.releaseEventId)
    throw new ServiceUnavailableException('Course-result release history does not continue the cursor anchor event chain');
   for(let index=0;index<events.length-1;index++){
    if(events[index].previousReleaseEventId!==events[index+1].releaseEventId)
     throw new ServiceUnavailableException('Course-result release history contains a broken or reordered event chain');
   }
-  if(events.length<=50&&events.at(-1)?.previousReleaseEventId)
+  if(events.length<=50&&events[events.length-1]?.previousReleaseEventId)
    throw new ServiceUnavailableException('Course-result release history ends before its linked predecessor event');
   const hasMore=events.length>50;
   const page=events.slice(0,50);
