@@ -147,4 +147,16 @@ describe('GradebookWorkspace',()=>{
   expect(fetchMock).toHaveBeenNthCalledWith(1,'/api/academic/gradebook/offerings/'+offeringId+'/grading-schemes',expect.objectContaining({method:'POST',headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
 
+ it('displays the grade and grade point from the active scheme version',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({courseOfferingId:offeringId,assessmentCount:2,gradingScheme:{gradingSchemeId:assessmentId,version:3,name:'Faculty scale'},items:[{enrollmentId,weightedPercentage:91,grade:'A',gradePoint:4}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toContain('Mapped using Faculty scale version 3');
+  expect(screen.getByText('A')).toBeTruthy();
+  expect(screen.getByText('4')).toBeTruthy();
+ });
+
 });

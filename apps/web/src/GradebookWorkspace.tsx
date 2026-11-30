@@ -37,7 +37,7 @@ function isGradingSchemeList(value: unknown, offeringId: string): value is Gradi
   return Array.isArray(result.items) && result.items.length <= 100 && result.items.every(item => isGradingScheme(item, offeringId)) && result.limit === 100;
 }
 
-type CourseResults = { courseOfferingId: string; assessmentCount: number; items: Array<{ enrollmentId: string; weightedPercentage: number }>; limit: number };
+type CourseResults = { courseOfferingId: string; assessmentCount: number; gradingScheme?: { gradingSchemeId: string; version: number; name: string } | null; items: Array<{ enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number }>; limit: number };
 function isCourseResults(value: unknown, expectedOfferingId: string): value is CourseResults {
   if (!value || typeof value !== 'object') return false;
   const result = value as Record<string, unknown>;
@@ -51,7 +51,16 @@ function isCourseResults(value: unknown, expectedOfferingId: string): value is C
       typeof (item as { weightedPercentage?: unknown }).weightedPercentage === 'number' &&
       Number.isFinite((item as { weightedPercentage: number }).weightedPercentage) &&
       (item as { weightedPercentage: number }).weightedPercentage >= 0 &&
-      (item as { weightedPercentage: number }).weightedPercentage <= 100);
+      (item as { weightedPercentage: number }).weightedPercentage <= 100 &&
+      ((item as { grade?: unknown }).grade === undefined || (typeof (item as { grade?: unknown }).grade === 'string' && !!(item as { grade: string }).grade.trim())) &&
+      ((item as { gradePoint?: unknown }).gradePoint === undefined || (typeof (item as { gradePoint?: unknown }).gradePoint === 'number' && Number.isFinite((item as { gradePoint: number }).gradePoint) && (item as { gradePoint: number }).gradePoint >= 0 && (item as { gradePoint: number }).gradePoint <= 10))) &&
+    (result.gradingScheme === undefined || result.gradingScheme === null ||
+      (!!result.gradingScheme && typeof result.gradingScheme === 'object' &&
+       typeof (result.gradingScheme as { gradingSchemeId?: unknown }).gradingSchemeId === 'string' &&
+       UUID.test((result.gradingScheme as { gradingSchemeId: string }).gradingSchemeId) &&
+       typeof (result.gradingScheme as { version?: unknown }).version === 'number' &&
+       Number.isInteger((result.gradingScheme as { version: number }).version) &&
+       typeof (result.gradingScheme as { name?: unknown }).name === 'string'));
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isAssessment(value: unknown): value is Assessment {
@@ -205,7 +214,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results');
       if (!isCourseResults(result, offeringId)) throw new Error('The gradebook API returned invalid weighted course results.');
       setCourseResults(result);
-      setNotice('Calculated weighted results for ' + result.items.length + ' active enrolment(s) from ' + result.assessmentCount + ' published assessment(s).');
+      setNotice('Calculated weighted results for ' + result.items.length + ' active enrolment(s) from ' + result.assessmentCount + ' published assessment(s).' + (result.gradingScheme ? ' Mapped using ' + result.gradingScheme.name + ' version ' + result.gradingScheme.version + '.' : ' No active grading scheme; percentages only.'));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to calculate course results.'); }
     finally { setBusy(false); }
   };
@@ -361,10 +370,10 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void createGradingScheme()}>Save grading-scheme draft</button></div>
       </section>}
       {courseResults && <section className="mac-panel" aria-labelledby="course-results-title">
-        <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results are shown by enrolment ID because no verified student identity projection is available.</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
+        <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results are shown by enrolment ID because no verified student identity projection is available. {courseResults.gradingScheme ? 'Mapped using ' + courseResults.gradingScheme.name + ' version ' + courseResults.gradingScheme.version + '.' : 'No active grading scheme is configured; percentages are shown without letter grades or grade points.'}</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
         {courseResults.items.length > 0
-          ? <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th></tr></thead><tbody>
-              {courseResults.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td></tr>)}
+          ? <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{courseResults.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
+              {courseResults.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{courseResults.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>)}
             </tbody></table>
           : <p className="mac-muted">No active enrolments were returned.</p>}
       </section>}
