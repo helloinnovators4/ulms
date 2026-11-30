@@ -17,6 +17,10 @@
 
 **Completion percentage: 0% (0 of 32).** The four foundation-only entries are not counted as built modules. This is a conservative, evidence-based module-delivery count, not a count of technical services, repositories, documentation sections, or implementation phases.
 
+## Requirements/design elaboration update (2026-11-30)
+
+The approved visual baseline and eight requested academic/institutional areas are documented in [ULMS Visual Design Baseline and Academic/Institutional Module Specifications](ULMS-Visual-Design-Baseline-and-Academic-Module-Specifications.md). This adds detailed scope, screens, data concepts, security/integrity controls, integration contracts, workflows, and acceptance criteria for grade entry/results, transcripts, staff/faculty, finance, library, communication, reporting, and records management. This is requirements elaboration only: it does **not** change any module's delivery status or completion count. The canonical module mapping remains DOC-051–DOC-069 and DOC-072–DOC-080; the combined DOC-057 grading/results/transcripts, DOC-059 communication, DOC-060 finance, DOC-061 staff, DOC-062 library, and DOC-067 reporting entries remain NOT STARTED as deliverable modules until implementation evidence is verified. Records management is cross-cutting and must be reconciled to its canonical requirements/source identifiers before being treated as an additional counted module.
+
 ## Complete module-by-module status
 
 | Canonical source | Module | Delivery status | Verified repository evidence / remaining boundary |
