@@ -1,6 +1,6 @@
 # Implementation Phase 38 — MAC Authorization Policy Management Console
 
-**Status:** IMPLEMENTATION COMPLETE — PR VALIDATION PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-30  
 **Dependencies:** Phase 37 OIDC-authenticated MAC policy API; Phase 36 exact-payload-bound approval/provisioning service; Phase 35 policy-rule integrity.
 
@@ -28,7 +28,7 @@ Provide an authenticated MAC workspace for the policy lifecycle already enforced
 
 ## Verification
 
-The web component tests cover unauthenticated no-request behavior, verified bearer-token propagation, policy approval request payload, exact payload plus approval reference on apply, and independent decision submission. Required PR gates are dependency installation, docs:check, lint, typecheck, tests and production build. Live IdP/MFA, MongoDB privileges and operational acceptance remain separate requirements.
+The web component tests cover unauthenticated no-request behavior, verified bearer-token propagation, policy approval request payload, exact payload plus approval reference on apply, and independent decision submission. PR [#87](https://github.com/helloinnovators4/ulms/pull/87) merged as `7e16a218e729ad59da52f5b83f13ac1c0efb86e1`. CI runs [46357622836](https://github.com/helloinnovators4/ulms/actions/runs/46357622836) and [46357640034](https://github.com/helloinnovators4/ulms/actions/runs/46357640034) passed dependency installation, docs:check, lint, typecheck, tests and production build. Live IdP/MFA, MongoDB privileges and operational acceptance remain separate requirements.
 
 ## Module accounting
 
