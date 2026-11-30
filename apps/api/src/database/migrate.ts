@@ -1,6 +1,7 @@
 import { MongoClient } from 'mongodb';
 import { resolveMongoDatabaseName, resolveMongoMigrationUri } from './mongo-database-config';
 import { runSchemaMigrations } from './schema-migration-runner';
+import { withSchemaMigrationLock } from './schema-migration-lock';
 
 async function migrate(): Promise<void> {
   const uri = resolveMongoMigrationUri(process.env.MONGODB_MIGRATION_URI);
@@ -20,7 +21,10 @@ async function migrate(): Promise<void> {
   }
 
   try {
-    const applied = await runSchemaMigrations(client.db(databaseName));
+    const applied = await withSchemaMigrationLock(
+      client.db(databaseName),
+      () => runSchemaMigrations(client.db(databaseName)),
+    );
     const message = applied.length
       ? `Applied ULMS schema migrations: ${applied.join(', ')}`
       : 'ULMS database schema is already up to date';
