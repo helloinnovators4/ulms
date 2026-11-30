@@ -1,4 +1,5 @@
-import { BadRequestException, ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
@@ -166,6 +167,36 @@ describe('GradebookService',()=>{
   expect(stored.sourceHash).toMatch(/^[a-f0-9]{64}$/);
   expect(result.items).toEqual([{enrollmentId,weightedPercentage:91}]);
   expect(JSON.stringify(result)).not.toContain(studentId);
+ });
+
+ it('returns only the requested student results from integrity-verified snapshots under a separate student-resource permission',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174010',otherStudentId='123e4567-e89b-42d3-a456-426614174011';
+  const snapshotSource={tenantId:'tenant-a',snapshotId:'123e4567-e89b-42d3-a456-426614174012',courseOfferingId:offeringId,
+   assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,
+   items:[{enrollmentId,weightedPercentage:91,studentResourceId:studentId},{enrollmentId:'123e4567-e89b-42d3-a456-426614174013',weightedPercentage:70,studentResourceId:otherStudentId}],
+   createdBy:'lecturer-1',createdAt:new Date('2026-11-30T08:00:00.000Z')};
+  const snapshot={...snapshotSource,sourceHash:createHash('sha256').update(JSON.stringify(snapshotSource)).digest('hex')};
+  database.findTenantInstitutionalResource.mockImplementation(async(id:string)=>id===studentId?
+   {tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{displayName:'Ada Lovelace'}}:null);
+  cursor.toArray.mockResolvedValueOnce([snapshot]);
+  await expect(service().listStudentResultHistory(studentId,'history-1')).resolves.toMatchObject({limit:100,hasMore:false,items:[{
+   snapshotId:snapshot.snapshotId,courseOfferingId:offeringId,items:[{enrollmentId,weightedPercentage:91}]
+  }]});
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-result-history.read',resource:expect.objectContaining({type:'student',id:studentId})}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-result-history.read',resourceId:studentId,outcome:'SUCCESS',requestId:'history-1'}));
+  expect(JSON.stringify(await service().listStudentResultHistory).includes(otherStudentId)).toBe(false);
+ });
+ it('fails closed when a student history snapshot fails integrity verification',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174014';
+  database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{}});
+  cursor.toArray.mockResolvedValueOnce([{tenantId:'tenant-a',snapshotId:assessmentId,courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,
+   items:[{enrollmentId,weightedPercentage:90,studentResourceId:studentId}],createdBy:'lecturer-1',createdAt:new Date(),sourceHash:'0'.repeat(64)}]);
+  await expect(service().listStudentResultHistory(studentId)).rejects.toBeInstanceOf(ServiceUnavailableException);
+ });
+ it('does not disclose history for a missing or wrong-type student resource',async()=>{
+  database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{}});
+  await expect(service().listStudentResultHistory(offeringId)).rejects.toBeInstanceOf(NotFoundException);
+  expect(collection.find).not.toHaveBeenCalled();
  });
 
 });
