@@ -1,6 +1,6 @@
 # Implementation Phase 39 — Accurate Privileged Inventory Read Audit Outcomes
 
-**Status:** IMPLEMENTATION COMPLETE — PR VALIDATION PENDING  
+**Status:** IMPLEMENTED FOUNDATION — MERGED INTO MAIN  
 **Date:** 2026-11-30  
 **Requirement alignment:** CL-025 (P0), CL-008 (P0); supporting MAC/MAD and platform grant inventory controls.  
 **Dependencies:** Platform audit schema already permits SUCCESS/DENIED/FAILURE for privileged actions; Phase 30 authorization outcome contract; Phase 37 demo-data audit operation vocabulary.
@@ -31,7 +31,7 @@ Ensure MAC demo-data inventory/template reads and platform administrator grant i
 
 ## Verification
 
-Focused Jest coverage was extended in `platform-demo-data.service.spec.ts` and `platform-admin-grant-inventory.service.spec.ts`. Required PR gates are dependency installation, docs:check, lint, typecheck, tests and production build. Live MongoDB least-privilege verification, IdP/MFA acceptance, external immutable evidence, retention and full CL-025 coverage remain separate open requirements.
+Focused Jest coverage was extended in `platform-demo-data.service.spec.ts` and `platform-admin-grant-inventory.service.spec.ts`. PR [#90](https://github.com/helloinnovators4/ulms/pull/90) merged as `8df2c561e3768b29d90839a83f37a7dcecf9cf1f`; CI run [46358699899](https://github.com/helloinnovators4/ulms/actions/runs/46358699899) passed dependency installation, docs:check, lint, typecheck, tests and production build. Live MongoDB least-privilege verification, IdP/MFA acceptance, external immutable evidence, retention and full CL-025 coverage remain separate open requirements.
 
 ## Module accounting
 
