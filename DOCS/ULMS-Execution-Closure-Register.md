@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 58
+## Latest implementation increment — Phase 59
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -316,6 +316,8 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 | 56 | Trusted student identity projection for authorized academic rosters; tenant-scoped student resource type, enrollment link, strict validator extension, unique student-number index and privacy-minimised audited read API. | PR [#127](https://github.com/helloinnovators4/ulms/pull/127) merged as `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates. | DOC-052 moves to FOUNDATION ONLY; DOC-056/DOC-057 remain FOUNDATION ONLY. Overall: 0 complete, 7 foundation-only, 25 not started. |
 
 | 58 | Add immutable trusted student-resource provenance to course-result snapshots, capture only verified active student resources in the snapshot hash, and suppress internal identity IDs from ordinary snapshot API responses. | PR [#131](https://github.com/helloinnovators4/ulms/pull/131) merged as `5d6c0a3280633aeb774c37cb724e30b4c02c200f`; CI runs [46385248137](https://github.com/helloinnovators4/ulms/actions/runs/46385248137) and [46385240491](https://github.com/helloinnovators4/ulms/actions/runs/46385240491) passed dependency installation, docs:check, lint, typecheck, tests and build. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
+
+| 59 | Add a separate student-resource authorization path and bounded tenant-scoped result-history API over immutable, integrity-verified snapshots; filter each snapshot to the requested student's result rows only. | PR pending; CI and review not yet complete. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
 
 ## Status synchronization rule
 

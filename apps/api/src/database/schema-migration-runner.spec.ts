@@ -25,6 +25,7 @@ import { ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION, GRADING_SCHEME_VALIDATOR } f
 import { ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION } from './migrations/academic-grading-scheme-lifecycle-20261130';
 import { ACADEMIC_COURSE_RESULT_SNAPSHOT_MIGRATION_VERSION } from './migrations/academic-course-result-snapshots-20261130';
 import { ACADEMIC_SNAPSHOT_STUDENT_PROVENANCE_MIGRATION_VERSION } from './migrations/academic-snapshot-student-provenance-20261130';
+import { ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION } from './migrations/academic-student-result-history-index-20261130';
 import { ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { GRADE_ASSESSMENT_VALIDATOR } from './migrations/academic-gradebook-20261130';
 
@@ -201,6 +202,7 @@ describe('tenant membership schema migration', () => {
       ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION,
       ACADEMIC_COURSE_RESULT_SNAPSHOT_MIGRATION_VERSION,
       ACADEMIC_SNAPSHOT_STUDENT_PROVENANCE_MIGRATION_VERSION,
+      ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,

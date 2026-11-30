@@ -157,6 +157,8 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [Implementation Phase 58 — Immutable Student Provenance in Academic Result Snapshots](ULMS-Phase-58-Immutable-Student-Provenance-in-Result-Snapshots.md) — merged additive strict-validator extension capturing verified active student-resource provenance inside immutable snapshot hashes without exposing internal identity keys in standard snapshot responses; PR [#131](https://github.com/helloinnovators4/ulms/pull/131) merged as `5d6c0a3280633aeb774c37cb724e30b4c02c200f`; CI runs [46385248137](https://github.com/helloinnovators4/ulms/actions/runs/46385248137) and [46385240491](https://github.com/helloinnovators4/ulms/actions/runs/46385240491) passed all required gates.
 
+- [Implementation Phase 59 — Student Academic Result History API](ULMS-Phase-59-Student-Academic-Result-History-API.md) — proposed separately authorized and bounded tenant-scoped academic-history endpoint using integrity-verified immutable snapshots; only the requested student's result rows are returned, with student self-service explicitly not enabled.
+
 ## Module delivery and roadmap status
 
 - [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md) — authoritative 32-entry functional/platform module inventory, evidence-based built/partial/remaining counts, per-module status, counting rules and delivery waves. Technical foundation phases are tracked separately from completed product modules.

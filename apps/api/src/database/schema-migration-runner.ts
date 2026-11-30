@@ -3,6 +3,7 @@ import { applyAcademicGradingSchemeMigration, ACADEMIC_GRADING_SCHEME_MIGRATION_
 import { applyAcademicGradingSchemeLifecycleMigration, ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION } from './migrations/academic-grading-scheme-lifecycle-20261130';
 import { applyAcademicCourseResultSnapshotMigration, ACADEMIC_COURSE_RESULT_SNAPSHOT_MIGRATION_VERSION } from './migrations/academic-course-result-snapshots-20261130';
 import { applyAcademicSnapshotStudentProvenanceMigration, ACADEMIC_SNAPSHOT_STUDENT_PROVENANCE_MIGRATION_VERSION } from './migrations/academic-snapshot-student-provenance-20261130';
+import { applyAcademicStudentResultHistoryIndexMigration, ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION } from './migrations/academic-student-result-history-index-20261130';
 import { applyAcademicGradebookMigration, ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { applyAcademicRosterLookupMigration, ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
 import { applyAcademicGradeWorkflowMigration, ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
@@ -128,6 +129,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: ACADEMIC_SNAPSHOT_STUDENT_PROVENANCE_MIGRATION_VERSION,
     apply: () => applyAcademicSnapshotStudentProvenanceMigration(db),
+  }, {
+    version: ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION,
+    apply: () => applyAcademicStudentResultHistoryIndexMigration(db),
   }];
 
   for (const migration of migrations) {

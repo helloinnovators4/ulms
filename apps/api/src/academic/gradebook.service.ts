@@ -286,18 +286,35 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.course-results.snapshot.created',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'SUCCESS',requestId});
   return this.publicSnapshot(snapshot);
  }
+ async listStudentResultHistory(studentResourceId:string,requestId?:string){
+  const student=await this.authorizeStudent('academic.records.student-result-history.read',studentResourceId,requestId);
+  const rows=await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant)
+   .find({'items.studentResourceId':student.id}).sort({createdAt:-1,snapshotId:-1}).limit(101).toArray();
+  const items=rows.slice(0,100).map(row=>{
+   this.verifySnapshotIntegrity(row);
+   const results=row.items.filter(item=>item.studentResourceId===student.id)
+    .map(item=>{const safe={...item};delete safe.studentResourceId;return safe;});
+   if(results.length===0)throw new ServiceUnavailableException('A matched academic history snapshot has no matching student result');
+   return {snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,
+    assessmentCount:row.assessmentCount,gradingScheme:row.gradingScheme,items:results,
+    createdAt:row.createdAt,sourceHash:row.sourceHash};
+  });
+  await this.audit.append({action:'academic.records.student-result-history.read',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
+  return {items,limit:100,hasMore:rows.length>100};
+ }
  async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.course-results.snapshot.read',courseOfferingId,requestId);
   const rows=await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant)
    .find({courseOfferingId:resource.id}).sort({createdAt:-1,snapshotId:-1}).limit(50).toArray();
-  for(const row of rows){
-   const source={tenantId:row.tenantId,snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,
-    assessmentCount:row.assessmentCount,gradingScheme:row.gradingScheme,items:row.items,createdBy:row.createdBy,createdAt:row.createdAt};
-   const expected=createHash('sha256').update(JSON.stringify(source)).digest('hex');
-   if(expected!==row.sourceHash)throw new ServiceUnavailableException('An academic result snapshot failed its integrity check');
-  }
+  for(const row of rows)this.verifySnapshotIntegrity(row);
   await this.audit.append({action:'academic.gradebook.course-results.snapshots.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
   return {items:rows.map(row=>this.publicSnapshot(row)),limit:50};
+ }
+ private verifySnapshotIntegrity(row:AcademicResultSnapshot){
+  const source={tenantId:row.tenantId,snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,
+   assessmentCount:row.assessmentCount,gradingScheme:row.gradingScheme,items:row.items,createdBy:row.createdBy,createdAt:row.createdAt};
+  const expected=createHash('sha256').update(JSON.stringify(source)).digest('hex');
+  if(expected!==row.sourceHash)throw new ServiceUnavailableException('An academic result snapshot failed its integrity check');
  }
  private publicSnapshot(snapshot:AcademicResultSnapshot){return {...snapshot,items:snapshot.items.map(item=>{const safe={...item};delete safe.studentResourceId;return safe;})};}
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
@@ -327,6 +344,15 @@ export class GradebookService {
   else await entries.insertOne({tenantId:this.tenant.tenantId,entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,score:rawScore,status:'DRAFT',updatedBy:this.tenant.actorId,createdAt:now,updatedAt:now});
   await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:existing?.entryId??enrollmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,enrollmentId,score:rawScore,status:'DRAFT' as const};
+ }
+ private async authorizeStudent(action:string,studentResourceId:string,requestId?:string){
+  if(!this.tenant.isEstablished||!UUID.test(studentResourceId))throw new ForbiddenException('Verified tenant context and student resource are required');
+  const target=await this.database.findTenantInstitutionalResource(studentResourceId,this.tenant);
+  if(!target||target.resourceType!=='student'||target.status!=='ACTIVE')throw new NotFoundException('Student record not found');
+  const decision=await this.authorization.evaluate({action,subject:{actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,roleIds:[...this.tenant.roleIds]},context:{tenantId:this.tenant.tenantId,requestId},resource:{tenantId:this.tenant.tenantId,type:'student',id:target.resourceId,attributes:target.attributes}});
+  if(decision.outcome==='FAILURE'){await this.audit.append({action:'academic.records.student-result-history.authorization.failed',resourceType:'student',resourceId:studentResourceId,outcome:'FAILURE',requestId});throw new ServiceUnavailableException('Academic authorization could not be completed');}
+  if(!decision.allowed){await this.audit.append({action:'academic.records.student-result-history.authorization.denied',resourceType:'student',resourceId:studentResourceId,outcome:'DENIED',requestId});throw new ForbiddenException('The requested student academic-history action is not authorized');}
+  return {id:target.resourceId};
  }
  private async authorize(action:string,courseOfferingId:string,requestId?:string){
   if(!this.tenant.isEstablished||!UUID.test(courseOfferingId))throw new ForbiddenException('Verified tenant context and course offering are required');
