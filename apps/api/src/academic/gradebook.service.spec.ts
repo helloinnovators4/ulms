@@ -111,4 +111,19 @@ describe('GradebookService',()=>{
   expect(result.items[0]).not.toHaveProperty('grade');
  });
 
+ it('persists an immutable result snapshot with source assessments, scheme version and integrity hash',async()=>{
+  const published={...assessment,status:'PUBLISHED',maxScore:100,weightPercentage:100};
+  cursor.toArray.mockResolvedValueOnce([published]).mockResolvedValueOnce([{enrollmentId,score:91}]);
+  collection.findOne.mockResolvedValue({gradingSchemeId:assessmentId,courseOfferingId:offeringId,version:4,name:'Faculty scale',status:'ACTIVE',bands:[
+   {grade:'F',minimumPercentage:0,gradePoint:0},{grade:'A',minimumPercentage:85,gradePoint:4}
+  ]});
+  const result=await service().createCourseResultsSnapshot(offeringId,'snapshot-1');
+  expect(result).toMatchObject({courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
+   gradingScheme:{gradingSchemeId:assessmentId,version:4,bands:[{grade:'F',minimumPercentage:0,gradePoint:0},{grade:'A',minimumPercentage:85,gradePoint:4}]},
+   items:[{enrollmentId,weightedPercentage:91,grade:'A',gradePoint:4}],createdBy:'lecturer-1'});
+  expect(result.sourceHash).toMatch(/^[a-f0-9]{64}$/);
+  expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({snapshotId:result.snapshotId,sourceHash:result.sourceHash}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.snapshot.created',resourceId:result.snapshotId,outcome:'SUCCESS',requestId:'snapshot-1'}));
+ });
+
 });
