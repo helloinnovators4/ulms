@@ -442,4 +442,36 @@ describe('GradebookService',()=>{
   })).resolves.toMatchObject({requestId:prior.requestId,status:'SUBMITTED',replayed:true});
   expect(collection.insertOne).not.toHaveBeenCalled();
  });
+
+ it('submits a student correction request only for an integrity-verified effective release',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
+  const studentId='123e4567-e89b-42d3-a456-426614174099',snapshotId='123e4567-e89b-42d3-a456-426614174096';
+  const createdAt=new Date('2026-11-30T10:00:00.000Z');
+  const snapshotBase={tenantId:'tenant-a',snapshotId,courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:82,studentResourceId:studentId}],createdBy:'lecturer-1',createdAt};
+  const snapshot={...snapshotBase,sourceHash:createHash('sha256').update(JSON.stringify(snapshotBase)).digest('hex')};
+  const releaseEventPayload={schemaVersion:1 as const,releaseEventId:'123e4567-e89b-42d3-a456-426614174095',
+   tenantId:'tenant-a',courseOfferingId:offeringId,snapshotId,sourceHash:snapshot.sourceHash,eventType:'RELEASE' as const,
+   idempotencyKey:'123e4567-e89b-42d3-a456-426614174094',actorId:'registrar-1',membershipId:'registrar-membership',
+   reason:'Approved institutional result publication',occurredAt:new Date('2026-11-30T10:05:00.000Z')};
+  const event={...releaseEventPayload,integrityHash:createCourseResultReleaseIntegrityHash(releaseEventPayload)};
+  const state={tenantId:'tenant-a',courseOfferingId:offeringId,status:'RELEASED',latestEventId:event.releaseEventId,
+   snapshotId,sourceHash:snapshot.sourceHash,version:1,updatedAt:event.occurredAt};
+  cursor.toArray.mockResolvedValueOnce([{tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',
+   studentResourceId:studentId,status:'ACTIVE',linkedAt:new Date(),linkedBy:'registrar-1'}]);
+  collection.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(snapshot).mockResolvedValueOnce(state).mockResolvedValueOnce(event);
+  await expect(service().submitMyStudentResultCorrectionRequest({
+   courseOfferingId:offeringId,snapshotId,requestType:'MARKING_REVIEW',statement:'Please review the recorded mark',
+   idempotencyKey:'123e4567-e89b-42d3-a456-426614174093',
+  },'appeal-req')).resolves.toMatchObject({courseOfferingId:offeringId,snapshotId,requestType:'MARKING_REVIEW',status:'SUBMITTED',replayed:false});
+  expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({
+   tenantId:'tenant-a',studentResourceId:studentId,sourceHash:snapshot.sourceHash,status:'SUBMITTED',submittedBy:'student-actor',
+  }));
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-result-correction-request.self.create',
+  }));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+   action:'academic.records.student-result-correction-request.submitted',outcome:'SUCCESS',requestId:'appeal-req',
+  }));
+ });
 });
