@@ -286,6 +286,12 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 |---|---|---|---|
 | 41 | Propagate the server-generated request correlation ID from the authenticated MAC audit-read request into both SUCCESS and FAILURE audit-of-audit records; add regression assertions for both outcomes. | Implemented on branch `implementation/phase-41-audit-read-request-correlation-rebased`; PR/CI pending. Merge only after all six required CI gates pass on the final PR head. | MAC security foundation only; no functional module completion-count change. |
 
+## Latest execution evidence — 2026-11-30
+
+| Phase | Change | Evidence state | Module accounting |
+|---|---|---|---|
+| 41 | Propagate the server-generated request correlation ID from the authenticated MAC audit-read request into both SUCCESS and FAILURE audit-of-audit records; add regression assertions for both outcomes. | Implemented on branch `implementation/phase-41-audit-read-request-correlation-rebased`; PR/CI pending. Merge only after all six required CI gates pass on the final PR head. | MAC security foundation only; no functional module completion-count change. |
+
 ## Status synchronization rule
 
 The module register is the detailed source for per-module delivery state; this closure register is the work-package/acceptance authority; the consolidated master programme is the roadmap snapshot; and DOCS/README.md is the navigation index. Update all four in the same change whenever module or phase status changes. The automated documentation check validates the module denominator and status totals. No document may claim production readiness based solely on phase completion or CI.
