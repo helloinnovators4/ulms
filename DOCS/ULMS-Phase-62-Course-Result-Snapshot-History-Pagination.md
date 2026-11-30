@@ -1,6 +1,6 @@
 # Phase 62 — Course Result Snapshot History Pagination
 
-**Status:** IMPLEMENTED — PULL REQUEST IN REVIEW. This increment extends the existing integrity-verified course-result snapshot read API and Gradebook history workspace. It is not counted as merged or verified until all required CI gates pass and the PR is merged.
+**Status:** MERGED — PR [#142](https://github.com/helloinnovators4/ulms/pull/142), merge commit `3bdf7c8a4f6e1534ce01c50d0b265beb90f1e6f7`. Both latest-head verification runs [46416933159](https://github.com/helloinnovators4/ulms/actions/runs/46416933159) and [46416919514](https://github.com/helloinnovators4/ulms/actions/runs/46416919514) passed dependency installation, docs:check, lint, typecheck, tests and production build.
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts; supporting foundation DOC-056 Assessment and Examination Management.
 **Module accounting:** No module is promoted to COMPLETE. DOC-056 and DOC-057 remain FOUNDATION ONLY; the verified module tally remains 0 complete, 7 foundation-only and 25 not started (32 total).
 
@@ -30,7 +30,7 @@ Remove the fixed first-50 snapshot history ceiling while preserving tenant/cours
 
 ## Verification scope
 
-- Service tests cover course-scoped cursor anchor resolution, deterministic keyset filters, malformed/repeated/expired cursor rejection, integrity verification and the 50/51 page boundary.
+- Service tests cover course-scoped cursor anchor resolution, deterministic keyset filters, malformed/non-string/expired cursor rejection, integrity verification and the 50/51 page boundary.
 - Workspace tests cover continuation URL/cursor propagation, append behavior and terminal-page handling.
 - Required CI gates remain dependency installation, docs:check, lint, typecheck, tests and production build.
 

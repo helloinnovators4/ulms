@@ -1,6 +1,6 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
-- [Implementation Phase 01 — Tenant-Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
+  [Implementation Phase 01 — Tenant Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
 - [Implementation Phase 02 — OIDC Authentication and Tenant Membership](ULMS-Implementation-Phase-02-OIDC-Authentication-and-Tenant-Membership.md) — provider-neutral JWT/JWKS verification, bearer guard, active membership checks, tenant context, configuration, and remaining authorization gates.
 - [Implementation Phase 03 — Deny-by-Default Authorization Foundation](ULMS-Implementation-Phase-03-Deny-by-Default-Authorization.md) — provider-neutral RBAC/ABAC policy contract, resource-level guard, deny-overrides, tests, and explicit limits.
 - [Implementation Phase 04 — Trusted Request-Scoped Tenant Context](ULMS-Implementation-Phase-04-Trusted-Request-Scoped-Tenant-Context.md) — request-scoped membership capability, tenant-context-only repository factory, read-only membership selection, and security tests.

@@ -1,6 +1,6 @@
 # ULMS — Master Documentation Programme (Consolidated)
 
-> Consolidated source artifact. This document preserves the submitted paste, including its opening MAC/MAD clarification and original document register/content. It is not a replacement for the separately maintained numbered documents unless explicitly approved. Audit findings are recorded in `DOCS/ULMS-Master-Documentation-Audit.md`.
+> Consolidated source artifact. This document preserves the submitted paste, including its opening MAC/MAD clarification and original document register/content. It is not a replacement for the separately maintained numbered documents unless explicitly approved. Audit findings are recorded in `DOCS/ULMS Master Documentation-Audit.md`.
 
 ---
 
