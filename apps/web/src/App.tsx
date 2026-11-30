@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
+import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 
-type Workspace = 'mac' | 'tenant' | 'mad';
+type Workspace = 'mac' | 'policies' | 'tenant' | 'mad';
 
 function AuthenticatedApp() {
   const session = useOidcSession();
@@ -24,6 +25,10 @@ function AuthenticatedApp() {
           className={workspace === 'mac' ? 'workspace-active' : ''} onClick={() => setWorkspace('mac')}>
           Master Admin Console
         </button>
+        <button type="button" aria-current={workspace === 'policies' ? 'page' : undefined}
+          className={workspace === 'policies' ? 'workspace-active' : ''} onClick={() => setWorkspace('policies')}>
+          Authorization policies
+        </button>
         <button type="button" aria-current={workspace === 'tenant' ? 'page' : undefined}
           className={workspace === 'tenant' ? 'workspace-active' : ''} onClick={() => setWorkspace('tenant')}>
           Tenant test workspace
@@ -37,9 +42,11 @@ function AuthenticatedApp() {
       {session.status === 'unconfigured' && <div className="mac-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
       {workspace === 'mac'
         ? <MacDemoDataConsole accessToken={session.accessToken} />
-        : workspace === 'tenant'
-          ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
-          : <MadOperationsOverview accessToken={session.accessToken} />}
+        : workspace === 'policies'
+          ? <MacAuthorizationPolicyConsole accessToken={session.accessToken} />
+          : workspace === 'tenant'
+            ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
+            : <MadOperationsOverview accessToken={session.accessToken} />}
     </>
   );
 }
