@@ -220,8 +220,23 @@ export class GradebookService {
     resultByEnrollment.set(entry.enrollmentId,(resultByEnrollment.get(entry.enrollmentId)??0)+(entry.score/assessment.maxScore)*assessment.weightPercentage);
    }
   }
+  const activeScheme=await this.database.tenantCollection<GradingScheme>('tenant_grading_schemes',this.tenant)
+   .findOne({courseOfferingId:resource.id,status:'ACTIVE'});
+  if(activeScheme&&(!Array.isArray(activeScheme.bands)||activeScheme.bands.length<2||activeScheme.bands.length>20||
+    activeScheme.bands[0]?.minimumPercentage!==0||
+    activeScheme.bands.some((band,index)=>!band.grade.trim()||!Number.isFinite(band.minimumPercentage)||band.minimumPercentage<0||band.minimumPercentage>100||
+      !Number.isFinite(band.gradePoint)||band.gradePoint<0||band.gradePoint>10||
+      (index>0&&band.minimumPercentage<=activeScheme.bands[index-1].minimumPercentage))))
+   throw new ServiceUnavailableException('The active institutional grading scheme is invalid');
+  const items=enrollmentIds.sort().map(enrollmentId=>{
+   const weightedPercentage=Math.round((resultByEnrollment.get(enrollmentId)??0)*100)/100;
+   const band=activeScheme?.bands.reduce<GradeBand|undefined>((selected,candidate)=>candidate.minimumPercentage<=weightedPercentage?candidate:selected,undefined);
+   return {enrollmentId,weightedPercentage,...(band?{grade:band.grade,gradePoint:band.gradePoint}:{})};
+  });
   await this.audit.append({action:'academic.gradebook.course-results.calculated',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-  return {courseOfferingId:resource.id,assessmentCount:assessments.length,items:enrollmentIds.sort().map(enrollmentId=>({enrollmentId,weightedPercentage:Math.round((resultByEnrollment.get(enrollmentId)??0)*100)/100})),limit:200};
+  return {courseOfferingId:resource.id,assessmentCount:assessments.length,
+   gradingScheme:activeScheme?{gradingSchemeId:activeScheme.gradingSchemeId,version:activeScheme.version,name:activeScheme.name}:null,
+   items,limit:200};
  }
  async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.results.read',courseOfferingId,requestId);

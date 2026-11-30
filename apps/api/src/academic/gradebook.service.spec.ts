@@ -92,4 +92,23 @@ describe('GradebookService',()=>{
   await expect(service().activateGradingScheme(offeringId,assessmentId)).rejects.toThrow('no change was committed');
  });
 
+ it('maps weighted course percentages using the active versioned institutional grading scheme',async()=>{
+  const published={...assessment,status:'PUBLISHED',maxScore:100,weightPercentage:100};
+  cursor.toArray.mockResolvedValueOnce([published]).mockResolvedValueOnce([{enrollmentId,score:91}]);
+  collection.findOne.mockResolvedValue({gradingSchemeId:assessmentId,courseOfferingId:offeringId,version:3,name:'Faculty scale',status:'ACTIVE',bands:[
+   {grade:'F',minimumPercentage:0,gradePoint:0},{grade:'C',minimumPercentage:60,gradePoint:2},{grade:'A',minimumPercentage:85,gradePoint:4}
+  ]});
+  const result=await service().calculateCourseResults(offeringId,'mapped-1');
+  expect(result).toMatchObject({gradingScheme:{gradingSchemeId:assessmentId,version:3,name:'Faculty scale'},items:[{enrollmentId,weightedPercentage:91,grade:'A',gradePoint:4}]});
+  expect(collection.findOne).toHaveBeenCalledWith({courseOfferingId:offeringId,status:'ACTIVE'});
+ });
+ it('returns percentage-only course results when no grading scheme is active',async()=>{
+  const published={...assessment,status:'PUBLISHED',maxScore:100,weightPercentage:100};
+  cursor.toArray.mockResolvedValueOnce([published]).mockResolvedValueOnce([{enrollmentId,score:72}]);
+  collection.findOne.mockResolvedValue(null);
+  const result=await service().calculateCourseResults(offeringId);
+  expect(result).toMatchObject({gradingScheme:null,items:[{enrollmentId,weightedPercentage:72}]});
+  expect(result.items[0]).not.toHaveProperty('grade');
+ });
+
 });
