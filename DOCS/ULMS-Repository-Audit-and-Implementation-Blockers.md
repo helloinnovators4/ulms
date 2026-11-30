@@ -156,7 +156,7 @@ Completion remains **0%** under the register's conservative module-level definit
 
 ### Recommended next implementation boundary
 
-The next academic increment should close the gap between staff-controlled institutional result release and a student's own authorized access to released results. It must not expose draft, unpublished, superseded, or revoked results; it must resolve the authenticated student to a trusted active student resource within the selected tenant; it must return only that student's records; and it must enforce authorization, audit, pagination, integrity verification, context isolation, and negative privacy tests on the server.
+Phase 68 now implements a staff-authorized released-only student history read model in the review branch: it returns only the exact current effective release, verifies snapshot and release-event integrity, and suppresses unreleased, revoked, superseded, and peer-student data. The next student-facing increment must first specify and implement trusted account-to-student linking/proofing and a student-principal authorization model. Do not infer identity from OIDC subject, email, name, or student number; do not enable self-service until an institutionally governed link, lifecycle/revocation controls, tenant isolation, audit, privacy tests, and an appropriate student-facing UI are implemented and accepted.
 
 Transcript generation and issuance should follow only after the institution's transcript template, grading/credit policy, holds/fees, signatures, verification disclosures, and issuance authority are explicitly configured. Do not invent institutional policy or mark DOC-057 complete on the strength of a released-results screen.
 
