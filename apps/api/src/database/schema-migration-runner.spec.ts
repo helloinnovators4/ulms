@@ -20,6 +20,7 @@ import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrat
 import { TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
 import { ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
+import { ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION } from './migrations/academic-grade-schemes-20261130';
 import { ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { GRADE_ASSESSMENT_VALIDATOR } from './migrations/academic-gradebook-20261130';
 
@@ -185,7 +186,7 @@ describe('tenant membership schema migration', () => {
       TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
       ACADEMIC_GRADEBOOK_MIGRATION_VERSION,
       ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION,
-      ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,
+      ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,\n      ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,

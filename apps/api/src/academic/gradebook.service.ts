@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { ConflictException, BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantDocument } from '../database/tenant-scoped-collection';
@@ -6,6 +6,8 @@ import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
+interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
+interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'; createdBy:string; createdAt:Date; updatedAt:Date; }
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
@@ -120,6 +122,39 @@ export class GradebookService {
   return {assessmentId,status:'PUBLISHED' as const,publishedAt:now};
  }
 
+
+ async listGradingSchemes(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.grading-scheme.read',courseOfferingId,requestId);
+  const rows=await this.database.tenantCollection<GradingScheme>('tenant_grading_schemes',this.tenant)
+   .find({courseOfferingId:resource.id}).sort({version:-1}).limit(100).toArray();
+  await this.audit.append({action:'academic.gradebook.grading-schemes.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {items:rows.map(row=>({gradingSchemeId:row.gradingSchemeId,courseOfferingId:row.courseOfferingId,version:row.version,name:row.name,bands:row.bands,status:row.status,createdAt:row.createdAt,updatedAt:row.updatedAt})),limit:100};
+ }
+ async createGradingScheme(courseOfferingId:string,input:{name:unknown;bands:unknown},requestId?:string){
+  const resource=await this.authorize('academic.gradebook.grading-scheme.create',courseOfferingId,requestId);
+  const name=typeof input?.name==='string'?input.name.trim():'';
+  if(!name||name.length>120||!Array.isArray(input?.bands)||input.bands.length<2||input.bands.length>20)
+   throw new BadRequestException('A grading scheme name and between 2 and 20 grade bands are required');
+  const bands:GradeBand[]=[];
+  const grades=new Set<string>(),thresholds=new Set<number>();
+  for(const raw of input.bands){
+   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new BadRequestException('Every grade band must be an object');
+   const item=raw as Record<string,unknown>,grade=typeof item.grade==='string'?item.grade.trim():'';
+   const minimumPercentage=item.minimumPercentage,gradePoint=item.gradePoint;
+   if(!grade||grade.length>16||grades.has(grade)||typeof minimumPercentage!=='number'||!Number.isFinite(minimumPercentage)||minimumPercentage<0||minimumPercentage>100||thresholds.has(minimumPercentage)||typeof gradePoint!=='number'||!Number.isFinite(gradePoint)||gradePoint<0||gradePoint>10)
+    throw new BadRequestException('Grade bands require unique labels, unique thresholds from 0 to 100 and grade points from 0 to 10');
+   grades.add(grade);thresholds.add(minimumPercentage);bands.push({grade,minimumPercentage,gradePoint});
+  }
+  bands.sort((a,b)=>a.minimumPercentage-b.minimumPercentage);
+  if(bands[0].minimumPercentage!==0)throw new BadRequestException('The first grade band must start at 0 percent');
+  const collection=this.database.tenantCollection<GradingScheme>('tenant_grading_schemes',this.tenant);
+  const latest=await collection.findOne({courseOfferingId:resource.id},{sort:{version:-1}});
+  const version=(latest?.version??0)+1;
+  const now=new Date(),scheme:GradingScheme={tenantId:this.tenant.tenantId,gradingSchemeId:randomUUID(),courseOfferingId:resource.id,version,name,bands,status:'DRAFT',createdBy:this.tenant.actorId,createdAt:now,updatedAt:now};
+  try{await collection.insertOne(scheme);}catch(error){if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000)throw new ConflictException('A grading scheme version was created concurrently; reload and retry');throw error;}
+  await this.audit.append({action:'academic.gradebook.grading-scheme.created',resourceType:'grading_scheme',resourceId:scheme.gradingSchemeId,outcome:'SUCCESS',requestId});
+  return {gradingSchemeId:scheme.gradingSchemeId,courseOfferingId:scheme.courseOfferingId,version:scheme.version,name:scheme.name,bands:scheme.bands,status:scheme.status,createdAt:scheme.createdAt,updatedAt:scheme.updatedAt};
+ }
  async calculateCourseResults(courseOfferingId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.course-results.read',courseOfferingId,requestId);
   const assessments=await this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant)

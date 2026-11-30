@@ -54,4 +54,19 @@ describe('GradebookService',()=>{
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.results.published',outcome:'SUCCESS'}));
  });
 
+ it('creates an immutable versioned grading-scheme draft with validated sorted bands',async()=>{
+  collection.findOne.mockResolvedValue({version:2});
+  const result=await service().createGradingScheme(offeringId,{name:'Institutional 4-point scale',bands:[{grade:'A',minimumPercentage:80,gradePoint:4},{grade:'F',minimumPercentage:0,gradePoint:0},{grade:'B',minimumPercentage:65,gradePoint:3}]},'scale-1');
+  expect(result).toMatchObject({version:3,status:'DRAFT',bands:[{grade:'F',minimumPercentage:0,gradePoint:0},{grade:'B',minimumPercentage:65,gradePoint:3},{grade:'A',minimumPercentage:80,gradePoint:4}]});
+  expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({tenantId:'tenant-a',courseOfferingId:offeringId,version:3,status:'DRAFT',createdBy:'lecturer-1'}));
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.grading-scheme.create'}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.grading-scheme.created',outcome:'SUCCESS',requestId:'scale-1'}));
+ });
+ it('rejects grading schemes with gaps at zero, duplicate labels, duplicate thresholds or invalid grade points',async()=>{
+  await expect(service().createGradingScheme(offeringId,{name:'Bad',bands:[{grade:'A',minimumPercentage:10,gradePoint:4},{grade:'F',minimumPercentage:50,gradePoint:0}]})).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().createGradingScheme(offeringId,{name:'Bad',bands:[{grade:'A',minimumPercentage:0,gradePoint:4},{grade:'A',minimumPercentage:50,gradePoint:0}]})).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().createGradingScheme(offeringId,{name:'Bad',bands:[{grade:'A',minimumPercentage:0,gradePoint:11},{grade:'F',minimumPercentage:50,gradePoint:0}]})).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.insertOne).not.toHaveBeenCalled();
+ });
+
 });

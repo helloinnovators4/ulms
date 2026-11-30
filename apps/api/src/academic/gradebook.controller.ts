@@ -22,6 +22,10 @@ export class GradebookController {
  reopenAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.reopenRejectedAssessment(id,assessmentId,req.id);}
  @Post('offerings/:courseOfferingId/assessments/:assessmentId/publish')
  publishAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.publishAssessment(id,assessmentId,req.id);}
+ @Get('offerings/:courseOfferingId/grading-schemes')
+ listGradingSchemes(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listGradingSchemes(id,req.id);}
+ @Post('offerings/:courseOfferingId/grading-schemes')
+ createGradingScheme(@Param('courseOfferingId') id:string,@Body() body:{name:unknown;bands:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.createGradingScheme(id,body,req.id);}
  @Get('offerings/:courseOfferingId/results')
  listCourseResults(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.calculateCourseResults(id,req.id);}
  @Get('offerings/:courseOfferingId/assessments/:assessmentId/entries')
