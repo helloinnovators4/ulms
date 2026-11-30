@@ -118,7 +118,9 @@ flowchart TB
     VERIFY_EVENT["Verify snapshot hash + release-event provenance/hash"]
     PRIVACY["Filter to one student; omit peer rows and internal ID"]
     PAGE_STUDENT["Bounded keyset pages · 100 candidate snapshots"]
-    STUDENT_SCOPE --> STUDENT_SNAPSHOTS --> EFFECTIVE --> VERIFY_EVENT --> PRIVACY --> PAGE_STUDENT
+    STUDENT_UI["Gradebook staff-facing released-results panel"]
+    UI_SCOPE["Tenant/student scope reset + stale-response rejection"]
+    STUDENT_SCOPE --> STUDENT_SNAPSHOTS --> EFFECTIVE --> VERIFY_EVENT --> PRIVACY --> PAGE_STUDENT --> STUDENT_UI --> UI_SCOPE
   end
 
   subgraph CONSUMERS["Governed result consumers"]
