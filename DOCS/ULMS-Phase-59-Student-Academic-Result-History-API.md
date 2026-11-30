@@ -1,6 +1,6 @@
 # Phase 59 — Student Academic Result History API
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#133](https://github.com/helloinnovators4/ulms/pull/133) merged as `eb0245c3fe7d2082c4ff8d6283d5d7d02fe46301`; CI runs [46386366318](https://github.com/helloinnovators4/ulms/actions/runs/46386366318) and [46386357911](https://github.com/helloinnovators4/ulms/actions/runs/46386357911) passed all required gates.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 56 trusted student resource projection, Phase 58 immutable student provenance, and Phase 54 integrity-protected result snapshots.
 

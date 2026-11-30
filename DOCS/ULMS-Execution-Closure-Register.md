@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 59
+## Latest implementation increment — Phase 59 (merged)
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -317,7 +317,7 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 
 | 58 | Add immutable trusted student-resource provenance to course-result snapshots, capture only verified active student resources in the snapshot hash, and suppress internal identity IDs from ordinary snapshot API responses. | PR [#131](https://github.com/helloinnovators4/ulms/pull/131) merged as `5d6c0a3280633aeb774c37cb724e30b4c02c200f`; CI runs [46385248137](https://github.com/helloinnovators4/ulms/actions/runs/46385248137) and [46385240491](https://github.com/helloinnovators4/ulms/actions/runs/46385240491) passed dependency installation, docs:check, lint, typecheck, tests and build. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
 
-| 59 | Add a separate student-resource authorization path and bounded tenant-scoped result-history API over immutable, integrity-verified snapshots; filter each snapshot to the requested student's result rows only. | PR pending; CI and review not yet complete. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
+| 59 | Add a separate student-resource authorization path and bounded tenant-scoped result-history API over immutable, integrity-verified snapshots; filter each snapshot to the requested student's result rows only. | PR [#133](https://github.com/helloinnovators4/ulms/pull/133) merged as `eb0245c3fe7d2082c4ff8d6283d5d7d02fe46301`; CI runs [46386366318](https://github.com/helloinnovators4/ulms/actions/runs/46386366318) and [46386357911](https://github.com/helloinnovators4/ulms/actions/runs/46386357911) passed dependency installation, docs:check, lint, typecheck, tests and build. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
 
 ## Status synchronization rule
 
