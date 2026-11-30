@@ -55,6 +55,15 @@ describe('withSchemaMigrationLock', () => {
     expect(locks.deleteOne).toHaveBeenCalledTimes(1);
   });
 
+  it('surfaces an explicit recovery error when migration and lock release both fail', async () => {
+    const { db, locks } = makeDatabase();
+    locks.deleteOne.mockRejectedValue(new Error('database unavailable'));
+
+    await expect(
+      withSchemaMigrationLock(db, async () => { throw new Error('migration failed'); }),
+    ).rejects.toThrow('migration failed and its lock could not be released');
+  });
+
   it('fails closed if it cannot confirm lock release', async () => {
     const { db, locks } = makeDatabase();
     locks.deleteOne.mockResolvedValue({ acknowledged: true, deletedCount: 0 });
