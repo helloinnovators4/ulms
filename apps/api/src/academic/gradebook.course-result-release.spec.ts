@@ -103,7 +103,7 @@ describe('GradebookService institutional course result release', () => {
     database.transitionCourseResultReleaseWithAudit.mockResolvedValue(null);
     await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
       decision: 'SUPERSEDE', reason: 'Replace prior approved results', idempotencyKey,
-    })).rejects.toBeInstanceOf((await import('@nestjs/common')).ConflictException);
+    })).rejects.toBeInstanceOf(ConflictException);
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: 'academic.gradebook.course-results.release.transition.conflict', outcome: 'DENIED',
     }));
