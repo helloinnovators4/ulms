@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
+import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 
-type Workspace = 'mac' | 'policies' | 'tenant' | 'mad';
+type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad';
 
 function AuthenticatedApp() {
   const session = useOidcSession();
@@ -29,6 +30,10 @@ function AuthenticatedApp() {
           className={workspace === 'policies' ? 'workspace-active' : ''} onClick={() => setWorkspace('policies')}>
           Authorization policies
         </button>
+        <button type="button" aria-current={workspace === 'audit' ? 'page' : undefined}
+          className={workspace === 'audit' ? 'workspace-active' : ''} onClick={() => setWorkspace('audit')}>
+          Platform audit events
+        </button>
         <button type="button" aria-current={workspace === 'tenant' ? 'page' : undefined}
           className={workspace === 'tenant' ? 'workspace-active' : ''} onClick={() => setWorkspace('tenant')}>
           Tenant test workspace
@@ -44,8 +49,10 @@ function AuthenticatedApp() {
         ? <MacDemoDataConsole accessToken={session.accessToken} />
         : workspace === 'policies'
           ? <MacAuthorizationPolicyConsole accessToken={session.accessToken} />
-          : workspace === 'tenant'
-            ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
+          : workspace === 'audit'
+            ? <MacPlatformAuditConsole accessToken={session.accessToken} />
+            : workspace === 'tenant'
+              ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
             : <MadOperationsOverview accessToken={session.accessToken} />}
     </>
   );
