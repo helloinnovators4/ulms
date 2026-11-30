@@ -5,7 +5,7 @@ import { TenantDocument } from '../database/tenant-scoped-collection';
 import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
-interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'CLOSED'; createdBy:string; createdAt:Date; updatedAt:Date; }
+interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
@@ -54,6 +54,82 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.assessment.opened',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,status:'OPEN' as const};
  }
+ async submitAssessment(courseOfferingId:string,assessmentId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.assessment.submit',courseOfferingId,requestId);
+  if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
+  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
+  const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'});
+  if(!assessment)throw new NotFoundException('An open assessment for this course offering was not found');
+  const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201);
+  if(roster.length===0)throw new BadRequestException('An assessment cannot be submitted without active enrolments');
+  if(roster.length>200)throw new BadRequestException('This course roster exceeds the supported 200-enrolment submission limit');
+  const rosterIds=new Set(roster.map(row=>row.resourceId));
+  const entries=await this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant)
+    .find({assessmentId,courseOfferingId:resource.id}).limit(201).toArray();
+  if(entries.length!==roster.length||entries.some(entry=>!rosterIds.has(entry.enrollmentId))){
+    throw new BadRequestException('Every active enrolment must have exactly one draft score before submission');
+  }
+  const now=new Date();
+  const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
+    {$set:{status:'SUBMITTED',submittedBy:this.tenant.actorId,submittedAt:now,updatedAt:now}});
+  if(result.modifiedCount!==1)throw new BadRequestException('Assessment changed concurrently; reload before retrying');
+  await this.audit.append({action:'academic.gradebook.assessment.submitted',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
+  return {assessmentId,status:'SUBMITTED' as const,submittedAt:now};
+ }
+ async moderateAssessment(courseOfferingId:string,assessmentId:string,decision:'APPROVE'|'REJECT',rawNote?:unknown,requestId?:string){
+  if(decision!=='APPROVE'&&decision!=='REJECT')throw new BadRequestException('Moderation decision must be APPROVE or REJECT');
+  const action=decision==='APPROVE'?'academic.gradebook.assessment.moderate.approve':'academic.gradebook.assessment.moderate.reject';
+  const resource=await this.authorize(action,courseOfferingId,requestId);
+  if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
+  const note=typeof rawNote==='string'?rawNote.trim():'';
+  if(note.length>2000||(decision==='REJECT'&&!note))throw new BadRequestException('A rejection requires a moderation note of at most 2000 characters');
+  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
+  const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'SUBMITTED'});
+  if(!assessment)throw new NotFoundException('A submitted assessment for this course offering was not found');
+  if(!assessment.submittedBy)throw new ServiceUnavailableException('Submitted assessment has no trusted submitter attribution');
+  if(assessment.submittedBy===this.tenant.actorId)throw new ForbiddenException('The submitter cannot moderate their own assessment');
+  const now=new Date(),status=decision==='APPROVE'?'APPROVED':'REJECTED';
+  const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'SUBMITTED'},
+    {$set:{status,moderatedBy:this.tenant.actorId,moderatedAt:now,...(note?{moderationNote:note}:{}),updatedAt:now}});
+  if(result.modifiedCount!==1)throw new BadRequestException('Assessment changed concurrently; reload before retrying');
+  await this.audit.append({action:decision==='APPROVE'?'academic.gradebook.assessment.approved':'academic.gradebook.assessment.rejected',
+    resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
+  return {assessmentId,status,moderatedAt:now};
+ }
+ async reopenRejectedAssessment(courseOfferingId:string,assessmentId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.assessment.revise',courseOfferingId,requestId);
+  if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
+  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
+  const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'REJECTED'},
+    {$set:{status:'OPEN',updatedAt:new Date()},$unset:{submittedBy:'',submittedAt:'',moderatedBy:'',moderatedAt:'',moderationNote:''}});
+  if(result.modifiedCount!==1)throw new BadRequestException('Only a rejected assessment can be reopened for revision');
+  await this.audit.append({action:'academic.gradebook.assessment.reopened',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
+  return {assessmentId,status:'OPEN' as const};
+ }
+ async publishAssessment(courseOfferingId:string,assessmentId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.results.publish',courseOfferingId,requestId);
+  if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
+  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
+  const approved=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'APPROVED'});
+  if(!approved||!approved.submittedBy||!approved.moderatedBy||approved.submittedBy===approved.moderatedBy)throw new BadRequestException('Publication requires an independently moderated assessment');
+  const now=new Date();
+  const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'APPROVED'},
+    {$set:{status:'PUBLISHED',publishedBy:this.tenant.actorId,publishedAt:now,updatedAt:now}});
+  if(result.modifiedCount!==1)throw new BadRequestException('Only an approved assessment can be published');
+  await this.audit.append({action:'academic.gradebook.results.published',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
+  return {assessmentId,status:'PUBLISHED' as const,publishedAt:now};
+ }
+ async listEntries(courseOfferingId:string,assessmentId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.results.read',courseOfferingId,requestId);
+  if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
+  const assessment=await this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant)
+    .findOne({assessmentId,courseOfferingId:resource.id});
+  if(!assessment)throw new NotFoundException('Assessment not found');
+  const rows=await this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant)
+    .find({assessmentId,courseOfferingId:resource.id}).sort({enrollmentId:1}).limit(200).toArray();
+  await this.audit.append({action:'academic.gradebook.results.read',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
+  return {assessment:{assessmentId,status:assessment.status},items:rows.map(row=>({enrollmentId:row.enrollmentId,score:row.score,updatedAt:row.updatedAt})),limit:200};
+ }
  async recordDraftScore(courseOfferingId:string,assessmentId:string,enrollmentId:string,rawScore:unknown,requestId?:string){
   const resource=await this.authorize('academic.gradebook.score.write',courseOfferingId,requestId);
   if(!UUID.test(assessmentId)||!UUID.test(enrollmentId)||typeof rawScore!=='number'||!Number.isFinite(rawScore)||rawScore<0)throw new BadRequestException('Valid assessment and enrolment identifiers and a non-negative numeric score are required');
@@ -80,5 +156,5 @@ export class GradebookService {
   if(!decision.allowed){await this.audit.append({action:'academic.gradebook.authorization.denied',resourceType:'course_offering',resourceId:courseOfferingId,outcome:'DENIED',requestId});throw new ForbiddenException('The requested academic gradebook action is not authorized');}
   return {id:target.resourceId,attributes:target.attributes};
  }
- private safeAssessment(a:GradeAssessment){return {assessmentId:a.assessmentId,courseOfferingId:a.courseOfferingId,name:a.name,...(a.description?{description:a.description}:{}),maxScore:a.maxScore,weightPercentage:a.weightPercentage,...(a.dueAt?{dueAt:a.dueAt}:{}),status:a.status,createdAt:a.createdAt,updatedAt:a.updatedAt};}
+ private safeAssessment(a:GradeAssessment){return {assessmentId:a.assessmentId,courseOfferingId:a.courseOfferingId,name:a.name,...(a.description?{description:a.description}:{}),maxScore:a.maxScore,weightPercentage:a.weightPercentage,...(a.dueAt?{dueAt:a.dueAt}:{}),status:a.status,createdAt:a.createdAt,updatedAt:a.updatedAt,...(a.submittedAt?{submittedAt:a.submittedAt}:{}),...(a.moderatedAt?{moderatedAt:a.moderatedAt}:{}),...(a.publishedAt?{publishedAt:a.publishedAt}:{})};}
 }
