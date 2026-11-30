@@ -86,6 +86,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 ## Architecture and audit documents
 
 - [ULMS Architecture Baseline](ULMS-Architecture-Baseline.md)
+- [ULMS Visual Architecture and Implementation Map](ULMS-Visual-Architecture-and-Implementation-Map.md) — target platform architecture and repository-verified accomplishments, with explicit module boundaries and non-completion caveats.
 - [ULMS Requirements Traceability Baseline](ULMS-Requirements-Traceability-Baseline.md)
 - [ULMS Domain Architecture and Threat Model](ULMS-Domain-Architecture-and-Threat-Model.md)
 - [Current Repository Audit and Implementation Blockers](ULMS-Repository-Audit-and-Implementation-Blockers.md)
