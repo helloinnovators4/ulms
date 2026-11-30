@@ -29,7 +29,7 @@ Provide an explicit MAC platform audit-export capability while preserving high-i
 
 ## Verification
 
-Service regression tests cover export SUCCESS, request correlation, integrity-hash exclusion and FAILURE audit outcome. PR [#98](https://github.com/helloinnovators4/ulms/pull/98) CI run [46363517780](https://github.com/helloinnovators4/ulms/actions/runs/46363517780) passed dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head. Merge remains pending. Live IdP/MFA, MongoDB least-privilege, retention, external evidence and production acceptance remain open.
+Service regression tests cover export SUCCESS, request correlation, integrity-hash exclusion and FAILURE audit outcome. PR [#98](https://github.com/helloinnovators4/ulms/pull/98) CI run [46363658736](https://github.com/helloinnovators4/ulms/actions/runs/46363658736) passed dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head. Merge remains pending. Live IdP/MFA, MongoDB least-privilege, retention, external evidence and production acceptance remain open.
 
 ## Module accounting
 
