@@ -20,12 +20,18 @@ describe('GradebookService institutional course result release', () => {
   let audit: { append: jest.Mock };
   let service: GradebookService;
 
-  function makeEvent(eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE' = 'RELEASE'): CourseResultReleaseEvent {
+  function makeEvent(
+    eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE' = 'RELEASE',
+    releaseEventId = '123e4567-e89b-42d3-a456-426614174003',
+    previousReleaseEventId?: string,
+    occurredAt = now,
+  ): CourseResultReleaseEvent {
     const payload = {
-      schemaVersion: 1 as const, releaseEventId: '123e4567-e89b-42d3-a456-426614174003',
+      schemaVersion: 1 as const, releaseEventId,
       tenantId: 'tenant-a', courseOfferingId: offeringId, snapshotId, sourceHash: snapshot.sourceHash,
-      eventType, idempotencyKey, actorId: 'approver-1', membershipId: 'membership-1',
-      reason: 'Approved by academic registrar', occurredAt: now,
+      eventType, ...(previousReleaseEventId ? { previousReleaseEventId } : {}),
+      idempotencyKey, actorId: 'approver-1', membershipId: 'membership-1',
+      reason: 'Approved by academic registrar', occurredAt,
     };
     return { ...payload, integrityHash: createCourseResultReleaseIntegrityHash(payload) };
   }
@@ -169,17 +175,8 @@ describe('GradebookService institutional course result release', () => {
     expect(cursor.limit).toHaveBeenCalledWith(51);
   });
   it('continues release history from an integrity-verified tenant/course cursor anchor', async () => {
-    const anchor = makeEvent();
-    const olderPayload = { ...anchor, releaseEventId: '123e4567-e89b-42d3-a456-426614174006', occurredAt: new Date(now.getTime() - 1000) };
-    const olderSource = {
-      schemaVersion: olderPayload.schemaVersion, releaseEventId: olderPayload.releaseEventId,
-      tenantId: olderPayload.tenantId, courseOfferingId: olderPayload.courseOfferingId,
-      snapshotId: olderPayload.snapshotId, sourceHash: olderPayload.sourceHash,
-      eventType: olderPayload.eventType, idempotencyKey: olderPayload.idempotencyKey,
-      actorId: olderPayload.actorId, membershipId: olderPayload.membershipId,
-      reason: olderPayload.reason, occurredAt: olderPayload.occurredAt,
-    };
-    const older = { ...olderSource, integrityHash: createCourseResultReleaseIntegrityHash(olderSource) };
+    const older = makeEvent('REVOKE', '123e4567-e89b-42d3-a456-426614174006', undefined, new Date(now.getTime() - 1000));
+    const anchor = makeEvent('SUPERSEDE', '123e4567-e89b-42d3-a456-426614174003', older.releaseEventId);
     eventCollection.findOne.mockResolvedValue(anchor);
     cursor.toArray.mockResolvedValue([older]);
     await expect(service.listCourseResultReleaseHistory(offeringId, 'history-page-2', anchor.releaseEventId)).resolves.toMatchObject({
@@ -206,27 +203,38 @@ describe('GradebookService institutional course result release', () => {
   });
 
   it('returns a continuation cursor at the final displayed release event when a 51st event exists', async () => {
-    const rows = Array.from({ length: 51 }, (_, index) => {
-      const payload = {
-        ...makeEvent(), releaseEventId: `123e4567-e89b-42d3-a456-${String(index + 10).padStart(12, '0')}`,
-        occurredAt: new Date(now.getTime() - index * 1000),
-      };
-      const source = {
-        schemaVersion: payload.schemaVersion, releaseEventId: payload.releaseEventId,
-        tenantId: payload.tenantId, courseOfferingId: payload.courseOfferingId,
-        snapshotId: payload.snapshotId, sourceHash: payload.sourceHash,
-        eventType: payload.eventType, idempotencyKey: payload.idempotencyKey,
-        actorId: payload.actorId, membershipId: payload.membershipId,
-        reason: payload.reason, occurredAt: payload.occurredAt,
-      };
-      return { ...source, integrityHash: createCourseResultReleaseIntegrityHash(source) };
-    });
+    const ids = Array.from({ length: 51 }, (_, index) =>
+      `123e4567-e89b-42d3-a456-${String(index + 10).padStart(12, '0')}`);
+    const rows = ids.map((id, index) => makeEvent(
+      'RELEASE', id, ids[index + 1], new Date(now.getTime() - index * 1000),
+    ));
     cursor.toArray.mockResolvedValue(rows);
     const history = await service.listCourseResultReleaseHistory(offeringId);
     expect(history.hasMore).toBe(true);
     expect(history.nextCursor).toBe(rows[49].releaseEventId);
     expect(history.items).toHaveLength(50);
     expect(cursor.limit).toHaveBeenCalledWith(51);
+  });
+
+  it('rejects a broken predecessor link between release events', async () => {
+    const latest = makeEvent('SUPERSEDE', '123e4567-e89b-42d3-a456-426614174003', '123e4567-e89b-42d3-a456-426614174007');
+    const older = makeEvent('RELEASE', '123e4567-e89b-42d3-a456-426614174006');
+    cursor.toArray.mockResolvedValue([latest, older]);
+    await expect(service.listCourseResultReleaseHistory(offeringId)).rejects.toThrow('broken or reordered event chain');
+  });
+
+  it('rejects a release-history page that ends while the oldest event still points to a predecessor', async () => {
+    const dangling = makeEvent('RELEASE', '123e4567-e89b-42d3-a456-426614174003', '123e4567-e89b-42d3-a456-426614174006');
+    cursor.toArray.mockResolvedValue([dangling]);
+    await expect(service.listCourseResultReleaseHistory(offeringId)).rejects.toThrow('ends before its linked predecessor');
+  });
+
+  it('rejects a cursor page that does not begin with the anchor event predecessor', async () => {
+    const anchor = makeEvent('SUPERSEDE', '123e4567-e89b-42d3-a456-426614174003', '123e4567-e89b-42d3-a456-426614174006');
+    const unrelated = makeEvent('RELEASE', '123e4567-e89b-42d3-a456-426614174007');
+    eventCollection.findOne.mockResolvedValue(anchor);
+    cursor.toArray.mockResolvedValue([unrelated]);
+    await expect(service.listCourseResultReleaseHistory(offeringId, undefined, anchor.releaseEventId)).rejects.toThrow('does not continue the cursor anchor event chain');
   });
 
 });

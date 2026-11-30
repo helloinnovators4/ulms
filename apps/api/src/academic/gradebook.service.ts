@@ -423,14 +423,16 @@ export class GradebookService {
   const resource=await this.authorize('academic.gradebook.course-results.released.read',courseOfferingId,requestId);
   const collection=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
   const filter:Filter<CourseResultReleaseEvent>={courseOfferingId:resource.id};
+  let anchor:CourseResultReleaseEvent|undefined;
   if(rawCursor!==undefined){
    if(typeof rawCursor!=='string'||!UUID.test(rawCursor))
     throw new BadRequestException('A valid course-result release-history cursor is required');
-   const anchor=await collection.findOne({releaseEventId:rawCursor,courseOfferingId:resource.id});
-   if(!anchor)throw new BadRequestException('The course-result release-history cursor is invalid or expired');
-   if(anchor.tenantId!==this.tenant.tenantId||anchor.courseOfferingId!==resource.id||
-    anchor.schemaVersion!==1||!verifyCourseResultReleaseIntegrity(anchor))
+   const found=await collection.findOne({releaseEventId:rawCursor,courseOfferingId:resource.id});
+   if(!found)throw new BadRequestException('The course-result release-history cursor is invalid or expired');
+   if(found.tenantId!==this.tenant.tenantId||found.courseOfferingId!==resource.id||
+    found.schemaVersion!==1||!verifyCourseResultReleaseIntegrity(found))
     throw new ServiceUnavailableException('The course-result release-history cursor anchor failed provenance or integrity verification');
+   anchor=found;
    filter.$or=[
     {occurredAt:{$lt:anchor.occurredAt}},
     {occurredAt:anchor.occurredAt,releaseEventId:{$lt:anchor.releaseEventId}},
@@ -440,6 +442,14 @@ export class GradebookService {
   for(const event of events)if(event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
    event.schemaVersion!==1||!verifyCourseResultReleaseIntegrity(event))
    throw new ServiceUnavailableException('Course-result release history contains an event that failed provenance or integrity verification');
+  if(anchor&&anchor.previousReleaseEventId!==events[0]?.releaseEventId)
+   throw new ServiceUnavailableException('Course-result release history does not continue the cursor anchor event chain');
+  for(let index=0;index<events.length-1;index++){
+   if(events[index].previousReleaseEventId!==events[index+1].releaseEventId)
+    throw new ServiceUnavailableException('Course-result release history contains a broken or reordered event chain');
+  }
+  if(events.length<=50&&events[events.length-1]?.previousReleaseEventId)
+   throw new ServiceUnavailableException('Course-result release history ends before its linked predecessor event');
   const hasMore=events.length>50;
   const page=events.slice(0,50);
   await this.audit.append({action:'academic.gradebook.course-results.release-history.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});

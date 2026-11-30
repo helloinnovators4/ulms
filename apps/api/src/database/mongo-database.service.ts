@@ -823,6 +823,14 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       if (input.eventType === 'REVOKE' &&
         (!state || state.status !== 'RELEASED' || state.snapshotId !== input.snapshotId)) return;
 
+      if (state && (!(state.updatedAt instanceof Date) || !Number.isFinite(state.updatedAt.getTime()))) {
+        throw new Error('COURSE_RESULT_RELEASE_STATE_TIMESTAMP_INVALID');
+      }
+      // The release ledger is a linked history. Keep its server-generated ordering strictly monotonic
+      // even when a retried/concurrent transaction carries an older request-start timestamp.
+      const occurredAt = state
+        ? new Date(Math.max(input.occurredAt.getTime(), state.updatedAt.getTime() + 1))
+        : input.occurredAt;
       const eventPayload = {
         schemaVersion: 1 as const,
         releaseEventId: randomUUID(),
@@ -836,7 +844,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         actorId,
         membershipId,
         reason: input.reason.trim(),
-        occurredAt: input.occurredAt,
+        occurredAt,
         ...(input.requestId ? { requestId: input.requestId } : {}),
       };
       const event: CourseResultReleaseEvent = {
@@ -851,7 +859,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         snapshotId: input.snapshotId,
         sourceHash: input.sourceHash,
         version: (state?.version ?? 0) + 1,
-        updatedAt: input.occurredAt,
+        updatedAt: occurredAt,
       };
       if (state) {
         const changed = await states.updateOne({
@@ -870,7 +878,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       const auditPayload = {
         schemaVersion: 1 as const,
         eventId: randomUUID(),
-        occurredAt: input.occurredAt,
+        occurredAt,
         tenantId,
         actorId,
         membershipId,

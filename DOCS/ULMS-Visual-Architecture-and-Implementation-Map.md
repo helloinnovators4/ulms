@@ -69,7 +69,7 @@ flowchart TB
     CREATE --> IMMUTABLE --> HISTORY --> PAGES
   end
 
-  subgraph RELEASE["Institutional result-release governance — Phases 63–64"]
+  subgraph RELEASE["Institutional result-release governance — Phases 63–65"]
     PERMISSION["Dedicated release / supersede / revoke permissions"]
     SOURCE["Verify tenant, course offering,<br/>snapshot ownership and recomputed hash"]
     APPROVAL["Separation of duties<br/>snapshot creator cannot approve"]
@@ -91,6 +91,12 @@ flowchart TB
     CURSOR --> KEYSET --> PAGE
   end
 
+  subgraph CHAIN["Phase 65 — release ledger chain integrity"]
+    MONO["Monotonic committed timestamps"]
+    LINK["Verify predecessor links<br/>within pages and across cursors"]
+    MONO --> LINK
+  end
+
   subgraph CONSUMERS["Governed result consumers"]
     CURRENT["Authorized current released-results read"]
     RELEASE_HISTORY["Bounded, integrity-verified release history"]
@@ -99,6 +105,7 @@ flowchart TB
 
   PAGES --> SOURCE
   POINTER --> CURRENT
+  LEDGER --> MONO
   LEDGER --> CURSOR
   LEDGER --> RELEASE_HISTORY
   CURRENT -. "Future dependency only" .-> TRANSCRIPTS
@@ -112,6 +119,7 @@ flowchart TB
 | Phase 62 | Course-result snapshot-history pagination and Gradebook load-more flow | PR [#142](https://github.com/helloinnovators4/ulms/pull/142), merged |
 | Phase 63 | Institutional result-release ledger, independent approval, atomic state/event/success-audit transaction, idempotency, supersession/revocation, authorized released-results/history reads | PR [#146](https://github.com/helloinnovators4/ulms/pull/146), merged as `8e5b21d683beedd4d4f03da8af27e93242279c81`; CI runs [46421458135](https://github.com/helloinnovators4/ulms/actions/runs/46421458135) and [46421471310](https://github.com/helloinnovators4/ulms/actions/runs/46421471310) passed all six required gates |
 | Phase 64 | Deterministic tenant/course-scoped release-history keyset pagination, verified anchors/events, 50-row pages, continuation metadata, fail-closed invalid cursors | PR [#149](https://github.com/helloinnovators4/ulms/pull/149), merged as `0789df0a6be928474f6f11d87b161dc635471859`; CI runs [46424349274](https://github.com/helloinnovators4/ulms/actions/runs/46424349274) and [46424404449](https://github.com/helloinnovators4/ulms/actions/runs/46424404449) passed all six required gates |
+| Phase 65 | Monotonic event timestamps and predecessor-link continuity checks within and across paginated release-history pages; reject missing, reordered, and dangling ledger links | Implementation on current PR; exact-head CI and merge pending |
 
 ## 3. What is not yet accomplished
 
