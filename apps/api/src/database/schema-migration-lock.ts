@@ -43,9 +43,18 @@ export async function withSchemaMigrationLock<T>(
     throw error;
   }
 
+  let result: T;
+  let migrationFailed = false;
+  let migrationError: unknown;
   try {
-    return await migrate();
-  } finally {
+    result = await migrate();
+  } catch (error) {
+    migrationFailed = true;
+    migrationError = error;
+  }
+
+  let releaseError: unknown;
+  try {
     const released = await locks.deleteOne(
       { _id: MIGRATION_LOCK_ID, owner },
       { writeConcern: { w: 'majority' } },
@@ -55,5 +64,19 @@ export async function withSchemaMigrationLock<T>(
         'ULMS schema migration lock ownership could not be confirmed during release; inspect the lock before retrying',
       );
     }
+  } catch (error) {
+    releaseError = error;
   }
+
+  if (releaseError) {
+    if (migrationFailed) {
+      throw new Error(
+        'ULMS schema migration failed and its lock could not be released; inspect migration state and lock ownership before retrying',
+      );
+    }
+    throw releaseError;
+  }
+  if (migrationFailed) throw migrationError;
+
+  return result;
 }
