@@ -391,6 +391,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     try {
       const offeringId = courseOfferingId.trim();
       if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      setReleasedResults(undefined);
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/released');
       if (!isReleasedCourseResults(result, offeringId)) throw new Error('The released-results API returned an invalid response.');
       setReleasedResults(result);
@@ -430,18 +431,25 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         { decision, reason, idempotencyKey: crypto.randomUUID() });
       if (!isCourseResultReleaseEvent(result, offeringId) || result.snapshotId !== snapshot.snapshotId || result.eventType !== decision ||
           result.sourceHash !== snapshot.sourceHash) throw new Error('The institutional release API returned an invalid decision record.');
-      const [current, history] = await Promise.all([
-        request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/released'),
-        request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/release-history'),
-      ]);
-      if (!isReleasedCourseResults(current, offeringId) || !isCourseResultReleaseHistory(history, offeringId))
-        throw new Error('The release decision was recorded, but the refreshed release evidence was invalid.');
-      setReleasedResults(current);
-      setReleaseHistory(history.items);
-      setReleaseHistoryHasMore(history.hasMore);
-      setReleaseHistoryNextCursor(history.nextCursor);
+      setReleaseHistory(current => [result, ...current.filter(item => item.releaseEventId !== result.releaseEventId)].slice(0, 50));
       setReleaseReason('');
       setNotice('Institutional result decision ' + decision + ' committed with immutable release-event evidence.');
+      try {
+        const [current, history] = await Promise.all([
+          request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/released'),
+          request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/release-history'),
+        ]);
+        if (!isReleasedCourseResults(current, offeringId) || !isCourseResultReleaseHistory(history, offeringId))
+          throw new Error('The refreshed release evidence failed response validation.');
+        setReleasedResults(current);
+        setReleaseHistory(history.items);
+        setReleaseHistoryHasMore(history.hasMore);
+        setReleaseHistoryNextCursor(history.nextCursor);
+      } catch (refreshCause) {
+        setReleasedResults(undefined);
+        setError('The institutional decision was committed, but refreshing its current state and history failed: ' +
+          (refreshCause instanceof Error ? refreshCause.message : 'unknown refresh error') + ' Reload release state and history.');
+      }
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to record the institutional result decision.'); }
     finally { setBusy(false); }
   };
