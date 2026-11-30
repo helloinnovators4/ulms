@@ -1,6 +1,6 @@
 # Implementation Phase 41 — Audit-Read Request Correlation
 
-**Status:** IMPLEMENTED ON BRANCH — PULL REQUEST AND CI PENDING  
+**Status:** MERGED INTO MAIN — CI VERIFIED  
 **Date:** 2026-11-30  
 **Requirement alignment:** CL-025 (P0), CL-008 (P0), DOC-095 audit/evidence.  
 **Dependencies:** Phase 40 bounded MAC audit-read workspace, server-generated request correlation IDs, platform audit event schema and fail-closed audit persistence.
@@ -27,7 +27,7 @@ Preserve end-to-end request traceability for MAC platform audit reads by carryin
 
 ## Verification
 
-Focused regression coverage is included in `platform-audit-read.service.spec.ts`. Pull-request CI must pass dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head before merge. Live IdP/MFA, MongoDB least-privilege and production acceptance remain outstanding.
+Focused regression coverage is included in `platform-audit-read.service.spec.ts`. PR [#94](https://github.com/helloinnovators4/ulms/pull/94) merged to `main` as `ae91870a05bab9ca19837395cee780bdba23bc7f`; CI run [46362062331](https://github.com/helloinnovators4/ulms/actions/runs/46362062331) passed dependency installation, docs:check, lint, typecheck, tests and production build. Live IdP/MFA, MongoDB least-privilege and production acceptance remain outstanding.
 
 ## Module accounting
 
