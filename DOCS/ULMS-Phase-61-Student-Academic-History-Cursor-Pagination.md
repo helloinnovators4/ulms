@@ -1,6 +1,6 @@
 # Phase 61 — Student Academic History Cursor Pagination
 
-**Status:** IMPLEMENTED — PULL REQUEST IN REVIEW. This phase extends the Phase 59 staff-authorized API and Phase 60 Gradebook workspace; merge and acceptance are conditional on all required CI gates passing.
+**Status:** IMPLEMENTED — MERGED. PR [#137](https://github.com/helloinnovators4/ulms/pull/137) merged as `81ff9419576997dc19f7785fb2b5c54c343c5e4f`; CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed all six required gates.
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.
 **Module accounting:** No module is promoted to COMPLETE. DOC-052 and DOC-057 remain FOUNDATION ONLY; the verified module tally remains 0 complete, 7 foundation-only and 25 not started (32 total).
 
