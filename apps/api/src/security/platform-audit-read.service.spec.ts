@@ -22,7 +22,7 @@ describe('PlatformAuditReadService', () => {
   });
 
   it('returns a bounded event page without exposing integrity hashes and audits the read', async () => {
-    const result = await service.list({ actorId: 'mac-admin', from, to });
+    const result = await service.list({ actorId: 'mac-admin', requestId: 'req-audit-123', from, to });
     expect(result.items).toHaveLength(1);
     expect(result.items[0]).not.toHaveProperty('integrityHash');
     expect(database.listPlatformAuditEvents).toHaveBeenCalledWith({
@@ -30,7 +30,7 @@ describe('PlatformAuditReadService', () => {
     });
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
       verifiedActorId: 'mac-admin', operation: 'audit.read', targetType: 'audit',
-      targetId: 'platform-audit-events', outcome: 'SUCCESS',
+      targetId: 'platform-audit-events', outcome: 'SUCCESS', requestId: 'req-audit-123',
     }));
   });
 
