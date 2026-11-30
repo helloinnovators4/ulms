@@ -1,6 +1,6 @@
 # Phase 72 — Student Identity Lifecycle and Academic Support
 
-**Status:** Partial implementation in review; exact-head CI and merge pending.  
+**Status:** MERGED — PARTIAL IDENTITY-LIFECYCLE FOUNDATION. PR [#166](https://github.com/helloinnovators4/ulms/pull/166) merged as `8d846c7d08e25f08ff49a95cf6ad86255097025a` on 2026-11-30. Exact-head CI runs [46447693314](https://github.com/helloinnovators4/ulms/actions/runs/46447693314) and [46447890806](https://github.com/helloinnovators4/ulms/actions/runs/46447890806) passed all six required gates; post-merge main CI is pending.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 69 tenant-scoped student identity binding, Phase 70 student results workspace and Phase 71 self-service authorization hardening.
 
@@ -52,4 +52,4 @@ Complete the institutional lifecycle around student-account identity links and p
 | Not started | 25 |
 | Outstanding to complete | 32 |
 
-This partial increment is not a completed identity lifecycle or a production-readiness claim. Identity proofing, correction, transfer, re-link approval, duplicate resolution and student correction/appeal workflows remain outstanding.
+This merged increment implements only the revocation slice of Phase 72. It is not a completed identity lifecycle or a production-readiness claim. Identity proofing, correction, transfer, re-link approval, duplicate resolution and student correction/appeal workflows remain outstanding.
