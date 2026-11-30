@@ -1,4 +1,5 @@
 import { Db, Document, MongoServerError } from 'mongodb';
+import { applyAcademicGradebookMigration, ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { applyTenantInstitutionalResourceMigration, TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
 import { applyTenantAuthorizationPolicyMigration, TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { applyPlatformAdminAuthorizationOutcomeMigration, PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
@@ -96,6 +97,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
     apply: () => applyTenantInstitutionalResourceMigration(db),
+  }, {
+    version: ACADEMIC_GRADEBOOK_MIGRATION_VERSION,
+    apply: () => applyAcademicGradebookMigration(db),
   }];
 
   for (const migration of migrations) {

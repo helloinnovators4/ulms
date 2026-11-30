@@ -14,6 +14,12 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
+## Latest implementation increment — Phase 43
+
+| Phase | Status | Scope | Evidence and module accounting |
+|---|---|---|---|
+| 43 | IN PROGRESS | Academic gradebook foundation: tenant-scoped assessment setup/opening and draft score entry, backed by trusted course-offering and enrolment registry targets, deny-by-default authorization, strict schema migration and tenant audit. | Branch `implementation/phase-43-academic-gradebook-foundation`; implementation files committed to branch; PR and CI not yet available. No module completion-count change. |
+
 ## Work packages
 
 | ID | Priority | Work package | Required output / acceptance evidence | Dependencies | Initial status |
