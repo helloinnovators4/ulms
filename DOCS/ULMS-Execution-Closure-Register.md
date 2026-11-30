@@ -327,6 +327,12 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 
 
 
+## Latest execution evidence — 2026-11-30
+
+| Phase | Change | Evidence state | Module accounting |
+|---|---|---|---|
+| 61 | Add tenant-scoped keyset continuation for staff-authorized student academic history, integrity-verified cursor anchors, bounded 100-snapshot pages, next-cursor metadata, and a validated Gradebook “Load more academic history” flow with tenant/student context clearing. | Implementation and tests are proposed in the Phase 61 pull request; required CI gates are pending. Do not treat this row as merged or verified until the PR merge commit and successful CI evidence are recorded. | DOC-052/DOC-057 remain FOUNDATION ONLY; module counts unchanged (0 complete, 7 foundation-only, 25 not started). |
+
 ## Status synchronization rule
 
 The module register is the detailed source for per-module delivery state; this closure register is the work-package/acceptance authority; the consolidated master programme is the roadmap snapshot; and DOCS/README.md is the navigation index. Update all four in the same change whenever module or phase status changes. The automated documentation check validates the module denominator and status totals. No document may claim production readiness based solely on phase completion or CI.

@@ -227,7 +227,7 @@ describe('GradebookWorkspace',()=>{
  it('loads separately authorized student academic history with bearer and tenant context',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174020';
   const history={items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174021',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
-   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'b'.repeat(64)}],limit:100,hasMore:false};
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'b'.repeat(64)}],limit:100,hasMore:false,nextCursor:null};
   fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>history});
   render(<GradebookWorkspace accessToken="verified-token"/>);
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
@@ -237,10 +237,25 @@ describe('GradebookWorkspace',()=>{
   expect(screen.getByText('Course offering: '+offeringId)).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/students/'+studentId+'/result-history',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
+ it('loads additional academic-history pages with the opaque cursor and appends without duplicates',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174030';
+  const first={items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174031',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'e'.repeat(64)}],limit:100,hasMore:true,nextCursor:'123e4567-e89b-42d3-a456-426614174032'};
+  const second={items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174033',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:88}],createdAt:'2026-11-29T08:00:00.000Z',sourceHash:'f'.repeat(64)}],limit:100,hasMore:false,nextCursor:null};
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>first}).mockResolvedValueOnce({ok:true,status:200,json:async()=>second});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student academic history/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/load more academic history/i}));
+  expect(await screen.findByText('88.00%')).toBeTruthy();
+  expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/students/'+studentId+'/result-history?cursor='+first.nextCursor,expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
+  expect(screen.queryByRole('button',{name:/load more academic history/i})).toBeNull();
+ });
  it('rejects history responses that contain internal student-resource IDs or peer rows',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174022';
   fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174023',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
-   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91,studentResourceId:studentId}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'c'.repeat(64)}],limit:100,hasMore:false})});
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91,studentResourceId:studentId}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'c'.repeat(64)}],limit:100,hasMore:false,nextCursor:null})});
   render(<GradebookWorkspace accessToken="verified-token"/>);
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
@@ -251,7 +266,7 @@ describe('GradebookWorkspace',()=>{
  it('clears loaded student history when tenant context changes',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174024';
   fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174025',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
-   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'d'.repeat(64)}],limit:100,hasMore:false})});
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'d'.repeat(64)}],limit:100,hasMore:false,nextCursor:null})});
   render(<GradebookWorkspace accessToken="verified-token"/>);
   const tenant=screen.getByLabelText(/tenant identifier/i);
   fireEvent.change(tenant,{target:{value:'tenant-a'}});

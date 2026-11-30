@@ -5821,3 +5821,17 @@ This snapshot supersedes no source requirements or closure-item status. It suppl
 - Functional/platform modules DOC-049–DOC-080: 32 specified, 0 complete, 7 foundation-only, 25 not started, 32 outstanding. Phase progress does not by itself make a module complete.
 - MAC-governed synthetic demo data remains isolated and controlled through approved MAC lifecycle operations: create, enable/disable, hide/unhide and permanent removal. Tenant consumption remains read-only and requires verified membership plus an explicit tenant policy.
 - No production readiness, live MongoDB/IdP acceptance, or complete MAC/MAD module delivery is asserted.
+
+
+---
+
+# Current execution snapshot — 2026-11-30
+
+This execution snapshot supplements the chronological baseline above; it does not rewrite the original product requirements or imply that the programme is complete.
+
+- **Latest merged increment at the snapshot baseline:** Phase 60 — Student Academic History Workspace UI, PR [#135](https://github.com/helloinnovators4/ulms/pull/135).
+- **Current work under review:** Phase 61 — Student Academic History Cursor Pagination. It adds tenant-scoped keyset continuation, integrity-verified cursor anchors, bounded 100-snapshot API pages and a staff-facing “Load more academic history” action. It remains in review until required CI gates pass and it is merged.
+- **Functional/platform module delivery:** 32 specified modules; 0 complete, 7 foundation-only, 25 not started. Foundation-only modules are not counted as built or complete. See [ULMS Module Delivery Register](ULMS-Module-Delivery-Register.md).
+- **Governance boundary:** MAC (Master Admin Console) controls and configures the platform; MAD (Master Admin Dashboard) provides operational visibility. They remain distinct platform-level interfaces using shared platform services and security/audit foundations.
+- **Demo-data boundary:** synthetic demo data remains isolated from production and managed through MAC controls (enable/disable, hide/unhide and remove); no automatic production seeding.
+- **Source of current execution truth:** [Execution Closure Register](ULMS-Execution-Closure-Register.md), [Module Delivery Register](ULMS-Module-Delivery-Register.md), and [DOCS index](README.md). Refresh these together when implementation status changes.
