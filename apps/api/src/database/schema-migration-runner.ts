@@ -109,7 +109,10 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,
     apply: () => applyAcademicGradeWorkflowMigration(db),
-  }, {\n    version: ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,\n    apply: () => applyAcademicGradingSchemeMigration(db),\n  }];
+  }, {
+    version: ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,
+    apply: () => applyAcademicGradingSchemeMigration(db),
+  }];
 
   for (const migration of migrations) {
     if (await history.findOne({ version: migration.version })) continue;

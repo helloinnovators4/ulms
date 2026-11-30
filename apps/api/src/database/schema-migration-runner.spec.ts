@@ -49,7 +49,7 @@ function makeDatabase(options?: {
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
       next: jest.fn().mockImplementation(async () => {
-        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry' || name === 'tenant_grade_entries') return null;
+        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry' || name === 'tenant_grade_entries' || name === 'tenant_grading_schemes') return null;
         if (name === 'tenant_grade_assessments') return { options: { validator: GRADE_ASSESSMENT_VALIDATOR, validationLevel: 'strict', validationAction: 'error', name } };
         return {
           options: {
@@ -186,7 +186,8 @@ describe('tenant membership schema migration', () => {
       TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
       ACADEMIC_GRADEBOOK_MIGRATION_VERSION,
       ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION,
-      ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,\n      ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,
+      ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,
+      ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
