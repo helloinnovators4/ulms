@@ -1,4 +1,4 @@
-import { Db } from 'mongodb';
+import { Db, ObjectId } from 'mongodb';
 import { withSchemaMigrationLock } from './schema-migration-lock';
 
 describe('withSchemaMigrationLock', () => {
@@ -21,7 +21,7 @@ describe('withSchemaMigrationLock', () => {
 
     expect(locks.insertOne).toHaveBeenCalledWith(
       expect.objectContaining({
-        _id: 'ulms-schema-migration',
+        _id: expect.any(ObjectId),
         owner: expect.any(String),
         acquiredAt: expect.any(Date),
       }),
