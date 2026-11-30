@@ -224,4 +224,42 @@ describe('GradebookWorkspace',()=>{
   expect(screen.queryByText('Ada Lovelace')).toBeNull();
  });
 
+ it('loads separately authorized student academic history with bearer and tenant context',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174020';
+  const history={items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174021',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'b'.repeat(64)}],limit:100,hasMore:false};
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>history});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student academic history/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  expect(screen.getByText('Course offering: '+offeringId)).toBeTruthy();
+  expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/students/'+studentId+'/result-history',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
+ it('rejects history responses that contain internal student-resource IDs or peer rows',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174022';
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174023',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91,studentResourceId:studentId}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'c'.repeat(64)}],limit:100,hasMore:false})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student academic history/i}));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent','The student academic-history API returned an invalid response.');
+  expect(screen.queryByText('91.00%')).toBeNull();
+ });
+ it('clears loaded student history when tenant context changes',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174024';
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174025',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,
+   gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'d'.repeat(64)}],limit:100,hasMore:false})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  const tenant=screen.getByLabelText(/tenant identifier/i);
+  fireEvent.change(tenant,{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student academic history/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  fireEvent.change(tenant,{target:{value:'tenant-b'}});
+  expect(screen.queryByText('91.00%')).toBeNull();
+ });
+
 });

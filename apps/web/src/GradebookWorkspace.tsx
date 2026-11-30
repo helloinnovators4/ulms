@@ -97,6 +97,47 @@ function isCourseResultSnapshotList(value: unknown, offeringId: string): value i
     result.items.every(item => isCourseResultSnapshot(item, offeringId)) && result.limit === 50;
 }
 
+
+type StudentHistoryResult = { enrollmentId:string; weightedPercentage:number; grade?:string; gradePoint?:number };
+type StudentHistorySnapshot = {
+ snapshotId:string; courseOfferingId:string; assessmentIds:string[]; assessmentCount:number;
+ gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
+ items:StudentHistoryResult[]; createdAt:string; sourceHash:string;
+};
+type StudentHistoryList = { items:StudentHistorySnapshot[]; limit:100; hasMore:boolean };
+function isStudentHistoryList(value:unknown):value is StudentHistoryList {
+ if(!value||typeof value!=='object')return false;
+ const result=value as Record<string,unknown>;
+ return result.limit===100&&typeof result.hasMore==='boolean'&&Array.isArray(result.items)&&result.items.length<=100&&
+  result.items.every(raw=>{
+   if(!raw||typeof raw!=='object')return false;
+   const item=raw as Record<string,unknown>;
+   if(Object.keys(item).some(key=>!['snapshotId','courseOfferingId','assessmentIds','assessmentCount','gradingScheme','items','createdAt','sourceHash'].includes(key)))return false;
+   if(typeof item.snapshotId!=='string'||!UUID.test(item.snapshotId)||typeof item.courseOfferingId!=='string'||!UUID.test(item.courseOfferingId)||
+      !Array.isArray(item.assessmentIds)||item.assessmentIds.length<1||item.assessmentIds.length>200||
+      !item.assessmentIds.every(id=>typeof id==='string'&&UUID.test(id))||new Set(item.assessmentIds).size!==item.assessmentIds.length||
+      item.assessmentCount!==item.assessmentIds.length||typeof item.createdAt!=='string'||!Number.isFinite(Date.parse(item.createdAt))||
+      typeof item.sourceHash!=='string'||!/^[a-f0-9]{64}$/.test(item.sourceHash)||
+      !Array.isArray(item.items)||item.items.length<1||item.items.length>200)return false;
+   if(item.gradingScheme!==null){
+    if(!item.gradingScheme||typeof item.gradingScheme!=='object')return false;
+    const scheme=item.gradingScheme as Record<string,unknown>;
+    if(typeof scheme.gradingSchemeId!=='string'||!UUID.test(scheme.gradingSchemeId)||typeof scheme.version!=='number'||
+      !Number.isInteger(scheme.version)||scheme.version<1||typeof scheme.name!=='string'||!scheme.name.trim()||
+      !Array.isArray(scheme.bands)||scheme.bands.length<2||scheme.bands.length>20||!scheme.bands.every(isGradeBand))return false;
+   }
+   return item.items.every(row=>{
+    if(!row||typeof row!=='object')return false;
+    const result=row as Record<string,unknown>;
+    if(Object.keys(result).some(key=>!['enrollmentId','weightedPercentage','grade','gradePoint'].includes(key)))return false;
+    return typeof result.enrollmentId==='string'&&UUID.test(result.enrollmentId)&&
+      typeof result.weightedPercentage==='number'&&Number.isFinite(result.weightedPercentage)&&result.weightedPercentage>=0&&result.weightedPercentage<=100&&
+      (result.grade===undefined||(typeof result.grade==='string'&&!!result.grade.trim()))&&
+      (result.gradePoint===undefined||(typeof result.gradePoint==='number'&&Number.isFinite(result.gradePoint)&&result.gradePoint>=0&&result.gradePoint<=10));
+   });
+  })&&new Set((result.items as Array<{snapshotId:string}>).map(item=>item.snapshotId)).size===result.items.length;
+}
+
 type CourseResults = { courseOfferingId: string; assessmentCount: number; gradingScheme?: { gradingSchemeId: string; version: number; name: string } | null; items: Array<{ enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number }>; limit: number };
 function isCourseResults(value: unknown, expectedOfferingId: string): value is CourseResults {
   if (!value || typeof value !== 'object') return false;
@@ -156,6 +197,9 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
   const [courseResults, setCourseResults] = useState<CourseResults>();
   const [resultSnapshots, setResultSnapshots] = useState<CourseResultSnapshot[]>([]);
+  const [historyStudentResourceId, setHistoryStudentResourceId] = useState('');
+  const [studentHistory, setStudentHistory] = useState<StudentHistorySnapshot[]>([]);
+  const [historyHasMore, setHistoryHasMore] = useState(false);
   const [gradingSchemes, setGradingSchemes] = useState<GradingScheme[]>([]);
   const [gradingSchemeName, setGradingSchemeName] = useState('');
   const [gradeBandsJson, setGradeBandsJson] = useState('[{"grade":"F","minimumPercentage":0,"gradePoint":0},{"grade":"A","minimumPercentage":80,"gradePoint":4}]');
@@ -234,6 +278,21 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       setNotice('Loaded ' + result.items.length + ' roster identity row(s); ' + linked + ' have a verified student link and ' + (result.items.length - linked) + ' remain unlinked.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load student identities.'); }
     finally { setBusy(false); }
+  };
+
+
+  const loadStudentAcademicHistory = async () => {
+    setBusy(true); setError(''); setNotice(''); setStudentHistory([]); setHistoryHasMore(false);
+    try {
+      const studentId=historyStudentResourceId.trim();
+      if(!UUID.test(studentId))throw new Error('Enter a valid student-resource identifier.');
+      const result=await request('/api/academic/gradebook/students/'+encodeURIComponent(studentId)+'/result-history');
+      if(!isStudentHistoryList(result))throw new Error('The student academic-history API returned an invalid response.');
+      setStudentHistory(result.items);
+      setHistoryHasMore(result.hasMore);
+      setNotice('Loaded '+result.items.length+' integrity-verified academic-history snapshot(s).');
+    }catch(cause){setError(cause instanceof Error?cause.message:'Unable to load student academic history.');}
+    finally{setBusy(false);}
   };
 
   const loadCourseResultSnapshots = async () => {
@@ -445,9 +504,26 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); }} maxLength={128} autoComplete="off" /></label>
         <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
+      </section>
+
+      <section className="mac-panel" aria-labelledby="student-academic-history-title">
+        <h2 id="student-academic-history-title">Student academic history</h2>
+        <p className="mac-muted">Staff-facing, separately permission-controlled history from integrity-verified immutable result snapshots. This is not student self-service and does not publish or release results.</p>
+        <label className="mac-field">Student resource identifier<input value={historyStudentResourceId} onChange={event=>{setHistoryStudentResourceId(event.target.value);setStudentHistory([]);setHistoryHasMore(false);}} maxLength={36} autoComplete="off"/></label>
+        <div className="mac-actions"><button type="button" disabled={busy||!accessToken} onClick={()=>void loadStudentAcademicHistory()}>Load student academic history</button></div>
+        {studentHistory.length>0?<div className="mac-dataset-list">{studentHistory.map(snapshot=><article className="mac-dataset" key={snapshot.snapshotId}>
+          <div className="mac-dataset-top"><div><h3>Result snapshot</h3><p className="mac-muted">Created {new Date(snapshot.createdAt).toLocaleString()}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
+          <p className="mac-id">Course offering: {snapshot.courseOfferingId}</p>
+          {snapshot.gradingScheme&&<p className="mac-muted">{snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
+          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme&&<><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
+            {snapshot.items.map(item=><tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme&&<><td>{item.grade??'—'}</td><td>{item.gradePoint===undefined?'—':item.gradePoint}</td></>}</tr>)}
+          </tbody></table>
+          <p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
+        </article>)}</div>:<p className="mac-muted">No student academic-history snapshots loaded.</p>}
+        {historyHasMore&&<p className="mac-muted">More history exists beyond the 100-snapshot response limit. A continuation workflow is not yet available.</p>}
       </section>
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-roster-title">Active course roster</h2><p className="mac-muted">Only active enrolments linked to this course offering are returned.</p></div>
