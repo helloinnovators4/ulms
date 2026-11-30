@@ -306,4 +306,10 @@ describe('GradebookService',()=>{
    .rejects.toBeInstanceOf(NotFoundException);
   expect(collection.insertOne).not.toHaveBeenCalled();
  });
+
+ it('does not resolve self-service academic history without exactly one active membership-bound student identity',async()=>{
+  await expect(service().listMyStudentReleasedResultHistory('self-read-1')).rejects.toBeInstanceOf(NotFoundException);
+  expect(collection.find).toHaveBeenCalledWith({actorId:'lecturer-1',membershipId:'member-1',status:'ACTIVE'});
+  expect(audit.append).not.toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-released-results.read'}));
+ });
 });
