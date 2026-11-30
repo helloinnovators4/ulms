@@ -1,6 +1,6 @@
 # Phase 46 — Grade Submission, Independent Moderation and Publication
 
-**Status:** Implementation increment; acceptance pending CI.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#106](https://github.com/helloinnovators4/ulms/pull/106) merged as `b94d6a77e112e1385132955c667e28a640cd10f3`. CI run [46369940780](https://github.com/helloinnovators4/ulms/actions/runs/46369940780) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 43 gradebook API, Phase 44 workspace UI and Phase 45 trusted active-enrolment roster.
 
@@ -35,6 +35,10 @@ A moderation rejection transitions SUBMITTED → REJECTED. A separately authoriz
 - POST /api/academic/gradebook/offerings/{courseOfferingId}/assessments/{assessmentId}/reopen — academic.gradebook.assessment.revise
 - POST /api/academic/gradebook/offerings/{courseOfferingId}/assessments/{assessmentId}/publish — academic.gradebook.results.publish
 - GET /api/academic/gradebook/offerings/{courseOfferingId}/assessments/{assessmentId}/entries — academic.gradebook.results.read
+
+## Verification
+
+CI passed all six repository gates: dependency installation, docs:check, lint, typecheck, tests and production build. Migration, service and schema-runner regression tests passed.
 
 ## Explicitly outstanding
 
