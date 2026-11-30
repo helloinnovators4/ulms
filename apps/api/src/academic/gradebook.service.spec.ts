@@ -68,5 +68,9 @@ describe('GradebookService',()=>{
   await expect(service().createGradingScheme(offeringId,{name:'Bad',bands:[{grade:'A',minimumPercentage:0,gradePoint:11},{grade:'F',minimumPercentage:50,gradePoint:0}]})).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.insertOne).not.toHaveBeenCalled();
  });
+ it('rejects unknown grading band fields before persistence',async()=>{
+  await expect(service().createGradingScheme(offeringId,{name:'Bad',bands:[{grade:'A',minimumPercentage:0,gradePoint:4,internalOverride:true},{grade:'F',minimumPercentage:50,gradePoint:0}]})).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.insertOne).not.toHaveBeenCalled();
+ });
 
 });
