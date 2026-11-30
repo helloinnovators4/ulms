@@ -1,6 +1,6 @@
 # Phase 45 — Trusted Academic Course Roster Read
 
-**Status:** Implementation increment; acceptance pending CI.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#104](https://github.com/helloinnovators4/ulms/pull/104) merged as `5f78026989f8f21efb0c66ab42d44ae121a019a1`. CI run [46368723831](https://github.com/helloinnovators4/ulms/actions/runs/46368723831) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 43 tenant-scoped gradebook API and Phase 44 authenticated academic workspace UI.
 
@@ -24,6 +24,10 @@ Remove manual enrolment-ID entry from the grade-entry workflow by providing a bo
 ## Interface responsibilities
 
 The Academic Gradebook workspace now has an Active course roster panel. It displays verified enrolment identifiers, a bounded count, a Load roster action, and a Select for draft score action when an OPEN assessment is selected. Roster loading has distinct busy, empty, denied, unavailable and success states. The enrolment ID is read-only in the score-entry form after selection.
+
+## Verification
+
+CI passed all six repository gates: dependency installation, docs:check, lint, typecheck, tests and production build. Service, migration-runner, migration and UI tests passed.
 
 ## Privacy and scope boundary
 
