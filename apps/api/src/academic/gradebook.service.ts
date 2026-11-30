@@ -286,11 +286,20 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.course-results.snapshot.created',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'SUCCESS',requestId});
   return this.publicSnapshot(snapshot);
  }
- async listStudentResultHistory(studentResourceId:string,requestId?:string){
+ async listStudentResultHistory(studentResourceId:string,requestId?:string,cursor?:string){
   const student=await this.authorizeStudent('academic.records.student-result-history.read',studentResourceId,requestId);
-  const rows=await this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant)
-   .find({'items.studentResourceId':student.id}).sort({createdAt:-1,snapshotId:-1}).limit(101).toArray();
-  const items=rows.slice(0,100).map(row=>{
+  const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
+  let query:Record<string,unknown>={'items.studentResourceId':student.id};
+  if(cursor!==undefined){
+   if(!UUID.test(cursor))throw new BadRequestException('A valid academic-history continuation cursor is required');
+   const anchor=await snapshots.findOne({snapshotId:cursor,'items.studentResourceId':student.id});
+   if(!anchor)throw new BadRequestException('The academic-history continuation cursor is invalid or expired');
+   this.verifySnapshotIntegrity(anchor);
+   query={...query,$or:[{createdAt:{$lt:anchor.createdAt}},{createdAt:anchor.createdAt,snapshotId:{$lt:cursor}}]};
+  }
+  const rows=await snapshots.find(query).sort({createdAt:-1,snapshotId:-1}).limit(101).toArray();
+  const page=rows.slice(0,100);
+  const items=page.map(row=>{
    this.verifySnapshotIntegrity(row);
    const results=row.items.filter(item=>item.studentResourceId===student.id)
     .map(item=>{const safe={...item};delete safe.studentResourceId;return safe;});
@@ -299,8 +308,9 @@ export class GradebookService {
     assessmentCount:row.assessmentCount,gradingScheme:row.gradingScheme,items:results,
     createdAt:row.createdAt,sourceHash:row.sourceHash};
   });
+  const hasMore=rows.length>100;
   await this.audit.append({action:'academic.records.student-result-history.read',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
-  return {items,limit:100,hasMore:rows.length>100};
+  return {items,limit:100,hasMore,nextCursor:hasMore?page[page.length-1].snapshotId:null};
  }
  async listCourseResultsSnapshots(courseOfferingId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.course-results.snapshot.read',courseOfferingId,requestId);
