@@ -1,8 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import type { Document } from 'mongodb';
 
 export type CourseResultReleaseDecision = 'RELEASE' | 'SUPERSEDE' | 'REVOKE';
 
-export interface CourseResultReleaseEvent {
+export interface CourseResultReleaseEvent extends Document {
   schemaVersion: 1;
   releaseEventId: string;
   tenantId: string;
@@ -20,7 +21,7 @@ export interface CourseResultReleaseEvent {
   integrityHash: string;
 }
 
-export interface CourseResultReleaseState {
+export interface CourseResultReleaseState extends Document {
   tenantId: string;
   courseOfferingId: string;
   status: 'RELEASED' | 'REVOKED';
