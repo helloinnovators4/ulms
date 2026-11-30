@@ -9,6 +9,7 @@ import { applyAcademicGradebookMigration, ACADEMIC_GRADEBOOK_MIGRATION_VERSION }
 import { applyAcademicRosterLookupMigration, ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
 import { applyAcademicGradeWorkflowMigration, ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { applyTenantInstitutionalResourceMigration, TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
+import { applyStudentIdentityLinkMigration, STUDENT_IDENTITY_LINK_MIGRATION_VERSION } from './migrations/student-identity-links-20261130';
 import { applyStudentIdentityProjectionMigration, STUDENT_IDENTITY_PROJECTION_MIGRATION_VERSION } from './migrations/student-identity-projection-20261130';
 import { applyTenantAuthorizationPolicyMigration, TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { applyPlatformAdminAuthorizationOutcomeMigration, PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
@@ -136,6 +137,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION,
     apply: () => applyAcademicStudentResultHistoryIndexMigration(db),
+  }, {
+    version: STUDENT_IDENTITY_LINK_MIGRATION_VERSION,
+    apply: () => applyStudentIdentityLinkMigration(db),
   }];
 
   for (const migration of migrations) {
