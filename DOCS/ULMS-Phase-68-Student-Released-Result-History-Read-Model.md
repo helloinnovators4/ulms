@@ -11,6 +11,7 @@ Provide an additional staff-authorized academic-record read that returns only th
 ## Implemented scope
 
 - Add `GET /academic/gradebook/students/{studentResourceId}/released-result-history`.
+- Add a staff-facing released-results panel to the approved Gradebook workspace, with validated response handling, cursor continuation, and state clearing when tenant/student scope changes.
 - Require the dedicated deny-by-default authorization action `academic.records.student-released-results.read` against an active student resource in the verified tenant.
 - Query only immutable snapshots containing the requested trusted student-resource provenance.
 - Verify each snapshot's SHA-256 source hash before using it.
@@ -44,7 +45,7 @@ Response fields: `items`, `limit` (100), `hasMore`, and `nextCursor`. Each retur
 
 ## Tests
 
-Regression coverage includes a valid current release, peer-row and internal-ID exclusion, revoked-state suppression, and fail-closed behavior when the current release event does not match its immutable snapshot. The standard CI pipeline must pass dependency installation, `docs:check`, lint, typecheck, tests and production build before merge.
+Regression coverage includes a valid current release, peer-row and internal-ID exclusion, revoked-state suppression, fail-closed behavior when the current release event does not match its immutable snapshot, validated UI loading and pagination, and rejection of stale UI responses after tenant changes. The standard CI pipeline must pass dependency installation, `docs:check`, lint, typecheck, tests and production build before merge.
 
 ## Explicitly outstanding
 
