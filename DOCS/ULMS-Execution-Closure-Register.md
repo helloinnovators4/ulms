@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 62 (merged)
+## Latest implementation increment — Phase 62 (merged)\n\n## Next governed increment — Phase 63 (design gate; not implemented)\n\nPhase 63 documents the verified distinction between assessment publication, immutable result snapshots, and formal institutional course-result release. Its release-ledger, independent approval, audit-durability, concurrency, and effective-results requirements are acceptance criteria only. No Phase 63 API, migration, release event, or transcript workflow is implemented by this documentation change. DOC-056/DOC-057 remain FOUNDATION ONLY; module counts remain 32 total, 0 complete, 7 foundation-only, 25 not started. See [Phase 63 design gate](ULMS-Phase-63-Institutional-Course-Result-Release-Governance.md).
 
   Phase   Status | Scope | Evidence and module accounting |
 |---|---|---|---|
