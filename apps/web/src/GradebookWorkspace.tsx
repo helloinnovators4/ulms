@@ -7,6 +7,36 @@ type Assessment = {
 };
 type AssessmentList = { items: Assessment[]; limit: number };
 type ResultEntry = { enrollmentId: string; score: number; updatedAt: string };
+
+type GradeBand = { grade: string; minimumPercentage: number; gradePoint: number };
+type GradingScheme = { gradingSchemeId: string; courseOfferingId: string; version: number; name: string; bands: GradeBand[]; status: 'DRAFT'; createdAt: string; updatedAt: string };
+type GradingSchemeList = { items: GradingScheme[]; limit: number };
+function isGradeBand(value: unknown): value is GradeBand {
+  if (!value || typeof value !== 'object') return false;
+  const band = value as Record<string, unknown>;
+  return typeof band.grade === 'string' && !!band.grade.trim() && band.grade.length <= 16 &&
+    typeof band.minimumPercentage === 'number' && Number.isFinite(band.minimumPercentage) && band.minimumPercentage >= 0 && band.minimumPercentage <= 100 &&
+    typeof band.gradePoint === 'number' && Number.isFinite(band.gradePoint) && band.gradePoint >= 0 && band.gradePoint <= 10;
+}
+function isGradingScheme(value: unknown, offeringId: string): value is GradingScheme {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  if (typeof item.gradingSchemeId !== 'string' || !UUID.test(item.gradingSchemeId) || item.courseOfferingId !== offeringId ||
+      typeof item.version !== 'number' || !Number.isInteger(item.version) || item.version < 1 ||
+      typeof item.name !== 'string' || !item.name.trim() || item.name.length > 120 || item.status !== 'DRAFT' ||
+      typeof item.createdAt !== 'string' || typeof item.updatedAt !== 'string' ||
+      !Array.isArray(item.bands) || item.bands.length < 2 || item.bands.length > 20 || !item.bands.every(isGradeBand)) return false;
+  const bands = item.bands as GradeBand[];
+  return bands[0].minimumPercentage === 0 &&
+    bands.every((band, index) => index === 0 || band.minimumPercentage > bands[index - 1].minimumPercentage) &&
+    new Set(bands.map(band => band.grade)).size === bands.length;
+}
+function isGradingSchemeList(value: unknown, offeringId: string): value is GradingSchemeList {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Record<string, unknown>;
+  return Array.isArray(result.items) && result.items.length <= 100 && result.items.every(item => isGradingScheme(item, offeringId)) && result.limit === 100;
+}
+
 type CourseResults = { courseOfferingId: string; assessmentCount: number; items: Array<{ enrollmentId: string; weightedPercentage: number }>; limit: number };
 function isCourseResults(value: unknown, expectedOfferingId: string): value is CourseResults {
   if (!value || typeof value !== 'object') return false;
@@ -55,6 +85,9 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [enrollments, setEnrollments] = useState<string[]>([]);
   const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
   const [courseResults, setCourseResults] = useState<CourseResults>();
+  const [gradingSchemes, setGradingSchemes] = useState<GradingScheme[]>([]);
+  const [gradingSchemeName, setGradingSchemeName] = useState('');
+  const [gradeBandsJson, setGradeBandsJson] = useState('[{"grade":"F","minimumPercentage":0,"gradePoint":0},{"grade":"A","minimumPercentage":80,"gradePoint":4}]');
   const [moderationNote, setModerationNote] = useState('');
   const [score, setScore] = useState('');
   const [busy, setBusy] = useState(false);
@@ -113,6 +146,43 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     finally { setBusy(false); }
   };
 
+
+
+  const loadGradingSchemes = async () => {
+    setBusy(true); setError(''); setNotice(''); setGradingSchemes([]);
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/grading-schemes');
+      if (!isGradingSchemeList(result, offeringId)) throw new Error('The grading-scheme API returned an invalid response.');
+      setGradingSchemes(result.items);
+      setNotice('Loaded ' + result.items.length + ' immutable grading-scheme version(s). All listed schemes remain DRAFT.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load grading schemes.'); }
+    finally { setBusy(false); }
+  };
+
+  const createGradingScheme = async () => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      if (!gradingSchemeName.trim()) throw new Error('Enter a grading-scheme name.');
+      let bands: unknown;
+      try { bands = JSON.parse(gradeBandsJson); } catch { throw new Error('Grade bands must be valid JSON.'); }
+      if (!Array.isArray(bands) || bands.length < 2 || bands.length > 20 || !bands.every(isGradeBand) ||
+          bands[0].minimumPercentage !== 0 ||
+          bands.some((band, index) => index > 0 && band.minimumPercentage <= bands[index - 1].minimumPercentage) ||
+          new Set(bands.map(band => band.grade)).size !== bands.length)
+        throw new Error('Provide 2–20 grade bands with unique labels, ascending thresholds starting at 0, and grade points from 0 to 10.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/grading-schemes',
+        'POST', { name: gradingSchemeName.trim(), bands });
+      if (!isGradingScheme(result, offeringId)) throw new Error('The grading-scheme API returned an invalid created version.');
+      setGradingSchemeName('');
+      await loadGradingSchemes();
+      setNotice('Grading scheme version ' + result.version + ' saved as immutable DRAFT. It is not active and has not been applied to results.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to create grading scheme.'); }
+    finally { setBusy(false); }
+  };
 
   const loadCourseResults = async () => {
     setBusy(true); setError(''); setNotice(''); setCourseResults(undefined);
@@ -246,8 +316,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); }} maxLength={36} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setGradingSchemes([]); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
@@ -257,6 +327,21 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <div className="mac-dataset-top"><h3>Enrolment</h3><span className="mac-id">{id}</span></div>
           {activeAssessment?.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>}
         </article>)}</div> : <p className="mac-muted">Roster not loaded or no active enrolments were returned.</p>}
+      </section>}
+
+      {courseOfferingId && <section className="mac-panel" aria-labelledby="grading-scheme-title">
+        <div className="mac-section-heading"><div><h2 id="grading-scheme-title">Institutional grading schemes</h2><p className="mac-muted">Versioned grading scales for this course offering. New versions are immutable drafts; no default scale is assumed.</p></div><button type="button" disabled={busy || !accessToken} onClick={() => void loadGradingSchemes()}>Load grading schemes</button></div>
+        {gradingSchemes.length > 0 ? <div className="mac-dataset-list">{gradingSchemes.map(scheme => <article className="mac-dataset" key={scheme.gradingSchemeId}>
+          <div className="mac-dataset-top"><div><h3>{scheme.name}</h3><p className="mac-muted">Version {scheme.version}</p></div><span className="mac-status-pill">{scheme.status}</span></div>
+          <table className="mac-results-table"><thead><tr><th>Grade</th><th>Minimum percentage</th><th>Grade point</th></tr></thead><tbody>
+            {scheme.bands.map(band => <tr key={band.grade}><td>{band.grade}</td><td>{band.minimumPercentage}%</td><td>{band.gradePoint}</td></tr>)}
+          </tbody></table>
+        </article>)}</div> : <p className="mac-muted">No grading schemes loaded for this course offering.</p>}
+        <h3>Create grading-scheme version</h3>
+        <label className="mac-field">Grading-scheme name<input value={gradingSchemeName} onChange={event => setGradingSchemeName(event.target.value)} maxLength={120}/></label>
+        <label className="mac-field">Grade bands (JSON)<textarea value={gradeBandsJson} onChange={event => setGradeBandsJson(event.target.value)} rows={5} spellCheck={false}/></label>
+        <p className="mac-muted">Use 2–20 unique grade labels with ascending minimum percentages starting at 0. Grade points must be between 0 and 10. Creating a version does not activate or apply it.</p>
+        <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void createGradingScheme()}>Save grading-scheme draft</button></div>
       </section>}
       {courseResults && <section className="mac-panel" aria-labelledby="course-results-title">
         <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results are shown by enrolment ID because no verified student identity projection is available.</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
