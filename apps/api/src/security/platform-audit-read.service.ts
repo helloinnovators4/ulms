@@ -35,6 +35,7 @@ export class PlatformAuditReadService {
         verifiedActorId: input.actorId.trim(), operation: 'audit.read',
         targetType: 'audit', targetId: 'platform-audit-events', outcome: 'SUCCESS',
         ...(input.requestId ? { requestId: input.requestId } : {}),
+        ...(input.requestId ? { requestId: input.requestId } : {}),
       });
       return {
         items: result.items.map(event => {
@@ -49,6 +50,7 @@ export class PlatformAuditReadService {
         await this.audit.recordPlatformAdminAction({
           verifiedActorId: input.actorId.trim(), operation: 'audit.read',
           targetType: 'audit', targetId: 'platform-audit-events', outcome: 'FAILURE',
+          ...(input.requestId ? { requestId: input.requestId } : {}),
           ...(input.requestId ? { requestId: input.requestId } : {}),
         });
       } catch {
