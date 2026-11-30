@@ -11,6 +11,7 @@ interface GradeAssessment extends TenantDocument { assessmentId:string; courseOf
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
 interface StudentIdentityLink extends TenantDocument { actorId:string; membershipId:string; studentResourceId:string; status:'ACTIVE'|'REVOKED'; linkedAt:Date; linkedBy:string; revokedAt?:Date; revokedBy?:string; revocationReason?:string; }
+interface StudentResultCorrectionRequest extends TenantDocument { requestId:string; studentResourceId:string; courseOfferingId:string; snapshotId:string; sourceHash:string; requestType:'RESULT_QUERY'|'MARKING_REVIEW'|'RECORD_CORRECTION'; statement:string; idempotencyKey:string; status:'SUBMITTED'; submittedAt:Date; submittedBy:string; }
 export interface AcademicResultSnapshot extends TenantDocument {
  snapshotId:string;courseOfferingId:string;assessmentIds:string[];assessmentCount:number;
  gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
@@ -358,6 +359,39 @@ export class GradebookService {
   }
   return {studentResourceId:student.id,actorId,membershipId,status:'REVOKED' as const,revokedAt,revokedBy:this.tenant.actorId};
  }
+ async submitMyStudentResultCorrectionRequest(input:{courseOfferingId:unknown;snapshotId:unknown;requestType:unknown;statement:unknown;idempotencyKey:unknown},requestId?:string){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(key=>!['courseOfferingId','snapshotId','requestType','statement','idempotencyKey'].includes(key)))throw new BadRequestException('Student result-correction requests contain unsupported properties');
+  const courseOfferingId=typeof input.courseOfferingId==='string'?input.courseOfferingId.trim():'';
+  const snapshotId=typeof input.snapshotId==='string'?input.snapshotId.trim():'';
+  const requestType=input.requestType;
+  const statement=typeof input.statement==='string'?input.statement.trim():'';
+  const idempotencyKey=typeof input.idempotencyKey==='string'?input.idempotencyKey.trim():'';
+  if(!UUID.test(courseOfferingId)||!UUID.test(snapshotId)||!UUID.test(idempotencyKey)||!['RESULT_QUERY','MARKING_REVIEW','RECORD_CORRECTION'].includes(String(requestType))||!statement||statement.length>4000)throw new BadRequestException('A released result, supported request type, statement of at most 4000 characters and UUID idempotency key are required');
+  if(!this.tenant.isEstablished||!this.tenant.roleIds.includes('student'))throw new ForbiddenException('An active student tenant membership is required');
+  const links=await this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant).find({actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,status:'ACTIVE'}).limit(2).toArray();
+  if(links.length===0)throw new NotFoundException('No active student identity is linked to this tenant membership');
+  if(links.length!==1||links[0].tenantId!==this.tenant.tenantId||links[0].actorId!==this.tenant.actorId||links[0].membershipId!==this.tenant.membershipId||links[0].status!=='ACTIVE'||!UUID.test(links[0].studentResourceId)||!(links[0].linkedAt instanceof Date)||!Number.isFinite(links[0].linkedAt.getTime())||!links[0].linkedBy)throw new ServiceUnavailableException('The active student identity link is ambiguous or invalid');
+  const student=await this.authorizeStudent('academic.records.student-result-correction-request.self.create',links[0].studentResourceId,requestId);
+  const requests=this.database.tenantCollection<StudentResultCorrectionRequest>('tenant_student_result_correction_requests',this.tenant);
+  const existing=await requests.findOne({studentResourceId:student.id,idempotencyKey});
+  const sameRequest=(row:StudentResultCorrectionRequest)=>row.studentResourceId===student.id&&row.courseOfferingId===courseOfferingId&&row.snapshotId===snapshotId&&row.requestType===requestType&&row.statement===statement;
+  if(existing){if(!sameRequest(existing))throw new ConflictException('The idempotency key has already been used for a different student request');return this.safeStudentResultCorrectionRequest(existing,true);}
+  const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
+  const snapshot=await snapshots.findOne({snapshotId,courseOfferingId,'items.studentResourceId':student.id});
+  if(!snapshot)throw new NotFoundException('The requested result snapshot was not found for this student');
+  this.verifySnapshotIntegrity(snapshot);
+  const states=this.database.tenantCollection<CourseResultReleaseState>('tenant_course_result_release_state',this.tenant);
+  const state=await states.findOne({courseOfferingId});
+  if(!state||state.tenantId!==this.tenant.tenantId||state.courseOfferingId!==courseOfferingId||state.status!=='RELEASED'||state.snapshotId!==snapshot.snapshotId||state.sourceHash!==snapshot.sourceHash||!Number.isSafeInteger(state.version)||state.version<1||!UUID.test(state.latestEventId))throw new ConflictException('A correction request can only reference the currently effective released result');
+  const events=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
+  const event=await events.findOne({releaseEventId:state.latestEventId,courseOfferingId});
+  if(!event||event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==courseOfferingId||event.snapshotId!==snapshot.snapshotId||event.sourceHash!==snapshot.sourceHash||!['RELEASE','SUPERSEDE'].includes(event.eventType)||!verifyCourseResultReleaseIntegrity(event))throw new ServiceUnavailableException('The referenced result release failed its decision-evidence integrity check');
+  const record:StudentResultCorrectionRequest={tenantId:this.tenant.tenantId,requestId:randomUUID(),studentResourceId:student.id,courseOfferingId,snapshotId,sourceHash:snapshot.sourceHash,requestType:requestType as StudentResultCorrectionRequest['requestType'],statement,idempotencyKey,status:'SUBMITTED',submittedAt:new Date(),submittedBy:this.tenant.actorId};
+  try{await requests.insertOne(record);}catch(error){if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000){const concurrent=await requests.findOne({studentResourceId:student.id,idempotencyKey});if(concurrent&&sameRequest(concurrent))return this.safeStudentResultCorrectionRequest(concurrent,true);throw new ConflictException('A student result-correction request already exists for this idempotency key');}throw error;}
+  try{await this.audit.append({action:'academic.records.student-result-correction-request.submitted',resourceType:'student_result_correction_request',resourceId:record.requestId,outcome:'SUCCESS',requestId});}catch{try{const rollback=await requests.deleteOne({requestId:record.requestId,studentResourceId:student.id,status:'SUBMITTED'});if(rollback.deletedCount!==1)throw new Error('Correction request rollback did not match exactly one record');}catch{throw new ServiceUnavailableException('The student request and its audit evidence could not be completed or safely rolled back');}throw new ServiceUnavailableException('The student request was rolled back because audit evidence could not be persisted');}
+  return this.safeStudentResultCorrectionRequest(record,false);
+ }
+ private safeStudentResultCorrectionRequest(record:StudentResultCorrectionRequest,replayed:boolean){return {requestId:record.requestId,courseOfferingId:record.courseOfferingId,snapshotId:record.snapshotId,requestType:record.requestType,status:record.status,submittedAt:record.submittedAt,replayed};}
  async listMyStudentReleasedResultHistory(requestId?:string,cursor?:unknown){
   if(!this.tenant.isEstablished||!this.tenant.roleIds.includes('student'))throw new ForbiddenException('An active student tenant membership is required');
   const links=await this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant)
