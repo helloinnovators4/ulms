@@ -302,7 +302,7 @@ export class GradebookService {
   const now=Date.now();
   if(!targetMembership||targetMembership.tenantId!==this.tenant.tenantId||targetMembership.actorId!==actorId||
    targetMembership.membershipId!==membershipId||targetMembership.status!=='ACTIVE'||
-   !Array.isArray(targetMembership.roleIds)||targetMembership.roleIds.length===0||
+   !Array.isArray(targetMembership.roleIds)||!targetMembership.roleIds.includes('student')||
    (targetMembership.validFrom!==undefined&&(!(targetMembership.validFrom instanceof Date)||!Number.isFinite(targetMembership.validFrom.getTime())||targetMembership.validFrom.getTime()>now))||
    (targetMembership.validUntil!==undefined&&(!(targetMembership.validUntil instanceof Date)||!Number.isFinite(targetMembership.validUntil.getTime())||targetMembership.validUntil.getTime()<=now)))
    throw new NotFoundException('The target active tenant membership was not found');
@@ -326,7 +326,7 @@ export class GradebookService {
   return {studentResourceId:student.id,actorId,membershipId,status:'ACTIVE' as const,linkedAt:link.linkedAt};
  }
  async listMyStudentReleasedResultHistory(requestId?:string,cursor?:unknown){
-  if(!this.tenant.isEstablished)throw new ForbiddenException('Verified tenant context is required');
+  if(!this.tenant.isEstablished||!this.tenant.roleIds.includes('student'))throw new ForbiddenException('An active student tenant membership is required');
   const links=await this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant)
    .find({actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,status:'ACTIVE'}).limit(2).toArray();
   if(links.length===0)throw new NotFoundException('No active student identity is linked to this tenant membership');
@@ -335,7 +335,8 @@ export class GradebookService {
    links[0].status!=='ACTIVE'||!UUID.test(links[0].studentResourceId)||!(links[0].linkedAt instanceof Date)||
    !Number.isFinite(links[0].linkedAt.getTime())||!links[0].linkedBy)
    throw new ServiceUnavailableException('The active student identity link is ambiguous or invalid');
-  return this.listStudentReleasedResultHistory(links[0].studentResourceId,requestId,cursor);
+  const student=await this.authorizeStudent('academic.records.student-released-results.self.read',links[0].studentResourceId,requestId);
+  return this.readStudentReleasedResultHistory(student.id,requestId,cursor);
  }
  async listStudentResultHistory(studentResourceId:string,requestId?:string,cursor?:unknown){
   const student=await this.authorizeStudent('academic.records.student-result-history.read',studentResourceId,requestId);
@@ -365,11 +366,14 @@ export class GradebookService {
  }
  async listStudentReleasedResultHistory(studentResourceId:string,requestId?:string,cursor?:unknown){
   const student=await this.authorizeStudent('academic.records.student-released-results.read',studentResourceId,requestId);
+  return this.readStudentReleasedResultHistory(student.id,requestId,cursor);
+ }
+ private async readStudentReleasedResultHistory(studentResourceId:string,requestId?:string,cursor?:unknown){
   const snapshots=this.database.tenantCollection<AcademicResultSnapshot>('tenant_course_result_snapshots',this.tenant);
-  let query:Filter<AcademicResultSnapshot>={'items.studentResourceId':student.id};
+  let query:Filter<AcademicResultSnapshot>={'items.studentResourceId':studentResourceId};
   if(cursor!==undefined){
    if(typeof cursor!=='string'||!UUID.test(cursor))throw new BadRequestException('A valid released academic-history continuation cursor is required');
-   const anchor=await snapshots.findOne({snapshotId:cursor,'items.studentResourceId':student.id});
+   const anchor=await snapshots.findOne({snapshotId:cursor,'items.studentResourceId':studentResourceId});
    if(!anchor)throw new BadRequestException('The released academic-history continuation cursor is invalid or expired');
    this.verifySnapshotIntegrity(anchor);
    query={...query,$or:[{createdAt:{$lt:anchor.createdAt}},{createdAt:anchor.createdAt,snapshotId:{$lt:cursor}}]};
@@ -412,7 +416,7 @@ export class GradebookService {
     this.verifySnapshotIntegrity(currentSnapshot);
     return null;
    }
-   const results=row.items.filter(item=>item.studentResourceId===student.id)
+   const results=row.items.filter(item=>item.studentResourceId===studentResourceId)
     .map(item=>{const safe={...item};delete safe.studentResourceId;return safe;});
    if(results.length===0)throw new ServiceUnavailableException('A released academic-history snapshot has no matching student result');
    return {snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,
@@ -421,7 +425,7 @@ export class GradebookService {
      releaseVersion:state.version,releasedAt:event.occurredAt}};
   }));
   const hasMore=rows.length>100;
-  await this.audit.append({action:'academic.records.student-released-results.read',resourceType:'student',resourceId:student.id,outcome:'SUCCESS',requestId});
+  await this.audit.append({action:'academic.records.student-released-results.read',resourceType:'student',resourceId:studentResourceId,outcome:'SUCCESS',requestId});
   return {items:items.filter(item=>item!==null),limit:100,hasMore,
    nextCursor:hasMore?page[page.length-1].snapshotId:null};
  }
