@@ -50,8 +50,8 @@ export function MacPlatformAuditConsole({ accessToken }: { accessToken?: string 
     <section className="mac-panel"><h2>Bounded event search</h2>
       <p className="mac-muted">UTC time range, maximum 31 days per query, 50 events per page. Event integrity is checked before records are returned.</p>
       <div className="mac-policy-grid">
-        <label className="mac-field">From (UTC)<input type="datetime-local" value={from} onChange={e => setFrom(e.target.value)} /></label>
-        <label className="mac-field">To (UTC)<input type="datetime-local" value={to} onChange={e => setTo(e.target.value)} /></label>
+        <label className="mac-field">From (device local time; submitted as UTC)<input type="datetime-local" value={from} onChange={e => setFrom(e.target.value)} /></label>
+        <label className="mac-field">To (device local time; submitted as UTC)<input type="datetime-local" value={to} onChange={e => setTo(e.target.value)} /></label>
       </div>
       <button type="button" disabled={busy || !accessToken} onClick={() => { setEvents([]); setCursor(undefined); void load(); }}>{busy ? 'Loading…' : 'Search audit events'}</button>
     </section>
