@@ -43,37 +43,42 @@ export class PlatformDemoDataService {
     const actor = this.actor(administrator);
     if (!actor || !Number.isFinite(now.getTime())) return [];
     if (process.env.NODE_ENV === 'production' || !this.approvals.hasRecentMfa(administrator, now)) {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'DENIED', 'inventory');
       return [];
     }
     let allowed = false;
     try {
-      allowed = await this.authorization.authorize({
+      const decision = await this.authorization.evaluate({
         actorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset', targetId: 'inventory', now,
       });
+      if (decision.outcome !== 'SUCCESS') {
+        await this.recordInventoryAccess(actor, decision.outcome, 'inventory');
+        return [];
+      }
+      allowed = decision.allowed;
     } catch {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'FAILURE', 'inventory');
       throw new ServiceUnavailableException('Demo-data inventory authorization could not be verified');
     }
     if (!allowed) {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'DENIED', 'inventory');
       return [];
     }
     try {
       const datasets = await this.database.listDemoDataDatasets();
-      await this.recordInventoryAccess(actor, 'SUCCESS');
+      await this.recordInventoryAccess(actor, 'SUCCESS', 'inventory');
       return datasets;
     } catch {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'FAILURE', 'inventory');
       throw new ServiceUnavailableException('Demo-data inventory could not be safely retrieved');
     }
   }
 
-  private async recordInventoryAccess(actorId: string, outcome: 'SUCCESS' | 'FAILURE'): Promise<void> {
+  private async recordInventoryAccess(actorId: string, outcome: 'SUCCESS' | 'DENIED' | 'FAILURE', targetId: 'inventory' | 'standard-fixture-template'): Promise<void> {
     try {
       await this.audit.recordPlatformAdminAction({
         verifiedActorId: actorId, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
-        targetId: 'inventory', outcome,
+        targetId, outcome,
       });
     } catch {
       throw new ServiceUnavailableException('Demo-data inventory audit evidence could not be persisted');
@@ -89,24 +94,29 @@ export class PlatformDemoDataService {
     const actor = this.actor(administrator);
     if (!actor || !Number.isFinite(now.getTime())) return null;
     if (process.env.NODE_ENV === 'production' || !this.approvals.hasRecentMfa(administrator, now)) {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'DENIED', 'standard-fixture-template');
       return null;
     }
     let allowed = false;
     try {
-      allowed = await this.authorization.authorize({
+      const decision = await this.authorization.evaluate({
         actorId: actor, operation: 'platform.demo_data.read', targetType: 'demo_dataset',
         targetId: 'standard-fixture-template', now,
       });
+      if (decision.outcome !== 'SUCCESS') {
+        await this.recordInventoryAccess(actor, decision.outcome, 'standard-fixture-template');
+        return null;
+      }
+      allowed = decision.allowed;
     } catch {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'FAILURE', 'standard-fixture-template');
       throw new ServiceUnavailableException('Demo fixture authorization could not be verified');
     }
     if (!allowed) {
-      await this.recordInventoryAccess(actor, 'FAILURE');
+      await this.recordInventoryAccess(actor, 'DENIED', 'standard-fixture-template');
       return null;
     }
-    await this.recordInventoryAccess(actor, 'SUCCESS');
+    await this.recordInventoryAccess(actor, 'SUCCESS', 'standard-fixture-template');
     return createUlmsDemoDataset(randomUUID());
   }
 
