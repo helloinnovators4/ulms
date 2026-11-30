@@ -44,6 +44,8 @@ export class GradebookController {
  listCourseResultsSnapshots(@Param('courseOfferingId') id:string,@Query('cursor') cursor:unknown,@Req() req:AuthenticatedApiRequest){return this.gradebook.listCourseResultsSnapshots(id,req.id,cursor);}
  @Post('students/:studentResourceId/identity-links')
  createStudentIdentityLink(@Param('studentResourceId') id:string,@Body() body:{actorId:unknown;membershipId:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.createStudentIdentityLink(id,body,req.id);}
+ @Post('students/:studentResourceId/identity-links/revoke')
+ revokeStudentIdentityLink(@Param('studentResourceId') id:string,@Body() body:{actorId:unknown;membershipId:unknown;reason:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.revokeStudentIdentityLink(id,body,req.id);}
  @Get('me/released-result-history')
  listMyStudentReleasedResultHistory(@Query('cursor') cursor:unknown,@Req() req:AuthenticatedApiRequest){return this.gradebook.listMyStudentReleasedResultHistory(req.id,cursor);}
  @Get('students/:studentResourceId/result-history')
