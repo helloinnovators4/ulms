@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { Db, Document } from 'mongodb';
 export const ACADEMIC_COURSE_RESULT_SNAPSHOT_MIGRATION_VERSION='202611300006';
 export const COURSE_RESULT_SNAPSHOT_VALIDATOR:Document={$jsonSchema:{bsonType:'object',required:[
@@ -25,7 +26,7 @@ export const COURSE_RESULT_SNAPSHOT_VALIDATOR:Document={$jsonSchema:{bsonType:'o
 export async function applyAcademicCourseResultSnapshotMigration(db:Db):Promise<void>{
  const existing=await db.listCollections({name:'tenant_course_result_snapshots'},{nameOnly:false}).next();
  if(!existing)await db.createCollection('tenant_course_result_snapshots',{validator:COURSE_RESULT_SNAPSHOT_VALIDATOR,validationLevel:'strict',validationAction:'error'});
- else if(!existing.options?.validator||JSON.stringify(existing.options.validator)!==JSON.stringify(COURSE_RESULT_SNAPSHOT_VALIDATOR)||existing.options.validationLevel!=='strict'||existing.options.validationAction!=='error')
+ else if(!existing.options?.validator||!isDeepStrictEqual(existing.options.validator,COURSE_RESULT_SNAPSHOT_VALIDATOR)||existing.options.validationLevel!=='strict'||existing.options.validationAction!=='error')
   throw new Error('Academic course result snapshot migration requires the exact strict validator');
  await db.collection('tenant_course_result_snapshots').createIndex({tenantId:1,snapshotId:1},{name:'tenant_course_result_snapshot_id_unique',unique:true});
  await db.collection('tenant_course_result_snapshots').createIndex({tenantId:1,courseOfferingId:1,createdAt:-1,snapshotId:-1},{name:'tenant_course_result_snapshot_history'});
