@@ -1,6 +1,6 @@
 # Phase 54 — Immutable Academic Course Result Snapshots
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#123](https://github.com/helloinnovators4/ulms/pull/123) merged as `c9c0b229709a26284fec52e32a760a109d638a0d`. CI runs [46379238342](https://github.com/helloinnovators4/ulms/actions/runs/46379238342) and [46379248450](https://github.com/helloinnovators4/ulms/actions/runs/46379248450) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 53 active grading-scheme result mapping.
 
