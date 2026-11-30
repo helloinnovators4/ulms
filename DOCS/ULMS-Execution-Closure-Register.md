@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 46
+## Latest implementation increment — Phase 47
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -22,6 +22,7 @@ No item is marked VERIFIED in this initial register because this file records th
 | 44 | IMPLEMENTED UI FOUNDATION — MERGED | Authenticated academic gradebook workspace UI for assessment listing, setup, opening and draft score entry, with bearer/tenant headers, API response validation, accessible status/error feedback and component tests. | PR [#102](https://github.com/helloinnovators4/ulms/pull/102) merged as `d0597928d182ccad37a1d79e1c19ef021009e23c`; CI run [46367920357](https://github.com/helloinnovators4/ulms/actions/runs/46367920357) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 | 45 | IMPLEMENTED FOUNDATION — MERGED | Trusted active-enrolment roster read for a course offering; tenant-scoped, capped at 200, permission-checked and audited; only opaque enrolment IDs are returned until an approved student-profile relationship exists. | PR [#104](https://github.com/helloinnovators4/ulms/pull/104) merged as `5f78026989f8f21efb0c66ab42d44ae121a019a1`; CI run [46368723831](https://github.com/helloinnovators4/ulms/actions/runs/46368723831) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 | 46 | IMPLEMENTED FOUNDATION — MERGED | Grade submission only after every active enrolment has one draft score; independent moderation with self-approval prevention; required rejection reason; authorized revision; approved-only publication; bounded result-entry read and audit. | PR [#106](https://github.com/helloinnovators4/ulms/pull/106) merged as `b94d6a77e112e1385132955c667e28a640cd10f3`; CI run [46369940780](https://github.com/helloinnovators4/ulms/actions/runs/46369940780) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
+| 47 | IN PROGRESS | Academic gradebook results/moderation UI for submission, review, independent approve/reject with required reason, rejected-assessment reopening and approved-only publication. | Branch `implementation/phase-47-grade-results-moderation-ui`; PR and CI pending. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 
 ## Work packages
 

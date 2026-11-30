@@ -59,6 +59,34 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText(/draft score saved and audited/i)).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith(`/api/academic/gradebook/offerings/${offeringId}/assessments/${assessmentId}/enrollments/${enrollmentId}/score`,expect.objectContaining({method:'PUT',body:JSON.stringify({score:88})}));
  });
+ it('submits an assessment for moderation through the guarded workflow endpoint',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[assessment],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessmentId,status:'SUBMITTED'})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{...assessment,status:'SUBMITTED'}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
+  fireEvent.click(await screen.findByRole('button',{name:/submit for moderation/i}));
+  expect(await screen.findByText(/submitted for independent moderation/i)).toBeTruthy();
+  expect(fetchMock).toHaveBeenNthCalledWith(2,'/api/academic/gradebook/offerings/'+offeringId+'/assessments/'+assessmentId+'/submit',expect.objectContaining({method:'POST'}));
+ });
+ it('requires an independent moderation decision and sends the rejection reason',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{...assessment,status:'SUBMITTED'}],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessment:{assessmentId,status:'SUBMITTED'},items:[],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessmentId,status:'REJECTED'})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{...assessment,status:'REJECTED'}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
+  fireEvent.click(await screen.findByRole('button',{name:/review results/i}));
+  await screen.findByText(/Loaded 0 result entry record/i);
+  fireEvent.change(screen.getByLabelText(/moderation note/i),{target:{value:'Correct the rubric'}});
+  fireEvent.click(screen.getByRole('button',{name:/reject with reason/i}));
+  expect(await screen.findByText(/assessment rejected with the moderation reason/i)).toBeTruthy();
+  expect(fetchMock).toHaveBeenNthCalledWith(3,'/api/academic/gradebook/offerings/'+offeringId+'/assessments/'+assessmentId+'/moderate',expect.objectContaining({body:JSON.stringify({decision:'REJECT',note:'Correct the rubric'})}));
+ });
  it('does not expose assessment details after a tenant authorization denial',async()=>{
   fetchMock.mockResolvedValue({ok:false,status:403,json:async()=>({message:'denied'})});
   render(<GradebookWorkspace accessToken="verified-token"/>);
