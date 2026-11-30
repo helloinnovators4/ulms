@@ -62,7 +62,7 @@ type CourseResultSnapshot = {
   items: Array<{ enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number }>;
   createdBy: string; createdAt: string; sourceHash: string;
 };
-type CourseResultSnapshotList = { items: CourseResultSnapshot[]; limit: number };
+type CourseResultSnapshotList = { items: CourseResultSnapshot[]; limit: 50; hasMore: boolean; nextCursor: string | null };
 function isCourseResultSnapshot(value: unknown, offeringId: string): value is CourseResultSnapshot {
   if (!value || typeof value !== 'object') return false;
   const item = value as Record<string, unknown>;
@@ -93,8 +93,12 @@ function isCourseResultSnapshot(value: unknown, offeringId: string): value is Co
 function isCourseResultSnapshotList(value: unknown, offeringId: string): value is CourseResultSnapshotList {
   if (!value || typeof value !== 'object') return false;
   const result = value as Record<string, unknown>;
-  return Array.isArray(result.items) && result.items.length <= 50 &&
-    result.items.every(item => isCourseResultSnapshot(item, offeringId)) && result.limit === 50;
+  return result.limit === 50 && typeof result.hasMore === 'boolean' &&
+    (result.nextCursor === null || (typeof result.nextCursor === 'string' && UUID.test(result.nextCursor))) &&
+    result.hasMore === (result.nextCursor !== null) && Array.isArray(result.items) && result.items.length <= 50 &&
+    result.items.every(item => isCourseResultSnapshot(item, offeringId)) &&
+    new Set((result.items as CourseResultSnapshot[]).map(item => item.snapshotId)).size === result.items.length &&
+    (!result.hasMore || (result.items.length > 0 && result.nextCursor === (result.items[result.items.length - 1] as CourseResultSnapshot).snapshotId));
 }
 
 
@@ -197,6 +201,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
   const [courseResults, setCourseResults] = useState<CourseResults>();
   const [resultSnapshots, setResultSnapshots] = useState<CourseResultSnapshot[]>([]);
+  const [resultSnapshotsHasMore, setResultSnapshotsHasMore] = useState(false);
+  const [resultSnapshotsNextCursor, setResultSnapshotsNextCursor] = useState<string | null>(null);
   const [historyStudentResourceId, setHistoryStudentResourceId] = useState('');
   const [studentHistory, setStudentHistory] = useState<StudentHistorySnapshot[]>([]);
   const [historyHasMore, setHistoryHasMore] = useState(false);
@@ -300,14 +306,19 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     finally{setBusy(false);}
   };
 
-  const loadCourseResultSnapshots = async () => {
-    setBusy(true); setError(''); setNotice(''); setResultSnapshots([]);
+  const loadCourseResultSnapshots = async (append = false) => {
+    setBusy(true); setError(''); setNotice('');
+    if (!append) { setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); }
     try {
       const offeringId = courseOfferingId.trim();
       if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
-      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/snapshots');
+      if (append && !resultSnapshotsNextCursor) throw new Error('Load the first snapshot-history page before requesting more.');
+      const path='/api/academic/gradebook/offerings/'+encodeURIComponent(offeringId)+'/results/snapshots'+(append?'?cursor='+encodeURIComponent(resultSnapshotsNextCursor as string):'');
+      const result = await request(path);
       if (!isCourseResultSnapshotList(result, offeringId)) throw new Error('The result snapshot API returned an invalid response.');
-      setResultSnapshots(result.items);
+      setResultSnapshots(current => append ? [...current, ...result.items.filter(item => !current.some(existing => existing.snapshotId === item.snapshotId))] : result.items);
+      setResultSnapshotsHasMore(result.hasMore);
+      setResultSnapshotsNextCursor(result.nextCursor);
       setNotice('Loaded ' + result.items.length + ' integrity-verified immutable result snapshot(s).');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load result snapshots.'); }
     finally { setBusy(false); }
@@ -509,8 +520,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
 
@@ -580,6 +591,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <p className="mac-id">Created by: {snapshot.createdBy}</p>
           <p className="mac-id">Source SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div> : <p className="mac-muted">No result snapshots loaded for this course offering.</p>}
+        {resultSnapshotsHasMore && <div className="mac-actions"><button type="button" disabled={busy || !accessToken || !resultSnapshotsNextCursor} onClick={() => void loadCourseResultSnapshots(true)}>Load more result snapshots</button></div>}
       </section>}
       {items.length > 0 && <section className="mac-panel" aria-labelledby="gradebook-assessments-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-assessments-title">Assessments</h2><p className="mac-muted">Maximum 200 items. Status labels are explicit and are not represented by colour alone.</p></div><span className="mac-count">{items.length} assessments</span></div>
