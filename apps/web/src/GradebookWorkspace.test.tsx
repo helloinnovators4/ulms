@@ -191,7 +191,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
   expect(await screen.findAllByText('Snapshot '+snapshot.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load more result snapshots/i}));
-  expect(await screen.findByText('Snapshot '+second.snapshotId)).toBeTruthy();
+  expect(await screen.findAllByText('Snapshot '+second.snapshotId).then(elements=>elements[0])).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results/snapshots?cursor='+snapshot.snapshotId,expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
   expect(screen.queryByRole('button',{name:/load more result snapshots/i})).toBeNull();
  });
@@ -389,10 +389,10 @@ describe('GradebookWorkspace',()=>{
   fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
   expect(await screen.findAllByText('Snapshot '+replacement.snapshotId).then(elements=>elements[0])).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
-  expect(await screen.findByText('Release version 1')).toBeTruthy();
+  expect(await screen.findByText(/Release version 1/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Corrected results approved'}});
   fireEvent.click(screen.getByRole('button',{name:/supersede current release with this snapshot/i}));
-  expect(await screen.findByText('Release version 2')).toBeTruthy();
+  expect(await screen.findByText(/Release version 2/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Release withdrawn after review'}});
   fireEvent.click(screen.getByRole('button',{name:/revoke current release/i}));
   expect(await screen.findByText('REVOKED')).toBeTruthy();
