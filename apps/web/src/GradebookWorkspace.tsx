@@ -2,10 +2,11 @@ import { useState } from 'react';
 
 type Assessment = {
   assessmentId: string; courseOfferingId: string; name: string; description?: string;
-  maxScore: number; weightPercentage: number; dueAt?: string; status: 'DRAFT' | 'OPEN' | 'CLOSED';
+  maxScore: number; weightPercentage: number; dueAt?: string; status: 'DRAFT' | 'OPEN' | 'SUBMITTED' | 'APPROVED' | 'REJECTED' | 'PUBLISHED';
   createdAt: string; updatedAt: string;
 };
 type AssessmentList = { items: Assessment[]; limit: number };
+type ResultEntry = { enrollmentId: string; score: number; updatedAt: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isAssessment(value: unknown): value is Assessment {
   if (!value || typeof value !== 'object') return false;
@@ -14,7 +15,7 @@ function isAssessment(value: unknown): value is Assessment {
     typeof item.courseOfferingId === 'string' && UUID.test(item.courseOfferingId) &&
     typeof item.name === 'string' && typeof item.maxScore === 'number' && Number.isFinite(item.maxScore) &&
     typeof item.weightPercentage === 'number' && Number.isFinite(item.weightPercentage) &&
-    ['DRAFT', 'OPEN', 'CLOSED'].includes(String(item.status)) &&
+    ['DRAFT', 'OPEN', 'SUBMITTED', 'APPROVED', 'REJECTED', 'PUBLISHED'].includes(String(item.status)) &&
     typeof item.createdAt === 'string' && typeof item.updatedAt === 'string';
 }
 function isAssessmentList(value: unknown): value is AssessmentList {
@@ -36,6 +37,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [dueAt, setDueAt] = useState('');
   const [enrollmentId, setEnrollmentId] = useState('');
   const [enrollments, setEnrollments] = useState<string[]>([]);
+  const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
+  const [moderationNote, setModerationNote] = useState('');
   const [score, setScore] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -119,6 +122,73 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     finally { setBusy(false); }
   };
 
+  const loadEntries = async (assessment: Assessment) => {
+    setBusy(true); setError(''); setNotice(''); setResultEntries([]); setActiveAssessment(assessment);
+    try {
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
+        '/assessments/' + encodeURIComponent(assessment.assessmentId) + '/entries');
+      if (!result || typeof result !== 'object' || !Array.isArray((result as {items?:unknown}).items) ||
+          (result as {items:unknown[]}).items.length > 200 ||
+          (result as {items:unknown[]}).items.some(item => !item || typeof item !== 'object' ||
+            typeof (item as {enrollmentId?:unknown}).enrollmentId !== 'string' ||
+            !UUID.test((item as {enrollmentId:string}).enrollmentId) ||
+            typeof (item as {score?:unknown}).score !== 'number' || !Number.isFinite((item as {score:number}).score) ||
+            typeof (item as {updatedAt?:unknown}).updatedAt !== 'string') ||
+          (result as {limit?:unknown}).limit !== 200) throw new Error('The gradebook API returned invalid result entries.');
+      const entries=(result as {items:ResultEntry[]}).items;
+      setResultEntries(entries);
+      setNotice('Loaded ' + entries.length + ' result entry record(s).');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load result entries.'); }
+    finally { setBusy(false); }
+  };
+
+  const submitAssessment = async (assessment: Assessment) => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
+        '/assessments/' + encodeURIComponent(assessment.assessmentId) + '/submit', 'POST');
+      await loadAssessments();
+      setNotice('Assessment submitted for independent moderation. Draft score editing is locked.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to submit assessment.'); }
+    finally { setBusy(false); }
+  };
+
+  const moderateAssessment = async (decision: 'APPROVE' | 'REJECT') => {
+    if (!activeAssessment) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
+        '/assessments/' + encodeURIComponent(activeAssessment.assessmentId) + '/moderate', 'POST',
+        { decision, ...(moderationNote.trim() ? { note: moderationNote.trim() } : {}) });
+      await loadAssessments();
+      setModerationNote('');
+      setNotice(decision === 'APPROVE' ? 'Assessment independently approved. Publication is a separate permission-controlled action.' : 'Assessment rejected with the moderation reason recorded. An authorized user may reopen it for revision.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to moderate assessment.'); }
+    finally { setBusy(false); }
+  };
+
+  const publishAssessment = async (assessment: Assessment) => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
+        '/assessments/' + encodeURIComponent(assessment.assessmentId) + '/publish', 'POST');
+      await loadAssessments();
+      setNotice('Results published after independent approval.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to publish results.'); }
+    finally { setBusy(false); }
+  };
+
+  const reopenAssessment = async (assessment: Assessment) => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
+        '/assessments/' + encodeURIComponent(assessment.assessmentId) + '/reopen', 'POST');
+      await loadAssessments();
+      setNotice('Rejected assessment reopened for authorized revision.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to reopen assessment.'); }
+    finally { setBusy(false); }
+  };
+
   const saveDraftScore = async () => {
     if (!activeAssessment) return;
     setBusy(true); setError(''); setNotice('');
@@ -168,6 +238,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
             <div className="mac-actions">
               {item.status === 'DRAFT' && <button type="button" disabled={busy} onClick={() => void openAssessment(item)}>Open assessment</button>}
               {item.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setActiveAssessment(item)}>Enter draft score</button>}
+              {item.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => void submitAssessment(item)}>Submit for moderation</button>}
+              {item.status === 'SUBMITTED' && <button type="button" disabled={busy} onClick={() => void loadEntries(item)}>Review results</button>}
+              {item.status === 'APPROVED' && <button type="button" disabled={busy} onClick={() => void publishAssessment(item)}>Publish results</button>}
+              {item.status === 'REJECTED' && <button type="button" disabled={busy} onClick={() => void reopenAssessment(item)}>Reopen for revision</button>}
+              {item.status === 'PUBLISHED' && <button type="button" disabled={busy} onClick={() => void loadEntries(item)}>View published results</button>}
+
             </div>
           </article>)}
         </div>
@@ -185,7 +261,17 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         </div>
         <button type="button" disabled={busy || !accessToken} onClick={() => void createAssessment()}>Save assessment draft</button>
       </section>}
-      {activeAssessment && <section className="mac-panel" aria-labelledby="gradebook-entry-title">
+      {activeAssessment && ['SUBMITTED','APPROVED','PUBLISHED'].includes(activeAssessment.status) && <section className="mac-panel" aria-labelledby="gradebook-review-title">
+        <h2 id="gradebook-review-title">Assessment review and results</h2>
+        <p className="mac-muted">{activeAssessment.name} · Status {activeAssessment.status}. Result access and moderation are permission-checked by the API.</p>
+        <button type="button" disabled={busy} onClick={() => void loadEntries(activeAssessment)}>Load result entries</button>
+        {resultEntries.length > 0 && <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Score</th><th>Last updated</th></tr></thead><tbody>{resultEntries.map(entry => <tr key={entry.enrollmentId}><td>{entry.enrollmentId}</td><td>{entry.score}</td><td>{new Date(entry.updatedAt).toLocaleString()}</td></tr>)}</tbody></table>}
+        {activeAssessment.status === 'SUBMITTED' && <>
+          <label className="mac-field">Moderation note (required for rejection)<input value={moderationNote} onChange={event => setModerationNote(event.target.value)} maxLength={2000}/></label>
+          <div className="mac-actions"><button type="button" disabled={busy} onClick={() => void moderateAssessment('APPROVE')}>Approve independently</button><button type="button" className="mac-danger" disabled={busy || !moderationNote.trim()} onClick={() => void moderateAssessment('REJECT')}>Reject with reason</button></div>
+        </>}
+      </section>}
+      {activeAssessment && activeAssessment.status === 'OPEN' && <section className="mac-panel" aria-labelledby="gradebook-entry-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-entry-title">Draft score entry</h2><p className="mac-muted">{activeAssessment.name} · Maximum {activeAssessment.maxScore}</p></div><button type="button" onClick={() => setActiveAssessment(undefined)}>Close</button></div>
         <p className="mac-muted">Select an enrolment from the active course roster above. The API independently verifies that the active enrolment belongs to this course offering.</p>
         <label className="mac-field">Enrolment identifier<input value={enrollmentId} readOnly maxLength={36} autoComplete="off" /></label>

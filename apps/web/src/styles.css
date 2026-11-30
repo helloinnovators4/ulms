@@ -71,3 +71,9 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 /* Academic gradebook workspace */
 .mac-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .35rem 1rem; }
 .mac-status-pill { display: inline-flex; align-items: center; padding: .3rem .65rem; border: 1px solid #d5deea; border-radius: 999px; background: #f3f6fa; color: #334963; font-size: .78rem; font-weight: 700; letter-spacing: .02em; }
+
+
+.mac-results-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .9rem; }
+.mac-results-table th, .mac-results-table td { padding: .7rem .65rem; border-bottom: 1px solid #e5eaf1; text-align: left; overflow-wrap: anywhere; }
+.mac-results-table th { color: #40516b; background: #f7f9fc; font-weight: 700; }
+@media (max-width: 640px) { .mac-results-table { display: block; overflow-x: auto; white-space: nowrap; } }
