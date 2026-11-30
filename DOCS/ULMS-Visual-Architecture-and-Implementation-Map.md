@@ -97,6 +97,14 @@ flowchart TB
     MONO --> LINK
   end
 
+  subgraph RELEASE_UI["Phase 66 — staff-facing Gradebook release workspace"]
+    PANEL["Current release state + reasoned decisions"]
+    ACTIONS["RELEASE · SUPERSEDE · REVOKE<br/>server-authorized, idempotent actions"]
+    HISTORY_UI["Validated event history<br/>cursor continuation"]
+    PANEL --> ACTIONS
+    PANEL --> HISTORY_UI
+  end
+
   subgraph CONSUMERS["Governed result consumers"]
     CURRENT["Authorized current released-results read"]
     RELEASE_HISTORY["Bounded, integrity-verified release history"]
@@ -104,6 +112,9 @@ flowchart TB
   end
 
   PAGES --> SOURCE
+  PAGES --> PANEL
+  ACTIONS --> PERMISSION
+  RELEASE_HISTORY --> HISTORY_UI
   POINTER --> CURRENT
   LEDGER --> MONO
   LEDGER --> CURSOR
@@ -119,6 +130,7 @@ flowchart TB
 | Phase 62 | Course-result snapshot-history pagination and Gradebook load-more flow | PR [#142](https://github.com/helloinnovators4/ulms/pull/142), merged |
 | Phase 63 | Institutional result-release ledger, independent approval, atomic state/event/success-audit transaction, idempotency, supersession/revocation, authorized released-results/history reads | PR [#146](https://github.com/helloinnovators4/ulms/pull/146), merged as `8e5b21d683beedd4d4f03da8af27e93242279c81`; CI runs [46421458135](https://github.com/helloinnovators4/ulms/actions/runs/46421458135) and [46421471310](https://github.com/helloinnovators4/ulms/actions/runs/46421471310) passed all six required gates |
 | Phase 64 | Deterministic tenant/course-scoped release-history keyset pagination, verified anchors/events, 50-row pages, continuation metadata, fail-closed invalid cursors | PR [#149](https://github.com/helloinnovators4/ulms/pull/149), merged as `0789df0a6be928474f6f11d87b161dc635471859`; CI runs [46424349274](https://github.com/helloinnovators4/ulms/actions/runs/46424349274) and [46424404449](https://github.com/helloinnovators4/ulms/actions/runs/46424404449) passed all six required gates |
+| Phase 66 | Staff-facing Gradebook workspace for current institutional release state, reasoned RELEASE/SUPERSEDE/REVOKE actions, idempotency, and cursor-paginated release-event history | Implementation and exact-head CI validation pending |
 | Phase 65 | Monotonic event timestamps and predecessor-link continuity checks within and across paginated release-history pages; reject missing, reordered, and dangling ledger links | PR [#151](https://github.com/helloinnovators4/ulms/pull/151), merged as `e2295a578537994c2dbae147d879800064c9b379`; CI runs [46425937761](https://github.com/helloinnovators4/ulms/actions/runs/46425937761) and [46426013461](https://github.com/helloinnovators4/ulms/actions/runs/46426013461) passed all six required gates |
 
 ## 3. What is not yet accomplished
@@ -127,7 +139,7 @@ The following must not be inferred from the diagrams above:
 
 - The complete university LMS domain catalogue is not complete.
 - DOC-056 Assessment and Examination Management and DOC-057 Grading, Results, and Transcripts remain **FOUNDATION ONLY**.
-- Official transcript aggregation and issuance are not implemented or enabled.
+- Official transcript aggregation and issuance are not implemented or enabled. The Phase 66 release workflow is staff-facing only; it does not expose student self-service.
 - GPA/CGPA, credit calculations, course-attempt/resit/appeal history, awards/standing, programme and academic-period aggregation, eligibility/hold rules, approved transcript templates, and transcript revocation/reissue governance require further authoritative domain work.
 - Full MAC/MAD experiences, all university functional workspaces, all integration adapters, offline/device synchronization, and production infrastructure acceptance must be tracked against their own implementation evidence.
 - A successful CI run is not production deployment or institutional acceptance.

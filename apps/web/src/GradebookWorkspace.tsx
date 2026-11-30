@@ -63,6 +63,62 @@ type CourseResultSnapshot = {
   createdBy: string; createdAt: string; sourceHash: string;
 };
 type CourseResultSnapshotList = { items: CourseResultSnapshot[]; limit: 50; hasMore: boolean; nextCursor: string | null };
+
+type ReleasedCourseResults = {
+  status: 'NOT_RELEASED' | 'RELEASED' | 'REVOKED';
+  courseOfferingId: string;
+  releaseEventId: string | null;
+  releaseVersion?: number;
+  releasedAt?: string;
+  releasedBy?: string;
+  snapshot: CourseResultSnapshot | null;
+};
+type CourseResultReleaseEventView = {
+  releaseEventId: string; courseOfferingId: string; snapshotId: string; sourceHash: string;
+  eventType: 'RELEASE' | 'SUPERSEDE' | 'REVOKE'; previousReleaseEventId?: string;
+  actorId: string; membershipId: string; reason: string; occurredAt: string; integrityHash: string;
+};
+type CourseResultReleaseHistory = {
+  items: CourseResultReleaseEventView[]; limit: 50; hasMore: boolean; nextCursor: string | null;
+};
+function isReleasedCourseResults(value: unknown, offeringId: string): value is ReleasedCourseResults {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  if (item.courseOfferingId !== offeringId || !['NOT_RELEASED', 'RELEASED', 'REVOKED'].includes(String(item.status))) return false;
+  if (item.status === 'NOT_RELEASED') return item.releaseEventId === null && item.snapshot === null;
+  if (typeof item.releaseEventId !== 'string' || !UUID.test(item.releaseEventId)) return false;
+  if (item.status === 'REVOKED') return item.snapshot === null;
+  return typeof item.releaseVersion === 'number' && Number.isInteger(item.releaseVersion) && item.releaseVersion > 0 &&
+    typeof item.releasedAt === 'string' && Number.isFinite(Date.parse(item.releasedAt)) &&
+    typeof item.releasedBy === 'string' && !!item.releasedBy.trim() &&
+    isCourseResultSnapshot(item.snapshot, offeringId);
+}
+function isCourseResultReleaseEvent(value: unknown, offeringId: string): value is CourseResultReleaseEventView {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  return item.courseOfferingId === offeringId &&
+    typeof item.releaseEventId === 'string' && UUID.test(item.releaseEventId) &&
+    typeof item.snapshotId === 'string' && UUID.test(item.snapshotId) &&
+    typeof item.sourceHash === 'string' && /^[a-f0-9]{64}$/.test(item.sourceHash) &&
+    ['RELEASE', 'SUPERSEDE', 'REVOKE'].includes(String(item.eventType)) &&
+    (item.previousReleaseEventId === undefined || (typeof item.previousReleaseEventId === 'string' && UUID.test(item.previousReleaseEventId))) &&
+    typeof item.actorId === 'string' && !!item.actorId.trim() &&
+    typeof item.membershipId === 'string' && !!item.membershipId.trim() &&
+    typeof item.reason === 'string' && item.reason.length >= 5 && item.reason.length <= 2000 &&
+    typeof item.occurredAt === 'string' && Number.isFinite(Date.parse(item.occurredAt)) &&
+    typeof item.integrityHash === 'string' && /^[a-f0-9]{64}$/.test(item.integrityHash);
+}
+function isCourseResultReleaseHistory(value: unknown, offeringId: string): value is CourseResultReleaseHistory {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Record<string, unknown>;
+  return result.limit === 50 && typeof result.hasMore === 'boolean' &&
+    (result.nextCursor === null || (typeof result.nextCursor === 'string' && UUID.test(result.nextCursor))) &&
+    result.hasMore === (result.nextCursor !== null) && Array.isArray(result.items) && result.items.length <= 50 &&
+    result.items.every(item => isCourseResultReleaseEvent(item, offeringId)) &&
+    new Set((result.items as CourseResultReleaseEventView[]).map(item => item.releaseEventId)).size === result.items.length &&
+    (!result.hasMore || (result.items.length > 0 && result.nextCursor === (result.items[result.items.length - 1] as CourseResultReleaseEventView).releaseEventId));
+}
+
 function isCourseResultSnapshot(value: unknown, offeringId: string): value is CourseResultSnapshot {
   if (!value || typeof value !== 'object') return false;
   const item = value as Record<string, unknown>;
@@ -203,6 +259,11 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [resultSnapshots, setResultSnapshots] = useState<CourseResultSnapshot[]>([]);
   const [resultSnapshotsHasMore, setResultSnapshotsHasMore] = useState(false);
   const [resultSnapshotsNextCursor, setResultSnapshotsNextCursor] = useState<string | null>(null);
+  const [releasedResults, setReleasedResults] = useState<ReleasedCourseResults>();
+  const [releaseHistory, setReleaseHistory] = useState<CourseResultReleaseEventView[]>([]);
+  const [releaseHistoryHasMore, setReleaseHistoryHasMore] = useState(false);
+  const [releaseHistoryNextCursor, setReleaseHistoryNextCursor] = useState<string | null>(null);
+  const [releaseReason, setReleaseReason] = useState('');
   const [historyStudentResourceId, setHistoryStudentResourceId] = useState('');
   const [studentHistory, setStudentHistory] = useState<StudentHistorySnapshot[]>([]);
   const [historyHasMore, setHistoryHasMore] = useState(false);
@@ -321,6 +382,75 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       setResultSnapshotsNextCursor(result.nextCursor);
       setNotice('Loaded ' + result.items.length + ' integrity-verified immutable result snapshot(s).');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load result snapshots.'); }
+    finally { setBusy(false); }
+  };
+
+
+  const loadReleasedCourseResults = async () => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      setReleasedResults(undefined);
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/released');
+      if (!isReleasedCourseResults(result, offeringId)) throw new Error('The released-results API returned an invalid response.');
+      setReleasedResults(result);
+      setNotice('Loaded institutional result-release state: ' + result.status + '.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load institutional release state.'); }
+    finally { setBusy(false); }
+  };
+
+  const loadCourseResultReleaseHistory = async (append = false) => {
+    setBusy(true); setError(''); setNotice('');
+    if (!append) { setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); }
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      if (append && !releaseHistoryNextCursor) throw new Error('Load the first release-history page before requesting more.');
+      const path = '/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/release-history' +
+        (append ? '?cursor=' + encodeURIComponent(releaseHistoryNextCursor as string) : '');
+      const result = await request(path);
+      if (!isCourseResultReleaseHistory(result, offeringId)) throw new Error('The release-history API returned an invalid response.');
+      setReleaseHistory(current => append ? [...current, ...result.items.filter(item => !current.some(existing => existing.releaseEventId === item.releaseEventId))] : result.items);
+      setReleaseHistoryHasMore(result.hasMore);
+      setReleaseHistoryNextCursor(result.nextCursor);
+      setNotice('Loaded ' + result.items.length + ' integrity-verified institutional release event(s).');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load institutional release history.'); }
+    finally { setBusy(false); }
+  };
+
+  const transitionCourseResultRelease = async (snapshot: CourseResultSnapshot, decision: 'RELEASE' | 'SUPERSEDE' | 'REVOKE') => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId) || snapshot.courseOfferingId !== offeringId) throw new Error('The selected snapshot does not belong to the current course offering.');
+      const reason = releaseReason.trim();
+      if (reason.length < 5 || reason.length > 2000) throw new Error('Enter a release decision reason between 5 and 2000 characters.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) +
+        '/results/snapshots/' + encodeURIComponent(snapshot.snapshotId) + '/release', 'POST',
+        { decision, reason, idempotencyKey: crypto.randomUUID() });
+      if (!isCourseResultReleaseEvent(result, offeringId) || result.snapshotId !== snapshot.snapshotId || result.eventType !== decision ||
+          result.sourceHash !== snapshot.sourceHash) throw new Error('The institutional release API returned an invalid decision record.');
+      setReleaseHistory(current => [result, ...current.filter(item => item.releaseEventId !== result.releaseEventId)].slice(0, 50));
+      setReleaseReason('');
+      setNotice('Institutional result decision ' + decision + ' committed with immutable release-event evidence.');
+      try {
+        const [current, history] = await Promise.all([
+          request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/released'),
+          request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results/release-history'),
+        ]);
+        if (!isReleasedCourseResults(current, offeringId) || !isCourseResultReleaseHistory(history, offeringId))
+          throw new Error('The refreshed release evidence failed response validation.');
+        setReleasedResults(current);
+        setReleaseHistory(history.items);
+        setReleaseHistoryHasMore(history.hasMore);
+        setReleaseHistoryNextCursor(history.nextCursor);
+      } catch (refreshCause) {
+        setReleasedResults(undefined);
+        setError('The institutional decision was committed, but refreshing its current state and history failed: ' +
+          (refreshCause instanceof Error ? refreshCause.message : 'unknown refresh error') + ' Reload release state and history.');
+      }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to record the institutional result decision.'); }
     finally { setBusy(false); }
   };
 
@@ -520,8 +650,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
 
@@ -593,6 +723,45 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         </article>)}</div> : <p className="mac-muted">No result snapshots loaded for this course offering.</p>}
         {resultSnapshotsHasMore && <div className="mac-actions"><button type="button" disabled={busy || !accessToken || !resultSnapshotsNextCursor} onClick={() => void loadCourseResultSnapshots(true)}>Load more result snapshots</button></div>}
       </section>}
+
+      {courseOfferingId && <section className="mac-panel" aria-labelledby="institutional-result-release-title">
+        <div className="mac-section-heading"><div><h2 id="institutional-result-release-title">Institutional result release</h2>
+          <p className="mac-muted">Formal institutional release is separate from assessment publication and snapshot creation. The API enforces dedicated permissions, verified snapshot integrity and independent approval; the snapshot creator cannot approve their own snapshot.</p></div>
+          <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void loadReleasedCourseResults()}>Load current release</button>
+            <button type="button" disabled={busy || !accessToken} onClick={() => void loadCourseResultReleaseHistory()}>Load release history</button></div></div>
+        {releasedResults && <article className="mac-dataset">
+          <div className="mac-dataset-top"><h3>Current institutional decision</h3><span className="mac-status-pill">{releasedResults.status}</span></div>
+          {releasedResults.status === 'RELEASED' && releasedResults.snapshot && <>
+            <p className="mac-id">Snapshot: {releasedResults.snapshot.snapshotId}</p>
+            <p className="mac-muted">Release version {releasedResults.releaseVersion} · {new Date(releasedResults.releasedAt as string).toLocaleString()} · Approved by {releasedResults.releasedBy}</p>
+            <p className="mac-id">Source SHA-256: {releasedResults.snapshot.sourceHash}</p>
+            <button type="button" className="mac-danger" disabled={busy || !accessToken || releaseReason.trim().length < 5} onClick={() => void transitionCourseResultRelease(releasedResults.snapshot as CourseResultSnapshot, 'REVOKE')}>Revoke current release</button>
+          </>}
+          {releasedResults.status === 'REVOKED' && <p className="mac-muted">The latest institutional decision revoked the effective result release. A new release requires a separately authorized decision.</p>}
+          {releasedResults.status === 'NOT_RELEASED' && <p className="mac-muted">No institutional course-result release is currently effective.</p>}
+        </article>}
+        <label className="mac-field">Institutional decision reason<input value={releaseReason} onChange={event => setReleaseReason(event.target.value)} minLength={5} maxLength={2000} placeholder="Record the formal approval or correction reason" /></label>
+        <p className="mac-muted">Available decisions depend on the verified current release state and the selected immutable snapshot. The server remains authoritative for authorization and separation of duties.</p>
+        {resultSnapshots.length > 0 ? <div className="mac-dataset-list">{resultSnapshots.map(snapshot => {
+          const isCurrent = releasedResults?.status === 'RELEASED' && releasedResults.snapshot?.snapshotId === snapshot.snapshotId;
+          const canRelease = releasedResults?.status === 'NOT_RELEASED' || releasedResults?.status === 'REVOKED';
+          const canSupersede = releasedResults?.status === 'RELEASED' && !isCurrent;
+          return <article className="mac-dataset" key={snapshot.snapshotId}>
+            <div className="mac-dataset-top"><h3>Snapshot {snapshot.snapshotId}</h3><span className="mac-status-pill">{isCurrent ? 'CURRENTLY RELEASED' : 'IMMUTABLE'}</span></div>
+            <p className="mac-id">Created by {snapshot.createdBy} · {new Date(snapshot.createdAt).toLocaleString()}</p>
+            {canRelease && <button type="button" disabled={busy || !accessToken || releaseReason.trim().length < 5} onClick={() => void transitionCourseResultRelease(snapshot, 'RELEASE')}>Release this snapshot</button>}
+            {canSupersede && <button type="button" disabled={busy || !accessToken || releaseReason.trim().length < 5} onClick={() => void transitionCourseResultRelease(snapshot, 'SUPERSEDE')}>Supersede current release with this snapshot</button>}
+            {isCurrent && <p className="mac-muted">This snapshot is the current institutional release. Use the current-release action above to revoke it.</p>}
+          </article>;
+        })}</div> : <p className="mac-muted">Load immutable snapshot history before making an institutional release decision.</p>}
+        {releaseHistory.length > 0 ? <div className="mac-dataset-list"><h3>Immutable release-event history</h3>{releaseHistory.map(event => <article className="mac-dataset" key={event.releaseEventId}>
+          <div className="mac-dataset-top"><h4>{event.eventType}</h4><span className="mac-count">{new Date(event.occurredAt).toLocaleString()}</span></div>
+          <p className="mac-id">Event: {event.releaseEventId}</p><p className="mac-id">Snapshot: {event.snapshotId}</p>
+          <p className="mac-muted">Actor {event.actorId} · membership {event.membershipId}</p><p className="mac-muted">Reason: {event.reason}</p>
+          <p className="mac-id">Integrity SHA-256: {event.integrityHash}</p>
+        </article>)}</div> : <p className="mac-muted">No institutional release history loaded.</p>}
+        {releaseHistoryHasMore && <div className="mac-actions"><button type="button" disabled={busy || !accessToken || !releaseHistoryNextCursor} onClick={() => void loadCourseResultReleaseHistory(true)}>Load more release history</button></div>}
+      </section>}
       {items.length > 0 && <section className="mac-panel" aria-labelledby="gradebook-assessments-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-assessments-title">Assessments</h2><p className="mac-muted">Maximum 200 items. Status labels are explicit and are not represented by colour alone.</p></div><span className="mac-count">{items.length} assessments</span></div>
         <div className="mac-dataset-list">
@@ -644,7 +813,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <label className="mac-field">Score<input type="number" min="0" max={activeAssessment.maxScore} step="any" value={score} onChange={event => setScore(event.target.value)} /></label>
         <button type="button" disabled={busy || !accessToken} onClick={() => void saveDraftScore()}>Save draft score</button>
       </section>}
-      <p className="mac-footnote">Draft marks are not approved or published results. Moderation, independent approval, result calculation, transcript generation and the student-facing released-results view remain separate delivery steps. All gradebook actions are tenant-scoped, permission-checked and audited.</p>
+      <p className="mac-footnote">Draft marks are not approved or published results. Assessment publication is distinct from institutional result release; official transcript generation and student-facing released-results access remain separate delivery steps. All gradebook actions are tenant-scoped, permission-checked and audited.</p>
     </main>
   );
 }
