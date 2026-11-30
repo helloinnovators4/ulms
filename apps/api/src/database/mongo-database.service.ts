@@ -572,7 +572,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         typeof record.displayName !== 'string' || !record.displayName.trim() || !record.attributes ||
         typeof record.attributes !== 'object' || Array.isArray(record.attributes) ||
         Object.keys(record.attributes).some(key => !isSafeDemoDataAttributeKey(key)) ||
-        Object.entries(record.attributes).some(([key, value]) => key === 'email' &&
+        Object.entries(record.attributes).some(([key, value]) => /^email$/i.test(key) &&
           !(typeof value === 'string' && /@example\.(invalid|test)$/.test(value)))) ||
       !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId, dataset.createdAt)) {
       throw new Error('Demo dataset creation violates the isolated fixture persistence contract');
