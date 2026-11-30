@@ -5,7 +5,7 @@ import { PlatformAdminAuthorizationService } from './platform-admin-authorizatio
 import { PlatformAdminApprovalService, VerifiedPlatformStepUpIdentity } from './platform-admin-approval.service';
 import { PlatformAuditEventService } from './platform-audit-event.service';
 import { PlatformAdminOperation } from './platform-audit-event.types';
-import { DemoDataFixtureRecord } from './platform-demo-data.types';
+import { DemoDataFixtureRecord, isSafeDemoDataAttributeKey } from './platform-demo-data.types';
 import { createUlmsDemoDataset } from './platform-demo-data-fixtures';
 
 export type DemoDataEnvironment = 'TEST' | 'SANDBOX';
@@ -270,7 +270,7 @@ export class PlatformDemoDataService {
         record.demoOnly === true && typeof record.displayName === 'string' &&
         !!record.displayName.trim() && record.displayName.length <= 160 &&
         record.attributes && typeof record.attributes === 'object' && !Array.isArray(record.attributes) &&
-        Object.keys(record.attributes).every(key => !/(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) &&
+        Object.keys(record.attributes).every(isSafeDemoDataAttributeKey) &&
         Object.entries(record.attributes).every(([key, value]) => key !== 'email' ||
           (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
         Object.values(record.attributes).every(value =>

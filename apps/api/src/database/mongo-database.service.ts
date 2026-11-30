@@ -17,6 +17,7 @@ import { verifyPlatformAuditIntegrity } from '../security/platform-audit-event-i
 import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../security/platform-admin-authorization.types';
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 import { AuthorizationDecisionInput, AuthorizationPolicyRule } from '../security/authorization.types';
+import { isSafeDemoDataAttributeKey } from '../security/platform-demo-data.types';
 
 export type TenantInstitutionalResourceType = 'institution' | 'campus' | 'faculty' | 'department' | 'program' | 'academic_year' | 'term' | 'course' | 'course_offering' | 'enrollment' | 'student';
 export interface TenantInstitutionalResourceRecord extends TenantDocument {
@@ -533,7 +534,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       record.demoOnly === true && typeof record.displayName === 'string' && !!record.displayName.trim() &&
       record.displayName.length <= 160 && !!record.attributes && typeof record.attributes === 'object' &&
       !Array.isArray(record.attributes) &&
-      Object.keys(record.attributes).every(key => !/(password|secret|token|phone|ssn|passport|medical|address|birth|\\bdob\\b|national.?id|government.?id|bank|salary|health|diagnos|tax)/i.test(key)) &&
+      Object.keys(record.attributes).every(isSafeDemoDataAttributeKey) &&
       Object.entries(record.attributes).every(([key, value]) =>
         (!/email/i.test(key) || (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
         (typeof value === 'string' ? value.length <= 256 :
@@ -570,7 +571,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         !['institution', 'student', 'course', 'enrolment'].includes(record.entityType) ||
         typeof record.displayName !== 'string' || !record.displayName.trim() || !record.attributes ||
         typeof record.attributes !== 'object' || Array.isArray(record.attributes) ||
-        Object.keys(record.attributes).some(key => /(password|secret|token|phone|ssn|passport|medical|address)/i.test(key)) ||
+        Object.keys(record.attributes).some(key => !isSafeDemoDataAttributeKey(key)) ||
         Object.entries(record.attributes).some(([key, value]) => key === 'email' &&
           !(typeof value === 'string' && /@example\.(invalid|test)$/.test(value)))) ||
       !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId, dataset.createdAt)) {
