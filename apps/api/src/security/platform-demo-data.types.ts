@@ -6,7 +6,7 @@ export interface DemoDataFixtureRecord {
   readonly attributes: Readonly<Record<string, string | number | boolean>>;
 }
 
-const UNSAFE_DEMO_ATTRIBUTE_KEY = /(password|secret|token|phone|mobile|telephone|ssn|passport|medical|address|birth|\bdob\b|national.?id|government.?id|bank|salary|health|diagnos|tax)/i;
+const UNSAFE_DEMO_ATTRIBUTE_KEY = /(password|secret|token|phone|mobile|telephone|ssn|passport|medical|address|birth|\bdob\b|national.?id|government.?id|bank|credit.?card|card.?number|iban|routing.?number|account.?number|payroll|compensation|income|wage|health|diagnos|tax)/i;
 
 /** Reject attribute names that could carry personal, financial, health, or credential data. */
 export function isSafeDemoDataAttributeKey(key: string): boolean {
