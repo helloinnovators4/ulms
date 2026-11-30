@@ -139,7 +139,9 @@ export class GradebookService {
   const grades=new Set<string>(),thresholds=new Set<number>();
   for(const raw of input.bands){
    if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new BadRequestException('Every grade band must be an object');
-   const item=raw as Record<string,unknown>,grade=typeof item.grade==='string'?item.grade.trim():'';
+   const item=raw as Record<string,unknown>;
+   if(Object.keys(item).some(key=>!['grade','minimumPercentage','gradePoint'].includes(key)))throw new BadRequestException('Grade bands contain unsupported properties');
+   const grade=typeof item.grade==='string'?item.grade.trim():'';
    const minimumPercentage=item.minimumPercentage,gradePoint=item.gradePoint;
    if(!grade||grade.length>16||grades.has(grade)||typeof minimumPercentage!=='number'||!Number.isFinite(minimumPercentage)||minimumPercentage<0||minimumPercentage>100||thresholds.has(minimumPercentage)||typeof gradePoint!=='number'||!Number.isFinite(gradePoint)||gradePoint<0||gradePoint>10)
     throw new BadRequestException('Grade bands require unique labels, unique thresholds from 0 to 100 and grade points from 0 to 10');
