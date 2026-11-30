@@ -1,10 +1,11 @@
-import { BadRequestException, ForbiddenException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
 import { GradebookService } from './gradebook.service';
+import { createCourseResultReleaseIntegrityHash } from './course-result-release.types';
 describe('GradebookService',()=>{
  const offeringId='123e4567-e89b-42d3-a456-426614174000', enrollmentId='123e4567-e89b-42d3-a456-426614174001', assessmentId='123e4567-e89b-42d3-a456-426614174002';
  const assessment={tenantId:'tenant-a',assessmentId,courseOfferingId:offeringId,name:'Final examination',maxScore:100,weightPercentage:100,status:'OPEN' as const,createdBy:'lecturer-1',createdAt:new Date(),updatedAt:new Date()};
@@ -399,5 +400,46 @@ describe('GradebookService',()=>{
    actorId:'student-actor',membershipId:'student-membership',reason:'Verified request',
   })).rejects.toBeInstanceOf(NotFoundException);
   expect(audit.append).not.toHaveBeenCalledWith(expect.objectContaining({action:'academic.records.student-identity.revoked'}));
+ });
+
+ it('requires a student tenant role before accepting a self-service correction request',async()=>{
+  await expect(service().submitMyStudentResultCorrectionRequest({
+   courseOfferingId:offeringId,snapshotId:assessmentId,requestType:'RESULT_QUERY',
+   statement:'Please explain this result',idempotencyKey:'123e4567-e89b-42d3-a456-426614174099',
+  })).rejects.toBeInstanceOf(ForbiddenException);
+  expect(collection.find).not.toHaveBeenCalled();
+ });
+ it('rejects unsupported request properties and malformed idempotency keys',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
+  const input={courseOfferingId:offeringId,snapshotId:assessmentId,requestType:'RESULT_QUERY',statement:'Please explain this result',idempotencyKey:'not-a-uuid'};
+  await expect(service().submitMyStudentResultCorrectionRequest({...input,tenantId:'tenant-b'})).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().submitMyStudentResultCorrectionRequest(input)).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.insertOne).not.toHaveBeenCalled();
+ });
+ it('rejects a correction request when the referenced snapshot is not the effective released result',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  cursor.toArray.mockResolvedValueOnce([{tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,status:'ACTIVE',linkedAt:new Date(),linkedBy:'registrar-1'}]);
+  collection.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+  await expect(service().submitMyStudentResultCorrectionRequest({
+   courseOfferingId:offeringId,snapshotId:assessmentId,requestType:'MARKING_REVIEW',
+   statement:'Please review the recorded mark',idempotencyKey:'123e4567-e89b-42d3-a456-426614174098',
+  })).rejects.toBeInstanceOf(NotFoundException);
+  expect(collection.insertOne).not.toHaveBeenCalled();
+ });
+ it('replays an identical idempotent correction request without inserting a duplicate',async()=>{
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
+  const studentId='123e4567-e89b-42d3-a456-426614174099';
+  const prior={tenantId:'tenant-a',requestId:'123e4567-e89b-42d3-a456-426614174097',studentResourceId:studentId,
+   courseOfferingId:offeringId,snapshotId:assessmentId,sourceHash:'a'.repeat(64),requestType:'RESULT_QUERY',
+   statement:'Please explain this result',idempotencyKey:'123e4567-e89b-42d3-a456-426614174098',
+   status:'SUBMITTED',submittedAt:new Date(),submittedBy:'student-actor'};
+  cursor.toArray.mockResolvedValueOnce([{tenantId:'tenant-a',actorId:'student-actor',membershipId:'student-membership',studentResourceId:studentId,status:'ACTIVE',linkedAt:new Date(),linkedBy:'registrar-1'}]);
+  collection.findOne.mockResolvedValueOnce(prior);
+  await expect(service().submitMyStudentResultCorrectionRequest({
+   courseOfferingId:offeringId,snapshotId:assessmentId,requestType:'RESULT_QUERY',
+   statement:'Please explain this result',idempotencyKey:prior.idempotencyKey,
+  })).resolves.toMatchObject({requestId:prior.requestId,status:'SUBMITTED',replayed:true});
+  expect(collection.insertOne).not.toHaveBeenCalled();
  });
 });
