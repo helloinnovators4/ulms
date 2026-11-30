@@ -115,4 +115,16 @@ describe('GradebookWorkspace',()=>{
   expect(screen.queryByRole('heading',{name:/weighted course results/i})).toBeNull();
  });
 
+ it('clears previously loaded results when the tenant context changes',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({courseOfferingId:offeringId,assessmentCount:1,items:[{enrollmentId,weightedPercentage:91}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  const tenantInput=screen.getByLabelText(/tenant identifier/i);
+  fireEvent.change(tenantInput,{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  fireEvent.change(tenantInput,{target:{value:'tenant-b'}});
+  expect(screen.queryByRole('heading',{name:/weighted course results/i})).toBeNull();
+ });
+
 });

@@ -246,7 +246,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => setTenantId(event.target.value)} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
         <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
