@@ -4,7 +4,7 @@ import {
   OnModuleInit,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { Collection, Db, MongoClient } from 'mongodb';
+import { ClientSession, Collection, Db, MongoClient } from 'mongodb';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
@@ -770,6 +770,19 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     }
     const collection: Collection<TenantAuditEvent> = this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
     await collection.insertOne({ ...event });
+  }
+
+  async withTenantTransaction<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {
+    const client = this.client;
+    if (!client) throw new ServiceUnavailableException('Transactional MongoDB access is unavailable');
+    const session = client.startSession();
+    try {
+      let result!: T;
+      await session.withTransaction(async () => { result = await operation(session); });
+      return result;
+    } finally {
+      await session.endSession();
+    }
   }
 
   tenantCollection<T extends TenantDocument>(collectionName: string, tenantContext: TenantRequestContext): TenantScopedCollection<T> {

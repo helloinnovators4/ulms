@@ -9,7 +9,7 @@ describe('GradebookService',()=>{
  const assessment={tenantId:'tenant-a',assessmentId,courseOfferingId:offeringId,name:'Final examination',maxScore:100,weightPercentage:100,status:'OPEN' as const,createdBy:'lecturer-1',createdAt:new Date(),updatedAt:new Date()};
  const cursor={sort:jest.fn().mockReturnThis(),limit:jest.fn().mockReturnThis(),toArray:jest.fn().mockResolvedValue([])};
  const collection={find:jest.fn(()=>cursor),findOne:jest.fn(),insertOne:jest.fn().mockResolvedValue({acknowledged:true}),updateOne:jest.fn().mockResolvedValue({matchedCount:1,modifiedCount:1})};
- const database={tenantCollection:jest.fn(()=>collection),findTenantInstitutionalResource:jest.fn(),listTenantInstitutionalResources:jest.fn()};
+ const database={tenantCollection:jest.fn(()=>collection),findTenantInstitutionalResource:jest.fn(),listTenantInstitutionalResources:jest.fn(),withTenantTransaction:jest.fn(async(operation:(session:never)=>Promise<unknown>)=>operation({} as never))};
  const authorization={evaluate:jest.fn().mockResolvedValue({allowed:true,outcome:'SUCCESS'})},audit={append:jest.fn().mockResolvedValue({})};
  const tenant=new TenantRequestContext(),service=()=>new GradebookService(database as unknown as MongoDatabaseService,authorization as unknown as AuthorizationService,tenant,audit as unknown as AuditEventService);
  beforeEach(()=>{tenant.clear();tenant.establishVerifiedMembership({actorId:'lecturer-1',tenantId:'tenant-a',membershipId:'member-1',roleIds:['lecturer']});cursor.toArray.mockReset().mockResolvedValue([]);collection.findOne.mockReset();collection.insertOne.mockReset().mockResolvedValue({acknowledged:true});collection.updateOne.mockReset().mockResolvedValue({matchedCount:1,modifiedCount:1});database.listTenantInstitutionalResources.mockReset().mockResolvedValue([{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}}]);database.findTenantInstitutionalResource.mockReset().mockImplementation(async(id:string)=>id===offeringId?{tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{code:'CS101'}}:id===enrollmentId?{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}}:null);authorization.evaluate.mockReset().mockResolvedValue({allowed:true,outcome:'SUCCESS'});audit.append.mockReset().mockResolvedValue({});});
@@ -71,6 +71,25 @@ describe('GradebookService',()=>{
  it('rejects unknown grading band fields before persistence',async()=>{
   await expect(service().createGradingScheme(offeringId,{name:'Bad',bands:[{grade:'A',minimumPercentage:0,gradePoint:4,internalOverride:true},{grade:'F',minimumPercentage:50,gradePoint:0}]})).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.insertOne).not.toHaveBeenCalled();
+ });
+
+ it('activates a draft grading scheme transactionally and retires the previous active version',async()=>{
+  collection.findOne.mockResolvedValue({gradingSchemeId:assessmentId,courseOfferingId:offeringId,status:'DRAFT',version:2});
+  await expect(service().activateGradingScheme(offeringId,assessmentId,'activate-1')).resolves.toMatchObject({gradingSchemeId:assessmentId,status:'ACTIVE'});
+  expect(database.withTenantTransaction).toHaveBeenCalledTimes(1);
+  expect(collection.updateOne).toHaveBeenNthCalledWith(1,{courseOfferingId:offeringId,status:'ACTIVE'},expect.objectContaining({$set:expect.objectContaining({status:'RETIRED',retiredBy:'lecturer-1'})}),{session:{}});
+  expect(collection.updateOne).toHaveBeenNthCalledWith(2,{gradingSchemeId:assessmentId,courseOfferingId:offeringId,status:'DRAFT'},expect.objectContaining({$set:expect.objectContaining({status:'ACTIVE',activatedBy:'lecturer-1'})}),{session:{}});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.grading-scheme.activated',outcome:'SUCCESS',requestId:'activate-1'}));
+ });
+ it('retires only the active grading-scheme version',async()=>{
+  await expect(service().retireGradingScheme(offeringId,assessmentId,'retire-1')).resolves.toMatchObject({status:'RETIRED'});
+  expect(collection.updateOne).toHaveBeenCalledWith({gradingSchemeId:assessmentId,courseOfferingId:offeringId,status:'ACTIVE'},expect.objectContaining({$set:expect.objectContaining({status:'RETIRED',retiredBy:'lecturer-1'})}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.grading-scheme.retired',outcome:'SUCCESS',requestId:'retire-1'}));
+ });
+ it('fails closed when the grading-scheme activation transaction is unavailable',async()=>{
+  database.withTenantTransaction.mockRejectedValueOnce(new Error('transaction unavailable'));
+  collection.findOne.mockResolvedValue({gradingSchemeId:assessmentId,courseOfferingId:offeringId,status:'DRAFT',version:2});
+  await expect(service().activateGradingScheme(offeringId,assessmentId)).rejects.toThrow('no change was committed');
  });
 
 });

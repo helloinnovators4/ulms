@@ -7,7 +7,7 @@ import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
-interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'; createdBy:string; createdAt:Date; updatedAt:Date; }
+interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
@@ -128,7 +128,7 @@ export class GradebookService {
   const rows=await this.database.tenantCollection<GradingScheme>('tenant_grading_schemes',this.tenant)
    .find({courseOfferingId:resource.id}).sort({version:-1}).limit(100).toArray();
   await this.audit.append({action:'academic.gradebook.grading-schemes.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
-  return {items:rows.map(row=>({gradingSchemeId:row.gradingSchemeId,courseOfferingId:row.courseOfferingId,version:row.version,name:row.name,bands:row.bands,status:row.status,createdAt:row.createdAt,updatedAt:row.updatedAt})),limit:100};
+  return {items:rows.map(row=>({gradingSchemeId:row.gradingSchemeId,courseOfferingId:row.courseOfferingId,version:row.version,name:row.name,bands:row.bands,status:row.status,createdAt:row.createdAt,updatedAt:row.updatedAt,...(row.activatedAt?{activatedAt:row.activatedAt}:{}),...(row.retiredAt?{retiredAt:row.retiredAt}:{})})),limit:100};
  }
  async createGradingScheme(courseOfferingId:string,input:{name:unknown;bands:unknown},requestId?:string){
   const resource=await this.authorize('academic.gradebook.grading-scheme.create',courseOfferingId,requestId);
@@ -156,6 +156,42 @@ export class GradebookService {
   try{await collection.insertOne(scheme);}catch(error){if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000)throw new ConflictException('A grading scheme version was created concurrently; reload and retry');throw error;}
   await this.audit.append({action:'academic.gradebook.grading-scheme.created',resourceType:'grading_scheme',resourceId:scheme.gradingSchemeId,outcome:'SUCCESS',requestId});
   return {gradingSchemeId:scheme.gradingSchemeId,courseOfferingId:scheme.courseOfferingId,version:scheme.version,name:scheme.name,bands:scheme.bands,status:scheme.status,createdAt:scheme.createdAt,updatedAt:scheme.updatedAt};
+ }
+ 
+ async activateGradingScheme(courseOfferingId:string,gradingSchemeId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.grading-scheme.activate',courseOfferingId,requestId);
+  if(!UUID.test(gradingSchemeId))throw new BadRequestException('A valid grading-scheme identifier is required');
+  const collection=this.database.tenantCollection<GradingScheme>('tenant_grading_schemes',this.tenant);
+  const target=await collection.findOne({gradingSchemeId,courseOfferingId:resource.id,status:'DRAFT'});
+  if(!target)throw new NotFoundException('A draft grading scheme for this course offering was not found');
+  const now=new Date();
+  try{
+   await this.database.withTenantTransaction(async session=>{
+    await collection.updateOne({courseOfferingId:resource.id,status:'ACTIVE'},
+     {$set:{status:'RETIRED',retiredBy:this.tenant.actorId,retiredAt:now,updatedAt:now},$unset:{activatedBy:'',activatedAt:''}},{session});
+    const result=await collection.updateOne({gradingSchemeId,courseOfferingId:resource.id,status:'DRAFT'},
+     {$set:{status:'ACTIVE',activatedBy:this.tenant.actorId,activatedAt:now,updatedAt:now}},{session});
+    if(result.modifiedCount!==1)throw new BadRequestException('Grading scheme changed concurrently; reload before retrying');
+   });
+  }catch(error){
+   if(error instanceof BadRequestException||error instanceof NotFoundException)throw error;
+   if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000)
+    throw new ConflictException('Another grading scheme became active concurrently; reload and retry');
+   throw new ServiceUnavailableException('Grading scheme activation transaction failed; no change was committed');
+  }
+  await this.audit.append({action:'academic.gradebook.grading-scheme.activated',resourceType:'grading_scheme',resourceId:gradingSchemeId,outcome:'SUCCESS',requestId});
+  return {gradingSchemeId,courseOfferingId:resource.id,status:'ACTIVE' as const,activatedAt:now};
+ }
+ async retireGradingScheme(courseOfferingId:string,gradingSchemeId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.grading-scheme.retire',courseOfferingId,requestId);
+  if(!UUID.test(gradingSchemeId))throw new BadRequestException('A valid grading-scheme identifier is required');
+  const now=new Date();
+  const result=await this.database.tenantCollection<GradingScheme>('tenant_grading_schemes',this.tenant)
+   .updateOne({gradingSchemeId,courseOfferingId:resource.id,status:'ACTIVE'},
+    {$set:{status:'RETIRED',retiredBy:this.tenant.actorId,retiredAt:now,updatedAt:now}});
+  if(result.modifiedCount!==1)throw new BadRequestException('Only an active grading scheme can be retired');
+  await this.audit.append({action:'academic.gradebook.grading-scheme.retired',resourceType:'grading_scheme',resourceId:gradingSchemeId,outcome:'SUCCESS',requestId});
+  return {gradingSchemeId,courseOfferingId:resource.id,status:'RETIRED' as const,retiredAt:now};
  }
  async calculateCourseResults(courseOfferingId:string,requestId?:string){
   const resource=await this.authorize('academic.gradebook.course-results.read',courseOfferingId,requestId);
