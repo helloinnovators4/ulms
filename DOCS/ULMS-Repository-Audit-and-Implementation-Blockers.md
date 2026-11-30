@@ -223,3 +223,62 @@ Phase 68 is a staff-facing academic-record foundation. It does not complete DOC-
 ### Verification limits
 
 This refresh verifies the main-branch Git tree, file counts, merged PR metadata, exact-head push and pull-request CI runs, and the repository's implementation/documentation records. It does not claim production deployment, live replica-set acceptance, institution-specific policy approval, penetration testing, backup/restore rehearsal, browser E2E acceptance, or completion of all 32 product modules.
+
+
+---
+
+## Superseding repository status refresh — Phases 69–72 and current main (2026-11-30)
+
+**Current audited main commit:** `58e9a7e71b28953eed841e0672887bc2e0916755`.  
+**Latest main CI:** [run 46462662892](https://github.com/helloinnovators4/ulms/actions/runs/46462662892) completed successfully on this exact commit. The workflow's six gates are dependency installation, `docs:check`, lint, typecheck, tests and production build.  
+**Open pull requests:** 0 at the time of this refresh.  
+**Duplicate PR hygiene:** PR [#168](https://github.com/helloinnovators4/ulms/pull/168) was closed without merge after reconciliation showed its proposed changes were already superseded by merged work. No duplicate changes were applied to `main`.
+
+### Current tracked-file inventory
+
+The recursive `main` Git tree contains **316 tracked files**:
+
+| Area | Tracked files |
+|---|---:|
+| `DOCS/` | 140 |
+| `apps/` (API, web and related application paths) | 167 |
+| Root/workspace/configuration and other paths | 9 |
+| **Total** | **316** |
+
+This supersedes the historical 305- and 306-file snapshots above. The counts are a Git-tree inventory, not a claim that every file has undergone a line-by-line audit.
+
+### Student identity and released-results status — correction to earlier historical text
+
+The older Phase 68 status below is historical and no longer describes current `main`. The subsequent increments are merged:
+
+- **Phase 69 — tenant-scoped student identity binding:** PR [#162](https://github.com/helloinnovators4/ulms/pull/162), merge commit `d48d11d5b0ca78188756994322fddbfc2d8fdea1`. Adds strict identity-link storage, authorized linking, and an authenticated self-service released-results API that resolves the student from the verified actor and active student membership.
+- **Phase 70 — student released-results workspace:** PR [#163](https://github.com/helloinnovators4/ulms/pull/163), merge commit `5e804d4e7fe305ad37050f7929a3c2f82bafa3bd`. Adds the student-facing workspace for effective released results, release/version context, bounded continuation, tenant-scope clearing and stale-response suppression.
+- **Phase 71 — student self-service authorization hardening:** PR [#164](https://github.com/helloinnovators4/ulms/pull/164), merge commit `d27bdca415f94663d4f8cd640f4ad365f4aa473c`. Requires a verified student role and a distinct self-read policy action, separate from staff access.
+- **Phase 72 — student identity lifecycle and academic support:** PR [#166](https://github.com/helloinnovators4/ulms/pull/166), merge commit `8d846c7d08e25f08ff49a95cf6ad86255097025a`. Adds strict ACTIVE/REVOKED lifecycle validation and separately authorized identity-link revocation with a bounded reason, audit evidence and audit-failure rollback. This is only the revocation slice of Phase 72.
+
+Accordingly, **student self-service released-results access is implemented as a bounded foundation and workspace**, not disabled. It remains dependent on institutionally governed identity proofing, link correction, transfer, duplicate resolution, re-link approval and policy provisioning. Revocation prevents the revoked link from resolving as an active student identity. The platform must not infer identity from email, display name, student number or an unverified external claim.
+
+### Remaining academic and institutional acceptance boundaries
+
+1. Identity proofing standards, evidence types, approver roles, separation of duties, correction, transfer, duplicate resolution and re-link approval require institution-approved policy and implementation.
+2. Student correction/appeal workflows, deadlines, assigned-office handling and immutable decisions remain outstanding; approved outcomes must flow through moderation, snapshot supersession and institutional release rather than editing a released snapshot in place.
+3. Transcript issuance remains unimplemented pending approved templates, credit/GPA/CGPA rules, programme/period aggregation, holds, signatures, issuance/revocation/reissue authority and verification disclosures.
+4. Student release/revocation notifications and acknowledgement require institution-approved policy and delivery-channel decisions.
+5. Live MongoDB replica-set migration/transaction/index validation, backup/restore and disaster-recovery rehearsal, production runtime-role and secret controls, penetration/security testing, observability and browser/institutional end-to-end acceptance remain separate from CI.
+6. The approved full ULMS interface, PWA/offline synchronization, accessibility and cross-browser acceptance remain broader platform delivery requirements.
+
+### Canonical module delivery position — unchanged
+
+| Measure | Current value |
+|---|---:|
+| Specified functional/platform modules | **32** |
+| Complete modules | **0** |
+| Foundation-only modules | **7** |
+| Not started as deliverable modules | **25** |
+| Outstanding to complete | **32** |
+
+Phases 69–72 add meaningful academic/student foundations but do not satisfy full-module acceptance for DOC-052 or DOC-057. No module completion is inferred from merged PRs or CI success.
+
+### Verification limits
+
+This refresh verifies the current main branch SHA, recursive tracked-file counts, current phase documents, relevant source files, merged PR state, open-PR count and successful main CI run. It does not claim a full line-by-line review of all 316 files, live replica-set acceptance, institution-specific policy approval, penetration testing, backup/restore rehearsal, production deployment or completion of all 32 modules. Those remain explicit work items.
