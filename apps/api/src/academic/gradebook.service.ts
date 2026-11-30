@@ -8,7 +8,7 @@ import { AuditEventService } from '../security/audit-event.service';
 interface GradeAssessment extends TenantDocument { assessmentId:string; courseOfferingId:string; name:string; description?:string; maxScore:number; weightPercentage:number; dueAt?:Date; status:'DRAFT'|'OPEN'|'SUBMITTED'|'APPROVED'|'REJECTED'|'PUBLISHED'; createdBy:string; createdAt:Date; updatedAt:Date; submittedBy?:string; submittedAt?:Date; moderatedBy?:string; moderatedAt?:Date; moderationNote?:string; publishedBy?:string; publishedAt?:Date; }
 export interface GradeBand { grade:string; minimumPercentage:number; gradePoint:number; }
 interface GradingScheme extends TenantDocument { gradingSchemeId:string; courseOfferingId:string; version:number; name:string; bands:GradeBand[]; status:'DRAFT'|'ACTIVE'|'RETIRED'; createdBy:string; createdAt:Date; updatedAt:Date; activatedBy?:string; activatedAt?:Date; retiredBy?:string; retiredAt?:Date; }
-interface AcademicResultSnapshot extends TenantDocument {
+export interface AcademicResultSnapshot extends TenantDocument {
  snapshotId:string;courseOfferingId:string;assessmentIds:string[];assessmentCount:number;
  gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
  items:Array<{enrollmentId:string;weightedPercentage:number;grade?:string;gradePoint?:number}>;
