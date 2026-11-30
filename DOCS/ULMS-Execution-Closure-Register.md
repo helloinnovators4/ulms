@@ -53,6 +53,10 @@ The repository is a starter foundation, not a production ULMS. The following are
 
 ## Evidence log
 
+| 2026-11-30 | CL-025 | Phase 42 branch `implementation/phase-42-bounded-mac-audit-export` | Adds MAC-only `GET /api/platform/mac/audit/events/export`, guarded by `audit.export`, recent MFA, an independently approved one-time high-impact approval, 31-day range, max 100/page and UUID cursor. Exports integrity-verified events without exposing integrity hashes; records correlated SUCCESS/FAILURE `audit.export` outcomes and fails closed on audit persistence failure. Regression tests added; PR/CI pending. | IN PROGRESS; live DB privilege, retention, external evidence and end-to-end security-event coverage remain open. |
+
+## Evidence log
+
 Append one entry per verified change. Each entry must include date, CL ID, commit/PR, changed paths, commands/tests and results, review/approval reference, remaining risks, and verifier. Do not convert a status to VERIFIED without evidence.
 
 | Date | CL ID | Commit / PR | Verification evidence | Status change |
@@ -279,6 +283,12 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 | Phase | Change | Evidence state | Module accounting |
 |---|---|---|---|
 | 41 | Propagate the server-generated request correlation ID from the authenticated MAC audit-read request into both SUCCESS and FAILURE audit-of-audit records; add a regression assertion for the correlation ID. | PR [#94](https://github.com/helloinnovators4/ulms/pull/94) merged as `ae91870a05bab9ca19837395cee780bdba23bc7f`; CI run [46362062331](https://github.com/helloinnovators4/ulms/actions/runs/46362062331) passed dependency installation, docs:check, lint, typecheck, tests and production build. | MAC security foundation only; no functional module completion-count change. |
+
+## Latest execution evidence — 2026-11-30
+
+| Phase | Change | Evidence state | Module accounting |
+|---|---|---|---|
+| 42 | Add a bounded MAC audit-export endpoint requiring `audit.export`, recent MFA and independently approved one-time authorization; retain 31-day/100-record/UUID-cursor bounds and correlated fail-closed audit outcomes. | Implemented on branch `implementation/phase-42-bounded-mac-audit-export`; PR/CI pending. | MAC security foundation only; no functional module completion-count change. |
 
 ## Status synchronization rule
 
