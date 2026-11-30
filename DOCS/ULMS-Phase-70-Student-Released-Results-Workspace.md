@@ -1,6 +1,6 @@
 # Phase 70 — Student Released-Results Workspace
 
-**Status:** UI implementation in review; exact-head CI and merge pending.  
+**Status:** MERGED — IMPLEMENTED UI FOUNDATION. PR [#163](https://github.com/helloinnovators4/ulms/pull/163) merged as `5e804d4e7fe305ad37050f7929a3c2f82bafa3bd` on 2026-11-30. Exact-head CI runs [46443663726](https://github.com/helloinnovators4/ulms/actions/runs/46443663726) and [46443744350](https://github.com/helloinnovators4/ulms/actions/runs/46443744350) passed all six required gates; post-merge main CI run [46443940416](https://github.com/helloinnovators4/ulms/actions/runs/46443940416) is pending final verification.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 68 released-only student academic-history read model and Phase 69 tenant-scoped identity binding.
 
