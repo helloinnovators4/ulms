@@ -229,6 +229,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/student-identities');
       if (!isStudentIdentityList(result)) throw new Error('The student identity API returned an invalid roster projection.');
       setStudentIdentities(result.items);
+      setEnrollments(result.items.map(item => item.enrollmentId));
       const linked = result.items.filter(item => item.student !== null).length;
       setNotice('Loaded ' + result.items.length + ' roster identity row(s); ' + linked + ' have a verified student link and ' + (result.items.length - linked) + ' remain unlinked.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load student identities.'); }

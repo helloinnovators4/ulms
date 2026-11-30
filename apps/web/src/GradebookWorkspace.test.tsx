@@ -200,7 +200,7 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText('Ada Lovelace')).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
   expect(await screen.findByText('91.00%')).toBeTruthy();
-  expect(screen.getByText('STU-001')).toBeTruthy();
+  expect(screen.getAllByText('STU-001').length).toBeGreaterThan(1);
   expect(fetchMock).toHaveBeenNthCalledWith(2,'/api/academic/gradebook/offerings/'+offeringId+'/results',expect.anything());
  });
  it('clears student identity projections when the tenant changes',async()=>{
