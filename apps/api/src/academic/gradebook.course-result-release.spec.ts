@@ -203,21 +203,11 @@ describe('GradebookService institutional course result release', () => {
   });
 
   it('returns a continuation cursor at the final displayed release event when a 51st event exists', async () => {
-    const rows = Array.from({ length: 51 }, (_, index) => {
-      const payload = {
-        ...makeEvent(), releaseEventId: `123e4567-e89b-42d3-a456-${String(index + 10).padStart(12, '0')}`,
-        occurredAt: new Date(now.getTime() - index * 1000),
-      };
-      const source = {
-        schemaVersion: payload.schemaVersion, releaseEventId: payload.releaseEventId,
-        tenantId: payload.tenantId, courseOfferingId: payload.courseOfferingId,
-        snapshotId: payload.snapshotId, sourceHash: payload.sourceHash,
-        eventType: payload.eventType, idempotencyKey: payload.idempotencyKey,
-        actorId: payload.actorId, membershipId: payload.membershipId,
-        reason: payload.reason, occurredAt: payload.occurredAt,
-      };
-      return { ...source, integrityHash: createCourseResultReleaseIntegrityHash(source) };
-    });
+    const ids = Array.from({ length: 51 }, (_, index) =>
+      `123e4567-e89b-42d3-a456-${String(index + 10).padStart(12, '0')}`);
+    const rows = ids.map((id, index) => makeEvent(
+      'RELEASE', id, ids[index + 1], new Date(now.getTime() - index * 1000),
+    ));
     cursor.toArray.mockResolvedValue(rows);
     const history = await service.listCourseResultReleaseHistory(offeringId);
     expect(history.hasMore).toBe(true);
