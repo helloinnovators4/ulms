@@ -1,6 +1,6 @@
 # Phase 63 — Institutional Course-Result Release Governance
 
-**Status:** IMPLEMENTATION IN PROGRESS — PR validation pending. This phase implements an institutional result-release foundation; it does not complete the grading/results/transcripts module or enable transcript issuance.
+**Status:** IMPLEMENTED FOUNDATION — MERGED through PR [#146](https://github.com/helloinnovators4/ulms/pull/146), merge commit `8e5b21d683beedd4d4f03da8af27e93242279c81`. This phase implements an institutional result-release foundation; it does not complete the grading/results/transcripts module or enable transcript issuance.
 
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts. DOC-056 Assessment and Examination Management remains a supporting foundation.
 **Module accounting:** Unchanged — 32 total, 0 complete, 7 foundation-only, 25 not started.
@@ -43,7 +43,7 @@ The read model never infers institutional release from assessment publication or
 
 The implementation adds service tests for independent approval, self-approval denial, malformed decisions, snapshot integrity, release provenance, revoked-state suppression, stale-transition conflict auditing, and bounded event history. Database transaction tests cover atomic event/state/audit writes, supersession, revocation, invalid transitions, idempotent retries, and idempotency-key misuse. Migration tests cover strict validators, required indexes, idempotence, and rejection of weakened schemas.
 
-The exact PR-head CI must pass dependency installation, `docs:check`, lint, typecheck, tests, and production build before merge. CI evidence and merge SHA will be recorded here after verification.
+The exact PR-head CI passed dependency installation, `docs:check`, lint, typecheck, tests, and production build in both [run 46421458135](https://github.com/helloinnovators4/ulms/actions/runs/46421458135) and [run 46421471310](https://github.com/helloinnovators4/ulms/actions/runs/46421471310). PR [#146](https://github.com/helloinnovators4/ulms/pull/146) merged as `8e5b21d683beedd4d4f03da8af27e93242279c81`.
 
 ## Explicit boundaries and remaining work
 
