@@ -13,7 +13,7 @@ describe('PlatformDemoDataService', () => {
     removeDemoDataDatasetWithAudit: jest.fn(),
     listDemoDataDatasets: jest.fn(),
   };
-  const authorization = { authorize: jest.fn() };
+  const authorization = { authorize: jest.fn(), evaluate: jest.fn() };
   const approvals = { request: jest.fn(), hasRecentMfa: jest.fn() };
   const audit = { createPlatformAdminEvent: jest.fn(), recordPlatformAdminAction: jest.fn().mockResolvedValue(undefined) };
   const now = new Date('2026-11-29T10:00:00.000Z');
@@ -34,6 +34,7 @@ describe('PlatformDemoDataService', () => {
     database.removeDemoDataDatasetWithAudit.mockReset().mockResolvedValue(true);
     database.listDemoDataDatasets.mockReset().mockResolvedValue([{ datasetId, name: 'Demo', enabled: false, hidden: true, recordCount: 4 }]);
     authorization.authorize.mockReset().mockResolvedValue(true);
+    authorization.evaluate.mockReset().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' });
     approvals.request.mockReset().mockResolvedValue(approvalId);
     approvals.hasRecentMfa.mockReset().mockReturnValue(true);
     audit.createPlatformAdminEvent.mockReset().mockImplementation(input => ({ ...input, action: 'platform.admin_action', outcome: 'SUCCESS' }));
@@ -62,24 +63,24 @@ describe('PlatformDemoDataService', () => {
       ]),
     });
     expect(template?.datasetId).toMatch(/^[0-9a-f-]{36}$/i);
-    expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
       actorId: admin.actorId, operation: 'platform.demo_data.read',
       targetType: 'demo_dataset', targetId: 'standard-fixture-template', now,
     }));
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
-      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', outcome: 'SUCCESS',
+      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', targetId: 'standard-fixture-template', outcome: 'SUCCESS',
     }));
     expect(database.createDemoDataDatasetWithAudit).not.toHaveBeenCalled();
   });
 
   it('does not disclose fixture templates without permission or recent MFA', async () => {
-    authorization.authorize.mockResolvedValue(false);
+    authorization.evaluate.mockResolvedValue({ allowed: false, outcome: 'DENIED' });
     await expect(service().standardFixtureTemplate(admin, now)).resolves.toBeNull();
-    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'FAILURE' }));
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ targetId: 'standard-fixture-template', outcome: 'DENIED' }));
     authorization.authorize.mockResolvedValue(true);
     approvals.hasRecentMfa.mockReturnValue(false);
     await expect(service().standardFixtureTemplate(admin, now)).resolves.toBeNull();
-    expect(authorization.authorize).toHaveBeenCalledTimes(1);
+    expect(authorization.evaluate).toHaveBeenCalledTimes(1);
   });
 
   it('uses independent approval, MFA, MAC permission and an exact dataset target for each action', async () => {
@@ -93,7 +94,7 @@ describe('PlatformDemoDataService', () => {
     await expect(service().listDatasets(admin, now)).resolves.toEqual([
       { datasetId, name: 'Demo', enabled: false, hidden: true, recordCount: 4 },
     ]);
-    expect(authorization.authorize).toHaveBeenCalledWith(expect.objectContaining({
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
       actorId: admin.actorId, operation: 'platform.demo_data.read', targetType: 'demo_dataset', targetId: 'inventory', now,
     }));
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
@@ -103,15 +104,25 @@ describe('PlatformDemoDataService', () => {
   });
 
   it('audits denied demo inventory reads and fails closed if denial evidence cannot be persisted', async () => {
-    authorization.authorize.mockResolvedValue(false);
+    authorization.evaluate.mockResolvedValue({ allowed: false, outcome: 'DENIED' });
     await expect(service().listDatasets(admin, now)).resolves.toEqual([]);
     expect(database.listDemoDataDatasets).not.toHaveBeenCalled();
     expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
-      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', outcome: 'FAILURE',
+      verifiedActorId: admin.actorId, operation: 'platform.demo_data.read', targetId: 'inventory', outcome: 'DENIED',
     }));
     audit.recordPlatformAdminAction.mockRejectedValue(new Error('audit unavailable'));
     await expect(service().listDatasets(admin, now)).rejects.toThrow('audit evidence could not be persisted');
     expect(database.listDemoDataDatasets).not.toHaveBeenCalled();
+  });
+
+
+  it('records authorization provider failures as FAILURE rather than DENIED', async () => {
+    authorization.evaluate.mockResolvedValue({ allowed: false, outcome: 'FAILURE' });
+    await expect(service().listDatasets(admin, now)).resolves.toEqual([]);
+    expect(database.listDemoDataDatasets).not.toHaveBeenCalled();
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      operation: 'platform.demo_data.read', targetId: 'inventory', outcome: 'FAILURE',
+    }));
   });
 
   it('binds create approval to the exact canonical fixture manifest', async () => {
