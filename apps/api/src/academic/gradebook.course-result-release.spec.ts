@@ -79,7 +79,9 @@ describe('GradebookService institutional course result release', () => {
   });
 
   it('prevents the snapshot creator from approving their own release', async () => {
-    snapshot = { ...snapshot, createdBy: 'approver-1' };
+    const changedSource = { ...snapshot, createdBy: 'approver-1' };
+    const { sourceHash: _oldHash, ...source } = changedSource;
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') };
     snapshotCollection.findOne.mockResolvedValue(snapshot);
     await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
       decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
@@ -146,7 +148,7 @@ describe('GradebookService institutional course result release', () => {
       latestEventId: event.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash, version: 1, updatedAt: now,
     });
     eventCollection.findOne.mockResolvedValue(event);
-    await expect(service.getReleasedCourseResults(offeringId)).rejects.toThrow('provenance or integrity');
+    await expect(service.getReleasedCourseResults(offeringId)).rejects.toThrow('invalid or unverifiable decision evidence');
   });
 
   it('returns bounded, integrity-verified immutable release history', async () => {
