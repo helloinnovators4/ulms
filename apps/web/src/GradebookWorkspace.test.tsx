@@ -418,4 +418,41 @@ describe('GradebookWorkspace',()=>{
    expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
  });
 
+ it('reports a committed decision accurately when the subsequent state refresh fails',async()=>{
+  const event={releaseEventId:'123e4567-e89b-42d3-a456-426614174060',courseOfferingId:offeringId,snapshotId:snapshot.snapshotId,
+   sourceHash:snapshot.sourceHash,eventType:'RELEASE',actorId:'registrar-1',membershipId:'membership-1',
+   reason:'Approved by academic registrar',occurredAt:'2026-11-30T12:00:00.000Z',integrityHash:'9'.repeat(64)};
+  vi.stubGlobal('crypto',{randomUUID:()=> '123e4567-e89b-42d3-a456-426614174061'});
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[snapshot],limit:50,hasMore:false,nextCursor:null})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({status:'NOT_RELEASED',courseOfferingId:offeringId,releaseEventId:null,snapshot:null})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>event})
+   .mockResolvedValueOnce({ok:false,status:503,json:async()=>({message:'Temporary refresh outage'})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[event],limit:50,hasMore:false,nextCursor:null})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load snapshot history/i}));
+  expect(await screen.findByText('Snapshot '+snapshot.snapshotId)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
+  expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
+  fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
+  fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+   'The institutional decision was committed, but refreshing its current state and history failed: The academic operation is unavailable because authorization or audit evidence could not be verified. Reload release state and history.');
+  expect(screen.getByText(event.releaseEventId)).toBeTruthy();
+  expect(screen.queryByText('NOT_RELEASED')).toBeNull();
+ });
+
+ it('clears loaded release state and history when the tenant context changes',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({status:'NOT_RELEASED',courseOfferingId:offeringId,releaseEventId:null,snapshot:null})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  const tenant=screen.getByLabelText(/tenant identifier/i);
+  fireEvent.change(tenant,{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load current release/i}));
+  expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
+  fireEvent.change(tenant,{target:{value:'tenant-b'}});
+  expect(screen.queryByText('NOT_RELEASED')).toBeNull();
+ });
+
 });
