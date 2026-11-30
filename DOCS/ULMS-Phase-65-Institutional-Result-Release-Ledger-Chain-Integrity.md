@@ -1,6 +1,6 @@
 # Phase 65 — Institutional Result-Release Ledger Chain Integrity
 
-**Status:** IMPLEMENTATION IN PROGRESS — code and tests are on the current Phase 65 PR; merge is gated on all required exact-head CI checks.
+**Status:** IMPLEMENTED FOUNDATION — merged through PR [#151](https://github.com/helloinnovators4/ulms/pull/151), merge commit `e2295a578537994c2dbae147d879800064c9b379`. Both exact-head CI runs [46425937761](https://github.com/helloinnovators4/ulms/actions/runs/46425937761) and [46426013461](https://github.com/helloinnovators4/ulms/actions/runs/46426013461) passed dependency installation, docs:check, lint, typecheck, tests, and production build.
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts. This is a release-governance integrity hardening increment, not module completion.
 **Module accounting:** 32 total, 0 complete, 7 foundation-only, 25 not started.
 
