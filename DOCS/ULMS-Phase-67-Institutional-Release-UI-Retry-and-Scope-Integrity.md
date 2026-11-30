@@ -1,6 +1,6 @@
 # Phase 67 — Institutional Release UI Retry and Scope Integrity
 
-**Status:** IMPLEMENTATION IN PROGRESS — retry continuity, stale-scope response protection, regression tests and documentation are on the current PR; merge is gated on all required exact-head CI checks.
+**Status:** IMPLEMENTED UI HARDENING — merged through PR [#155](https://github.com/helloinnovators4/ulms/pull/155), merge commit `7d5d4ae6f74d15faf0f5314bd3c05e491fa35e4d`. Both exact-head CI runs [46430206703](https://github.com/helloinnovators4/ulms/actions/runs/46430206703) and [46430246681](https://github.com/helloinnovators4/ulms/actions/runs/46430246681) passed dependency installation, docs:check, lint, typecheck, tests, and production build.
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts. This is UI reliability hardening, not module completion.
 **Module accounting:** 32 total, 0 complete, 7 foundation-only, 25 not started.
 
