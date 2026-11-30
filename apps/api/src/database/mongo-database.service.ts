@@ -16,7 +16,7 @@ import { PlatformAdminPermission, isHighImpactPlatformOperation } from '../secur
 import { PlatformAdminOperation, PlatformAdminTargetType } from '../security/platform-audit-event.types';
 import { AuthorizationDecisionInput, AuthorizationPolicyRule } from '../security/authorization.types';
 
-export type TenantInstitutionalResourceType = 'institution' | 'campus' | 'faculty' | 'department' | 'program' | 'academic_year' | 'term' | 'course' | 'course_offering' | 'enrollment';
+export type TenantInstitutionalResourceType = 'institution' | 'campus' | 'faculty' | 'department' | 'program' | 'academic_year' | 'term' | 'course' | 'course_offering' | 'enrollment' | 'student';
 export interface TenantInstitutionalResourceRecord extends TenantDocument {
   resourceId: string;
   resourceType: TenantInstitutionalResourceType;

@@ -126,4 +126,29 @@ describe('GradebookService',()=>{
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.snapshot.created',resourceId:result.snapshotId,outcome:'SUCCESS',requestId:'snapshot-1'}));
  });
 
+ it('returns only trusted student identity projections explicitly linked to active enrolments',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174003';
+  database.listTenantInstitutionalResources.mockResolvedValueOnce([
+   {tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId,studentResourceId:studentId}},
+   {tenantId:'tenant-a',resourceId:'123e4567-e89b-42d3-a456-426614174004',resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId}},
+  ]);
+  database.findTenantInstitutionalResource.mockImplementation(async(id:string)=>id===offeringId?
+   {tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{code:'CS101'}}:
+   id===studentId?{tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{displayName:'Ada Lovelace',studentNumber:'STU-001'}}:null);
+  await expect(service().listEnrollmentStudentIdentities(offeringId,'identity-1')).resolves.toEqual({items:[
+   {enrollmentId,student:{displayName:'Ada Lovelace',studentNumber:'STU-001'}},
+   {enrollmentId:'123e4567-e89b-42d3-a456-426614174004',student:null},
+  ],limit:200});
+  expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.student-identity.read'}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.student-identities.read',resourceId:offeringId,outcome:'SUCCESS',requestId:'identity-1'}));
+ });
+ it('does not expose malformed, archived or wrong-type student identity references',async()=>{
+  const linkedId='123e4567-e89b-42d3-a456-426614174005';
+  database.listTenantInstitutionalResources.mockResolvedValueOnce([{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId,studentResourceId:linkedId}}]);
+  database.findTenantInstitutionalResource.mockImplementation(async(id:string)=>id===offeringId?
+   {tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{code:'CS101'}}:
+   {tenantId:'tenant-a',resourceId:linkedId,resourceType:'course',status:'ACTIVE',attributes:{displayName:'Not a student'}}); 
+  await expect(service().listEnrollmentStudentIdentities(offeringId)).resolves.toEqual({items:[{enrollmentId,student:null}],limit:200});
+ });
+
 });
