@@ -302,7 +302,7 @@ export class GradebookService {
   const now=Date.now();
   if(!targetMembership||targetMembership.tenantId!==this.tenant.tenantId||targetMembership.actorId!==actorId||
    targetMembership.membershipId!==membershipId||targetMembership.status!=='ACTIVE'||
-   !Array.isArray(targetMembership.roleIds)||targetMembership.roleIds.length===0||
+   !Array.isArray(targetMembership.roleIds)||!targetMembership.roleIds.includes('student')||
    (targetMembership.validFrom!==undefined&&(!(targetMembership.validFrom instanceof Date)||!Number.isFinite(targetMembership.validFrom.getTime())||targetMembership.validFrom.getTime()>now))||
    (targetMembership.validUntil!==undefined&&(!(targetMembership.validUntil instanceof Date)||!Number.isFinite(targetMembership.validUntil.getTime())||targetMembership.validUntil.getTime()<=now)))
    throw new NotFoundException('The target active tenant membership was not found');
@@ -326,7 +326,7 @@ export class GradebookService {
   return {studentResourceId:student.id,actorId,membershipId,status:'ACTIVE' as const,linkedAt:link.linkedAt};
  }
  async listMyStudentReleasedResultHistory(requestId?:string,cursor?:unknown){
-  if(!this.tenant.isEstablished)throw new ForbiddenException('Verified tenant context is required');
+  if(!this.tenant.isEstablished||!this.tenant.roleIds.includes('student'))throw new ForbiddenException('An active student tenant membership is required');
   const links=await this.database.tenantCollection<StudentIdentityLink>('tenant_student_identity_links',this.tenant)
    .find({actorId:this.tenant.actorId,membershipId:this.tenant.membershipId,status:'ACTIVE'}).limit(2).toArray();
   if(links.length===0)throw new NotFoundException('No active student identity is linked to this tenant membership');
