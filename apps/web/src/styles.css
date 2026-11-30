@@ -60,3 +60,9 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .mad-metric-card { display: grid; gap: .55rem; min-height: 104px; padding: 1rem; border: 1px solid #e1e7f0; border-radius: 12px; background: #fff; }
 .mad-metric-card span { color: #5b6b82; font-size: .82rem; font-weight: 650; }
 .mad-metric-card strong { color: #12213a; font-size: 1.8rem; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+
+
+.mac-policy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .25rem 1rem; }
+.mac-field select { width: 100%; max-width: 560px; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+.mac-panel > button { padding: .7rem 1rem; border: 1px solid #314e76; border-radius: 9px; background: #eaf0f8; color: #18385f; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.mac-panel > button:disabled { opacity: .55; cursor: not-allowed; }
