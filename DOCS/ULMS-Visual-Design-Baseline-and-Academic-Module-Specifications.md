@@ -635,7 +635,7 @@ A module may be marked complete only when its required workflows, data model, AP
 
 ## 17. Module status and count governance
 
-- The previously verified delivery register contains **32 specified functional/platform modules**: **0 fully complete**, **4 foundation-only**, **28 not started as deliverable modules**, and **32 outstanding as complete deliverables**.
+- The canonical module delivery register currently contains **32 specified functional/platform modules**: **0 complete**, **7 foundation-only**, **25 not started as deliverable modules**, and **32 outstanding as complete deliverables**. These figures are synchronized to `DOCS/ULMS-Module-Delivery-Register.md` (snapshot 2026-11-30); foundation-only means partial enabling work, not a built or complete module. Update this paragraph whenever the canonical register changes.
 - MAC (DOC-070) and MAD (DOC-071) are foundation-only in that register; their names or partial workspaces do not make them complete modules.
 - The eight areas in this document are requirements specifications and must not be counted as built merely because this document exists.
 - Keep the canonical DOC-001–DOC-122 register, source-ID crosswalk, traceability register, execution closure register, roadmap, and documentation index synchronized.
