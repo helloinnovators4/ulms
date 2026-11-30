@@ -36,7 +36,11 @@ export class PlatformAuditReadService {
         targetType: 'audit', targetId: 'platform-audit-events', outcome: 'SUCCESS',
       });
       return {
-        items: result.items.map(({ integrityHash: _integrityHash, ...event }) => event),
+        items: result.items.map(event => {
+          const { integrityHash, ...safeEvent } = event;
+          void integrityHash;
+          return safeEvent;
+        }),
         nextCursor: result.nextCursor,
       };
     } catch {
