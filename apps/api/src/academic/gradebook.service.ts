@@ -354,8 +354,10 @@ export class GradebookService {
   const snapshot=await snapshots.findOne({snapshotId,courseOfferingId:resource.id});
   if(!snapshot)throw new NotFoundException('Course result snapshot not found');
   this.verifySnapshotIntegrity(snapshot);
-  if(snapshot.createdBy===this.tenant.actorId)
+  if(snapshot.createdBy===this.tenant.actorId){
+   await this.audit.append({action:'academic.gradebook.course-results.release.self-approval.denied',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'DENIED',requestId});
    throw new ForbiddenException('The snapshot creator cannot approve its institutional release or release lifecycle transition');
+  }
   let event:CourseResultReleaseEvent|null;
   try{
    event=await this.database.transitionCourseResultReleaseWithAudit({
@@ -363,13 +365,18 @@ export class GradebookService {
     sourceHash:snapshot.sourceHash,idempotencyKey:input.idempotencyKey,reason,requestId,occurredAt:new Date(),
    });
   }catch(error){
-   if(error instanceof Error&&error.message.includes('IDEMPOTENCY_CONFLICT'))throw new ConflictException('This idempotency key was already used for a different release decision');
-   if(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000)
-    throw new ConflictException('A competing course-result release transition was committed; reload the release history');
-   if(error instanceof ConflictException)throw error;
+   const idempotencyConflict=error instanceof Error&&error.message.includes('IDEMPOTENCY_CONFLICT');
+   const duplicate=!!(error&&typeof error==='object'&&'code'in error&&(error as {code?:unknown}).code===11000);
+   try{await this.audit.append({action:'academic.gradebook.course-results.release.transition.failed',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:idempotencyConflict||duplicate?'DENIED':'FAILURE',requestId});}
+   catch{throw new ServiceUnavailableException('The release transition failed and its audit outcome could not be persisted');}
+   if(idempotencyConflict)throw new ConflictException('This idempotency key was already used for a different release decision');
+   if(duplicate)throw new ConflictException('A competing course-result release transition was committed; reload the release history');
    throw new ServiceUnavailableException('The release decision and its audit evidence could not be committed; no release transition was committed');
   }
-  if(!event)throw new ConflictException('The requested release transition is not valid for the current course-result release state');
+  if(!event){
+   await this.audit.append({action:'academic.gradebook.course-results.release.transition.conflict',resourceType:'course_result_snapshot',resourceId:snapshotId,outcome:'DENIED',requestId});
+   throw new ConflictException('The requested release transition is not valid for the current course-result release state');
+  }
   if(!verifyCourseResultReleaseIntegrity(event))throw new ServiceUnavailableException('The committed course-result release event failed its integrity check');
   return {releaseEventId:event.releaseEventId,courseOfferingId:event.courseOfferingId,snapshotId:event.snapshotId,
    sourceHash:event.sourceHash,eventType:event.eventType,...(event.previousReleaseEventId?{previousReleaseEventId:event.previousReleaseEventId}:{}),
