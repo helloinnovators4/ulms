@@ -12,7 +12,7 @@
 - **IN PROGRESS** — active implementation with evidence to be added.
 - **VERIFIED** — acceptance criteria passed and evidence linked.
 
-No item is marked VERIFIED in this initial register because this file records the starting closure state.
+This register records phase-level implementation evidence; a merged increment does not imply full module completion or production acceptance.
 
 ## Latest implementation increment — Phase 63 (merged)
 
