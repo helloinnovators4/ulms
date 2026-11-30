@@ -85,6 +85,7 @@ describe('GradebookService institutional course result release', () => {
       decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
     })).rejects.toBeInstanceOf(ForbiddenException);
     expect(database.transitionCourseResultReleaseWithAudit).not.toHaveBeenCalled();
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.release.self-approval.denied',outcome:'DENIED'}));
   });
 
   it('rejects invalid decisions and tampered snapshots before persistence', async () => {
@@ -96,6 +97,16 @@ describe('GradebookService institutional course result release', () => {
       decision: 'RELEASE', reason: 'Approved by academic registrar', idempotencyKey,
     })).rejects.toThrow('integrity check');
     expect(database.transitionCourseResultReleaseWithAudit).not.toHaveBeenCalled();
+  });
+
+  it('audits a stale or invalid lifecycle transition as denied', async () => {
+    database.transitionCourseResultReleaseWithAudit.mockResolvedValue(null);
+    await expect(service.transitionCourseResultRelease(offeringId, snapshotId, {
+      decision: 'SUPERSEDE', reason: 'Replace prior approved results', idempotencyKey,
+    })).rejects.toBeInstanceOf((await import('@nestjs/common')).ConflictException);
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'academic.gradebook.course-results.release.transition.conflict', outcome: 'DENIED',
+    }));
   });
 
   it('returns only the current integrity-verified released snapshot with release provenance', async () => {
