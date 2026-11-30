@@ -1,6 +1,6 @@
 # Phase 61 — Student Academic History Cursor Pagination
 
-**Status:** IMPLEMENTED — MERGED. PR [#137](https://github.com/helloinnovators4/ulms/pull/137) merged as `81ff9419576997dc19f7785fb2b5c54c343c5e4f`; CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed all six required gates.
+**Status:** IMPLEMENTED — MERGED. PR [#137](https://github.com/helloinnovators4/ulms/pull/137) merged as `81ff9419576997dc19f7785fb2b5c54c343c5e4f`; CI runs [46409296393](https://github.com/helloinnovators4/ulms/actions/runs/46409296393) and [46409306813](https://github.com/helloinnovators4/ulms/actions/runs/46409306813) passed all six required gates. Follow-up hardening PR [#139](https://github.com/helloinnovators4/ulms/pull/139) merged as `69cbec5f8923b9c9d4f9443203e4577c8d3ffada`; CI run [46410190961](https://github.com/helloinnovators4/ulms/actions/runs/46410190961) passed all six gates, including strict rejection of non-string/repeated cursor query values and explicit 100/101 page-boundary coverage.
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.
 **Module accounting:** No module is promoted to COMPLETE. DOC-052 and DOC-057 remain FOUNDATION ONLY; the verified module tally remains 0 complete, 7 foundation-only and 25 not started (32 total).
 
