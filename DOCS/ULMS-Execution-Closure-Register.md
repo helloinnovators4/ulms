@@ -18,7 +18,7 @@ No item is marked VERIFIED in this initial register because this file records th
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
-| 43 | IN PROGRESS | Academic gradebook foundation: tenant-scoped assessment setup/opening and draft score entry, backed by trusted course-offering and enrolment registry targets, deny-by-default authorization, strict schema migration and tenant audit. | Branch `implementation/phase-43-academic-gradebook-foundation`; implementation files committed to branch; PR and CI not yet available. No module completion-count change. |
+| 43 | IN PROGRESS | Academic gradebook foundation: tenant-scoped assessment setup/opening and draft score entry, backed by trusted course-offering and enrolment registry targets, deny-by-default authorization, strict schema migration and tenant audit. | PR [#100](https://github.com/helloinnovators4/ulms/pull/100) merged as `27b3977fc3aa562fcddb2fd44e94ba0c3e64bc17`; CI run [46366668170](https://github.com/helloinnovators4/ulms/actions/runs/46366668170) passed all six gates. DOC-056 and DOC-057 are FOUNDATION ONLY; no module completion-count change. |
 
 ## Work packages
 
@@ -219,7 +219,7 @@ The canonical functional/platform module scope is DOC-049–DOC-080: **32 module
 | Status | Count | Counting rule |
 |---|---:|---|
 | COMPLETE | 0 | No functional/platform module currently has full implementation, test, security/integration and acceptance evidence. |
-| FOUNDATION ONLY | 4 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-070 MAC; DOC-071 MAD. Tenant/identity, MAC privileged-control/demo-data and MAD protected aggregate API foundations exist, but all four modules remain incomplete. |
+| FOUNDATION ONLY | 6 | DOC-049 Institutional Identity and Tenant Management; DOC-050 Identity and Access Management; DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts; DOC-070 MAC; DOC-071 MAD. Tenant/identity, initial gradebook, MAC privileged-control/demo-data and MAD protected aggregate API foundations exist, but all six modules remain incomplete. |
 | NOT STARTED | 28 | No module-level implementation has been verified in the current repository snapshot. |
 | TOTAL | 32 | DOC-049–DOC-080, each counted once. |
 | OUTSTANDING | 32 | FOUNDATION ONLY plus NOT STARTED; all 32 still require completion. |
