@@ -15,7 +15,7 @@ Remove the fixed first-50 snapshot history ceiling while preserving tenant/cours
 - Fetch at most 51 documents to determine whether another page exists; return no more than 50.
 - Use deterministic descending keyset ordering by `createdAt` and `snapshotId`, matching the existing tenant/course/history compound index.
 - Resolve a supplied cursor only in the current tenant-scoped snapshot collection and for the authorized course offering.
-- Verify cursor-anchor SHA-256 integrity before using its ordering fields. Reject malformed, repeated/non-string, expired, cross-course or cross-tenant cursors; never silently restart at page one.
+- Verify cursor-anchor SHA-256 integrity before using its ordering fields. Reject malformed/non-string, expired, cross-course or cross-tenant cursors; never silently restart at page one. Replaying a valid cursor is stateless and returns the same continuation window; the client prevents duplicate in-flight requests and deduplicates displayed snapshot IDs.
 - Return `hasMore` and `nextCursor`; the cursor is the final snapshot ID in the current page when another page exists, otherwise null.
 - Verify the integrity hash of every returned snapshot and preserve the existing public projection that excludes internal student-resource provenance.
 - Retain the dedicated `academic.gradebook.course-results.snapshot.read` authorization and tenant audit event for every page read.
