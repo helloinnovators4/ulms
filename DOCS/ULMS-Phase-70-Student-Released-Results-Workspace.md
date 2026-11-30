@@ -45,7 +45,7 @@ Provide an accessible student-facing workspace for viewing only the current, ins
 
 ## Acceptance still outstanding
 
-- Exact-head CI must pass dependency installation, documentation check, lint, typecheck, tests and production build; the resulting main commit must also pass CI.
+- Browser-based accessibility testing with assistive technology and mobile-device verification remain outstanding.
 - Browser-based accessibility testing with assistive technology and mobile-device verification remain outstanding.
 - Institutional user testing and approved wording for academic-result disputes, appeals, correction requests and release notifications remain outstanding.
 - Student identity proofing, unlink/revoke/transfer and re-link approval workflows remain outside this UI increment.
