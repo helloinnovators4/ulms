@@ -1,6 +1,6 @@
 # Implementation Phase 42 — Bounded MAC Audit Export
 
-**Status:** IMPLEMENTED ON BRANCH — PR/CI PENDING  
+**Status:** IMPLEMENTED — PR OPEN; ALL SIX CI GATES PASSED  
 **Date:** 2026-11-30  
 **Requirement alignment:** CL-025 (P0), CL-008 (P0), DOC-095 audit/evidence.  
 **Dependency:** Phase 40 bounded integrity-verified audit read and Phase 41 request-correlation continuity.
@@ -29,7 +29,7 @@ Provide an explicit MAC platform audit-export capability while preserving high-i
 
 ## Verification
 
-Service regression tests cover export SUCCESS, request correlation, integrity-hash exclusion and FAILURE audit outcome. Pull-request CI must pass dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head before merge. Live IdP/MFA, MongoDB least-privilege, retention, external evidence and production acceptance remain open.
+Service regression tests cover export SUCCESS, request correlation, integrity-hash exclusion and FAILURE audit outcome. PR [#98](https://github.com/helloinnovators4/ulms/pull/98) CI run [46363517780](https://github.com/helloinnovators4/ulms/actions/runs/46363517780) passed dependency installation, docs:check, lint, typecheck, tests and production build on the final PR head. Merge remains pending. Live IdP/MFA, MongoDB least-privilege, retention, external evidence and production acceptance remain open.
 
 ## Module accounting
 
