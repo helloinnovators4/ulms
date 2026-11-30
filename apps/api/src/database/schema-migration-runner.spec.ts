@@ -20,7 +20,8 @@ import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrat
 import { TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
 import { ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
-import { ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION } from './migrations/academic-grade-schemes-20261130';
+import { ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION, GRADING_SCHEME_VALIDATOR } from './migrations/academic-grade-schemes-20261130';
+import { ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION } from './migrations/academic-grading-scheme-lifecycle-20261130';
 import { ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { GRADE_ASSESSMENT_VALIDATOR } from './migrations/academic-gradebook-20261130';
 
@@ -49,7 +50,8 @@ function makeDatabase(options?: {
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
       next: jest.fn().mockImplementation(async () => {
-        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry' || name === 'tenant_grade_entries' || name === 'tenant_grading_schemes') return null;
+        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry' || name === 'tenant_grade_entries') return null;
+        if (name === 'tenant_grading_schemes') return { options: { validator: GRADING_SCHEME_VALIDATOR, validationLevel: 'strict', validationAction: 'error' } };
         if (name === 'tenant_grade_assessments') return { options: { validator: GRADE_ASSESSMENT_VALIDATOR, validationLevel: 'strict', validationAction: 'error', name } };
         return {
           options: {
@@ -188,6 +190,7 @@ describe('tenant membership schema migration', () => {
       ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION,
       ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,
       ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION,
+      ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,

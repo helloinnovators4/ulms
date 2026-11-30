@@ -9,7 +9,7 @@ type AssessmentList = { items: Assessment[]; limit: number };
 type ResultEntry = { enrollmentId: string; score: number; updatedAt: string };
 
 type GradeBand = { grade: string; minimumPercentage: number; gradePoint: number };
-type GradingScheme = { gradingSchemeId: string; courseOfferingId: string; version: number; name: string; bands: GradeBand[]; status: 'DRAFT'; createdAt: string; updatedAt: string };
+type GradingScheme = { gradingSchemeId: string; courseOfferingId: string; version: number; name: string; bands: GradeBand[]; status: 'DRAFT' | 'ACTIVE' | 'RETIRED'; createdAt: string; updatedAt: string };
 type GradingSchemeList = { items: GradingScheme[]; limit: number };
 function isGradeBand(value: unknown): value is GradeBand {
   if (!value || typeof value !== 'object') return false;
@@ -23,7 +23,7 @@ function isGradingScheme(value: unknown, offeringId: string): value is GradingSc
   const item = value as Record<string, unknown>;
   if (typeof item.gradingSchemeId !== 'string' || !UUID.test(item.gradingSchemeId) || item.courseOfferingId !== offeringId ||
       typeof item.version !== 'number' || !Number.isInteger(item.version) || item.version < 1 ||
-      typeof item.name !== 'string' || !item.name.trim() || item.name.length > 120 || item.status !== 'DRAFT' ||
+      typeof item.name !== 'string' || !item.name.trim() || item.name.length > 120 || !['DRAFT','ACTIVE','RETIRED'].includes(String(item.status)) ||
       typeof item.createdAt !== 'string' || typeof item.updatedAt !== 'string' ||
       !Array.isArray(item.bands) || item.bands.length < 2 || item.bands.length > 20 || !item.bands.every(isGradeBand)) return false;
   const bands = item.bands as GradeBand[];
@@ -156,8 +156,21 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/grading-schemes');
       if (!isGradingSchemeList(result, offeringId)) throw new Error('The grading-scheme API returned an invalid response.');
       setGradingSchemes(result.items);
-      setNotice('Loaded ' + result.items.length + ' immutable grading-scheme version(s). All listed schemes remain DRAFT.');
+      setNotice('Loaded ' + result.items.length + ' immutable grading-scheme version(s). Scheme status is shown exactly as stored; only one version may be ACTIVE per course offering.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load grading schemes.'); }
+    finally { setBusy(false); }
+  };
+
+
+  const changeGradingSchemeStatus = async (scheme: GradingScheme, action: 'activate' | 'retire') => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const offeringId = courseOfferingId.trim();
+      await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/grading-schemes/' +
+        encodeURIComponent(scheme.gradingSchemeId) + '/' + action, 'POST');
+      await loadGradingSchemes();
+      setNotice(action === 'activate' ? 'Grading scheme activated. Any previously active version was retired atomically.' : 'Active grading scheme retired.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to change grading-scheme status.'); }
     finally { setBusy(false); }
   };
 
@@ -333,6 +346,10 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <div className="mac-section-heading"><div><h2 id="grading-scheme-title">Institutional grading schemes</h2><p className="mac-muted">Versioned grading scales for this course offering. New versions are immutable drafts; no default scale is assumed.</p></div><button type="button" disabled={busy || !accessToken} onClick={() => void loadGradingSchemes()}>Load grading schemes</button></div>
         {gradingSchemes.length > 0 ? <div className="mac-dataset-list">{gradingSchemes.map(scheme => <article className="mac-dataset" key={scheme.gradingSchemeId}>
           <div className="mac-dataset-top"><div><h3>{scheme.name}</h3><p className="mac-muted">Version {scheme.version}</p></div><span className="mac-status-pill">{scheme.status}</span></div>
+          <div className="mac-actions">
+            {scheme.status === 'DRAFT' && <button type="button" disabled={busy || !accessToken} onClick={() => void changeGradingSchemeStatus(scheme, 'activate')}>Activate version</button>}
+            {scheme.status === 'ACTIVE' && <button type="button" disabled={busy || !accessToken} onClick={() => void changeGradingSchemeStatus(scheme, 'retire')}>Retire active version</button>}
+          </div>
           <table className="mac-results-table"><thead><tr><th>Grade</th><th>Minimum percentage</th><th>Grade point</th></tr></thead><tbody>
             {scheme.bands.map(band => <tr key={band.grade}><td>{band.grade}</td><td>{band.minimumPercentage}%</td><td>{band.gradePoint}</td></tr>)}
           </tbody></table>
@@ -340,7 +357,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <h3>Create grading-scheme version</h3>
         <label className="mac-field">Grading-scheme name<input value={gradingSchemeName} onChange={event => setGradingSchemeName(event.target.value)} maxLength={120}/></label>
         <label className="mac-field">Grade bands (JSON)<textarea value={gradeBandsJson} onChange={event => setGradeBandsJson(event.target.value)} rows={5} spellCheck={false}/></label>
-        <p className="mac-muted">Use 2–20 unique grade labels with ascending minimum percentages starting at 0. Grade points must be between 0 and 10. Creating a version does not activate or apply it.</p>
+        <p className="mac-muted">Use 2–20 unique grade labels with ascending minimum percentages starting at 0. Grade points must be between 0 and 10. Creating a version does not activate or apply it; activation is a separate audited action.</p>
         <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void createGradingScheme()}>Save grading-scheme draft</button></div>
       </section>}
       {courseResults && <section className="mac-panel" aria-labelledby="course-results-title">
