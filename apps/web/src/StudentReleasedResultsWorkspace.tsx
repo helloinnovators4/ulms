@@ -163,7 +163,7 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
       </section>
       {error && <div className="mac-alert mac-error" role="alert">{error}</div>}
       {notice && <div className="mac-alert" role="status" aria-live="polite">{notice}</div>}
-      {items.length > 0 && <section className="mac-panel" aria-labelledby="student-results-list-title">
+      {(items.length > 0 || hasMore) && <section className="mac-panel" aria-labelledby="student-results-list-title">
         <div className="mac-section-heading">
           <div><h2 id="student-results-list-title">Official released results</h2><p className="mac-muted">Each entry is an immutable result snapshot with a verified institutional release decision.</p></div>
           <span className="mac-status-pill">{items.length} snapshot{items.length === 1 ? '' : 's'}</span>
