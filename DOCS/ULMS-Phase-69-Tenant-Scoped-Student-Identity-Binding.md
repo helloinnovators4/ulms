@@ -23,7 +23,7 @@ Provide an explicit, verifiable binding between an authenticated tenant membersh
 - Adds `POST /academic/gradebook/students/:studentResourceId/identity-links`.
 - Requires the separately governed `academic.records.student-identity.link` authorization action on the trusted active student resource.
 - Accepts only target actor and membership identifiers; caller-supplied tenant, status, link actor and timestamps are rejected.
-- Confirms exactly one active target membership in the selected tenant and checks its validity window.
+- Confirms exactly one active target membership in the selected tenant, requires the `student` role, and checks its validity window.
 - Unique-index conflicts fail closed.
 - Successful link creation is tenant-audited. If audit persistence fails after insertion, the new link is rolled back; a failed rollback produces an explicit service-unavailable failure.
 
@@ -31,7 +31,8 @@ Provide an explicit, verifiable binding between an authenticated tenant membersh
 
 - Adds `GET /academic/gradebook/me/released-result-history`.
 - Resolves the student only from the verified OIDC actor and active tenant membership; the route accepts no student resource identifier.
-- Requires exactly one structurally valid active identity link matching the current tenant, actor and membership.
+- Requires the current verified membership to carry the `student` role and exactly one structurally valid active identity link matching the current tenant, actor and membership.
+- Applies a distinct `academic.records.student-released-results.self.read` authorization decision to the linked student resource; the staff read action is not reused or bypassed.
 - Reuses Phase 68's separately authorized, tenant-scoped released-result read path.
 - Returns only the effective RELEASED snapshot, checks snapshot and release-event integrity, filters peer rows and omits internal student identifiers.
 - Missing, ambiguous, malformed or revoked identity links fail closed.
