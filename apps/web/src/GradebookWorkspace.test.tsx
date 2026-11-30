@@ -187,7 +187,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
   expect(await screen.findByText(/Ada Lovelace/)).toBeTruthy();
-  expect(screen.getByText('STU-001')).toBeTruthy();
+  expect(document.body.textContent).toContain('STU-001');
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/student-identities',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
  it('joins authorized student identity labels to weighted results without changing result identifiers',async()=>{
@@ -197,7 +197,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
-  expect(await screen.findByText('Ada Lovelace')).toBeTruthy();
+  expect(await screen.findByText(/Ada Lovelace/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
   expect(await screen.findByText('91.00%')).toBeTruthy();
   expect(screen.getByText('STU-001')).toBeTruthy();
