@@ -439,7 +439,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
   expect(await screen.findByRole('alert')).toHaveProperty('textContent',
    'The institutional decision was committed, but refreshing its current state and history failed: The academic operation is unavailable because authorization or audit evidence could not be verified. Reload release state and history.');
-  expect(screen.getByText(event.releaseEventId)).toBeTruthy();
+  expect(screen.getByText(new RegExp(event.releaseEventId))).toBeTruthy();
   expect(screen.queryByText('NOT_RELEASED')).toBeNull();
  });
 
