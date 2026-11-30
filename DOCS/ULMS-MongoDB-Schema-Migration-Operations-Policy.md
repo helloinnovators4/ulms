@@ -18,7 +18,7 @@ A runner that cannot acquire the lock must stop before applying any migration. D
 - Acquisition: insert the singleton record with majority write concern.
 - Release: delete only the record matching both the singleton identifier and this process's owner token, with majority write concern.
 - Duplicate-key acquisition: fail closed; do not run migrations.
-- Failed migration: attempt owner-scoped release, then propagate the migration failure.
+- Failed migration: attempt owner-scoped release and propagate the migration failure when release succeeds. If release itself fails, surface the release failure and leave the lock for operator inspection.
 - Unconfirmed release: fail the command and require operator inspection.
 - No TTL, lease expiry, heartbeat takeover, or automatic stale-lock deletion is configured.
 
