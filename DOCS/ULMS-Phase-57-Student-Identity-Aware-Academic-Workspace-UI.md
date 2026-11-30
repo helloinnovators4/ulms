@@ -1,8 +1,8 @@
 # Phase 57 — Student Identity-Aware Academic Workspace UI
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED UI FOUNDATION — MERGED. PR [#129](https://github.com/helloinnovators4/ulms/pull/129) merged as `265f17c52d28670cbc0173bf0ceb7cdc60172cf4`; CI run [46383477844](https://github.com/helloinnovators4/ulms/actions/runs/46383477844) passed.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.  
-**Depends on:** Phase 56 trusted student identity projection and Phases 43–55 academic gradebook/results workspace.
+**Depends on:** Phase 56 trusted student identity projection and Phases 43–56 academic gradebook/results and trusted student identity foundation.
 
 ## Objective
 
@@ -25,7 +25,7 @@ The identity endpoint has its own deny-by-default permission. A user who can cal
 
 ## Explicitly outstanding
 
-Student provisioning/lifecycle, account linking, student self-service results, release/consent policy, programme/period credits, GPA/CGPA, transcripts, appeals/resits and records retention remain outstanding. DOC-052, DOC-056 and DOC-057 remain FOUNDATION ONLY.
+Student provisioning/lifecycle, trusted account linking and self-service authorization, result release/consent policy, programme/period credits, GPA/CGPA, transcripts, appeals/resits and records retention remain outstanding. This UI foundation does not complete DOC-052, DOC-056 or DOC-057. DOC-052, DOC-056 and DOC-057 remain FOUNDATION ONLY.
 
 ## Verification
 

@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 56
+## Latest implementation increment — Phase 57
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -24,6 +24,8 @@ No item is marked VERIFIED in this initial register because this file records th
 | 46 | IMPLEMENTED FOUNDATION — MERGED | Grade submission only after every active enrolment has one draft score; independent moderation with self-approval prevention; required rejection reason; authorized revision; approved-only publication; bounded result-entry read and audit. | PR [#106](https://github.com/helloinnovators4/ulms/pull/106) merged as `b94d6a77e112e1385132955c667e28a640cd10f3`; CI run [46369940780](https://github.com/helloinnovators4/ulms/actions/runs/46369940780) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 | 47 | IMPLEMENTED UI FOUNDATION — MERGED | Academic gradebook results/moderation UI for submission, review, independent approve/reject with required reason, rejected-assessment reopening and approved-only publication. | PR [#108](https://github.com/helloinnovators4/ulms/pull/108) merged as `39ad029fe5e4f662e0b41fea44d72846ff11f8d4`; CI run [46370784387](https://github.com/helloinnovators4/ulms/actions/runs/46370784387) passed all six gates. DOC-056 and DOC-057 remain FOUNDATION ONLY. |
 | 56 | Trusted student identity projection for academic rosters: add the student resource type and trusted enrollment link, strict MongoDB registry extension, separate permission and audited privacy-minimised identity read. | PR [#127](https://github.com/helloinnovators4/ulms/pull/127) merged as `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates. | DOC-052 moves to FOUNDATION ONLY; DOC-056/DOC-057 remain FOUNDATION ONLY. Overall: 0 complete, 7 foundation-only, 25 not started. |
+| 57 | Student identity-aware academic workspace UI with separately authorized identity loading, validated bounded responses, privacy-safe display, and tenant/course context clearing. | PR [#129](https://github.com/helloinnovators4/ulms/pull/129) merged as `265f17c52d28670cbc0173bf0ceb7cdc60172cf4`; CI run [46383477844](https://github.com/helloinnovators4/ulms/actions/runs/46383477844) passed. | DOC-052, DOC-056 and DOC-057 remain FOUNDATION ONLY; 0 complete, 7 foundation-only, 25 not started. |
+| 57 | Identity-aware academic workspace UI: explicit separate permission action loads verified student display names/numbers for roster rows; validates bounded unique enrolment IDs, preserves immutable enrolment-keyed snapshots and clears identity state on tenant/course changes. | PR [#129](https://github.com/helloinnovators4/ulms/pull/129) merged as `265f17c52d28670cbc0173bf0ceb7cdc60172cf4`; CI run [46383477844](https://github.com/helloinnovators4/ulms/actions/runs/46383477844) passed. | DOC-052, DOC-056 and DOC-057 remain FOUNDATION ONLY; 0 complete, 7 foundation-only, 25 not started. |
 
 ## Work packages
 
