@@ -11,7 +11,7 @@ describe('GradebookService institutional course result release', () => {
   const now = new Date('2026-11-30T12:00:00.000Z');
   const tenant = new TenantRequestContext();
   let snapshot: AcademicResultSnapshot;
-  let snapshotCollection: { findOne: jest.Mock };
+  let snapshotCollection: { findOne: jest.Mock; find: jest.Mock };
   let stateCollection: { findOne: jest.Mock };
   let eventCollection: { findOne: jest.Mock; find: jest.Mock };
   let cursor: { sort: jest.Mock; limit: jest.Mock; toArray: jest.Mock };
@@ -49,7 +49,7 @@ describe('GradebookService institutional course result release', () => {
       createdBy: 'lecturer-1', createdAt: now,
     };
     snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') };
-    snapshotCollection = { findOne: jest.fn().mockResolvedValue(snapshot) };
+    snapshotCollection = { findOne: jest.fn().mockResolvedValue(snapshot), find: jest.fn().mockReturnValue(cursor) };
     stateCollection = { findOne: jest.fn().mockResolvedValue(null) };
     eventCollection = { findOne: jest.fn().mockResolvedValue(null), find: jest.fn() };
     cursor = { sort: jest.fn().mockReturnThis(), limit: jest.fn().mockReturnThis(), toArray: jest.fn().mockResolvedValue([]) };
@@ -235,6 +235,81 @@ describe('GradebookService institutional course result release', () => {
     eventCollection.findOne.mockResolvedValue(anchor);
     cursor.toArray.mockResolvedValue([unrelated]);
     await expect(service.listCourseResultReleaseHistory(offeringId, undefined, anchor.releaseEventId)).rejects.toThrow('does not continue the cursor anchor event chain');
+  });
+
+  it('returns only the current integrity-verified release for the requested student and excludes peer results', async () => {
+    const studentResourceId = '123e4567-e89b-42d3-a456-426614174010';
+    const source = { ...snapshot, items: [{ ...snapshot.items[0], studentResourceId },
+      { enrollmentId: '123e4567-e89b-42d3-a456-426614174011', weightedPercentage: 70,
+        studentResourceId: '123e4567-e89b-42d3-a456-426614174012' }] };
+    delete (source as Partial<AcademicResultSnapshot>).sourceHash;
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') } as AcademicResultSnapshot;
+    snapshotCollection.find.mockReturnValue(cursor);
+    cursor.toArray.mockResolvedValue([snapshot]);
+    database.findTenantInstitutionalResource.mockImplementation(async (id: string) => id === studentResourceId
+      ? { tenantId: 'tenant-a', resourceId: studentResourceId, resourceType: 'student', status: 'ACTIVE', attributes: {} }
+      : { tenantId: 'tenant-a', resourceId: offeringId, resourceType: 'course_offering', status: 'ACTIVE', attributes: {} });
+    const event = makeEvent();
+    stateCollection.findOne.mockResolvedValue({ tenantId: 'tenant-a', courseOfferingId: offeringId,
+      status: 'RELEASED', latestEventId: event.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash,
+      version: 1, updatedAt: now });
+    eventCollection.findOne.mockResolvedValue(event);
+
+    const result = await service.listStudentReleasedResultHistory(studentResourceId, 'student-release-history');
+
+    expect(result).toMatchObject({ limit: 100, hasMore: false, nextCursor: null, items: [{
+      snapshotId, courseOfferingId: offeringId, items: [{ enrollmentId: snapshot.items[0].enrollmentId, weightedPercentage: 86 }],
+      release: { releaseEventId: event.releaseEventId, releaseVersion: 1, releasedAt: now },
+    }] });
+    expect(JSON.stringify(result)).not.toContain('123e4567-e89b-42d3-a456-426614174012');
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'academic.records.student-released-results.read',
+      resource: expect.objectContaining({ type: 'student', id: studentResourceId }),
+    }));
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'academic.records.student-released-results.read', resourceId: studentResourceId,
+      outcome: 'SUCCESS', requestId: 'student-release-history',
+    }));
+  });
+
+  it("never returns a revoked student's result as currently released", async () => {
+    const studentResourceId = '123e4567-e89b-42d3-a456-426614174020';
+    const source = { ...snapshot, items: [{ ...snapshot.items[0], studentResourceId }] };
+    delete (source as Partial<AcademicResultSnapshot>).sourceHash;
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') } as AcademicResultSnapshot;
+    snapshotCollection.find.mockReturnValue(cursor);
+    cursor.toArray.mockResolvedValue([snapshot]);
+    database.findTenantInstitutionalResource.mockImplementation(async (id: string) => id === studentResourceId
+      ? { tenantId: 'tenant-a', resourceId: studentResourceId, resourceType: 'student', status: 'ACTIVE', attributes: {} }
+      : { tenantId: 'tenant-a', resourceId: offeringId, resourceType: 'course_offering', status: 'ACTIVE', attributes: {} });
+    stateCollection.findOne.mockResolvedValue({ tenantId: 'tenant-a', courseOfferingId: offeringId,
+      status: 'REVOKED', latestEventId: idempotencyKey, snapshotId, sourceHash: snapshot.sourceHash,
+      version: 2, updatedAt: now });
+
+    await expect(service.listStudentReleasedResultHistory(studentResourceId)).resolves.toMatchObject({
+      items: [], limit: 100, hasMore: false, nextCursor: null,
+    });
+    expect(eventCollection.findOne).not.toHaveBeenCalled();
+  });
+
+  it('fails closed when the effective student release event does not match its immutable snapshot', async () => {
+    const studentResourceId = '123e4567-e89b-42d3-a456-426614174030';
+    const source = { ...snapshot, items: [{ ...snapshot.items[0], studentResourceId }] };
+    delete (source as Partial<AcademicResultSnapshot>).sourceHash;
+    snapshot = { ...source, sourceHash: createHash('sha256').update(JSON.stringify(source)).digest('hex') } as AcademicResultSnapshot;
+    snapshotCollection.find.mockReturnValue(cursor);
+    cursor.toArray.mockResolvedValue([snapshot]);
+    database.findTenantInstitutionalResource.mockImplementation(async (id: string) => id === studentResourceId
+      ? { tenantId: 'tenant-a', resourceId: studentResourceId, resourceType: 'student', status: 'ACTIVE', attributes: {} }
+      : { tenantId: 'tenant-a', resourceId: offeringId, resourceType: 'course_offering', status: 'ACTIVE', attributes: {} });
+    const event = { ...makeEvent(), reason: 'tampered after release' };
+    stateCollection.findOne.mockResolvedValue({ tenantId: 'tenant-a', courseOfferingId: offeringId,
+      status: 'RELEASED', latestEventId: event.releaseEventId, snapshotId, sourceHash: snapshot.sourceHash,
+      version: 1, updatedAt: now });
+    eventCollection.findOne.mockResolvedValue(event);
+
+    await expect(service.listStudentReleasedResultHistory(studentResourceId))
+      .rejects.toThrow('decision-evidence integrity check');
   });
 
 });

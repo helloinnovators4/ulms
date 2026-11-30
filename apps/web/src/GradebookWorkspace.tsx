@@ -168,7 +168,10 @@ type StudentHistorySnapshot = {
  snapshotId:string; courseOfferingId:string; assessmentIds:string[]; assessmentCount:number;
  gradingScheme:{gradingSchemeId:string;version:number;name:string;bands:GradeBand[]}|null;
  items:StudentHistoryResult[]; createdAt:string; sourceHash:string;
+ release?:{releaseEventId:string;releaseVersion:number;releasedAt:string};
 };
+type StudentReleasedHistorySnapshot = StudentHistorySnapshot & {release:{releaseEventId:string;releaseVersion:number;releasedAt:string}};
+type StudentReleasedHistoryList = {items:StudentReleasedHistorySnapshot[];limit:100;hasMore:boolean;nextCursor:string|null};
 type StudentHistoryList = { items:StudentHistorySnapshot[]; limit:100; hasMore:boolean; nextCursor:string|null };
 function isStudentHistoryList(value:unknown):value is StudentHistoryList {
  if(!value||typeof value!=='object')return false;
@@ -177,13 +180,19 @@ function isStudentHistoryList(value:unknown):value is StudentHistoryList {
   result.items.every(raw=>{
    if(!raw||typeof raw!=='object')return false;
    const item=raw as Record<string,unknown>;
-   if(Object.keys(item).some(key=>!['snapshotId','courseOfferingId','assessmentIds','assessmentCount','gradingScheme','items','createdAt','sourceHash'].includes(key)))return false;
+   if(Object.keys(item).some(key=>!['snapshotId','courseOfferingId','assessmentIds','assessmentCount','gradingScheme','items','createdAt','sourceHash','release'].includes(key)))return false;
    if(typeof item.snapshotId!=='string'||!UUID.test(item.snapshotId)||typeof item.courseOfferingId!=='string'||!UUID.test(item.courseOfferingId)||
       !Array.isArray(item.assessmentIds)||item.assessmentIds.length<1||item.assessmentIds.length>200||
       !item.assessmentIds.every(id=>typeof id==='string'&&UUID.test(id))||new Set(item.assessmentIds).size!==item.assessmentIds.length||
       item.assessmentCount!==item.assessmentIds.length||typeof item.createdAt!=='string'||!Number.isFinite(Date.parse(item.createdAt))||
       typeof item.sourceHash!=='string'||!/^[a-f0-9]{64}$/.test(item.sourceHash)||
       !Array.isArray(item.items)||item.items.length<1||item.items.length>200)return false;
+   if(item.release!==undefined){
+    if(!item.release||typeof item.release!=='object')return false;
+    const release=item.release as Record<string,unknown>;
+    if(typeof release.releaseEventId!=='string'||!UUID.test(release.releaseEventId)||typeof release.releaseVersion!=='number'||
+      !Number.isInteger(release.releaseVersion)||release.releaseVersion<1||typeof release.releasedAt!=='string'||!Number.isFinite(Date.parse(release.releasedAt)))return false;
+   }
    if(item.gradingScheme!==null){
     if(!item.gradingScheme||typeof item.gradingScheme!=='object')return false;
     const scheme=item.gradingScheme as Record<string,unknown>;
@@ -201,6 +210,10 @@ function isStudentHistoryList(value:unknown):value is StudentHistoryList {
       (result.gradePoint===undefined||(typeof result.gradePoint==='number'&&Number.isFinite(result.gradePoint)&&result.gradePoint>=0&&result.gradePoint<=10));
    });
   })&&new Set((result.items as Array<{snapshotId:string}>).map(item=>item.snapshotId)).size===result.items.length;
+}
+function isStudentReleasedHistoryList(value:unknown):value is StudentReleasedHistoryList {
+ if(!isStudentHistoryList(value))return false;
+ return value.items.every(item=>item.release!==undefined);
 }
 
 type CourseResults = { courseOfferingId: string; assessmentCount: number; gradingScheme?: { gradingSchemeId: string; version: number; name: string } | null; items: Array<{ enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number }>; limit: number };
@@ -273,6 +286,9 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [studentHistory, setStudentHistory] = useState<StudentHistorySnapshot[]>([]);
   const [historyHasMore, setHistoryHasMore] = useState(false);
   const [historyNextCursor, setHistoryNextCursor] = useState<string | null>(null);
+  const [releasedStudentHistory, setReleasedStudentHistory] = useState<StudentReleasedHistorySnapshot[]>([]);
+  const [releasedHistoryHasMore, setReleasedHistoryHasMore] = useState(false);
+  const [releasedHistoryNextCursor, setReleasedHistoryNextCursor] = useState<string | null>(null);
   const [gradingSchemes, setGradingSchemes] = useState<GradingScheme[]>([]);
   const [gradingSchemeName, setGradingSchemeName] = useState('');
   const [gradeBandsJson, setGradeBandsJson] = useState('[{"grade":"F","minimumPercentage":0,"gradePoint":0},{"grade":"A","minimumPercentage":80,"gradePoint":4}]');
@@ -282,9 +298,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const releaseScopeRef = useRef({ tenantId: '', courseOfferingId: '' });
+  const releasedHistoryScopeRef = useRef({ tenantId: '', studentResourceId: '' });
   const pendingReleaseIntentRef = useRef<PendingReleaseIntent | null>(null);
   const isCurrentReleaseScope = (tenant: string, offeringId: string) =>
     releaseScopeRef.current.tenantId.trim() === tenant && releaseScopeRef.current.courseOfferingId.trim() === offeringId;
+  const isCurrentReleasedHistoryScope = (tenant: string, studentId: string) =>
+    releasedHistoryScopeRef.current.tenantId.trim() === tenant && releasedHistoryScopeRef.current.studentResourceId.trim() === studentId;
 
   const request = async (path: string, method = 'GET', body?: Record<string, unknown>) => {
     if (!accessToken) throw new Error('A verified OIDC session is required.');
@@ -374,6 +393,28 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       setNotice('Loaded '+result.items.length+' additional integrity-verified academic-history snapshot(s).');
     }catch(cause){setError(cause instanceof Error?cause.message:'Unable to load student academic history.');}
     finally{setBusy(false);}
+  };
+
+  const loadStudentReleasedResultHistory = async (append = false) => {
+    setBusy(true); setError(''); setNotice('');
+    if (!append) { setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); }
+    try {
+      const studentId = historyStudentResourceId.trim();
+      const requestedTenant = tenantId.trim();
+      if (!UUID.test(studentId)) throw new Error('Enter a valid student-resource identifier.');
+      releasedHistoryScopeRef.current = { tenantId: requestedTenant, studentResourceId: studentId };
+      if (append && !releasedHistoryNextCursor) throw new Error('Load the first released-result history page before requesting more.');
+      const path = '/api/academic/gradebook/students/' + encodeURIComponent(studentId) + '/released-result-history' +
+        (append ? '?cursor=' + encodeURIComponent(releasedHistoryNextCursor as string) : '');
+      const result = await request(path);
+      if (!isCurrentReleasedHistoryScope(requestedTenant, studentId)) return;
+      if (!isStudentReleasedHistoryList(result)) throw new Error('The released student-result API returned an invalid response.');
+      setReleasedStudentHistory(current => append ? [...current, ...result.items.filter(item => !current.some(existing => existing.snapshotId === item.snapshotId))] : result.items);
+      setReleasedHistoryHasMore(result.hasMore);
+      setReleasedHistoryNextCursor(result.nextCursor);
+      setNotice('Loaded ' + result.items.length + ' currently released student-result snapshot(s).');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load released student results.'); }
+    finally { setBusy(false); }
   };
 
   const loadCourseResultSnapshots = async (append = false) => {
@@ -682,7 +723,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
         <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
@@ -690,7 +731,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="student-academic-history-title">
         <h2 id="student-academic-history-title">Student academic history</h2>
         <p className="mac-muted">Staff-facing, separately permission-controlled history from integrity-verified immutable result snapshots. This is not student self-service and does not publish or release results.</p>
-        <label className="mac-field">Student resource identifier<input value={historyStudentResourceId} onChange={event=>{setHistoryStudentResourceId(event.target.value);setStudentHistory([]);setHistoryHasMore(false);setHistoryNextCursor(null);}} maxLength={36} autoComplete="off"/></label>
+        <label className="mac-field">Student resource identifier<input value={historyStudentResourceId} onChange={event=>{releasedHistoryScopeRef.current = { tenantId, studentResourceId: event.target.value };setHistoryStudentResourceId(event.target.value);setStudentHistory([]);setHistoryHasMore(false);setHistoryNextCursor(null);setReleasedStudentHistory([]);setReleasedHistoryHasMore(false);setReleasedHistoryNextCursor(null);}} maxLength={36} autoComplete="off"/></label>
         <div className="mac-actions"><button type="button" disabled={busy||!accessToken} onClick={()=>void loadStudentAcademicHistory()}>Load student academic history</button></div>
         {studentHistory.length>0?<div className="mac-dataset-list">{studentHistory.map(snapshot=><article className="mac-dataset" key={snapshot.snapshotId}>
           <div className="mac-dataset-top"><div><h3>Result snapshot</h3><p className="mac-muted">Created {new Date(snapshot.createdAt).toLocaleString()}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
@@ -702,6 +743,20 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div>:<p className="mac-muted">No student academic-history snapshots loaded.</p>}
         {historyHasMore&&<div className="mac-actions"><button type="button" disabled={busy||!accessToken||!historyNextCursor} onClick={()=>void loadStudentAcademicHistory(true)}>Load more academic history</button></div>}
+        <div className="mac-divider" />
+        <h3>Currently released results</h3>
+        <p className="mac-muted">Only the exact current institutional release is shown. Revoked, superseded and unreleased snapshots are excluded. This remains a staff-authorized view, not student self-service.</p>
+        <div className="mac-actions"><button type="button" disabled={busy||!accessToken} onClick={()=>void loadStudentReleasedResultHistory()}>Load currently released results</button></div>
+        {releasedStudentHistory.length>0?<div className="mac-dataset-list">{releasedStudentHistory.map(snapshot=><article className="mac-dataset" key={snapshot.snapshotId}>
+          <div className="mac-dataset-top"><div><h4>Currently released result</h4><p className="mac-muted">Released {new Date(snapshot.release.releasedAt).toLocaleString()} · release version {snapshot.release.releaseVersion}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
+          <p className="mac-id">Course offering: {snapshot.courseOfferingId}</p>
+          {snapshot.gradingScheme&&<p className="mac-muted">{snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
+          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme&&<><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
+            {snapshot.items.map(item=><tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme&&<><td>{item.grade??'—'}</td><td>{item.gradePoint===undefined?'—':item.gradePoint}</td></>}</tr>)}
+          </tbody></table>
+          <p className="mac-id">Release event: {snapshot.release.releaseEventId}</p><p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
+        </article>)}</div>:<p className="mac-muted">No currently released student-result snapshots loaded.</p>}
+        {releasedHistoryHasMore&&<div className="mac-actions"><button type="button" disabled={busy||!accessToken||!releasedHistoryNextCursor} onClick={()=>void loadStudentReleasedResultHistory(true)}>Load more released results</button></div>}
       </section>
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-roster-title">Active course roster</h2><p className="mac-muted">Only active enrolments linked to this course offering are returned.</p></div>
