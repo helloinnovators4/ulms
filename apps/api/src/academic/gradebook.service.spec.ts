@@ -151,4 +151,21 @@ describe('GradebookService',()=>{
   await expect(service().listEnrollmentStudentIdentities(offeringId)).resolves.toEqual({items:[{enrollmentId,student:null}],limit:200});
  });
 
+ it('captures only a verified active student-resource link inside the immutable snapshot hash and never exposes it in the API response',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174006';
+  const published={...assessment,status:'PUBLISHED',maxScore:100,weightPercentage:100};
+  cursor.toArray.mockResolvedValueOnce([published]).mockResolvedValueOnce([{enrollmentId,score:91}]);
+  collection.findOne.mockResolvedValue(null);
+  database.listTenantInstitutionalResources.mockResolvedValueOnce([{tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:offeringId,studentResourceId:studentId}}]);
+  database.findTenantInstitutionalResource.mockImplementation(async(id:string)=>id===offeringId?
+   {tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{code:'CS101'}}:
+   id===studentId?{tenantId:'tenant-a',resourceId:studentId,resourceType:'student',status:'ACTIVE',attributes:{displayName:'Ada Lovelace'}}:null);
+  const result=await service().createCourseResultsSnapshot(offeringId,'student-provenance-1');
+  const stored=collection.insertOne.mock.calls[0][0];
+  expect(stored.items).toEqual([{enrollmentId,weightedPercentage:91,studentResourceId:studentId}]);
+  expect(stored.sourceHash).toMatch(/^[a-f0-9]{64}$/);
+  expect(result.items).toEqual([{enrollmentId,weightedPercentage:91}]);
+  expect(JSON.stringify(result)).not.toContain(studentId);
+ });
+
 });

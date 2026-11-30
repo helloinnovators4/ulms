@@ -14,7 +14,7 @@
 
 No item is marked VERIFIED in this initial register because this file records the starting closure state.
 
-## Latest implementation increment — Phase 57
+## Latest implementation increment — Phase 58
 
 | Phase | Status | Scope | Evidence and module accounting |
 |---|---|---|---|
@@ -314,6 +314,8 @@ CL-028 is a documentation/measurement control, not an implementation of the 32 p
 | 54 | Append-only course-result snapshots preserve source assessment IDs, exact grading-scheme version/bands, enrolment results, actor/time and SHA-256 integrity; reads verify the snapshot hash. | PR [#123](https://github.com/helloinnovators4/ulms/pull/123) merged as `c9c0b229709a26284fec52e32a760a109d638a0d`; CI runs [46379238342](https://github.com/helloinnovators4/ulms/actions/runs/46379238342) and [46379248450](https://github.com/helloinnovators4/ulms/actions/runs/46379248450) passed all six gates. | DOC-056/DOC-057 FOUNDATION ONLY; no completion-count change. |
 | 55 | Academic Gradebook workspace supports tenant/course-scoped immutable result snapshot creation and integrity-verified history; displays snapshot provenance, results and SHA-256 source hash. | PR [#125](https://github.com/helloinnovators4/ulms/pull/125) merged as `12dd30e47799d101cb2194bc3476a82ec4054d6a`; CI runs [46379852470](https://github.com/helloinnovators4/ulms/actions/runs/46379852470) and [46379860722](https://github.com/helloinnovators4/ulms/actions/runs/46379860722) passed all six gates. | DOC-056/DOC-057 FOUNDATION ONLY; no completion-count change. |
 | 56 | Trusted student identity projection for authorized academic rosters; tenant-scoped student resource type, enrollment link, strict validator extension, unique student-number index and privacy-minimised audited read API. | PR [#127](https://github.com/helloinnovators4/ulms/pull/127) merged as `f35c03f03c520e5edbdb62d6b4b2910382d57547`; CI runs [46381815657](https://github.com/helloinnovators4/ulms/actions/runs/46381815657) and [46381825276](https://github.com/helloinnovators4/ulms/actions/runs/46381825276) passed all required gates. | DOC-052 moves to FOUNDATION ONLY; DOC-056/DOC-057 remain FOUNDATION ONLY. Overall: 0 complete, 7 foundation-only, 25 not started. |
+
+| 58 | Add immutable trusted student-resource provenance to course-result snapshots, capture only verified active student resources in the snapshot hash, and suppress internal identity IDs from ordinary snapshot API responses. | PR pending; CI and review not yet complete. | DOC-052/DOC-057 remain FOUNDATION ONLY; no completion-count change. |
 
 ## Status synchronization rule
 
