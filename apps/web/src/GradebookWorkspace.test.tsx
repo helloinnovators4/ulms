@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { GradebookWorkspace } from './GradebookWorkspace';
+const offeringId='123e4567-e89b-42d3-a456-426614174000';
+const assessmentId='123e4567-e89b-42d3-a456-426614174001';
+const enrollmentId='123e4567-e89b-42d3-a456-426614174002';
+const assessment={assessmentId,courseOfferingId:offeringId,name:'Final examination',maxScore:100,weightPercentage:100,status:'OPEN',createdAt:'2026-11-30T00:00:00.000Z',updatedAt:'2026-11-30T00:00:00.000Z'};
+describe('GradebookWorkspace',()=>{
+ const fetchMock=vi.fn();
+ beforeEach(()=>{fetchMock.mockReset();vi.stubGlobal('fetch',fetchMock);});
+ afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+ it('requires a verified OIDC session before loading academic data',()=>{
+  render(<GradebookWorkspace/>);
+  expect(screen.getByText(/sign in with the institution identity provider/i)).toBeTruthy();
+  expect(fetchMock).not.toHaveBeenCalled();
+ });
+ it('loads assessments using the bearer token and verified tenant selector',async()=>{
+  fetchMock.mockResolvedValue({ok:true,status:200,json:async()=>({items:[assessment],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
+  expect(await screen.findByText('Final examination')).toBeTruthy();
+  expect(fetchMock).toHaveBeenCalledWith(`/api/academic/gradebook/offerings/${offeringId}/assessments`,expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
+ it('creates an assessment and keeps it explicitly in draft state',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:201,json:async()=>({...assessment,status:'DRAFT'})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{...assessment,status:'DRAFT'}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.change(screen.getByLabelText(/assessment name/i),{target:{value:'Final examination'}});
+  fireEvent.click(screen.getByRole('button',{name:/save assessment draft/i}));
+  expect(await screen.findByText(/saved as DRAFT/i)).toBeTruthy();
+ });
+ it('saves a draft score through the verified enrolment-specific route',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[assessment],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessmentId,enrollmentId,score:88,status:'DRAFT'})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
+  fireEvent.click(await screen.findByRole('button',{name:/enter draft score/i}));
+  fireEvent.change(screen.getByLabelText(/enrolment identifier/i),{target:{value:enrollmentId}});
+  fireEvent.change(screen.getByLabelText(/^score$/i),{target:{value:'88'}});
+  fireEvent.click(screen.getByRole('button',{name:/save draft score/i}));
+  expect(await screen.findByText(/draft score saved and audited/i)).toBeTruthy();
+  expect(fetchMock).toHaveBeenLastCalledWith(`/api/academic/gradebook/offerings/${offeringId}/assessments/${assessmentId}/enrollments/${enrollmentId}/score`,expect.objectContaining({method:'PUT',body:JSON.stringify({score:88})}));
+ });
+ it('does not expose assessment details after a tenant authorization denial',async()=>{
+  fetchMock.mockResolvedValue({ok:false,status:403,json:async()=>({message:'denied'})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent','Access denied. Verify tenant membership and the academic gradebook permission.');
+  expect(screen.queryByText('Final examination')).toBeNull();
+ });
+});
