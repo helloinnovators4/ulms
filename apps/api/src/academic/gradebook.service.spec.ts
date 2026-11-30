@@ -195,6 +195,7 @@ describe('GradebookService',()=>{
  });
  it('does not disclose history for a missing or wrong-type student resource',async()=>{
   database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:offeringId,resourceType:'course_offering',status:'ACTIVE',attributes:{}});
+  collection.find.mockClear();
   await expect(service().listStudentResultHistory(offeringId)).rejects.toBeInstanceOf(NotFoundException);
   expect(collection.find).not.toHaveBeenCalled();
  });
