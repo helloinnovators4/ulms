@@ -19,6 +19,7 @@ import { TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tena
 import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
 import { TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
 import { ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
+import { ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -180,6 +181,7 @@ describe('tenant membership schema migration', () => {
       PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION,
       TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
       ACADEMIC_GRADEBOOK_MIGRATION_VERSION,
+      ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,

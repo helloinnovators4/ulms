@@ -164,6 +164,26 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  async listTenantInstitutionalResources(
+    resourceType: TenantInstitutionalResourceType,
+    parentResourceId: string,
+    tenantContext: TenantRequestContext,
+    limit = 200,
+  ): Promise<TenantInstitutionalResourceRecord[]> {
+    if (!tenantContext?.isEstablished || resourceType !== 'enrollment' ||
+      typeof parentResourceId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parentResourceId) ||
+      !Number.isInteger(limit) || limit < 1 || limit > 200) return [];
+    return this.tenantCollection<TenantInstitutionalResourceRecord>('tenant_resource_registry', tenantContext)
+      .find(
+        { resourceType: 'enrollment', status: 'ACTIVE', 'attributes.parentResourceId': parentResourceId },
+        { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 } },
+      )
+      .sort({ resourceId: 1 })
+      .limit(limit)
+      .toArray();
+  }
+
   async findTenantMembershipCandidates(actorId: string, requestedTenantId: string): Promise<TenantMembershipRecord[]> {
     const actor = typeof actorId === 'string' ? actorId.trim() : '';
     const tenant = typeof requestedTenantId === 'string' ? requestedTenantId.trim() : '';

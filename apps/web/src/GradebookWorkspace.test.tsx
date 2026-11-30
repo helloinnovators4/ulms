@@ -24,6 +24,15 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText('Final examination')).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledWith(`/api/academic/gradebook/offerings/${offeringId}/assessments`,expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
+ it('loads the active roster using the same verified tenant and course offering',async()=>{
+  fetchMock.mockResolvedValue({ok:true,status:200,json:async()=>({items:[{enrollmentId}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load roster/i}));
+  expect(await screen.findByText(enrollmentId)).toBeTruthy();
+  expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/enrollments',expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
+ });
  it('creates an assessment and keeps it explicitly in draft state',async()=>{
   fetchMock.mockResolvedValueOnce({ok:true,status:201,json:async()=>({...assessment,status:'DRAFT'})})
    .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{...assessment,status:'DRAFT'}],limit:200})});
@@ -36,13 +45,15 @@ describe('GradebookWorkspace',()=>{
  });
  it('saves a draft score through the verified enrolment-specific route',async()=>{
   fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[assessment],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId}],limit:200})})
    .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessmentId,enrollmentId,score:88,status:'DRAFT'})});
   render(<GradebookWorkspace accessToken="verified-token"/>);
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
   fireEvent.click(await screen.findByRole('button',{name:/enter draft score/i}));
-  fireEvent.change(screen.getByLabelText(/enrolment identifier/i),{target:{value:enrollmentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load roster/i}));
+  fireEvent.click(await screen.findByRole('button',{name:/select for draft score/i}));
   fireEvent.change(screen.getByLabelText(/^score$/i),{target:{value:'88'}});
   fireEvent.click(screen.getByRole('button',{name:/save draft score/i}));
   expect(await screen.findByText(/draft score saved and audited/i)).toBeTruthy();

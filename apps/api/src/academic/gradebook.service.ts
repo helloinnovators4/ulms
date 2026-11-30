@@ -17,6 +17,12 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.assessments.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
   return {items:rows.map(row=>this.safeAssessment(row)),limit:200};
  }
+ async listEnrollments(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.roster.read',courseOfferingId,requestId);
+  const rows=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,200);
+  await this.audit.append({action:'academic.gradebook.roster.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {items:rows.map(row=>({enrollmentId:row.resourceId})),limit:200};
+ }
  async createAssessment(courseOfferingId:string,input:{name:unknown;description?:unknown;maxScore:unknown;weightPercentage:unknown;dueAt?:unknown},requestId?:string){
   const resource=await this.authorize('academic.gradebook.assessment.create',courseOfferingId,requestId);
   const name=typeof input?.name==='string'?input.name.trim():'';
