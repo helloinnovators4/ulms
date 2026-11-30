@@ -293,7 +293,7 @@ export class GradebookService {
   const items=rows.slice(0,100).map(row=>{
    this.verifySnapshotIntegrity(row);
    const results=row.items.filter(item=>item.studentResourceId===student.id)
-    .map(({studentResourceId,...result})=>result);
+    .map(item=>{const safe={...item};delete safe.studentResourceId;return safe;});
    if(results.length===0)throw new ServiceUnavailableException('A matched academic history snapshot has no matching student result');
    return {snapshotId:row.snapshotId,courseOfferingId:row.courseOfferingId,assessmentIds:row.assessmentIds,
     assessmentCount:row.assessmentCount,gradingScheme:row.gradingScheme,items:results,
