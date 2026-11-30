@@ -49,8 +49,10 @@ describe('PlatformAuditReadService', () => {
 
   it('records query and integrity failures as FAILURE', async () => {
     database.listPlatformAuditEvents.mockRejectedValue(new Error('integrity mismatch'));
-    await expect(service.list({ actorId: 'admin', from, to })).rejects.toBeInstanceOf(ServiceUnavailableException);
-    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'FAILURE' }));
+    await expect(service.list({ actorId: 'admin', requestId: 'req-audit-failure', from, to })).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      outcome: 'FAILURE', requestId: 'req-audit-failure', targetId: 'platform-audit-events',
+    }));
   });
 
   it('does not disclose records when readiness is unavailable', async () => {
