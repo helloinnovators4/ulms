@@ -669,6 +669,32 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       verifyPlatformAuditIntegrity(event);
   }
 
+  async listPlatformAuditEvents(input: {
+    from: Date; to: Date; afterEventId?: string; limit: number;
+  }): Promise<{ items: PlatformAuditEvent[]; nextCursor: string | null }> {
+    if (!(input.from instanceof Date) || !Number.isFinite(input.from.getTime()) ||
+      !(input.to instanceof Date) || !Number.isFinite(input.to.getTime()) ||
+      input.to <= input.from || input.to.getTime() - input.from.getTime() > 31 * 24 * 60 * 60 * 1000 ||
+      !Number.isInteger(input.limit) || input.limit < 1 || input.limit > 100 ||
+      (input.afterEventId !== undefined &&
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.afterEventId))) {
+      throw new Error('Platform audit query violates date, cursor or page-size bounds');
+    }
+    const query: Record<string, unknown> = {
+      occurredAt: { $gte: input.from, $lt: input.to },
+      ...(input.afterEventId ? { eventId: { $gt: input.afterEventId } } : {}),
+    };
+    const rows = await this.requireDatabase().collection<PlatformAuditEvent>('platform_audit_events')
+      .find(query, { projection: { _id: 0 } })
+      .sort({ eventId: 1 }).limit(input.limit + 1).toArray();
+    const hasMore = rows.length > input.limit;
+    const items = rows.slice(0, input.limit);
+    if (items.some(event => !verifyPlatformAuditIntegrity(event))) {
+      throw new Error('Platform audit integrity verification failed');
+    }
+    return { items, nextCursor: hasMore ? items[items.length - 1].eventId : null };
+  }
+
   async appendPlatformAuditEvent(event: PlatformAuditEvent): Promise<void> {
     const authenticationSuccess = event?.action === 'authentication.succeeded' && event.outcome === 'SUCCESS' &&
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 && event.reasonCode === undefined;

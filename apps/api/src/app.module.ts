@@ -28,6 +28,8 @@ import { MasterAdminDashboardController } from './security/master-admin-dashboar
 import { MasterAdminDashboardService } from './security/master-admin-dashboard.service';
 import { PlatformAuthorizationPolicyService } from './security/platform-authorization-policy.service';
 import { MacAuthorizationPolicyController } from './security/mac-authorization-policy.controller';
+import { PlatformAuditReadController } from './security/platform-audit-read.controller';
+import { PlatformAuditReadService } from './security/platform-audit-read.service';
 
 @Controller('health')
 export class HealthController {
@@ -48,7 +50,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -68,6 +70,7 @@ export class HealthController {
     TenantAuthorizationTargetLoader,
     MasterAdminDashboardService,
     PlatformAuthorizationPolicyService,
+    PlatformAuditReadService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
@@ -90,6 +93,7 @@ export class HealthController {
     TenantAuthorizationTargetLoader,
     MasterAdminDashboardService,
     PlatformAuthorizationPolicyService,
+    PlatformAuditReadService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
