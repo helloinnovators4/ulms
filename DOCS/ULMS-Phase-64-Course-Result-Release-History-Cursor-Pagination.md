@@ -1,6 +1,6 @@
 # Phase 64 — Course-Result Release-History Cursor Pagination
 
-**Status:** IMPLEMENTATION IN PROGRESS — code and tests are on the Phase 64 pull request; merge is gated on all required exact-head CI checks.
+**Status:** IMPLEMENTED FOUNDATION — merged through PR [#149](https://github.com/helloinnovators4/ulms/pull/149), merge commit `0789df0a6be928474f6f11d87b161dc635471859`. Both exact-head CI runs [46424349274](https://github.com/helloinnovators4/ulms/actions/runs/46424349274) and [46424404449](https://github.com/helloinnovators4/ulms/actions/runs/46424404449) passed dependency installation, docs:check, lint, typecheck, tests, and production build.
 **Delivery mapping:** DOC-057 Grading, Results, and Transcripts. This is a bounded history-read capability, not module completion.
 **Module accounting:** 32 total, 0 complete, 7 foundation-only, 25 not started.
 

@@ -84,7 +84,7 @@ flowchart TB
     TRANSACTION --> SUCCESS_AUDIT
   end
 
-  subgraph HISTORY_PAGE["Phase 64 release-history pagination"]
+  subgraph HISTORY_PAGE["Phase 64 — merged release-history pagination"]
     CURSOR["Verified event cursor anchor"]
     KEYSET["Compound keyset query<br/>occurredAt + releaseEventId"]
     PAGE["50-event page · fetch 51<br/>hasMore · nextCursor"]
@@ -111,7 +111,7 @@ flowchart TB
 | Phase 61 | Student academic-history cursor pagination and hardening | PRs [#137](https://github.com/helloinnovators4/ulms/pull/137) and [#139](https://github.com/helloinnovators4/ulms/pull/139), merged |
 | Phase 62 | Course-result snapshot-history pagination and Gradebook load-more flow | PR [#142](https://github.com/helloinnovators4/ulms/pull/142), merged |
 | Phase 63 | Institutional result-release ledger, independent approval, atomic state/event/success-audit transaction, idempotency, supersession/revocation, authorized released-results/history reads | PR [#146](https://github.com/helloinnovators4/ulms/pull/146), merged as `8e5b21d683beedd4d4f03da8af27e93242279c81`; CI runs [46421458135](https://github.com/helloinnovators4/ulms/actions/runs/46421458135) and [46421471310](https://github.com/helloinnovators4/ulms/actions/runs/46421471310) passed all six required gates |
-| Phase 64 | Deterministic tenant/course-scoped release-history keyset pagination, verified anchors/events, 50-row pages, continuation metadata, fail-closed invalid cursors | Implementation on current PR; exact-head CI and merge pending |
+| Phase 64 | Deterministic tenant/course-scoped release-history keyset pagination, verified anchors/events, 50-row pages, continuation metadata, fail-closed invalid cursors | PR [#149](https://github.com/helloinnovators4/ulms/pull/149), merged as `0789df0a6be928474f6f11d87b161dc635471859`; CI runs [46424349274](https://github.com/helloinnovators4/ulms/actions/runs/46424349274) and [46424404449](https://github.com/helloinnovators4/ulms/actions/runs/46424404449) passed all six required gates |
 
 ## 3. What is not yet accomplished
 
