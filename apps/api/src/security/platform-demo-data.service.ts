@@ -271,7 +271,7 @@ export class PlatformDemoDataService {
         !!record.displayName.trim() && record.displayName.length <= 160 &&
         record.attributes && typeof record.attributes === 'object' && !Array.isArray(record.attributes) &&
         Object.keys(record.attributes).every(isSafeDemoDataAttributeKey) &&
-        Object.entries(record.attributes).every(([key, value]) => key !== 'email' ||
+        Object.entries(record.attributes).every(([key, value]) => !/^email$/i.test(key) ||
           (typeof value === 'string' && /@example\.(invalid|test)$/.test(value))) &&
         Object.values(record.attributes).every(value =>
           ['string', 'number', 'boolean'].includes(typeof value) &&
