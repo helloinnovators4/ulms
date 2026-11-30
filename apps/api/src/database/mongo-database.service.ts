@@ -800,6 +800,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const membershipId = context.membershipId;
     let committedEvent: CourseResultReleaseEvent | null = null;
     await this.withTenantTransaction(async (session) => {
+      committedEvent = null;
       const database = this.requireDatabase();
       const events = database.collection<CourseResultReleaseEvent>('tenant_course_result_release_events');
       const states = database.collection<CourseResultReleaseState>('tenant_course_result_release_state');
@@ -873,7 +874,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         tenantId,
         actorId,
         membershipId,
-        action: `academic.gradebook.course-results.release.${input.eventType.toLowerCase()}`,
+        action: `academic.gradebook.course-results.${input.eventType.toLowerCase()}`,
         resourceType: 'course_result_release_event',
         resourceId: event.releaseEventId,
         outcome: 'SUCCESS' as const,
