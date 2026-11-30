@@ -111,7 +111,7 @@ flowchart TB
     RETRY --> SCOPE
   end
 
-  subgraph STUDENT_RELEASED["Phase 68 — staff-authorized released student history (implementation in review)"]
+  subgraph STUDENT_RELEASED["Phase 68 — merged staff-authorized released student history"]
     STUDENT_SCOPE["Active trusted student resource + dedicated permission"]
     STUDENT_SNAPSHOTS["Student-linked immutable snapshots"]
     EFFECTIVE["Current RELEASED state pointer only"]
@@ -153,6 +153,7 @@ flowchart TB
 | Phase 64 | Deterministic tenant/course-scoped release-history keyset pagination, verified anchors/events, 50-row pages, continuation metadata, fail-closed invalid cursors | PR [#149](https://github.com/helloinnovators4/ulms/pull/149), merged as `0789df0a6be928474f6f11d87b161dc635471859`; CI runs [46424349274](https://github.com/helloinnovators4/ulms/actions/runs/46424349274) and [46424404449](https://github.com/helloinnovators4/ulms/actions/runs/46424404449) passed all six required gates |
 | Phase 66 | Staff-facing Gradebook workspace for current institutional release state, reasoned RELEASE/SUPERSEDE/REVOKE actions, idempotency, and cursor-paginated release-event history | PR [#153](https://github.com/helloinnovators4/ulms/pull/153), merged as `895bcece9128fbd4cf919f2084e2d69e1effae5e`; CI runs [46428783983](https://github.com/helloinnovators4/ulms/actions/runs/46428783983) and [46428799993](https://github.com/helloinnovators4/ulms/actions/runs/46428799993) passed all six required gates |
 | Phase 67 | Exact-intent idempotency retry continuity and stale tenant/course response isolation in the staff-facing institutional release workspace | PR [#155](https://github.com/helloinnovators4/ulms/pull/155), merged as `7d5d4ae6f74d15faf0f5314bd3c05e491fa35e4d`; CI runs [46430206703](https://github.com/helloinnovators4/ulms/actions/runs/46430206703) and [46430246681](https://github.com/helloinnovators4/ulms/actions/runs/46430246681) passed all six required gates |
+| Phase 68 | Staff-authorized released-only student history API and Gradebook panel; exact effective release pointer, immutable snapshot and release-event integrity verification; revoked/superseded suppression, peer-row exclusion, cursor pagination and stale tenant/student response protection | PR [#158](https://github.com/helloinnovators4/ulms/pull/158), merged as `85a9567bc815e1700befa0b969f868d4907078e9`; CI runs [46438140891](https://github.com/helloinnovators4/ulms/actions/runs/46438140891) and [46438155666](https://github.com/helloinnovators4/ulms/actions/runs/46438155666) passed all six required gates |
 | Phase 65 | Monotonic event timestamps and predecessor-link continuity checks within and across paginated release-history pages; reject missing, reordered, and dangling ledger links | PR [#151](https://github.com/helloinnovators4/ulms/pull/151), merged as `e2295a578537994c2dbae147d879800064c9b379`; CI runs [46425937761](https://github.com/helloinnovators4/ulms/actions/runs/46425937761) and [46426013461](https://github.com/helloinnovators4/ulms/actions/runs/46426013461) passed all six required gates |
 
 ## 3. What is not yet accomplished

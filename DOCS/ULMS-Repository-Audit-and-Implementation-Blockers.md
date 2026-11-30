@@ -163,3 +163,62 @@ Transcript generation and issuance should follow only after the institution's tr
 ### Verification limits
 
 This refresh verifies GitHub repository metadata, the recursive tracked-file inventory, current source/documentation files, open-PR state, and the current main-commit CI result. It does **not** claim a local checkout, a fresh local test run, live database connectivity, browser automation, deployed-environment acceptance, or exhaustive line-by-line audit of all 305 tracked files. Those remain explicit verification work rather than assumed successes.
+
+
+---
+
+## Superseding repository status refresh — Phase 68 merged (2026-11-30)
+
+**Current main commit:** `85a9567bc815e1700befa0b969f868d4907078e9`  
+**Latest merged implementation:** Phase 68 — Student Released-Result History Read Model, PR [#158](https://github.com/helloinnovators4/ulms/pull/158).  
+**Exact-head CI:** push run [46438140891](https://github.com/helloinnovators4/ulms/actions/runs/46438140891) and pull-request run [46438155666](https://github.com/helloinnovators4/ulms/actions/runs/46438155666) both passed dependency installation, `docs:check`, lint, typecheck, tests and production build. The post-merge `main` CI run is tracked separately and must pass before this refresh is treated as fully closed.  
+**Open pull requests after merge:** 0 at the time of this refresh.
+
+### Current tracked-file inventory
+
+The recursive main-branch Git tree contains **306 tracked files**:
+
+| Area | Tracked files |
+|---|---:|
+| `DOCS/` | 136 |
+| `apps/api/` | 139 |
+| `apps/web/` | 22 |
+| Root/workspace/configuration and other paths | 9 |
+| **Total** | **306** |
+
+The previous 305-file inventory remains historically correct for its earlier commit and is superseded by this 306-file snapshot.
+
+### Phase 68 implementation evidence
+
+- New tenant-scoped staff-authorized endpoint: `GET /academic/gradebook/students/{studentResourceId}/released-result-history`.
+- Dedicated deny-by-default permission: `academic.records.student-released-results.read`.
+- Only the exact current institutional RELEASED snapshot is returned; unreleased, revoked and superseded snapshots are excluded.
+- Snapshot hashes, release-state provenance and release-event integrity are verified before results are returned.
+- Peer student rows and internal student-resource IDs are excluded.
+- Cursor pagination remains bounded to 100 candidate snapshots per page.
+- The Gradebook staff workspace adds a released-results panel, validates response shape, supports continuation, and clears/rejects stale results after tenant/student scope changes.
+- PR [#158](https://github.com/helloinnovators4/ulms/pull/158) merged as `85a9567bc815e1700befa0b969f868d4907078e9`.
+
+### Canonical module delivery position — unchanged
+
+| Measure | Current value |
+|---|---:|
+| Specified functional/platform modules | **32** |
+| Complete modules | **0** |
+| Foundation-only modules | **7** |
+| Not started as deliverable modules | **25** |
+| Outstanding to complete | **32** |
+
+Phase 68 is a staff-facing academic-record foundation. It does not complete DOC-052 or DOC-057, and it does not enable student self-service or transcript issuance.
+
+### Remaining identity and academic-record boundaries
+
+1. **Student self-service remains disabled.** The repository still requires an institutionally governed account-to-student linking/proofing lifecycle and a student-principal authorization model. Do not infer identity from OIDC subject, email, display name or student number.
+2. **Transcript issuance remains disabled.** Approved institutional transcript templates, credit/GPA/CGPA policy, programme/period aggregation, holds, signatures, issuance/revocation/reissue authority and verification disclosures remain unimplemented.
+3. **Student notifications and acknowledgement** for release/revocation require institutional policy and delivery-channel decisions.
+4. **Live production acceptance** remains separate: replica-set transaction rehearsals, migrations/index validation, backup/restore, runtime-role checks, secrets controls, security testing, observability and disaster recovery are not established by CI.
+5. **Product module completion** remains 0/32 under the conservative module-level acceptance definition.
+
+### Verification limits
+
+This refresh verifies the main-branch Git tree, file counts, merged PR metadata, exact-head push and pull-request CI runs, and the repository's implementation/documentation records. It does not claim production deployment, live replica-set acceptance, institution-specific policy approval, penetration testing, backup/restore rehearsal, browser E2E acceptance, or completion of all 32 product modules.

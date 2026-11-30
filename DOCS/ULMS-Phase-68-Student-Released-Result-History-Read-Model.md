@@ -1,6 +1,6 @@
 # Phase 68 — Student Released-Result History Read Model
 
-**Status:** IMPLEMENTATION IN REVIEW — CI and merge pending.  
+**Status:** IMPLEMENTED FOUNDATION — MERGED. PR [#158](https://github.com/helloinnovators4/ulms/pull/158) merged as `85a9567bc815e1700befa0b969f868d4907078e9`. Exact-head CI runs [46438140891](https://github.com/helloinnovators4/ulms/actions/runs/46438140891) and [46438155666](https://github.com/helloinnovators4/ulms/actions/runs/46438155666) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 56 trusted student resource projection, Phase 58 immutable student provenance, Phase 59 staff-authorized student result history, and Phase 63 institutional result-release governance.
 
@@ -45,7 +45,7 @@ Response fields: `items`, `limit` (100), `hasMore`, and `nextCursor`. Each retur
 
 ## Tests
 
-Regression coverage includes a valid current release, peer-row and internal-ID exclusion, revoked-state suppression, fail-closed behavior when the current release event does not match its immutable snapshot, validated UI loading and pagination, and rejection of stale UI responses after tenant changes. The standard CI pipeline must pass dependency installation, `docs:check`, lint, typecheck, tests and production build before merge.
+Regression coverage includes a valid current release, peer-row and internal-ID exclusion, revoked-state suppression, fail-closed behavior when the current release event does not match its immutable snapshot, validated UI loading and pagination, and rejection of stale UI responses after tenant changes. Exact-head CI runs [46438140891](https://github.com/helloinnovators4/ulms/actions/runs/46438140891) and [46438155666](https://github.com/helloinnovators4/ulms/actions/runs/46438155666) passed dependency installation, `docs:check`, lint, typecheck, tests and production build. PR [#158](https://github.com/helloinnovators4/ulms/pull/158) merged as `85a9567bc815e1700befa0b969f868d4907078e9`.
 
 ## Explicitly outstanding
 
