@@ -35,6 +35,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [weight, setWeight] = useState('100');
   const [dueAt, setDueAt] = useState('');
   const [enrollmentId, setEnrollmentId] = useState('');
+  const [enrollments, setEnrollments] = useState<string[]>([]);
   const [score, setScore] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -71,6 +72,24 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       setItems(result.items);
       setNotice(`Loaded ${result.items.length} assessment(s). Draft and open states are shown exactly as stored.`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load assessments.'); }
+    finally { setBusy(false); }
+  };
+
+  const loadRoster = async () => {
+    setBusy(true); setError(''); setNotice(''); setEnrollments([]);
+    try {
+      if (!UUID.test(courseOfferingId.trim())) throw new Error('Enter a valid course-offering identifier.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) + '/enrollments');
+      if (!result || typeof result !== 'object' || !Array.isArray((result as {items?:unknown}).items) ||
+          (result as {items:unknown[]}).items.length > 200 ||
+          (result as {items:unknown[]}).items.some(item => !item || typeof item !== 'object' ||
+            typeof (item as {enrollmentId?:unknown}).enrollmentId !== 'string' ||
+            !UUID.test((item as {enrollmentId:string}).enrollmentId) ) ||
+          (result as {limit?:unknown}).limit !== 200) throw new Error('The gradebook API returned an invalid enrolment roster.');
+      const ids=(result as {items:Array<{enrollmentId:string}>}).items.map(item=>item.enrollmentId);
+      setEnrollments(ids);
+      setNotice('Loaded ' + ids.length + ' active enrolment(s) for this course offering.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load the enrolment roster.'); }
     finally { setBusy(false); }
   };
 
@@ -130,6 +149,14 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => setCourseOfferingId(event.target.value)} maxLength={36} autoComplete="off" /></label>
         <button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button>
       </section>
+      {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
+        <div className="mac-section-heading"><div><h2 id="gradebook-roster-title">Active course roster</h2><p className="mac-muted">Only active enrolments linked to this course offering are returned.</p></div>
+          <button type="button" disabled={busy || !accessToken} onClick={() => void loadRoster()}>Load roster</button></div>
+        {enrollments.length > 0 ? <div className="mac-dataset-list">{enrollments.map(id => <article className="mac-dataset" key={id}>
+          <div className="mac-dataset-top"><h3>Enrolment</h3><span className="mac-id">{id}</span></div>
+          {activeAssessment?.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>}
+        </article>)}</div> : <p className="mac-muted">Roster not loaded or no active enrolments were returned.</p>}
+      </section>}
       {items.length > 0 && <section className="mac-panel" aria-labelledby="gradebook-assessments-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-assessments-title">Assessments</h2><p className="mac-muted">Maximum 200 items. Status labels are explicit and are not represented by colour alone.</p></div><span className="mac-count">{items.length} assessments</span></div>
         <div className="mac-dataset-list">
@@ -160,8 +187,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       </section>}
       {activeAssessment && <section className="mac-panel" aria-labelledby="gradebook-entry-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-entry-title">Draft score entry</h2><p className="mac-muted">{activeAssessment.name} · Maximum {activeAssessment.maxScore}</p></div><button type="button" onClick={() => setActiveAssessment(undefined)}>Close</button></div>
-        <p className="mac-muted">The roster endpoint is not yet delivered. Enter the enrolment identifier from the verified course roster; the API checks that the active enrolment belongs to this course offering.</p>
-        <label className="mac-field">Enrolment identifier<input value={enrollmentId} onChange={event => setEnrollmentId(event.target.value)} maxLength={36} autoComplete="off" /></label>
+        <p className="mac-muted">Select an enrolment from the active course roster above. The API independently verifies that the active enrolment belongs to this course offering.</p>
+        <label className="mac-field">Enrolment identifier<input value={enrollmentId} readOnly maxLength={36} autoComplete="off" /></label>
         <label className="mac-field">Score<input type="number" min="0" max={activeAssessment.maxScore} step="any" value={score} onChange={event => setScore(event.target.value)} /></label>
         <button type="button" disabled={busy || !accessToken} onClick={() => void saveDraftScore()}>Save draft score</button>
       </section>}

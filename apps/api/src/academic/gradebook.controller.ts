@@ -6,6 +6,8 @@ import { GradebookService } from './gradebook.service';
 @UseGuards(OidcAuthenticationGuard,TenantContextGuard)
 export class GradebookController {
  constructor(private readonly gradebook:GradebookService){}
+ @Get('offerings/:courseOfferingId/enrollments')
+ listEnrollments(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listEnrollments(id,req.id);}
  @Get('offerings/:courseOfferingId/assessments')
  listAssessments(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listAssessments(id,req.id);}
  @Post('offerings/:courseOfferingId/assessments')
