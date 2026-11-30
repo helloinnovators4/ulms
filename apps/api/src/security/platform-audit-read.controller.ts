@@ -19,7 +19,7 @@ export class PlatformAuditReadController {
   ) {
     const actorId = request.user?.sub;
     if (!actorId) throw new ForbiddenException('A verified platform administrator identity is required');
-    return this.audit.list({ actorId, from: from ?? '', to: to ?? '',
+    return this.audit.list({ actorId, requestId: request.id, from: from ?? '', to: to ?? '',
       ...(afterEventId === undefined ? {} : { afterEventId }),
       ...(limit === undefined ? {} : { limit }) });
   }
