@@ -127,6 +127,43 @@ describe('GradebookService',()=>{
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.snapshot.created',resourceId:result.snapshotId,outcome:'SUCCESS',requestId:'snapshot-1'}));
  });
 
+ it('continues course result snapshot history using a verified course-scoped keyset cursor',async()=>{
+  const anchorSource={tenantId:'tenant-a',snapshotId:'123e4567-e89b-42d3-a456-426614174050',courseOfferingId:offeringId,
+   assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],
+   createdBy:'lecturer-1',createdAt:new Date('2026-11-30T08:00:00.000Z')};
+  const anchor={...anchorSource,sourceHash:createHash('sha256').update(JSON.stringify(anchorSource)).digest('hex')};
+  const olderSource={...anchorSource,snapshotId:'123e4567-e89b-42d3-a456-426614174051',createdAt:new Date('2026-11-29T08:00:00.000Z')};
+  const older={...olderSource,sourceHash:createHash('sha256').update(JSON.stringify(olderSource)).digest('hex')};
+  collection.findOne.mockResolvedValueOnce(anchor);
+  cursor.toArray.mockResolvedValueOnce([older]);
+  const history=await service().listCourseResultsSnapshots(offeringId,'snapshot-history-1',anchor.snapshotId);
+  expect(collection.findOne).toHaveBeenCalledWith({snapshotId:anchor.snapshotId,courseOfferingId:offeringId});
+  expect(collection.find).toHaveBeenCalledWith(expect.objectContaining({courseOfferingId:offeringId,$or:[
+   {createdAt:{$lt:anchor.createdAt}},{createdAt:anchor.createdAt,snapshotId:{$lt:anchor.snapshotId}}
+  ]}));
+  expect(history).toMatchObject({limit:50,hasMore:false,nextCursor:null,items:[{snapshotId:older.snapshotId}]});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.course-results.snapshots.read',resourceId:offeringId,outcome:'SUCCESS',requestId:'snapshot-history-1'}));
+ });
+ it('rejects malformed, repeated and course-mismatched snapshot cursors without restarting at page one',async()=>{
+  await expect(service().listCourseResultsSnapshots(offeringId,undefined,["123e4567-e89b-42d3-a456-426614174052"])).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.findOne).not.toHaveBeenCalled();
+  collection.findOne.mockResolvedValueOnce(null);
+  await expect(service().listCourseResultsSnapshots(offeringId,undefined,'123e4567-e89b-42d3-a456-426614174053')).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.find).not.toHaveBeenCalled();
+ });
+ it('returns a continuation cursor at the final displayed course snapshot when a 51st snapshot exists',async()=>{
+  const rows=Array.from({length:51},(_,index)=>{
+   const source={tenantId:'tenant-a',snapshotId:'123e4567-e89b-42d3-a456-'+String(index+200).padStart(12,'0'),courseOfferingId:offeringId,
+    assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],
+    createdBy:'lecturer-1',createdAt:new Date(2026,10,30,8,0,index)};
+   return {...source,sourceHash:createHash('sha256').update(JSON.stringify(source)).digest('hex')};
+  });
+  cursor.toArray.mockResolvedValueOnce(rows);
+  const history=await service().listCourseResultsSnapshots(offeringId,'snapshot-history-boundary');
+  expect(history.items).toHaveLength(50);
+  expect(history).toMatchObject({limit:50,hasMore:true,nextCursor:rows[49].snapshotId});
+  expect(cursor.limit).toHaveBeenCalledWith(51);
+ });
  it('returns only trusted student identity projections explicitly linked to active enrolments',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174003';
   database.listTenantInstitutionalResources.mockResolvedValueOnce([
