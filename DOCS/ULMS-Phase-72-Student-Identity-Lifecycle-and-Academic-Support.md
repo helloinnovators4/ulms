@@ -1,6 +1,6 @@
 # Phase 72 — Student Identity Lifecycle and Academic Support
 
-**Status:** MERGED — PARTIAL IDENTITY-LIFECYCLE FOUNDATION. PR [#166](https://github.com/helloinnovators4/ulms/pull/166) merged as `8d846c7d08e25f08ff49a95cf6ad86255097025a` on 2026-11-30. Exact-head CI runs [46447693314](https://github.com/helloinnovators4/ulms/actions/runs/46447693314) and [46447890806](https://github.com/helloinnovators4/ulms/actions/runs/46447890806) passed all six required gates; post-merge main CI is pending.  
+**Status:** MERGED — PARTIAL IDENTITY-LIFECYCLE FOUNDATION. PR [#166](https://github.com/helloinnovators4/ulms/pull/166) merged as `8d846c7d08e25f08ff49a95cf6ad86255097025a` on 2026-11-30. Exact-head CI runs [46447693314](https://github.com/helloinnovators4/ulms/actions/runs/46447693314) and [46447890806](https://github.com/helloinnovators4/ulms/actions/runs/46447890806) passed all six required gates; post-merge main CI run [46448079430](https://github.com/helloinnovators4/ulms/actions/runs/46448079430) also passed all six gates.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 69 tenant-scoped student identity binding, Phase 70 student results workspace and Phase 71 self-service authorization hardening.
 
