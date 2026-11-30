@@ -18,6 +18,7 @@ import { PLATFORM_ADMIN_GRANT_INVENTORY_MIGRATION_VERSION } from './migrations/p
 import { TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
 import { TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION } from './migrations/tenant-institutional-resources-20261129';
+import { STUDENT_IDENTITY_PROJECTION_MIGRATION_VERSION } from './migrations/student-identity-projection-20261130';
 import { ACADEMIC_GRADEBOOK_MIGRATION_VERSION } from './migrations/academic-gradebook-20261130';
 import { ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION } from './migrations/academic-roster-lookup-20261130';
 import { ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION, GRADING_SCHEME_VALIDATOR } from './migrations/academic-grade-schemes-20261130';
@@ -46,12 +47,14 @@ function makeDatabase(options?: {
     }),
     createIndex: jest.fn().mockResolvedValue('membership-index'),
   };
+  let resourceRegistryValidator: unknown;
   const db = {
     collection: jest.fn((name: string) => name === 'schema_migrations' ? history : memberships),
     listCollections: jest.fn(({ name }: { name: string }) => ({
       hasNext: jest.fn().mockResolvedValue(options?.collectionExists ?? false),
       next: jest.fn().mockImplementation(async () => {
-        if (name === 'tenant_authorization_policies' || name === 'tenant_resource_registry' || name === 'tenant_grade_entries') return null;
+        if (name === 'tenant_resource_registry') return resourceRegistryValidator ? { options: { validator: resourceRegistryValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
+        if (name === 'tenant_authorization_policies' || name === 'tenant_grade_entries') return null;
         if (name === 'tenant_grading_schemes') return { options: { validator: GRADING_SCHEME_VALIDATOR, validationLevel: 'strict', validationAction: 'error' } };
         if (name === 'tenant_course_result_snapshots') return null;
         if (name === 'tenant_grade_assessments') return { options: { validator: GRADE_ASSESSMENT_VALIDATOR, validationLevel: 'strict', validationAction: 'error', name } };
@@ -83,8 +86,8 @@ function makeDatabase(options?: {
         };
       }),
     })),
-    createCollection: jest.fn().mockResolvedValue({}),
-    command: jest.fn().mockResolvedValue({ ok: 1 }),
+    createCollection: jest.fn().mockImplementation(async (name: string, options: { validator?: unknown }) => { if (name === 'tenant_resource_registry') resourceRegistryValidator = options.validator; return {}; }),
+    command: jest.fn().mockImplementation(async (command: { collMod?: string; validator?: unknown }) => { if (command.collMod === 'tenant_resource_registry') resourceRegistryValidator = command.validator; return { ok: 1 }; }),
   } as unknown as Db;
   return { db, history, memberships };
 }
@@ -188,6 +191,7 @@ describe('tenant membership schema migration', () => {
       TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION,
       PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION,
       TENANT_INSTITUTIONAL_RESOURCE_MIGRATION_VERSION,
+      STUDENT_IDENTITY_PROJECTION_MIGRATION_VERSION,
       ACADEMIC_GRADEBOOK_MIGRATION_VERSION,
       ACADEMIC_ROSTER_LOOKUP_MIGRATION_VERSION,
       ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION,

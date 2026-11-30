@@ -31,6 +31,26 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.roster.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
   return {items:rows.map(row=>({enrollmentId:row.resourceId})),limit:200};
  }
+
+ async listEnrollmentStudentIdentities(courseOfferingId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.student-identity.read',courseOfferingId,requestId);
+  const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,200);
+  const items=await Promise.all(roster.map(async enrollment=>{
+   const linkedId=enrollment.attributes.studentResourceId;
+   if(typeof linkedId!=='string'||!UUID.test(linkedId))return {enrollmentId:enrollment.resourceId,student:null};
+   const student=await this.database.findTenantInstitutionalResource(linkedId,this.tenant);
+   if(!student||student.resourceType!=='student'||student.status!=='ACTIVE'||
+     typeof student.attributes.displayName!=='string'||!student.attributes.displayName.trim())
+    return {enrollmentId:enrollment.resourceId,student:null};
+   const studentNumber=student.attributes.studentNumber;
+   return {enrollmentId:enrollment.resourceId,student:{
+    displayName:student.attributes.displayName.trim(),
+    ...(typeof studentNumber==='string'&&studentNumber.trim()?{studentNumber:studentNumber.trim()}:{}),
+   }};
+  }));
+  await this.audit.append({action:'academic.gradebook.student-identities.read',resourceType:'course_offering',resourceId:resource.id,outcome:'SUCCESS',requestId});
+  return {items,limit:200};
+ }
  async createAssessment(courseOfferingId:string,input:{name:unknown;description?:unknown;maxScore:unknown;weightPercentage:unknown;dueAt?:unknown},requestId?:string){
   const resource=await this.authorize('academic.gradebook.assessment.create',courseOfferingId,requestId);
   const name=typeof input?.name==='string'?input.name.trim():'';
