@@ -252,6 +252,28 @@ describe('GradebookWorkspace',()=>{
   expect(screen.getByText('Course offering: '+offeringId)).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/students/'+studentId+'/result-history',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
+ it('loads only currently released student results and follows the released-history cursor',async()=>{
+  const studentId='123e4567-e89b-42d3-a456-426614174040';
+  const firstCursor='123e4567-e89b-42d3-a456-426614174041';
+  const makeSnapshot=(snapshotId:string,weight:number,releaseEventId:string)=>({
+   snapshotId,courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,
+   items:[{enrollmentId,weightedPercentage:weight}],createdAt:'2026-11-30T08:00:00.000Z',
+   sourceHash:'a'.repeat(64),release:{releaseEventId,releaseVersion:1,releasedAt:'2026-11-30T09:00:00.000Z'},
+  });
+  const first={items:[makeSnapshot(firstCursor,91,'123e4567-e89b-42d3-a456-426614174042')],limit:100,hasMore:true,nextCursor:firstCursor};
+  const second={items:[makeSnapshot('123e4567-e89b-42d3-a456-426614174043',88,'123e4567-e89b-42d3-a456-426614174044')],limit:100,hasMore:false,nextCursor:null};
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>first}).mockResolvedValueOnce({ok:true,status:200,json:async()=>second});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
+  fireEvent.click(screen.getByRole('button',{name:/load currently released results/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  expect(screen.getByText(/release version 1/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/load more released results/i}));
+  expect(await screen.findByText('88.00%')).toBeTruthy();
+  expect(fetchMock).toHaveBeenLastCalledWith('/api/academic/gradebook/students/'+studentId+'/released-result-history?cursor='+firstCursor,
+   expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
  it('loads additional academic-history pages with the opaque cursor and appends without duplicates',async()=>{
   const studentId='123e4567-e89b-42d3-a456-426614174030';
   const first={items:[{snapshotId:'123e4567-e89b-42d3-a456-426614174031',courseOfferingId:offeringId,assessmentIds:[assessmentId],assessmentCount:1,gradingScheme:null,items:[{enrollmentId,weightedPercentage:91}],createdAt:'2026-11-30T08:00:00.000Z',sourceHash:'e'.repeat(64)}],limit:100,hasMore:true,nextCursor:'123e4567-e89b-42d3-a456-426614174032'};
