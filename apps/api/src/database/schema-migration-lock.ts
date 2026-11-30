@@ -20,7 +20,7 @@ export async function withSchemaMigrationLock<T>(
   db: Db,
   migrate: () => Promise<T>,
 ): Promise<T> {
-  const locks = db.collection<SchemaMigrationLockRecord>(MIGRATION_LOCK_COLLECTION);
+  const locks = db.collection<SchemaMigrationLockRecord, string>(MIGRATION_LOCK_COLLECTION);
   const owner = randomUUID();
 
   try {
@@ -43,7 +43,7 @@ export async function withSchemaMigrationLock<T>(
     throw error;
   }
 
-  let result: T;
+  let result!: T;
   let migrationFailed = false;
   let migrationError: unknown;
   try {
