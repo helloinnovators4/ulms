@@ -1,6 +1,6 @@
 # Phase 71 — Student Self-Service Authorization Hardening
 
-**Status:** Implementation in review; exact-head CI and merge pending.  
+**Status:** MERGED — IMPLEMENTED SECURITY FOUNDATION. PR [#164](https://github.com/helloinnovators4/ulms/pull/164) merged as `d27bdca415f94663d4f8cd640f4ad365f4aa473c` on 2026-11-30. Exact-head CI runs [46445537850](https://github.com/helloinnovators4/ulms/actions/runs/46445537850) and [46445659573](https://github.com/helloinnovators4/ulms/actions/runs/46445659573), plus post-merge main CI [46445877955](https://github.com/helloinnovators4/ulms/actions/runs/46445877955), passed all six required gates.  
 **Delivery mapping:** DOC-052 Student Records and Enrolment; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 69 tenant-scoped identity binding and Phase 70 student released-results workspace.
 

@@ -69,7 +69,7 @@ Provide an explicit, verifiable binding between an authenticated tenant membersh
 
 ## Follow-up hardening
 
-Phase 71 separately tightens the self-service authorization boundary: the current membership and target linked membership must carry the `student` role, and self-service reads require `academic.records.student-released-results.self.read`, distinct from the staff read action. See [Phase 71 — Student Self-Service Authorization Hardening](ULMS-Phase-71-Student-Self-Service-Authorization-Hardening.md). This follow-up does not rewrite the Phase 69 merged implementation record.
+Phase 71 separately tightened the self-service authorization boundary: the current membership and target linked membership must carry the `student` role, and self-service reads require `academic.records.student-released-results.self.read`, distinct from the staff read action. PR [#164](https://github.com/helloinnovators4/ulms/pull/164) merged as `d27bdca415f94663d4f8cd640f4ad365f4aa473c`; see [Phase 71 — Student Self-Service Authorization Hardening](ULMS-Phase-71-Student-Self-Service-Authorization-Hardening.md).
 
 ## Next increment
 
