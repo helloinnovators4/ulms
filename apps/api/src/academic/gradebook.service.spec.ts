@@ -412,7 +412,7 @@ describe('GradebookService',()=>{
  it('rejects unsupported request properties and malformed idempotency keys',async()=>{
   tenant.clear();tenant.establishVerifiedMembership({actorId:'student-actor',tenantId:'tenant-a',membershipId:'student-membership',roleIds:['student']});
   const input={courseOfferingId:offeringId,snapshotId:assessmentId,requestType:'RESULT_QUERY',statement:'Please explain this result',idempotencyKey:'not-a-uuid'};
-  await expect(service().submitMyStudentResultCorrectionRequest({...input,tenantId:'tenant-b'})).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().submitMyStudentResultCorrectionRequest({...input,tenantId:'tenant-b'} as unknown as typeof input)).rejects.toBeInstanceOf(BadRequestException);
   await expect(service().submitMyStudentResultCorrectionRequest(input)).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.insertOne).not.toHaveBeenCalled();
  });
