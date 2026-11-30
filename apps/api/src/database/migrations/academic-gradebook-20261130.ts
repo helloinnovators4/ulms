@@ -13,8 +13,8 @@ async function ensureCollection(db:Db,name:string,validator:Document):Promise<vo
  if(!existing.options?.validator||!isDeepStrictEqual(existing.options.validator,validator)||existing.options.validationLevel!=='strict'||existing.options.validationAction!=='error') throw new Error('Academic gradebook migration requires the exact strict validator for '+name);
 }
 export async function applyAcademicGradebookMigration(db:Db):Promise<void>{
- await ensureCollection(db,'tenant_grade_assessments',assessmentValidator);
- await ensureCollection(db,'tenant_grade_entries',entryValidator);
+ await ensureCollection(db,'tenant_grade_assessments',GRADE_ASSESSMENT_VALIDATOR);
+ await ensureCollection(db,'tenant_grade_entries',GRADE_ENTRY_VALIDATOR);
  await db.collection('tenant_grade_assessments').createIndex({tenantId:1,courseOfferingId:1,assessmentId:1},{name:'tenant_grade_assessment_id_unique',unique:true});
  await db.collection('tenant_grade_assessments').createIndex({tenantId:1,courseOfferingId:1,status:1,updatedAt:-1},{name:'tenant_grade_assessment_list'});
  await db.collection('tenant_grade_entries').createIndex({tenantId:1,assessmentId:1,enrollmentId:1},{name:'tenant_grade_entry_enrollment_unique',unique:true});
