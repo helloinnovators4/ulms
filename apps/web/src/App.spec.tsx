@@ -23,4 +23,11 @@ describe('ULMS application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /master admin console/i }));
     expect(screen.getByRole('heading', { name: 'Demo data governance' })).toBeTruthy();
   });
+
+  it('navigates to the authenticated student released-results workspace', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /my released results/i }));
+    expect(screen.getByRole('heading', { name: 'My released results' })).toBeTruthy();
+    expect(screen.getByText(/sign in with the institution identity provider/i)).toBeTruthy();
+  });
 });
