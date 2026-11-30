@@ -180,4 +180,48 @@ describe('GradebookWorkspace',()=>{
   expect(document.body.textContent).toContain('Faculty scale');
  });
 
+ it('loads student identity projections only through the separate permission-controlled route',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId,student:{displayName:'Ada Lovelace',studentNumber:'STU-001'}}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
+  expect(await screen.findByText(/Ada Lovelace/)).toBeTruthy();
+  expect(document.body.textContent).toContain('STU-001');
+  expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/student-identities',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
+ it('joins authorized student identity labels to weighted results without changing result identifiers',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId,student:{displayName:'Ada Lovelace',studentNumber:'STU-001'}}],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({courseOfferingId:offeringId,assessmentCount:1,items:[{enrollmentId,weightedPercentage:91}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
+  expect(await screen.findByText(/Ada Lovelace/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
+  expect(await screen.findByText('91.00%')).toBeTruthy();
+  expect(screen.getByText('STU-001')).toBeTruthy();
+  expect(fetchMock).toHaveBeenNthCalledWith(2,'/api/academic/gradebook/offerings/'+offeringId+'/results',expect.anything());
+ });
+ it('clears student identity projections when the tenant changes',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId,student:{displayName:'Ada Lovelace'}}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  const tenantInput=screen.getByLabelText(/tenant identifier/i);
+  fireEvent.change(tenantInput,{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
+  expect(await screen.findByText('Ada Lovelace')).toBeTruthy();
+  fireEvent.change(tenantInput,{target:{value:'tenant-b'}});
+  expect(screen.queryByText(/Ada Lovelace/)).toBeNull();
+ });
+ it('does not expose unverified identity fields from a malformed projection',async()=>{
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId,student:{displayName:'Ada Lovelace',studentNumber:{secret:'x'}}}],limit:200})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent','The student identity API returned an invalid roster projection.');
+  expect(screen.queryByText('Ada Lovelace')).toBeNull();
+ });
+
 });

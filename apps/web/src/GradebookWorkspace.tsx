@@ -7,6 +7,24 @@ type Assessment = {
 };
 type AssessmentList = { items: Assessment[]; limit: number };
 type ResultEntry = { enrollmentId: string; score: number; updatedAt: string };
+type StudentIdentity = { enrollmentId: string; student: { displayName: string; studentNumber?: string } | null };
+type StudentIdentityList = { items: StudentIdentity[]; limit: number };
+function isStudentIdentityList(value: unknown): value is StudentIdentityList {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Record<string, unknown>;
+  return Array.isArray(result.items) && result.items.length <= 200 && result.limit === 200 &&
+    result.items.every(row => {
+      if (!row || typeof row !== 'object') return false;
+      const item = row as Record<string, unknown>;
+      if (typeof item.enrollmentId !== 'string' || !UUID.test(item.enrollmentId)) return false;
+      if (item.student === null) return true;
+      if (!item.student || typeof item.student !== 'object') return false;
+      const student = item.student as Record<string, unknown>;
+      return typeof student.displayName === 'string' && !!student.displayName.trim() && student.displayName.length <= 160 &&
+        (student.studentNumber === undefined || (typeof student.studentNumber === 'string' && !!student.studentNumber.trim() && student.studentNumber.length <= 64));
+    }) &&
+    new Set((result.items as Array<{ enrollmentId: string }>).map(row => row.enrollmentId)).size === result.items.length;
+}
 
 type GradeBand = { grade: string; minimumPercentage: number; gradePoint: number };
 type GradingScheme = { gradingSchemeId: string; courseOfferingId: string; version: number; name: string; bands: GradeBand[]; status: 'DRAFT' | 'ACTIVE' | 'RETIRED'; createdAt: string; updatedAt: string };
@@ -134,6 +152,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [dueAt, setDueAt] = useState('');
   const [enrollmentId, setEnrollmentId] = useState('');
   const [enrollments, setEnrollments] = useState<string[]>([]);
+  const [studentIdentities, setStudentIdentities] = useState<StudentIdentity[]>([]);
   const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
   const [courseResults, setCourseResults] = useState<CourseResults>();
   const [resultSnapshots, setResultSnapshots] = useState<CourseResultSnapshot[]>([]);
@@ -181,7 +200,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   };
 
   const loadRoster = async () => {
-    setBusy(true); setError(''); setNotice(''); setEnrollments([]);
+    setBusy(true); setError(''); setNotice(''); setEnrollments([]); setStudentIdentities([]);
     try {
       if (!UUID.test(courseOfferingId.trim())) throw new Error('Enter a valid course-offering identifier.');
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) + '/enrollments');
@@ -200,6 +219,22 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
 
 
 
+
+
+  const loadStudentIdentities = async () => {
+    setBusy(true); setError(''); setNotice(''); setStudentIdentities([]);
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/student-identities');
+      if (!isStudentIdentityList(result)) throw new Error('The student identity API returned an invalid roster projection.');
+      setStudentIdentities(result.items);
+      setEnrollments(result.items.map(item => item.enrollmentId));
+      const linked = result.items.filter(item => item.student !== null).length;
+      setNotice('Loaded ' + result.items.length + ' roster identity row(s); ' + linked + ' have a verified student link and ' + (result.items.length - linked) + ' remain unlinked.');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load student identities.'); }
+    finally { setBusy(false); }
+  };
 
   const loadCourseResultSnapshots = async () => {
     setBusy(true); setError(''); setNotice(''); setResultSnapshots([]);
@@ -395,6 +430,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     finally { setBusy(false); }
   };
 
+  const studentIdentityByEnrollment = new Map(studentIdentities.map(item => [item.enrollmentId, item.student]));
+
   return (
     <main className="mac-shell">
       <header className="mac-header">
@@ -408,17 +445,18 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setGradingSchemes([]); }} maxLength={36} autoComplete="off" /></label>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-roster-title">Active course roster</h2><p className="mac-muted">Only active enrolments linked to this course offering are returned.</p></div>
-          <button type="button" disabled={busy || !accessToken} onClick={() => void loadRoster()}>Load roster</button></div>
-        {enrollments.length > 0 ? <div className="mac-dataset-list">{enrollments.map(id => <article className="mac-dataset" key={id}>
+          <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void loadRoster()}>Load roster</button><button type="button" disabled={busy || !accessToken} onClick={() => void loadStudentIdentities()}>Load student identities</button></div></div>
+        {enrollments.length > 0 ? <div className="mac-dataset-list">{enrollments.map(id => { const identity = studentIdentityByEnrollment.get(id); return <article className="mac-dataset" key={id}>
           <div className="mac-dataset-top"><h3>Enrolment</h3><span className="mac-id">{id}</span></div>
+          {studentIdentities.length > 0 && <p className="mac-muted">{identity?.displayName ?? 'No verified student identity linked'}{identity?.studentNumber ? ' · ' + identity.studentNumber : ''}</p>}
           {activeAssessment?.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>}
-        </article>)}</div> : <p className="mac-muted">Roster not loaded or no active enrolments were returned.</p>}
+        </article>; })}</div> : <p className="mac-muted">Roster not loaded or no active enrolments were returned.</p>}
       </section>}
 
       {courseOfferingId && <section className="mac-panel" aria-labelledby="grading-scheme-title">
@@ -440,10 +478,10 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void createGradingScheme()}>Save grading-scheme draft</button></div>
       </section>}
       {courseResults && <section className="mac-panel" aria-labelledby="course-results-title">
-        <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results are shown by enrolment ID because no verified student identity projection is available. {courseResults.gradingScheme ? 'Mapped using ' + courseResults.gradingScheme.name + ' version ' + courseResults.gradingScheme.version + '.' : 'No active grading scheme is configured; percentages are shown without letter grades or grade points.'}</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
+        <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results remain keyed by enrolment ID; the separately authorized student identity projection is displayed only when explicitly loaded. {courseResults.gradingScheme ? 'Mapped using ' + courseResults.gradingScheme.name + ' version ' + courseResults.gradingScheme.version + '.' : 'No active grading scheme is configured; percentages are shown without letter grades or grade points.'}</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
         {courseResults.items.length > 0
-          ? <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{courseResults.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-              {courseResults.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{courseResults.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>)}
+          ? <table className="mac-results-table"><thead><tr><th>Enrolment ID</th>{studentIdentities.length > 0 && <><th>Student</th><th>Student number</th></>}<th>Weighted result</th>{courseResults.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
+              {courseResults.items.map(item => { const identity = studentIdentityByEnrollment.get(item.enrollmentId); return <tr key={item.enrollmentId}><td>{item.enrollmentId}</td>{studentIdentities.length > 0 && <><td>{identity?.displayName ?? '—'}</td><td>{identity?.studentNumber ?? '—'}</td></>}<td>{item.weightedPercentage.toFixed(2)}%</td>{courseResults.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>; })}
             </tbody></table>
           : <p className="mac-muted">No active enrolments were returned.</p>}
       </section>}
