@@ -1,6 +1,6 @@
 # Phase 51 — Institutional Grading Scheme Workspace UI
 
-**Status:** IMPLEMENTATION PROPOSED — CI and review pending.  
+**Status:** IMPLEMENTED UI FOUNDATION — MERGED. PR [#117](https://github.com/helloinnovators4/ulms/pull/117) merged as `4acc9f8022543e70e7309d9e719c08c3f8fe28d1`. CI run [46376775608](https://github.com/helloinnovators4/ulms/actions/runs/46376775608) passed dependency installation, docs:check, lint, typecheck, tests and production build.  
 **Delivery mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.  
 **Depends on:** Phase 50 tenant-scoped immutable grading-scheme registry.
 
