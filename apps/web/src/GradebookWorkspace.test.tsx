@@ -127,4 +127,24 @@ describe('GradebookWorkspace',()=>{
   expect(screen.queryByRole('heading',{name:/weighted course results/i})).toBeNull();
  });
 
+ it('loads versioned grading schemes using the authenticated tenant context',async()=>{
+  fetchMock.mockResolvedValue({ok:true,status:200,json:async()=>({items:[{gradingSchemeId:assessmentId,courseOfferingId:offeringId,version:1,name:'Institutional scale',bands:[{grade:'F',minimumPercentage:0,gradePoint:0},{grade:'A',minimumPercentage:80,gradePoint:4}],status:'DRAFT',createdAt:'2026-11-30T00:00:00.000Z',updatedAt:'2026-11-30T00:00:00.000Z'}],limit:100})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load grading schemes/i}));
+  expect(await screen.findByText('Institutional scale')).toBeTruthy();
+ });
+ it('creates a validated grading-scheme draft and reloads the immutable version list',async()=>{
+  const created={gradingSchemeId:assessmentId,courseOfferingId:offeringId,version:1,name:'Institutional scale',bands:[{grade:'F',minimumPercentage:0,gradePoint:0},{grade:'A',minimumPercentage:80,gradePoint:4}],status:'DRAFT',createdAt:'2026-11-30T00:00:00.000Z',updatedAt:'2026-11-30T00:00:00.000Z'};
+  fetchMock.mockResolvedValueOnce({ok:true,status:201,json:async()=>created}).mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[created],limit:100})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.change(screen.getByLabelText(/grading-scheme name/i),{target:{value:'Institutional scale'}});
+  fireEvent.click(screen.getByRole('button',{name:/save grading-scheme draft/i}));
+  expect(await screen.findByText(/immutable DRAFT/i)).toBeTruthy();
+  expect(fetchMock).toHaveBeenNthCalledWith(1,'/api/academic/gradebook/offerings/'+offeringId+'/grading-schemes',expect.objectContaining({method:'POST',headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
+ });
+
 });
