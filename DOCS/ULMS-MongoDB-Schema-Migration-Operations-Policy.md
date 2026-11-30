@@ -12,7 +12,7 @@ A runner that cannot acquire the lock must stop before applying any migration. D
 
 ## Lock lifecycle and failure behavior
 
-- Lock identifier: `ulms-schema-migration`.
+- Lock identifier: the fixed MongoDB ObjectId `000000000000000000000001`.
 - Collection: `schema_migration_locks`.
 - Owner: cryptographically random process token generated for each CLI invocation.
 - Acquisition: insert the singleton record with majority write concern.
@@ -36,7 +36,7 @@ Example inspection (read-only):
 
 ```javascript
 db.schema_migration_locks.find(
-  { _id: "ulms-schema-migration" },
+  { _id: ObjectId("000000000000000000000001") },
   { _id: 1, owner: 1, acquiredAt: 1 }
 )
 ```
