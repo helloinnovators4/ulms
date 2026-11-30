@@ -169,6 +169,16 @@ describe('PlatformDemoDataService', () => {
     expect(database.createDemoDataDatasetWithAudit).not.toHaveBeenCalled();
   });
 
+  it('rejects case-variant email keys containing non-synthetic addresses', async () => {
+    for (const key of ['Email', 'EMAIL']) {
+      const unsafe = { ...dataset(), records: [{ ...ULMS_DEMO_FIXTURE_RECORDS[0], attributes: {
+        ...ULMS_DEMO_FIXTURE_RECORDS[0].attributes, [key]: 'person@example.com',
+      } }] };
+      await expect(service().createDataset({ administrator: admin, dataset: unsafe, approvalId, now })).resolves.toBe(false);
+    }
+    expect(database.createDemoDataDatasetWithAudit).not.toHaveBeenCalled();
+  });
+
   it('rejects fixtures not explicitly marked as demo-only', async () => {
     const invalid = { ...dataset(), records: [{ ...ULMS_DEMO_FIXTURE_RECORDS[0], demoOnly: false as true }] };
     await expect(service().createDataset({ administrator: admin, dataset: invalid, approvalId, now })).resolves.toBe(false);
