@@ -210,6 +210,7 @@ describe('GradebookService',()=>{
   await expect(service().listStudentResultHistory(studentId,undefined,'not-a-uuid')).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.findOne).not.toHaveBeenCalled();
   collection.findOne.mockResolvedValueOnce(null);
+  collection.find.mockClear();
   await expect(service().listStudentResultHistory(studentId,undefined,'123e4567-e89b-42d3-a456-426614174044')).rejects.toBeInstanceOf(BadRequestException);
   expect(collection.find).not.toHaveBeenCalled();
  });
