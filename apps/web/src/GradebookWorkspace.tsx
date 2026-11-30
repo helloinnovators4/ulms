@@ -214,7 +214,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results');
       if (!isCourseResults(result, offeringId)) throw new Error('The gradebook API returned invalid weighted course results.');
       setCourseResults(result);
-      setNotice('Calculated weighted results for ' + result.items.length + ' active enrolment(s) from ' + result.assessmentCount + ' published assessment(s).');
+      setNotice('Calculated weighted results for ' + result.items.length + ' active enrolment(s) from ' + result.assessmentCount + ' published assessment(s).' + (result.gradingScheme ? ' Mapped using ' + result.gradingScheme.name + ' version ' + result.gradingScheme.version + '.' : ' No active grading scheme; percentages only.'));
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to calculate course results.'); }
     finally { setBusy(false); }
   };
