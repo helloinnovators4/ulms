@@ -7,6 +7,22 @@ type Assessment = {
 };
 type AssessmentList = { items: Assessment[]; limit: number };
 type ResultEntry = { enrollmentId: string; score: number; updatedAt: string };
+type CourseResults = { courseOfferingId: string; assessmentCount: number; items: Array<{ enrollmentId: string; weightedPercentage: number }>; limit: number };
+function isCourseResults(value: unknown, expectedOfferingId: string): value is CourseResults {
+  if (!value || typeof value !== 'object') return false;
+  const result = value as Record<string, unknown>;
+  return result.courseOfferingId === expectedOfferingId &&
+    typeof result.assessmentCount === 'number' && Number.isInteger(result.assessmentCount) &&
+    result.assessmentCount > 0 && result.assessmentCount <= 200 &&
+    Array.isArray(result.items) && result.items.length <= 200 && result.limit === 200 &&
+    result.items.every(item => !!item && typeof item === 'object' &&
+      typeof (item as { enrollmentId?: unknown }).enrollmentId === 'string' &&
+      UUID.test((item as { enrollmentId: string }).enrollmentId) &&
+      typeof (item as { weightedPercentage?: unknown }).weightedPercentage === 'number' &&
+      Number.isFinite((item as { weightedPercentage: number }).weightedPercentage) &&
+      (item as { weightedPercentage: number }).weightedPercentage >= 0 &&
+      (item as { weightedPercentage: number }).weightedPercentage <= 100);
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isAssessment(value: unknown): value is Assessment {
   if (!value || typeof value !== 'object') return false;
@@ -38,6 +54,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [enrollmentId, setEnrollmentId] = useState('');
   const [enrollments, setEnrollments] = useState<string[]>([]);
   const [resultEntries, setResultEntries] = useState<ResultEntry[]>([]);
+  const [courseResults, setCourseResults] = useState<CourseResults>();
   const [moderationNote, setModerationNote] = useState('');
   const [score, setScore] = useState('');
   const [busy, setBusy] = useState(false);
@@ -93,6 +110,20 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       setEnrollments(ids);
       setNotice('Loaded ' + ids.length + ' active enrolment(s) for this course offering.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to load the enrolment roster.'); }
+    finally { setBusy(false); }
+  };
+
+
+  const loadCourseResults = async () => {
+    setBusy(true); setError(''); setNotice(''); setCourseResults(undefined);
+    try {
+      const offeringId = courseOfferingId.trim();
+      if (!UUID.test(offeringId)) throw new Error('Enter a valid course-offering identifier.');
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(offeringId) + '/results');
+      if (!isCourseResults(result, offeringId)) throw new Error('The gradebook API returned invalid weighted course results.');
+      setCourseResults(result);
+      setNotice('Calculated weighted results for ' + result.items.length + ' active enrolment(s) from ' + result.assessmentCount + ' published assessment(s).');
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to calculate course results.'); }
     finally { setBusy(false); }
   };
 
@@ -215,9 +246,9 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       <section className="mac-panel" aria-labelledby="gradebook-scope-title">
         <h2 id="gradebook-scope-title">Academic scope</h2>
         <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => setTenantId(event.target.value)} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => setCourseOfferingId(event.target.value)} maxLength={36} autoComplete="off" /></label>
-        <button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button>
+        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { setTenantId(event.target.value); setItems([]); setEnrollments([]); setResultEntries([]); setCourseResults(undefined); setActiveAssessment(undefined); }} maxLength={128} autoComplete="off" /></label>
+        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { setCourseOfferingId(event.target.value); setCourseResults(undefined); }} maxLength={36} autoComplete="off" /></label>
+        <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </section>
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-roster-title">Active course roster</h2><p className="mac-muted">Only active enrolments linked to this course offering are returned.</p></div>
@@ -226,6 +257,14 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <div className="mac-dataset-top"><h3>Enrolment</h3><span className="mac-id">{id}</span></div>
           {activeAssessment?.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>}
         </article>)}</div> : <p className="mac-muted">Roster not loaded or no active enrolments were returned.</p>}
+      </section>}
+      {courseResults && <section className="mac-panel" aria-labelledby="course-results-title">
+        <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results are shown by enrolment ID because no verified student identity projection is available.</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
+        {courseResults.items.length > 0
+          ? <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th></tr></thead><tbody>
+              {courseResults.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td></tr>)}
+            </tbody></table>
+          : <p className="mac-muted">No active enrolments were returned.</p>}
       </section>}
       {items.length > 0 && <section className="mac-panel" aria-labelledby="gradebook-assessments-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-assessments-title">Assessments</h2><p className="mac-muted">Maximum 200 items. Status labels are explicit and are not represented by colour alone.</p></div><span className="mac-count">{items.length} assessments</span></div>
