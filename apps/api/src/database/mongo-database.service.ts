@@ -173,7 +173,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!tenantContext?.isEstablished || resourceType !== 'enrollment' ||
       typeof parentResourceId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(parentResourceId) ||
-      !Number.isInteger(limit) || limit < 1 || limit > 200) return [];
+      !Number.isInteger(limit) || limit < 1 || limit > 201) return [];
     return this.tenantCollection<TenantInstitutionalResourceRecord>('tenant_resource_registry', tenantContext)
       .find(
         { resourceType: 'enrollment', status: 'ACTIVE', 'attributes.parentResourceId': parentResourceId },

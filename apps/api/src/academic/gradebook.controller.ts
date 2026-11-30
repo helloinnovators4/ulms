@@ -14,6 +14,16 @@ export class GradebookController {
  createAssessment(@Param('courseOfferingId') id:string,@Body() body:{name:unknown;description?:unknown;maxScore:unknown;weightPercentage:unknown;dueAt?:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.createAssessment(id,body,req.id);}
  @Post('offerings/:courseOfferingId/assessments/:assessmentId/open')
  openAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.openAssessment(id,assessmentId,req.id);}
+ @Post('offerings/:courseOfferingId/assessments/:assessmentId/submit')
+ submitAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.submitAssessment(id,assessmentId,req.id);}
+ @Post('offerings/:courseOfferingId/assessments/:assessmentId/moderate')
+ moderateAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Body() body:{decision:'APPROVE'|'REJECT';note?:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.moderateAssessment(id,assessmentId,body?.decision,body?.note,req.id);}
+ @Post('offerings/:courseOfferingId/assessments/:assessmentId/reopen')
+ reopenAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.reopenRejectedAssessment(id,assessmentId,req.id);}
+ @Post('offerings/:courseOfferingId/assessments/:assessmentId/publish')
+ publishAssessment(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.publishAssessment(id,assessmentId,req.id);}
+ @Get('offerings/:courseOfferingId/assessments/:assessmentId/entries')
+ listEntries(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listEntries(id,assessmentId,req.id);}
  @Put('offerings/:courseOfferingId/assessments/:assessmentId/enrollments/:enrollmentId/score')
  saveDraftScore(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Param('enrollmentId') enrollmentId:string,@Body() body:{score:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.recordDraftScore(id,assessmentId,enrollmentId,body?.score,req.id);}
 }

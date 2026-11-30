@@ -20,4 +20,38 @@ describe('GradebookService',()=>{
  it('saves scores only for open assessments and verified enrolments in the offering',async()=>{collection.findOne.mockImplementation(async(filter:{status?:string})=>filter.status==='OPEN'?assessment:null);await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,82,'req-2')).resolves.toMatchObject({score:82,status:'DRAFT'});expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({tenantId:'tenant-a',assessmentId,enrollmentId,score:82,status:'DRAFT'}));});
  it('rejects scores above the assessment maximum and mismatched enrolment ownership',async()=>{collection.findOne.mockImplementation(async(filter:{status?:string})=>filter.status==='OPEN'?assessment:null);await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,101)).rejects.toBeInstanceOf(BadRequestException);database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:'other-offering'}});await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,50)).rejects.toThrow();expect(collection.insertOne).not.toHaveBeenCalled();});
  it('fails closed on denied authorization and policy-provider failure',async()=>{authorization.evaluate.mockResolvedValueOnce({allowed:false,outcome:'DENIED'});await expect(service().listAssessments(offeringId)).rejects.toBeInstanceOf(ForbiddenException);authorization.evaluate.mockResolvedValueOnce({allowed:false,outcome:'FAILURE'});await expect(service().listAssessments(offeringId)).rejects.toThrow('Academic authorization could not be completed');});
+
+ it('submits only when every active enrolment has exactly one draft score',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'OPEN'});
+  cursor.toArray.mockResolvedValue([{assessmentId,enrollmentId,courseOfferingId:offeringId,score:80,status:'DRAFT'}]);
+  await expect(service().submitAssessment(offeringId,assessmentId,'submit-1')).resolves.toMatchObject({assessmentId,status:'SUBMITTED'});
+  expect(database.listTenantInstitutionalResources).toHaveBeenCalledWith('enrollment',offeringId,tenant,201);
+  expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,courseOfferingId:offeringId,status:'OPEN'},expect.objectContaining({$set:expect.objectContaining({status:'SUBMITTED',submittedBy:'lecturer-1'})}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.submitted',outcome:'SUCCESS'}));
+ });
+ it('blocks submission when an active enrolment has no draft score',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'OPEN'});
+  cursor.toArray.mockResolvedValue([]);
+  await expect(service().submitAssessment(offeringId,assessmentId)).rejects.toBeInstanceOf(BadRequestException);
+  expect(collection.updateOne).not.toHaveBeenCalled();
+ });
+ it('prevents a submitter from approving their own assessment and permits an independent moderator',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'SUBMITTED',submittedBy:'lecturer-1'});
+  await expect(service().moderateAssessment(offeringId,assessmentId,'APPROVE')).rejects.toBeInstanceOf(ForbiddenException);
+  tenant.clear();tenant.establishVerifiedMembership({actorId:'moderator-1',tenantId:'tenant-a',membershipId:'member-2',roleIds:['moderator']});
+  await expect(service().moderateAssessment(offeringId,assessmentId,'APPROVE')).resolves.toMatchObject({assessmentId,status:'APPROVED'});
+  expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,courseOfferingId:offeringId,status:'SUBMITTED'},expect.objectContaining({$set:expect.objectContaining({status:'APPROVED',moderatedBy:'moderator-1'})}));
+ });
+ it('requires a reason when moderation rejects an assessment',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'SUBMITTED',submittedBy:'lecturer-2'});
+  await expect(service().moderateAssessment(offeringId,assessmentId,'REJECT')).rejects.toBeInstanceOf(BadRequestException);
+  await expect(service().moderateAssessment(offeringId,assessmentId,'REJECT','Please correct the rubric')).resolves.toMatchObject({status:'REJECTED'});
+ });
+ it('publishes only approved assessments and audits publication',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'APPROVED',submittedBy:'lecturer-2',moderatedBy:'moderator-1'});
+  await expect(service().publishAssessment(offeringId,assessmentId,'publish-1')).resolves.toMatchObject({assessmentId,status:'PUBLISHED'});
+  expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,courseOfferingId:offeringId,status:'APPROVED'},expect.objectContaining({$set:expect.objectContaining({status:'PUBLISHED',publishedBy:'lecturer-1'})}));
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.results.published',outcome:'SUCCESS'}));
+ });
+
 });
