@@ -59,7 +59,7 @@ describe('MongoDatabaseService course result release transaction', () => {
     }), { session });
     expect(eventCollection.insertOne).toHaveBeenCalledWith(event, { session });
     expect(auditCollection.insertOne).toHaveBeenCalledWith(expect.objectContaining({
-      tenantId: 'tenant-a', actorId: 'approver-1', action: 'academic.gradebook.course-results.release.release',
+      tenantId: 'tenant-a', actorId: 'approver-1', action: 'academic.gradebook.course-results.release',
       resourceId: event?.releaseEventId, outcome: 'SUCCESS',
     }), { session });
     expect(session.endSession).toHaveBeenCalled();
