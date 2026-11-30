@@ -394,7 +394,7 @@ export class GradebookService {
   }
   const releaseEvents=this.database.tenantCollection<CourseResultReleaseEvent>('tenant_course_result_release_events',this.tenant);
   const event=await releaseEvents.findOne({releaseEventId:state.latestEventId,courseOfferingId:resource.id});
-  if(!event||event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
+  if(!event||event.releaseEventId!==state.latestEventId||event.tenantId!==this.tenant.tenantId||event.courseOfferingId!==resource.id||
    event.snapshotId!==state.snapshotId||event.sourceHash!==state.sourceHash||!verifyCourseResultReleaseIntegrity(event))
    throw new ServiceUnavailableException('The course-result release state references invalid or unverifiable decision evidence');
   if(state.status==='REVOKED'){
