@@ -151,7 +151,8 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       const initialStatus = await admin.command({ replSetGetStatus: 1 });
       expect(initialStatus.members).toHaveLength(3);
       expect(initialStatus.members.every((member: { health: number }) => member.health === 1)).toBe(true);
-      const previousPrimary = before.me as string;
+      const previousPrimary = before.primary as string;
+      expect(previousPrimary).toBeTruthy();
 
       // Step down the current primary. The command normally closes its connection.
       await admin.command({ replSetStepDown: 5, force: true }).catch(() => undefined);
@@ -161,8 +162,8 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       while (Date.now() < deadline) {
         try {
           const hello = await admin.command({ hello: 1 });
-          if (hello.isWritablePrimary === true && hello.me !== previousPrimary) {
-            electedPrimary = hello.me as string;
+          if (hello.isWritablePrimary === true && hello.primary && hello.primary !== previousPrimary) {
+            electedPrimary = hello.primary as string;
             break;
           }
         } catch {
