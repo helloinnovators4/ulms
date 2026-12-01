@@ -34,7 +34,7 @@ PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148
 
 **Verification:** exact-head runs [46578028185](https://github.com/helloinnovators4/ulms/actions/runs/46578028185) and [46578034494](https://github.com/helloinnovators4/ulms/actions/runs/46578034494), plus post-merge main run [46578175019](https://github.com/helloinnovators4/ulms/actions/runs/46578175019), passed dependency installation, docs:check, lint, typecheck, tests and build.
 
-**Explicit limits / remaining acceptance:** this increment does not make enrollment-registry writes part of the same transaction, does not couple the post-commit audit append to the score/submission transaction, and does not constitute a live replica-set concurrency test. Those remain explicit follow-up gates. No migration was added. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+**Explicit limits / remaining acceptance:** this increment does not make enrollment-registry writes part of the same transaction and does not constitute a live replica-set concurrency test. The post-commit audit gap identified in Phase 74 was closed by Phase 75 (PR #206). Those remain explicit follow-up gates. No migration was added. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 
 ## Phase 75 — Transactional Gradebook Audit Coupling
