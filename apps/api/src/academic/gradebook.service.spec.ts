@@ -19,6 +19,13 @@ describe('GradebookService',()=>{
  it('rejects assessment weights that would exceed 100 percent',async()=>{cursor.toArray.mockResolvedValue([{weightPercentage:75}]);await expect(service().createAssessment(offeringId,{name:'Project',maxScore:50,weightPercentage:30})).rejects.toBeInstanceOf(BadRequestException);expect(collection.insertOne).not.toHaveBeenCalled();});
  it('opens a draft assessment only when the complete assessment scheme totals 100 percent',async()=>{collection.findOne.mockResolvedValue({...assessment,status:'DRAFT'});cursor.toArray.mockResolvedValue([{weightPercentage:60},{weightPercentage:40}]);await expect(service().openAssessment(offeringId,assessmentId)).resolves.toEqual({assessmentId,status:'OPEN'});expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,courseOfferingId:offeringId,status:'DRAFT'},expect.objectContaining({$set:expect.objectContaining({status:'OPEN'})}));});
  it('saves scores in a transaction that serializes against assessment submission',async()=>{collection.findOne.mockImplementation(async(filter:{status?:string})=>filter.status==='OPEN'?assessment:null);await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,82,'req-2')).resolves.toMatchObject({score:82,status:'DRAFT'});expect(database.withTenantTransaction).toHaveBeenCalled();expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,courseOfferingId:offeringId,status:'OPEN'},expect.objectContaining({$set:expect.objectContaining({updatedAt:expect.any(Date)})}),{session:expect.any(Object)});expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,enrollmentId,courseOfferingId:offeringId},expect.objectContaining({$set:expect.objectContaining({score:82}),$setOnInsert:expect.objectContaining({entryId:expect.any(String),status:'DRAFT'})}),{upsert:true,session:expect.any(Object)});expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.score.draft_saved',resourceId:enrollmentId,outcome:'SUCCESS',requestId:'req-2'}),expect.any(Object));});
+ it('propagates score audit failure from the transaction callback so the MongoDB transaction aborts',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'OPEN'});
+  audit.append.mockRejectedValueOnce(new Error('audit persistence unavailable'));
+  await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,82,'audit-failure-1')).rejects.toThrow('audit persistence unavailable');
+  expect(database.withTenantTransaction).toHaveBeenCalled();
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.score.draft_saved',outcome:'SUCCESS'}),expect.any(Object));
+ });
  it('rejects scores above the assessment maximum and mismatched enrolment ownership',async()=>{collection.findOne.mockImplementation(async(filter:{status?:string})=>filter.status==='OPEN'?assessment:null);await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,101)).rejects.toBeInstanceOf(BadRequestException);database.findTenantInstitutionalResource.mockResolvedValue({tenantId:'tenant-a',resourceId:enrollmentId,resourceType:'enrollment',status:'ACTIVE',attributes:{parentResourceId:'other-offering'}});await expect(service().recordDraftScore(offeringId,assessmentId,enrollmentId,50)).rejects.toThrow();expect(collection.insertOne).not.toHaveBeenCalled();});
  it('fails closed on denied authorization and policy-provider failure',async()=>{authorization.evaluate.mockResolvedValueOnce({allowed:false,outcome:'DENIED'});await expect(service().listAssessments(offeringId)).rejects.toBeInstanceOf(ForbiddenException);authorization.evaluate.mockResolvedValueOnce({allowed:false,outcome:'FAILURE'});await expect(service().listAssessments(offeringId)).rejects.toThrow('Academic authorization could not be completed');});
 
@@ -28,6 +35,14 @@ describe('GradebookService',()=>{
   await expect(service().submitAssessment(offeringId,assessmentId,'submit-1')).resolves.toMatchObject({assessmentId,status:'SUBMITTED'});
   expect(database.listTenantInstitutionalResources).toHaveBeenCalledWith('enrollment',offeringId,tenant,201);
   expect(collection.updateOne).toHaveBeenCalledWith({assessmentId,courseOfferingId:offeringId,status:'OPEN'},expect.objectContaining({$set:expect.objectContaining({status:'SUBMITTED',submittedBy:'lecturer-1'})}),{session:expect.any(Object)});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.submitted',outcome:'SUCCESS'}),expect.any(Object));
+ });
+ it('propagates submission audit failure from the transaction callback so the MongoDB transaction aborts',async()=>{
+  collection.findOne.mockResolvedValue({...assessment,status:'OPEN'});
+  cursor.toArray.mockResolvedValue([{assessmentId,enrollmentId,courseOfferingId:offeringId,score:80,status:'DRAFT'}]);
+  audit.append.mockRejectedValueOnce(new Error('audit persistence unavailable'));
+  await expect(service().submitAssessment(offeringId,assessmentId,'submit-audit-failure')).rejects.toThrow('audit persistence unavailable');
+  expect(database.withTenantTransaction).toHaveBeenCalled();
   expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.submitted',outcome:'SUCCESS'}),expect.any(Object));
  });
  it('aborts the submission transaction when an active enrolment has no draft score',async()=>{
