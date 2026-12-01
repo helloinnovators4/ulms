@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createServer, connect, Socket } from 'node:net';
 import { MongoClient } from 'mongodb';
 import { MongoDatabaseService } from './mongo-database.service';
 import { GradebookService } from '../academic/gradebook.service';
@@ -509,6 +510,132 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       await client.close();
     }
   }, 60000);
+
+  it('retries commit after the server commits but the client loses the commit acknowledgement', async () => {
+    const topologyClient = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    await topologyClient.connect();
+    const primary = (await topologyClient.db('admin').command({ hello: 1 })).primary as string;
+    expect(primary).toBeTruthy();
+    const [targetHost, targetPortText] = primary.split(':');
+    const targetPort = Number(targetPortText);
+    expect(Number.isInteger(targetPort)).toBe(true);
+
+    let droppedCommitReply = false;
+    const proxy = createServer(clientSocket => {
+      const upstream = connect(targetPort, targetHost);
+      const pendingCommitIds = new Set<number>();
+      let requestBuffer = Buffer.alloc(0);
+      let responseBuffer = Buffer.alloc(0);
+
+      const closePair = () => {
+        clientSocket.destroy();
+        upstream.destroy();
+      };
+      clientSocket.on('error', closePair);
+      upstream.on('error', closePair);
+
+      clientSocket.on('data', chunk => {
+        requestBuffer = Buffer.concat([requestBuffer, chunk]);
+        while (requestBuffer.length >= 16) {
+          const length = requestBuffer.readInt32LE(0);
+          if (length < 16 || requestBuffer.length < length) break;
+          const frame = requestBuffer.subarray(0, length);
+          requestBuffer = requestBuffer.subarray(length);
+          const opcode = frame.readInt32LE(12);
+          if (opcode === 2013 && frame.length >= 27 && frame.readUInt8(20) === 0) {
+            const documentStart = 21;
+            const firstKeyStart = documentStart + 5;
+            const keyEnd = frame.indexOf(0, firstKeyStart);
+            if (keyEnd > firstKeyStart &&
+                frame.toString('utf8', firstKeyStart, keyEnd) === 'commitTransaction') {
+              pendingCommitIds.add(frame.readInt32LE(4));
+            }
+          }
+          upstream.write(frame);
+        }
+      });
+
+      upstream.on('data', chunk => {
+        responseBuffer = Buffer.concat([responseBuffer, chunk]);
+        while (responseBuffer.length >= 16) {
+          const length = responseBuffer.readInt32LE(0);
+          if (length < 16 || responseBuffer.length < length) break;
+          const frame = responseBuffer.subarray(0, length);
+          responseBuffer = responseBuffer.subarray(length);
+          const responseTo = frame.readInt32LE(8);
+          if (!droppedCommitReply && pendingCommitIds.has(responseTo)) {
+            // The backend response exists: MongoDB has completed the command.
+            // Drop only this reply and sever this socket pair so the driver
+            // observes a network error with an unknown commit outcome.
+            droppedCommitReply = true;
+            closePair();
+            return;
+          }
+          clientSocket.write(frame);
+        }
+      });
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      proxy.once('error', reject);
+      proxy.listen(0, '127.0.0.1', resolve);
+    });
+    const address = proxy.address() as { port: number };
+    const proxyUri = `mongodb://127.0.0.1:${address.port}/?directConnection=true&serverSelectionTimeoutMS=5000`;
+    const originalUri = process.env.MONGODB_URI;
+    const originalDatabase = process.env.MONGODB_DATABASE;
+    const proxyDatabase = new MongoDatabaseService();
+    const entryId = randomUUID();
+    const assessmentId = randomUUID();
+    const enrollmentId = randomUUID();
+    const scores = proxyDatabase.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant);
+    const audits = proxyDatabase.tenantCollection<TenantDocument & TenantAuditEvent>('tenant_audit_events', tenant);
+    const event = buildAuditEvent(tenant, 'integration.post_commit_ack_loss_retry', entryId, randomUUID());
+    let callbackAttempts = 0;
+
+    try {
+      process.env.MONGODB_URI = proxyUri;
+      await proxyDatabase.onModuleInit();
+      await proxyDatabase.withTenantTransaction(async session => {
+        callbackAttempts += 1;
+        await scores.updateOne(
+          { entryId },
+          {
+            $setOnInsert: {
+              entryId,
+              assessmentId,
+              enrollmentId,
+              score: 99,
+              status: 'DRAFT',
+            },
+          },
+          { upsert: true, session },
+        );
+        await proxyDatabase.appendTenantAuditEvent(event, tenant, session);
+      });
+
+      expect(droppedCommitReply).toBe(true);
+      expect(callbackAttempts).toBe(1);
+      expect(await database.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant)
+        .findOne({ entryId })).toMatchObject({
+          entryId,
+          assessmentId,
+          enrollmentId,
+          score: 99,
+          status: 'DRAFT',
+        });
+      expect(await database.tenantCollection<TenantDocument & TenantAuditEvent>('tenant_audit_events', tenant)
+        .countDocuments({ eventId: event.eventId })).toBe(1);
+    } finally {
+      await proxyDatabase.onModuleDestroy().catch(() => undefined);
+      if (originalUri === undefined) delete process.env.MONGODB_URI;
+      else process.env.MONGODB_URI = originalUri;
+      if (originalDatabase === undefined) delete process.env.MONGODB_DATABASE;
+      else process.env.MONGODB_DATABASE = originalDatabase;
+      await new Promise<void>(resolve => proxy.close(() => resolve()));
+      await topologyClient.close();
+    }
+  }, 90000);
 
   it('never commits a draft score after a concurrent assessment submission', async () => {
     const resources = database.tenantCollection<TenantDocument & {
