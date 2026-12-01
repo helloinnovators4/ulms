@@ -99,7 +99,7 @@ export class GradebookService {
    const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
     {$set:{status:'SUBMITTED',submittedBy:this.tenant.actorId,submittedAt:now,updatedAt:now}},{session});
    if(result.modifiedCount!==1)throw new NotFoundException('An open assessment for this course offering was not found');
-   const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201);
+   const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201,session);
    if(roster.length===0)throw new BadRequestException('An assessment cannot be submitted without active enrolments');
    if(roster.length>200)throw new BadRequestException('This course roster exceeds the supported 200-enrolment submission limit');
    const rosterIds=new Set(roster.map(row=>row.resourceId));
@@ -628,12 +628,14 @@ export class GradebookService {
  async recordDraftScore(courseOfferingId:string,assessmentId:string,enrollmentId:string,rawScore:unknown,requestId?:string){
   const resource=await this.authorize('academic.gradebook.score.write',courseOfferingId,requestId);
   if(!UUID.test(assessmentId)||!UUID.test(enrollmentId)||typeof rawScore!=='number'||!Number.isFinite(rawScore)||rawScore<0)throw new BadRequestException('Valid assessment and enrolment identifiers and a non-negative numeric score are required');
-  const enrollment=await this.database.findTenantInstitutionalResource(enrollmentId,this.tenant);
-  if(!enrollment||enrollment.resourceType!=='enrollment'||enrollment.attributes.parentResourceId!==resource.id)throw new NotFoundException('An active enrolment in this course offering was not found');
   const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
   const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
   const now=new Date();
   await this.database.withTenantTransaction(async session=>{
+   // Read eligibility from the same transaction snapshot as the score and audit.
+   // Lifecycle writers still need a shared serialization protocol to close races.
+   const enrollment=await this.database.findTenantInstitutionalResource(enrollmentId,this.tenant,session);
+   if(!enrollment||enrollment.resourceType!=='enrollment'||enrollment.attributes.parentResourceId!==resource.id)throw new NotFoundException('An active enrolment in this course offering was not found');
    const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},{session});
    if(!assessment)throw new NotFoundException('An open assessment for this course offering was not found');
    if(rawScore>assessment.maxScore)throw new BadRequestException('Score cannot exceed the assessment maximum');
