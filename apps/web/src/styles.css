@@ -96,3 +96,10 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .mac-dataset details { margin-top: .8rem; color: #40516b; font-size: .86rem; }
 .mac-dataset details summary { cursor: pointer; font-weight: 700; }
 .mac-dataset details p { overflow-wrap: anywhere; }
+
+
+.pwa-prompt { position: fixed; right: 1rem; bottom: 1rem; z-index: 1000; width: min(26rem, calc(100vw - 2rem)); padding: 1rem; border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; color: #172033; box-shadow: 0 16px 48px rgb(15 23 42 / 18%); }
+.pwa-prompt p { margin: 0 0 .8rem; line-height: 1.5; }
+.pwa-prompt-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.pwa-prompt button { padding: .55rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #243650; font: inherit; font-weight: 650; cursor: pointer; }
+.pwa-prompt button.pwa-primary { border-color: #18385f; background: #18385f; color: #fff; }
