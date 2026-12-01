@@ -73,6 +73,16 @@ The real MongoDB integration suite now races the production `GradebookService.re
 
 **Remaining OPEN:** production-topology concurrency/load, primary stepdown/failover, transaction retry exhaustion/recovery and enrollment lifecycle coordination. No module completion is claimed; DOC-056/DOC-057 remain foundation-only and accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
+## Phase 80 — Deterministic Replica-Set Election Test
+
+**Status:** MERGED; exact-head push and pull-request CI passed.  
+**PR:** [#220](https://github.com/helloinnovators4/ulms/pull/220); merge commit `9728412507c7b4f47b46f8c2daf96a2e400fa8a2`.  
+**CI:** push [46700003661](https://github.com/helloinnovators4/ulms/actions/runs/46700003661), pull request [46700018561](https://github.com/helloinnovators4/ulms/actions/runs/46700018561).
+
+The test now targets the advertised primary directly, forces a 60-second stepdown, connects directly to a surviving member, and polls that member's `hello` response for a different elected primary. This avoids attempting initial replica-set server selection while no writable primary exists. Both CI jobs passed; the MongoDB integration suite passed all three tests (audit rollback, post-election tenant score + SUCCESS audit transaction, and Gradebook submission race).
+
+**Acceptance boundary:** this proves a new transaction succeeds after election; it does not prove an already in-flight transaction is retried and committed through primary loss. Production-like topology/load, deterministic in-flight retry/failover, enrollment lifecycle coordination and production operations remain OPEN. No module completion is claimed; DOC-056/DOC-057 remain foundation-only. Accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
 ## Phase 79 — Three-Node Replica-Set Election and Recovery
 
 **Status:** MERGED; exact-head standard and three-node integration CI passed.  
