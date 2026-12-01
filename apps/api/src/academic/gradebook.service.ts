@@ -107,8 +107,10 @@ export class GradebookService {
    if(rows.length!==roster.length||rows.some(entry=>!rosterIds.has(entry.enrollmentId))){
     throw new BadRequestException('Every active enrolment must have exactly one draft score before submission');
    }
+   // Persist success evidence in the same transaction. An audit failure aborts
+   // the assessment state transition rather than leaving an unaudited submission.
+   await this.audit.append({action:'academic.gradebook.assessment.submitted',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId},session);
   });
-  await this.audit.append({action:'academic.gradebook.assessment.submitted',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,status:'SUBMITTED' as const,submittedAt:now};
  }
  async moderateAssessment(courseOfferingId:string,assessmentId:string,decision:'APPROVE'|'REJECT',rawNote?:unknown,requestId?:string){
@@ -647,8 +649,9 @@ export class GradebookService {
     {$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now},
      $setOnInsert:{entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,status:'DRAFT',createdAt:now}},
     {upsert:true,session});
+   // Keep the success event atomic with the score mutation; failure aborts both.
+   await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:enrollmentId,outcome:'SUCCESS',requestId},session);
   });
-  await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:enrollmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,enrollmentId,score:rawScore,status:'DRAFT' as const};
  }
  private async authorizeStudent(action:string,studentResourceId:string,requestId?:string){
