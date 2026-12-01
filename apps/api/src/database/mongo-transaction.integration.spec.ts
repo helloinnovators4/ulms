@@ -344,7 +344,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
         mode: { times: 1 },
         data: {
           failCommands: ['commitTransaction'],
-          errorCode: 50,
+          errorCode: 2,
           errorLabels: ['UnknownTransactionCommitResult'],
         },
       });
