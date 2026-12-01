@@ -27,7 +27,9 @@ describe('withSchemaMigrationLock', () => {
       }),
       { writeConcern: { w: 'majority' } },
     );
-    const owner = (locks.insertOne.mock.calls[0][0] as { owner: string }).owner;
+    const lock = locks.insertOne.mock.calls[0][0] as { _id: ObjectId; owner: string };
+    expect(lock._id.toHexString()).toBe('000000000000000000000001');
+    const owner = lock.owner;
     expect(migrate).toHaveBeenCalledTimes(1);
     expect(locks.deleteOne).toHaveBeenCalledWith(
       { _id: expect.any(ObjectId), owner },
