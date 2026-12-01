@@ -47,7 +47,7 @@ If the roster/score validation or audit insertion fails, the transaction aborts 
 
 PR [#206](https://github.com/helloinnovators4/ulms/pull/206) merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. This verifies the repository gates for the merged change; live MongoDB replica-set concurrency/failover and enrollment-lifecycle coordination remain open.
 
-1. Execute concurrent score/submission tests against a supported MongoDB replica set, including transaction retries, write conflicts and failover.
+1. Concurrent score/submission race, transaction-retry and primary-failover acceptance remain open. Phase 77 (PR #212) verifies real replica-set rollback when the transaction-bound audit insert fails; see [CI run 46582707862](https://github.com/helloinnovators4/ulms/actions/runs/46582707862).
 2. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission; the roster read is not yet serialized with those future write workflows.
 3. Verify deployed transaction timeout, retry limits, write concern, audit-failure rollback and operational recovery behavior.
 
