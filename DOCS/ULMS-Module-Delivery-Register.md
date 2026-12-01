@@ -154,3 +154,6 @@ WEB-001 remains open for complete design-system/component migration and responsi
 
 
 **Phase 81 cross-cutting acceptance increment (2026-12-01; merged):** PR [#222](https://github.com/helloinnovators4/ulms/pull/222), merge `8c5ed155ebae5840f16546cb3ada86424ae0ab7f`; exact-head push CI [46710694726](https://github.com/helloinnovators4/ulms/actions/runs/46710694726) and PR CI [46710733383](https://github.com/helloinnovators4/ulms/actions/runs/46710733383) passed both jobs.  The transaction integration suite now injects a single server-labelled transient write conflict into the audit insert and verifies the MongoDB driver's transaction callback retry, committed score, and exactly one matching SUCCESS audit event. This is resilience evidence only; DOC-056 and DOC-057 remain FOUNDATION ONLY. It does not change the canonical accounting: **32 total / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+
+**Phase 82 cross-cutting acceptance increment (2026-12-01; pending CI):** Adds an in-flight transaction test that deliberately steps down the active primary between the score write and audit insert, then asserts callback retry and atomic score + SUCCESS audit persistence. This is not a functional module completion; DOC-056 and DOC-057 remain FOUNDATION ONLY. Canonical accounting remains **32 total / 0 complete / 7 foundation-only / 25 not started (0%)**.

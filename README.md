@@ -42,3 +42,6 @@ The offline synchronization and Device SDK security contract is documented in [D
 
 
 **Phase 81 transaction-retry acceptance:** PR [#222](https://github.com/helloinnovators4/ulms/pull/222), merge `8c5ed155ebae5840f16546cb3ada86424ae0ab7f`, adds a CI-only transient write-conflict injection to verify the driver's transaction callback retry and atomic score + SUCCESS audit persistence. Exact-head push CI [46710694726](https://github.com/helloinnovators4/ulms/actions/runs/46710694726) and PR CI [46710733383](https://github.com/helloinnovators4/ulms/actions/runs/46710733383) passed both jobs. This is not proof of recovery through actual primary loss or network partition; those acceptance gates remain open. See [Phase 81](DOCS/ULMS-Phase-81-Transient-Transaction-Retry-Acceptance.md).
+
+
+**Phase 82 in-flight failover test (pending CI):** a new integration test steps down the active three-node replica-set primary after the score write and before the audit insert, then checks callback retry and atomic score/audit persistence. This is not accepted until exact-head CI passes. Other failure modes and production readiness remain open. See [Phase 82](DOCS/ULMS-Phase-82-In-Flight-Transaction-Primary-Stepdown-Recovery.md).
