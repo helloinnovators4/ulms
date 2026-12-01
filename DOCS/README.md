@@ -12,6 +12,7 @@
 - [Implementation Phase 09 — Tenant Membership Selection Failure Audit](ULMS-Implementation-Phase-09-Tenant-Membership-Selection-Failure-Audit.md) — privacy-safe platform evidence for invalid, missing, ambiguous, and unavailable membership selection.
 - [Implementation Phase 13 — MAC/MAD Privileged-Action Audit Foundation](ULMS-Implementation-Phase-13-MAC-MAD-Privileged-Action-Audit.md) — bounded, integrity-protected platform administrator action evidence and additive schema migration.
 - [Phase 73 — Institutional Student Identity Proofing Policy](ULMS-Phase-73-Institutional-Student-Identity-Proofing-Policy.md) — planning and institution-specific decisions required before proofing implementation; no evidence types or retention policy are assumed.
+- [Phase 74 — Grade Assessment Submission and Score Serialization](ULMS-Phase-74-Grade-Assessment-Submission-and-Score-Serialization.md) — transactional score writes and assessment submission with a shared parent-document serialization point; live replica-set and enrollment-lifecycle acceptance remain open.
 
 This directory contains the canonical DOC-001–DOC-122 register and source-preserved supplemental specifications. The source contains 106 supplemental detailed sections originally numbered DOC-017–DOC-122; these are distinguished as SUPP-DOC-017–SUPP-DOC-122 and must not be confused with canonical document IDs. Legacy standalone paths DOC-073.md–DOC-122.md are retained for compatibility, but their contents are supplemental.
 - [SUPP-DOC-073 — Academic Structure and Institutional Governance](DOC-073.md)
