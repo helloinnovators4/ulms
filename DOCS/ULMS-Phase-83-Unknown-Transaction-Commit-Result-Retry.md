@@ -11,7 +11,7 @@ Exercise the MongoDB driver's handling of a server-labelled `UnknownTransactionC
 ## Implementation
 
 - Enable no additional runtime configuration; use the existing CI-only MongoDB failCommand capability on the disposable three-member replica set.
-- Inject exactly one error-code 50 timeout response labelled `UnknownTransactionCommitResult` for `commitTransaction`.
+- Inject exactly one error-code 2 BadValue response labelled `UnknownTransactionCommitResult` for `commitTransaction`.
 - Run the score upsert and matching audit insert in `MongoDatabaseService.withTenantTransaction`.
 - Assert the transaction callback ran exactly once, the score committed with its expected value, and exactly one matching audit event exists.
 - Disable the failpoint in `finally` and close the dedicated MongoDB client.
