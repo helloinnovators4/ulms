@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import type { ClientSession } from 'mongodb';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { createAuditIntegrityHash } from './audit-event-integrity';
@@ -19,7 +20,7 @@ export class AuditEventService {
     private readonly tenantContext: TenantRequestContext,
   ) {}
 
-  async append(input: AppendTenantAuditEventInput): Promise<Readonly<TenantAuditEvent>> {
+  async append(input: AppendTenantAuditEventInput, session?: ClientSession): Promise<Readonly<TenantAuditEvent>> {
     if (!this.tenantContext.isEstablished) {
       throw new BadRequestException('Verified tenant context is required to record an audit event');
     }
@@ -52,7 +53,8 @@ export class AuditEventService {
       ...payload,
       integrityHash: createAuditIntegrityHash(payload),
     });
-    await this.database.appendTenantAuditEvent(event, this.tenantContext);
+    if (session) await this.database.appendTenantAuditEvent(event, this.tenantContext, session);
+    else await this.database.appendTenantAuditEvent(event, this.tenantContext);
     return event;
   }
 }
