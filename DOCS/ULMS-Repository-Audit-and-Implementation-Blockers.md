@@ -374,3 +374,8 @@ The Phase 82 branch adds a three-member replica-set integration test that steps 
 ## Phase 83 implementation under CI — unknown commit result
 
 The Phase 83 branch adds a CI-only failCommand test that returns one error-code 2 BadValue response labelled `UnknownTransactionCommitResult` for `commitTransaction`. It verifies commit retry without replaying the transaction callback, then asserts the tenant-scoped score and exactly one matching SUCCESS audit event. This is bounded evidence for the driver's labelled commit-retry path; it does not simulate a lost network acknowledgement after the server has committed. PR [#226](https://github.com/helloinnovators4/ulms/pull/226) merged as `4c5b885f98b0327b72e2b07d0fbd139df7ae1dcc`; exact-head PR CI [46716832449](https://github.com/helloinnovators4/ulms/actions/runs/46716832449) passed both jobs. Production network partitions, process crashes, lost acknowledgements, topology/load and operational readiness remain open. Module counts remain **32 / 0 / 7 / 25 (0%)**.
+
+
+## Phase 84 implementation under CI — commit connection loss
+
+The Phase 84 branch adds a disposable-CI failCommand test that drops the connection for one commitTransaction command, then verifies the MongoDB driver's commit retry without transaction callback replay and checks exactly-once score + SUCCESS audit persistence. The failpoint closes the connection before command execution; it does not simulate a lost acknowledgement after the server has already committed. Pending exact-head CI. Post-commit response loss, arbitrary partitions, process crashes, topology/load and production operations remain open. Counts remain **32 / 0 / 7 / 25 (0%)**.
