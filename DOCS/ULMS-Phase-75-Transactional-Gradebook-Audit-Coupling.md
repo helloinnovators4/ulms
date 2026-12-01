@@ -1,0 +1,53 @@
+# Phase 75 — Transactional Gradebook Audit Coupling
+
+**Status:** IMPLEMENTED ON PR BRANCH; required CI and merge evidence pending.  
+**Pull request:** [#203](https://github.com/helloinnovators4/ulms/pull/206)  
+**Depends on:** Phase 74 — Grade Assessment Submission and Score Serialization (PR #199).  
+**Module mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Academic Records.  
+**Module accounting:** unchanged — 32 specified, 0 complete, 7 foundation-only, 25 not started.
+
+## 1. Risk addressed
+
+Phase 74 serialized draft-score writes against assessment submission, but both successful operations appended their tenant audit evidence after the business transaction committed. An audit persistence failure could therefore leave a committed score or SUBMITTED assessment without its corresponding success event.
+
+## 2. Transaction-aware audit persistence
+
+The tenant audit service accepts an optional MongoDB `ClientSession`. When supplied, it forwards the session to the database boundary; without a session, existing non-transactional callers retain their original persistence behavior.
+
+The MongoDB boundary continues to verify that event tenant, actor and membership attribution match the established request context and that the integrity digest is valid. It inserts the event using the supplied session, so the event participates in the caller's transaction and is committed or aborted with the associated business mutation.
+
+## 3. Gradebook changes
+
+### Draft score write
+
+The `academic.gradebook.score.draft_saved` SUCCESS event is now appended inside the same transaction as:
+- the OPEN-assessment re-read;
+- the shared parent-assessment serialization write; and
+- the tenant-scoped score upsert.
+
+If audit validation or insertion fails, the transaction callback fails and the score/serialization writes are aborted together.
+
+### Assessment submission
+
+The `academic.gradebook.assessment.submitted` SUCCESS event is now appended inside the same transaction as:
+- the conditional OPEN → SUBMITTED transition;
+- the active-roster read; and
+- complete, bounded score-set validation.
+
+If the roster/score validation or audit insertion fails, the transaction aborts and the assessment does not remain SUBMITTED.
+
+## 4. Automated evidence added
+
+- Audit service test verifies that a supplied session reaches the database persistence boundary.
+- MongoDB persistence test verifies that the tenant audit insert uses the supplied session.
+- Gradebook tests verify that score and submission SUCCESS events are appended with the same transaction session used for business writes.
+- Existing non-transactional audit callers retain the two-argument persistence call shape.
+
+## 5. Explicit remaining acceptance
+
+1. Required PR CI must pass dependency installation, `docs:check`, lint, typecheck, tests and production build before merge.
+2. Execute concurrent score/submission tests against a supported MongoDB replica set, including transaction retries, write conflicts and failover.
+3. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission; the roster read is not yet serialized with those future write workflows.
+4. Verify deployed transaction timeout, retry limits, write concern, audit-failure rollback and operational recovery behavior.
+
+This phase adds no migration, no new workflow status and no new user-facing screen. It does not complete DOC-056 or DOC-057 and does not establish production readiness.
