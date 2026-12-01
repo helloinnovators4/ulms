@@ -6,6 +6,8 @@
 **Module mapping:** DOC-057 Gradebook, Results and Academic Records; DOC-080 Assessment and Examination Management.
 **Module accounting:** unchanged — 32 specified, 0 complete, 7 foundation-only, 25 not started.
 
+Phase 74 is an independent gradebook-integrity hardening increment. It does not implement, unblock, supersede or imply completion of Phase 73 institutional identity proofing, which remains DECISION REQUIRED.
+
 ## 1. Risk addressed
 
 Before this increment, score entry checked that an assessment was OPEN, then wrote the score separately. Submission separately read the roster and score entries before changing the assessment to SUBMITTED. Those independent operations could interleave: a score write could pass its OPEN check, submission could validate the current score set and commit SUBMITTED, and the earlier score request could then write a late score after submission.
