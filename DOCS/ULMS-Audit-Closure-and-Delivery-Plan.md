@@ -125,3 +125,8 @@ PR [#185](https://github.com/helloinnovators4/ulms/pull/185) records the source-
 Post-merge main CI for PR #184 completed successfully in [run 46569083647](https://github.com/helloinnovators4/ulms/actions/runs/46569083647). Post-merge main CI for PR #185 is [run 46569175028](https://github.com/helloinnovators4/ulms/actions/runs/46569175028); record its outcome only after completion.
 
 Canonical module accounting remains 32 specified, 0 complete, 7 foundation-only, and 25 not started (0% complete). The OIDC security hardening and compatibility specification do not complete a functional module. Remaining high-priority closure includes TOOL-001, WEB-001, PWA-001, OFFLINE-001, DEVICE-001, live OIDC provider acceptance, and MIG-001 replica-set/role/recovery validation.
+
+
+## PWA static-shell foundation — 2026-12-01
+
+PR implementation is in progress. The planned first increment is deliberately limited to a static application shell: generated manifest/service worker, precached build assets only, no runtime API caching, explicit API/auth navigation-fallback exclusions, and prompt-based service-worker updates. This does not implement IndexedDB, offline mutation queues, background sync, or offline academic data. Keep OFFLINE-001 open until tenant/account partitioning, logout cleanup, authorization expiry, replay/idempotency, conflict resolution, recovery, and browser network acceptance are implemented.
