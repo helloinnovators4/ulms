@@ -21,9 +21,9 @@ PR [#201](https://github.com/helloinnovators4/ulms/pull/201) adds the genuine `p
 Exact-head push CI [46578985504](https://github.com/helloinnovators4/ulms/actions/runs/46578985504) and pull-request CI [46578993870](https://github.com/helloinnovators4/ulms/actions/runs/46578993870) passed dependency installation, docs:check, lint, typecheck, tests and build. This closes the repository-level lockfile/frozen-install gate; it does not guarantee zero supply-chain risk or replace dependency vulnerability review.
 
 
-## Latest gradebook integrity hardening — Phase 74
+## Gradebook transactional serialization foundation — Phase 74
 
-**Status:** IMPLEMENTED IN REPOSITORY; production-topology/load, primary-failover and enrollment-lifecycle acceptance remain OPEN. Phase 78 has verified five concurrent races on a single-node replica set.
+**Status:** IMPLEMENTED IN REPOSITORY. Phase 78 verified five concurrent races on a single-node replica set; Phase 79 verified three-node primary election and a successful tenant transaction after election. In-flight transaction retry/failover, production-topology/load and enrollment-lifecycle acceptance remain OPEN.
 
 PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148298b76300150da7528b14e39aff31985e091`) serializes grade score mutations against assessment submission:
 
@@ -72,6 +72,16 @@ A dedicated GitHub Actions job starts MongoDB 7 in single-node replica-set mode 
 The real MongoDB integration suite now races the production `GradebookService.recordDraftScore` and `submitAssessment` methods across five independent tenant-scoped offerings. It verifies that a SUBMITTED assessment always has its matching DRAFT score, a rejected submission leaves the assessment OPEN, and successful score writes persist. Both standard CI and the MongoDB 7 single-node replica-set job passed.
 
 **Remaining OPEN:** production-topology concurrency/load, primary stepdown/failover, transaction retry exhaustion/recovery and enrollment lifecycle coordination. No module completion is claimed; DOC-056/DOC-057 remain foundation-only and accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+
+## Phase 79 — Three-Node Replica-Set Election and Recovery
+
+**Status:** MERGED; exact-head standard and three-node integration CI passed.  
+**PR:** [#218](https://github.com/helloinnovators4/ulms/pull/218); merge commit `1d21ff3db0bf68c64bdfb684146fdcd6b512c090`.  
+**CI:** [46698126476](https://github.com/helloinnovators4/ulms/actions/runs/46698126476).
+
+The MongoDB integration job now starts three MongoDB 7 members, verifies all are healthy, forces the current primary to step down, waits for a different primary, and commits a tenant-scoped score + SUCCESS audit transaction through `MongoDatabaseService` after election. Both standard CI and the three-node integration job passed. This proves transaction availability after election, not that an already in-flight transaction commits through primary loss.
+
+**Remaining OPEN:** deterministic in-flight transaction retry/failover, production-like topology and sustained load, enrollment lifecycle write coordination, and production operations/acceptance. No module completion is claimed; DOC-056/DOC-057 remain foundation-only. Accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 ## Latest functional-domain implementation increment — Phase 72
 
@@ -484,4 +494,4 @@ The new [Offline Synchronization and Device Security Contract](ULMS-Offline-Sync
 
 PR #196 refreshed the repository audit history and reconciled the module, audit-closure and execution registers through PR #195. This is documentation/governance maintenance, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
-The green CI result establishes repository build/test gates only. It does not establish a reproducible frozen dependency install (no package-manager lockfile is tracked; TOOL-001 remains open), full responsive/accessibility/browser acceptance (WEB-001), real-browser PWA lifecycle acceptance (PWA-001), offline academic workflows (OFFLINE-001), Device SDK/Local Bridge implementation (DEVICE-001), production MongoDB replica-set acceptance, or production readiness. No local package-manager execution, browser automation, live database exercise or deployment acceptance is claimed.
+This historical PR #196 snapshot is superseded by the dated verification records below. TOOL-001 was subsequently verified closed by PR #201. WEB-001, PWA-001, OFFLINE-001 and DEVICE-001 remain open; production database topology, in-flight failover, enrollment lifecycle coordination and production readiness remain separate acceptance gates.
