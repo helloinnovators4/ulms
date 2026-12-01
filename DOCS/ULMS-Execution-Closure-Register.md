@@ -402,3 +402,14 @@ PR [#187](https://github.com/helloinnovators4/ulms/pull/187) integrates Tailwind
 ## Static-shell PWA foundation — PR #188
 
 PR [#188](https://github.com/helloinnovators4/ulms/pull/188) adds a generated PWA manifest/service worker, static build-asset precache, explicit empty runtime cache, API/auth navigation-fallback exclusions, and prompt-based update handling. It merged as `439167b8327b28609cfcf935e45b8f038a7aac7c`; exact-head CI [46569795814](https://github.com/helloinnovators4/ulms/actions/runs/46569795814) passed all six gates. This does not deliver IndexedDB, offline writes, background sync, or offline access to private records. Browser installability, cache-boundary, update/rollback and offline workflow acceptance remain OPEN under PWA-001/OFFLINE-001.
+
+## Responsive web, PWA artifact verification and current platform acceptance — 2026-12-01
+
+PR #187 merged the initial Tailwind responsive shell; PR #188 merged the static-shell PWA; PR #189 reconciled documentation; PR #190 added a post-build verifier for `manifest.webmanifest`, `sw.js`, `ulms-icon.svg`, standalone manifest fields, API/auth navigation-fallback exclusions and absence of runtime caching strategies. PR #190 merged as `d271ea160651fc264e7c79622a53cfa9134da674`; exact-head CI [46570224386](https://github.com/helloinnovators4/ulms/actions/runs/46570224386) and post-merge main CI [46570203630](https://github.com/helloinnovators4/ulms/actions/runs/46570203630) passed all six gates.
+
+- **WEB-001 — OPEN:** full shared design system, component migration, responsive acceptance across all workspaces, keyboard/screen-reader accessibility and supported-browser testing remain incomplete.
+- **PWA-001 — OPEN:** generated manifest/service worker and build-artifact regression gate exist; HTTPS deployment, real-browser installability, Cache Storage/network boundary tests, update/dismiss/reload/rollback and stale-asset recovery remain unaccepted.
+- **OFFLINE-001 — OPEN:** no IndexedDB persistence, durable mutation queue, replay/idempotency, tenant/account partitioning, logout/account-switch cleanup, authorization expiry, conflict resolution or recovery workflow is delivered. Keep authenticated data out of service-worker caches and do not imply academic workflows work offline.
+- **DEVICE-001 — OPEN:** no ULMS Device SDK/browser-native bridge/enrollment/revocation acceptance is established.
+
+The current mainline six-gate CI passed. This is repository build/test evidence only, not real-browser, production, device or institution acceptance. These platform increments do not alter module accounting: 32 total, 0 complete, 7 foundation-only, 25 not started.
