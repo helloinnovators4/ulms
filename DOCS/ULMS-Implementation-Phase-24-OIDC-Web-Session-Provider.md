@@ -38,3 +38,8 @@
 ## Explicit non-deliverables
 
 Complete MAC navigation, broader platform-administration workflows, MAD dashboard, tenant fixture consumer integration, upstream SSO logout, refresh-token lifecycle, production identity-provider registration, live MongoDB/IdP acceptance and production deployment remain outstanding. DOC-070 remains FOUNDATION ONLY; no functional module is counted complete by this phase.
+
+
+## Signing-algorithm compatibility
+
+The browser verifier currently accepts RS256 ID tokens only. The API bearer verifier accepts RS256 or ES256 JWT access tokens for the API audience. This is an intentional record of the current separate token-class contracts, not a claim that every OIDC provider is compatible. See the [OIDC Token Compatibility Contract](ULMS-OIDC-Token-Compatibility-Contract.md) for provider registration and live acceptance requirements.
