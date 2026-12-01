@@ -14,7 +14,7 @@ Phase 74 serialized draft-score writes against assessment submission, but both s
 
 The tenant audit service accepts an optional MongoDB `ClientSession`. When supplied, it forwards the session to the database boundary; without a session, existing non-transactional callers retain their original persistence behavior.
 
-The MongoDB boundary continues to verify that event tenant, actor and membership attribution match the established request context and that the integrity digest is valid. It inserts the event using the supplied session, so the event participates in the caller's transaction.
+The MongoDB boundary continues to verify that event tenant, actor and membership attribution match the established request context and that the integrity digest is valid. It inserts the event using the supplied session, so the event participates in the caller's transaction and is committed or aborted with the associated business mutation.
 
 ## 3. Gradebook changes
 
