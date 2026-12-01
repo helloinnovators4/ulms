@@ -36,17 +36,30 @@ jobs:
         with:
           node-version: 20
       - run: pnpm install --frozen-lockfile
-      - name: Start MongoDB single-node replica set
-        run: docker run --detach --name ulms-mongodb -p 27017:27017 mongo:7.0 mongod --replSet rs0 --bind_ip_all
-      - name: Initiate MongoDB replica set
+      - name: Start three MongoDB replica-set members
+        run: |
+          docker run --detach --name ulms-mongodb --network host mongo:7.0 bash -lc '
+            mkdir -p /data/db1 /data/db2 /data/db3
+            mongod --replSet rs0 --port 27017 --dbpath /data/db1 --bind_ip_all --fork --logpath /tmp/mongo1.log
+            mongod --replSet rs0 --port 27018 --dbpath /data/db2 --bind_ip_all --fork --logpath /tmp/mongo2.log
+            mongod --replSet rs0 --port 27019 --dbpath /data/db3 --bind_ip_all --fork --logpath /tmp/mongo3.log
+            tail -f /dev/null
+          '
+      - name: Initiate three-member MongoDB replica set
         run: |
           for attempt in $(seq 1 30); do
-            if docker exec ulms-mongodb mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+            if docker exec ulms-mongodb mongosh --quiet --port 27017 --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
               break
             fi
             sleep 1
           done
-          docker exec ulms-mongodb mongosh --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "localhost:27017"}]})'
+          docker exec ulms-mongodb mongosh --quiet --port 27017 --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}, {_id: 1, host: "127.0.0.1:27018"}, {_id: 2, host: "127.0.0.1:27019"}]})'
+          for attempt in $(seq 1 60); do
+            if docker exec ulms-mongodb mongosh --quiet --port 27017 --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
+              break
+            fi
+            sleep 1
+          done
       - name: Verify transactional audit rollback against MongoDB
         env:
           MONGODB_REPLICA_SET_URI: mongodb://localhost:27017/ulms_integration?replicaSet=rs0
