@@ -1,0 +1,36 @@
+name: Generate pnpm lockfile artifact
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/generate-pnpm-lockfile.yml'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'apps/*/package.json'
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate lockfile with the repository-pinned package manager
+        run: pnpm install --lockfile-only --ignore-scripts
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: ulms-pnpm-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 1
