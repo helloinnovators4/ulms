@@ -141,6 +141,69 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
     expect(await auditCollection.findOne({ eventId: conflictingAudit.eventId })).toBeNull();
   }, 30000);
 
+  it('recovers tenant transactions after a three-node replica-set primary election', async () => {
+    const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    await client.connect();
+    try {
+      const admin = client.db('admin');
+      const before = await admin.command({ hello: 1 });
+      expect(before.isWritablePrimary).toBe(true);
+      const initialStatus = await admin.command({ replSetGetStatus: 1 });
+      expect(initialStatus.members).toHaveLength(3);
+      expect(initialStatus.members.every((member: { health: number }) => member.health === 1)).toBe(true);
+      const previousPrimary = before.me as string;
+
+      // Step down the current primary. The command normally closes its connection.
+      await admin.command({ replSetStepDown: 5, force: true }).catch(() => undefined);
+
+      let electedPrimary: string | undefined;
+      const deadline = Date.now() + 30000;
+      while (Date.now() < deadline) {
+        try {
+          const hello = await admin.command({ hello: 1 });
+          if (hello.isWritablePrimary === true && hello.me !== previousPrimary) {
+            electedPrimary = hello.me as string;
+            break;
+          }
+        } catch {
+          // The driver waits through the election and reconnects to the new primary.
+        }
+        await new Promise(resolve => setTimeout(resolve, 250));
+      }
+      expect(electedPrimary).toBeDefined();
+
+      const entryId = randomUUID();
+      const auditId = randomUUID();
+      const scores = database.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant);
+      const event = buildAuditEvent(tenant, 'integration.primary_election_recovery', entryId, auditId);
+
+      await database.withTenantTransaction(async session => {
+        await scores.updateOne(
+          { entryId },
+          {
+            $setOnInsert: {
+              entryId,
+              assessmentId: randomUUID(),
+              enrollmentId: randomUUID(),
+              score: 91,
+              status: 'DRAFT',
+            },
+          },
+          { upsert: true, session },
+        );
+        await database.appendTenantAuditEvent(event, tenant, session);
+      });
+
+      expect(await scores.findOne({ entryId })).not.toBeNull();
+      const audit = database.tenantCollection<TenantDocument & TenantAuditEvent>('tenant_audit_events', tenant);
+      expect(await audit.findOne({ eventId: event.eventId })).not.toBeNull();
+      const finalStatus = await admin.command({ replSetGetStatus: 1 });
+      expect(finalStatus.members.filter((member: { health: number }) => member.health === 1)).toHaveLength(3);
+    } finally {
+      await client.close();
+    }
+  }, 60000);
+
   it('never commits a draft score after a concurrent assessment submission', async () => {
     const resources = database.tenantCollection<TenantDocument & {
       resourceId: string;
