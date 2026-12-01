@@ -45,7 +45,7 @@ Example deletion (restricted to an approved recovery after the checks above):
 
 ```javascript
 db.schema_migration_locks.deleteOne({
-  _id: "ulms-schema-migration",
+  _id: ObjectId("000000000000000000000001"),
   owner: "<verified-abandoned-owner-token>"
 })
 ```
