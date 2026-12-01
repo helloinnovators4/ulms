@@ -99,7 +99,7 @@ export class GradebookService {
    const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
     {$set:{status:'SUBMITTED',submittedBy:this.tenant.actorId,submittedAt:now,updatedAt:now}},{session});
    if(result.modifiedCount!==1)throw new NotFoundException('An open assessment for this course offering was not found');
-   const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201);
+   const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201,session);
    if(roster.length===0)throw new BadRequestException('An assessment cannot be submitted without active enrolments');
    if(roster.length>200)throw new BadRequestException('This course roster exceeds the supported 200-enrolment submission limit');
    const rosterIds=new Set(roster.map(row=>row.resourceId));
