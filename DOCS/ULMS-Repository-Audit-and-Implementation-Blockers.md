@@ -313,7 +313,7 @@ Updated acceptance boundaries: WEB-001 remains open for complete design-system/c
 
 PR #194 reconciles the root README and module-delivery snapshot with the static-shell PWA and offline/device contract boundaries established through PR #193. This is documentation and cross-cutting foundation work, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
-The green CI result establishes repository build/test gates only. It does not establish a reproducible frozen dependency install (no package-manager lockfile is tracked; TOOL-001 remains open), full responsive/accessibility/browser acceptance (WEB-001), real-browser PWA lifecycle acceptance (PWA-001), offline academic workflows (OFFLINE-001), Device SDK/Local Bridge implementation (DEVICE-001), production MongoDB replica-set acceptance, or production readiness. No local package-manager execution, browser automation, live database exercise or deployment acceptance is claimed.
+At the time of this historical audit snapshot, the green CI result established repository build/test gates only. The lockfile/frozen-install gate was still open at that point; this was subsequently closed by PR #201. WEB-001, PWA-001, OFFLINE-001, DEVICE-001, production MongoDB replica-set acceptance and production readiness remain separate acceptance gates.
 
 
 ## Superseding repository verification — PR #196 (2026-12-01)
@@ -330,3 +330,15 @@ The green CI result establishes repository build/test gates only. It does not es
 - PR [#199](https://github.com/helloinnovators4/ulms/pull/199), merge commit `d148298b76300150da7528b14e39aff31985e091`, serializes draft score writes against assessment submission with MongoDB transactions and a shared parent-assessment write. Exact-head CI runs [46578028185](https://github.com/helloinnovators4/ulms/actions/runs/46578028185), [46578034494](https://github.com/helloinnovators4/ulms/actions/runs/46578034494), and post-merge main CI [46578175019](https://github.com/helloinnovators4/ulms/actions/runs/46578175019) passed all six gates.
 - Remaining boundaries: no live replica-set concurrency acceptance; enrollment-registry mutation is not transaction-coupled to assessment submission; audit append remains post-commit rather than atomic with score/submission writes. These are not represented as closed.
 - Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+
+## Superseding repository verification — Phase 75/76 and governance reconciliation (2026-12-01)
+
+**Latest verified mainline increments:**
+- PR [#206](https://github.com/helloinnovators4/ulms/pull/206) merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`. Exact-head CI [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen install, `docs:check`, lint, typecheck, tests and production build. Draft-score and assessment-submission SUCCESS audit events now participate in the same MongoDB transactions as their business mutations.
+- PR [#207](https://github.com/helloinnovators4/ulms/pull/207) merged as `46bd755c3a7e5ce1490e871d4356d41973704c3c`; exact-head CI [46581747564](https://github.com/helloinnovators4/ulms/actions/runs/46581747564) passed all six gates. It reconciles Phase 75 merge status and TOOL-001 closure evidence across core delivery records.
+- PR [#208](https://github.com/helloinnovators4/ulms/pull/208) merged as `b02edf31046bbdebb61c5a0adb5d264b37e775cf`; exact-head CI [46581865229](https://github.com/helloinnovators4/ulms/actions/runs/46581865229) passed all six gates. It adds score/submission audit-failure propagation tests; these are mocked service-boundary tests, not live MongoDB rollback proof.
+- PR [#209](https://github.com/helloinnovators4/ulms/pull/209) merged as `06159de2b848608a61abde9d4c78bd736bdaf575`; exact-head CI [46582009527](https://github.com/helloinnovators4/ulms/actions/runs/46582009527) passed all six gates. It reconciles module mappings with the canonical source-ID register: DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Transcripts.
+
+**Current acceptance boundary:** TOOL-001 is VERIFIED CLOSED: pnpm 9.15.0 lockfile is tracked and CI requires frozen installation. WEB-001, PWA-001, OFFLINE-001 and DEVICE-001 remain open. Live MongoDB replica-set rollback/concurrency/failover, enrollment-lifecycle coordination, production deployment and production readiness remain unverified. The canonical module inventory remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. No module is promoted to complete by these cross-cutting, test-only or integrity-hardening increments.
+
