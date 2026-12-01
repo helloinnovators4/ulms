@@ -342,3 +342,18 @@ The green CI result establishes repository build/test gates only. It does not es
 
 **Current acceptance boundary:** TOOL-001 is VERIFIED CLOSED: pnpm 9.15.0 lockfile is tracked and CI requires frozen installation. WEB-001, PWA-001, OFFLINE-001 and DEVICE-001 remain open. Live MongoDB replica-set rollback/concurrency/failover, enrollment-lifecycle coordination, production deployment and production readiness remain unverified. The canonical module inventory remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. No module is promoted to complete by these cross-cutting, test-only or integrity-hardening increments.
 
+
+
+## Superseding repository verification — Phases 76–78 (2026-12-01)
+
+The following increments supersede the previous PR #206–#209 snapshot:
+
+- PR [#210](https://github.com/helloinnovators4/ulms/pull/210), merged as `3365be61b269e0661d53afe20d9a8029d1f682b2`, documents Phase 76 audit-failure propagation tests. CI [46582228622](https://github.com/helloinnovators4/ulms/actions/runs/46582228622) passed all six gates.
+- PR [#211](https://github.com/helloinnovators4/ulms/pull/211), merged as `a572f91b612f72acdf4a5da5d9f84d8efec9e1fe`, marks pre-lockfile TOOL-001 statements as historical and reconciles current repository audit evidence. CI [46582341028](https://github.com/helloinnovators4/ulms/actions/runs/46582341028) passed all six gates.
+- PR [#212](https://github.com/helloinnovators4/ulms/pull/212), merged as `098824056b857752d45898e30aeab07121cd5d5c`, adds real MongoDB 7 single-node replica-set rollback acceptance. CI [46582707862](https://github.com/helloinnovators4/ulms/actions/runs/46582707862) passed the standard verify job and the replica-set integration job.
+- PR [#213](https://github.com/helloinnovators4/ulms/pull/213), merged as `f043b8e96d6ce875e6707119dcc9d4e08931a86a`, reconciles Phase 77 evidence across the core delivery documents. CI [46582993635](https://github.com/helloinnovators4/ulms/actions/runs/46582993635) passed both jobs.
+- PR [#214](https://github.com/helloinnovators4/ulms/pull/214), merged as `2d0dcf18b02529ef6c8505e203448b3c60c9854d`, adds five concurrent real-service Gradebook score/submission race attempts on the MongoDB replica set. CI [46583249154](https://github.com/helloinnovators4/ulms/actions/runs/46583249154) passed both standard and integration jobs.
+- PR [#215](https://github.com/helloinnovators4/ulms/pull/215), merged as `3a57c49d2445c72e4697725ae22d8ce7859c6e78`, reconciles Phase 78 implementation and acceptance evidence across the delivery documents. CI [46583545397](https://github.com/helloinnovators4/ulms/actions/runs/46583545397) passed both jobs.
+
+**Current acceptance boundary:** TOOL-001 remains VERIFIED CLOSED. Real MongoDB transaction rollback and five concurrent Gradebook score/submission races are verified on a single-node replica set. Multi-node production-topology/load, primary failover during active transactions, enrollment-lifecycle write coordination, WEB-001, PWA-001, OFFLINE-001, DEVICE-001, production deployment and production readiness remain open. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. These integrity and test increments do not complete DOC-056 or DOC-057.
+
