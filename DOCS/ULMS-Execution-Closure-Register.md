@@ -21,9 +21,9 @@ PR [#201](https://github.com/helloinnovators4/ulms/pull/201) adds the genuine `p
 Exact-head push CI [46578985504](https://github.com/helloinnovators4/ulms/actions/runs/46578985504) and pull-request CI [46578993870](https://github.com/helloinnovators4/ulms/actions/runs/46578993870) passed dependency installation, docs:check, lint, typecheck, tests and build. This closes the repository-level lockfile/frozen-install gate; it does not guarantee zero supply-chain risk or replace dependency vulnerability review.
 
 
-## Latest gradebook integrity hardening — Phase 74
+## Gradebook transactional serialization foundation — Phase 74
 
-**Status:** IMPLEMENTED IN REPOSITORY; production-topology/load, primary-failover and enrollment-lifecycle acceptance remain OPEN. Phase 78 has verified five concurrent races on a single-node replica set.
+**Status:** IMPLEMENTED IN REPOSITORY. Phase 78 verified five concurrent races on a single-node replica set; Phase 79 verified three-node primary election and a successful tenant transaction after election. In-flight transaction retry/failover, production-topology/load and enrollment-lifecycle acceptance remain OPEN.
 
 PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148298b76300150da7528b14e39aff31985e091`) serializes grade score mutations against assessment submission:
 
