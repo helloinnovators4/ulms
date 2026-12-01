@@ -38,6 +38,18 @@ describe('AuditEventService', () => {
     expect(database.appendTenantAuditEvent).toHaveBeenCalledWith(event, context);
   });
 
+  it('passes a supplied transaction session to the persistence boundary', async () => {
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: [],
+    });
+    const session = { id: 'transaction-session' } as never;
+    const event = await service.append({
+      action: 'academic.gradebook.score.draft_saved', resourceType: 'grade_entry',
+      resourceId: 'enrollment-1', outcome: 'SUCCESS', requestId: 'request-1',
+    }, session);
+    expect(database.appendTenantAuditEvent).toHaveBeenCalledWith(event, context, session);
+  });
+
   it('rejects invalid event fields and unsupported outcomes', async () => {
     context.establishVerifiedMembership({
       actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: [],
