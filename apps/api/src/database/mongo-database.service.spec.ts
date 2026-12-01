@@ -236,6 +236,22 @@ describe('MongoDatabaseService tenant audit write boundary', () => {
     expect(insertOne).toHaveBeenCalledTimes(1);
   });
 
+  it('inserts tenant audit evidence using the supplied transaction session', async () => {
+    const insertOne = jest.fn().mockResolvedValue({ acknowledged: true });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ insertOne }),
+    } as unknown as Db;
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-1', membershipId: 'membership-1', roleIds: ['lecturer'],
+    });
+    const event = makeTenantEvent(context);
+    const session = { id: 'transaction-session' } as never;
+    await database.appendTenantAuditEvent(event, context, session);
+    expect(insertOne).toHaveBeenCalledWith({ ...event }, { session });
+  });
+
   it('rejects tenant audit attribution that differs from the request context', async () => {
     const insertOne = jest.fn();
     const database = new MongoDatabaseService();
