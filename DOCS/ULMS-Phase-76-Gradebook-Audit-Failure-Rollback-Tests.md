@@ -24,12 +24,12 @@ Exact-head CI run [46581865229](https://github.com/helloinnovators4/ulms/actions
 
 ## 4. Explicit remaining acceptance
 
-1. Execute real MongoDB replica-set integration tests that prove the score/assessment document and audit event both roll back when the audit insert fails.
+1. Real MongoDB replica-set rollback acceptance is now implemented in Phase 77 (PR #212), with CI run [46582707862](https://github.com/helloinnovators4/ulms/actions/runs/46582707862) passing. Concurrent races, primary failover and production-topology acceptance remain open.
 2. Verify concurrent score/submission operations, transaction retries, write conflicts, primary failover and recovery on the supported production topology.
 3. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission when writable enrollment lifecycle workflows are introduced.
 4. Verify transaction timeout, retry limits, write concern, observability and operational recovery in deployed environments.
 
-These are not proven by the mocked service tests or repository CI.
+The mocked service tests do not prove real rollback; Phase 77 supplies the real replica-set rollback evidence. Concurrent races, failover and production-topology behavior remain unproven.
 
 ## 5. Scope and non-claims
 
