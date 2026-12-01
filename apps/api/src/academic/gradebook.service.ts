@@ -90,21 +90,24 @@ export class GradebookService {
   const resource=await this.authorize('academic.gradebook.assessment.submit',courseOfferingId,requestId);
   if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
   const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
-  const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'});
-  if(!assessment)throw new NotFoundException('An open assessment for this course offering was not found');
-  const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201);
-  if(roster.length===0)throw new BadRequestException('An assessment cannot be submitted without active enrolments');
-  if(roster.length>200)throw new BadRequestException('This course roster exceeds the supported 200-enrolment submission limit');
-  const rosterIds=new Set(roster.map(row=>row.resourceId));
-  const entries=await this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant)
-    .find({assessmentId,courseOfferingId:resource.id}).limit(201).toArray();
-  if(entries.length!==roster.length||entries.some(entry=>!rosterIds.has(entry.enrollmentId))){
-    throw new BadRequestException('Every active enrolment must have exactly one draft score before submission');
-  }
+  const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
   const now=new Date();
-  const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
-    {$set:{status:'SUBMITTED',submittedBy:this.tenant.actorId,submittedAt:now,updatedAt:now}});
-  if(result.modifiedCount!==1)throw new BadRequestException('Assessment changed concurrently; reload before retrying');
+  await this.database.withTenantTransaction(async session=>{
+   // Claim the OPEN -> SUBMITTED transition before checking scores. Score writes
+   // update this same assessment in their transaction, so MongoDB serializes the
+   // two operations and cannot commit a late score after submission.
+   const result=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
+    {$set:{status:'SUBMITTED',submittedBy:this.tenant.actorId,submittedAt:now,updatedAt:now}},{session});
+   if(result.modifiedCount!==1)throw new NotFoundException('An open assessment for this course offering was not found');
+   const roster=await this.database.listTenantInstitutionalResources('enrollment',resource.id,this.tenant,201);
+   if(roster.length===0)throw new BadRequestException('An assessment cannot be submitted without active enrolments');
+   if(roster.length>200)throw new BadRequestException('This course roster exceeds the supported 200-enrolment submission limit');
+   const rosterIds=new Set(roster.map(row=>row.resourceId));
+   const rows=await entries.find({assessmentId,courseOfferingId:resource.id},{session}).limit(201).toArray();
+   if(rows.length!==roster.length||rows.some(entry=>!rosterIds.has(entry.enrollmentId))){
+    throw new BadRequestException('Every active enrolment must have exactly one draft score before submission');
+   }
+  });
   await this.audit.append({action:'academic.gradebook.assessment.submitted',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,status:'SUBMITTED' as const,submittedAt:now};
  }
@@ -623,18 +626,29 @@ export class GradebookService {
  async recordDraftScore(courseOfferingId:string,assessmentId:string,enrollmentId:string,rawScore:unknown,requestId?:string){
   const resource=await this.authorize('academic.gradebook.score.write',courseOfferingId,requestId);
   if(!UUID.test(assessmentId)||!UUID.test(enrollmentId)||typeof rawScore!=='number'||!Number.isFinite(rawScore)||rawScore<0)throw new BadRequestException('Valid assessment and enrolment identifiers and a non-negative numeric score are required');
-  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
-  const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'});
-  if(!assessment)throw new NotFoundException('An open assessment for this course offering was not found');
-  if(rawScore>assessment.maxScore)throw new BadRequestException('Score cannot exceed the assessment maximum');
   const enrollment=await this.database.findTenantInstitutionalResource(enrollmentId,this.tenant);
   if(!enrollment||enrollment.resourceType!=='enrollment'||enrollment.attributes.parentResourceId!==resource.id)throw new NotFoundException('An active enrolment in this course offering was not found');
+  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
   const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
-  const existing=await entries.findOne({assessmentId,enrollmentId,courseOfferingId:resource.id});
   const now=new Date();
-  if(existing){const result=await entries.updateOne({entryId:existing.entryId},{$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now}});if(result.matchedCount!==1)throw new BadRequestException('Grade entry changed concurrently; reload before retrying');}
-  else await entries.insertOne({tenantId:this.tenant.tenantId,entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,score:rawScore,status:'DRAFT',updatedBy:this.tenant.actorId,createdAt:now,updatedAt:now});
-  await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:existing?.entryId??enrollmentId,outcome:'SUCCESS',requestId});
+  await this.database.withTenantTransaction(async session=>{
+   const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},{session});
+   if(!assessment)throw new NotFoundException('An open assessment for this course offering was not found');
+   if(rawScore>assessment.maxScore)throw new BadRequestException('Score cannot exceed the assessment maximum');
+   if(!(assessment.updatedAt instanceof Date)||!Number.isFinite(assessment.updatedAt.getTime()))
+    throw new ServiceUnavailableException('The assessment update timestamp is invalid');
+   // Touch the parent assessment in the same transaction as the score write.
+   // Submission changes its status in its own transaction; the shared write
+   // creates a serialization point between submission and all score mutations.
+   const lock=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
+    {$set:{updatedAt:new Date(Math.max(now.getTime(),assessment.updatedAt.getTime()+1))}},{session});
+   if(lock.matchedCount!==1)throw new NotFoundException('An open assessment for this course offering was not found');
+   await entries.updateOne({assessmentId,enrollmentId,courseOfferingId:resource.id},
+    {$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now},
+     $setOnInsert:{tenantId:this.tenant.tenantId,entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,status:'DRAFT',createdAt:now}},
+    {upsert:true,session});
+  });
+  await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:enrollmentId,outcome:'SUCCESS',requestId});
   return {assessmentId,enrollmentId,score:rawScore,status:'DRAFT' as const};
  }
  private async authorizeStudent(action:string,studentResourceId:string,requestId?:string){
