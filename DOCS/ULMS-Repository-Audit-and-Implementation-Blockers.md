@@ -1,5 +1,7 @@
 # ULMS Repository Audit and Implementation Blockers
 
+> **Historical snapshot warning (superseded):** The source-inspection findings below describe `main` at `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` on 2026-11-28. Statements in that snapshot that authentication, authorization, migrations, academic workflows, MAC/MAD, Tailwind, or PWA foundations were absent are historical and must not be read as the current repository state. Use the current boundary and evidence recorded in the [Audit Closure and Delivery Plan](ULMS-Audit-Closure-and-Delivery-Plan.md), [Module Delivery Register](ULMS-Module-Delivery-Register.md), and [Execution Closure Register](ULMS-Execution-Closure-Register.md). The dated findings are retained as audit history rather than silently rewritten.
+
 **Audit date:** 2026-11-28  
 **Repository:** `helloinnovators4/ulms`  
 **Audited branch:** default branch, `main` at commit `f398fee63dcfe92cf5ad84ea067367d11aee9f0b` at inventory time  
@@ -310,5 +312,14 @@ Updated acceptance boundaries: WEB-001 remains open for complete design-system/c
 **Current main commit:** `af5e5b81b510febd901223d0bf9507ea8e3992da` (PR [#194](https://github.com/helloinnovators4/ulms/pull/194)). **Post-merge CI:** [run 46572313887](https://github.com/helloinnovators4/ulms/actions/runs/46572313887) completed successfully on that exact commit. All six gates passed: dependency installation, `docs:check`, lint, typecheck, tests and production build. **Open pull requests:** 0 at this check; no eligible mergeable PR was waiting.
 
 PR #194 reconciles the root README and module-delivery snapshot with the static-shell PWA and offline/device contract boundaries established through PR #193. This is documentation and cross-cutting foundation work, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+The green CI result establishes repository build/test gates only. It does not establish a reproducible frozen dependency install (no package-manager lockfile is tracked; TOOL-001 remains open), full responsive/accessibility/browser acceptance (WEB-001), real-browser PWA lifecycle acceptance (PWA-001), offline academic workflows (OFFLINE-001), Device SDK/Local Bridge implementation (DEVICE-001), production MongoDB replica-set acceptance, or production readiness. No local package-manager execution, browser automation, live database exercise or deployment acceptance is claimed.
+
+
+## Superseding repository verification — PR #195 (2026-12-01)
+
+**Current main commit:** `b3e819383113abd35f4a94f42d63e0ef5afe9879` (PR [#195](https://github.com/helloinnovators4/ulms/pull/195)). **Post-merge main CI:** [run 46575501543](https://github.com/helloinnovators4/ulms/actions/runs/46575501543) completed successfully on that exact commit. All six gates passed: dependency installation, `docs:check`, lint, typecheck, tests and production build. PR #195 exact-head CI runs [46575344317](https://github.com/helloinnovators4/ulms/actions/runs/46575344317) and [46575329770](https://github.com/helloinnovators4/ulms/actions/runs/46575329770) also passed. Immediately before preparing this follow-up, the open-PR query returned zero.
+
+PR #195 reconciled the module delivery register, audit closure plan, execution closure register and repository audit with the verified PR #194 mainline state. It is documentation/governance maintenance, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
 The green CI result establishes repository build/test gates only. It does not establish a reproducible frozen dependency install (no package-manager lockfile is tracked; TOOL-001 remains open), full responsive/accessibility/browser acceptance (WEB-001), real-browser PWA lifecycle acceptance (PWA-001), offline academic workflows (OFFLINE-001), Device SDK/Local Bridge implementation (DEVICE-001), production MongoDB replica-set acceptance, or production readiness. No local package-manager execution, browser automation, live database exercise or deployment acceptance is claimed.
