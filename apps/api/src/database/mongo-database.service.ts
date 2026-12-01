@@ -154,6 +154,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   async findTenantInstitutionalResource(
     resourceId: string,
     tenantContext: TenantRequestContext,
+    session?: ClientSession,
   ): Promise<TenantInstitutionalResourceRecord | null> {
     if (!tenantContext?.isEstablished || typeof resourceId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(resourceId)) return null;
@@ -163,7 +164,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     );
     return registry.findOne(
       { resourceId, status: 'ACTIVE' },
-      { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 } },
+      { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 }, ...(session ? { session } : {}) },
     );
   }
 
@@ -172,6 +173,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     parentResourceId: string,
     tenantContext: TenantRequestContext,
     limit = 200,
+    session?: ClientSession,
   ): Promise<TenantInstitutionalResourceRecord[]> {
     if (!tenantContext?.isEstablished || resourceType !== 'enrollment' ||
       typeof parentResourceId !== 'string' ||
@@ -180,7 +182,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     return this.tenantCollection<TenantInstitutionalResourceRecord>('tenant_resource_registry', tenantContext)
       .find(
         { resourceType: 'enrollment', status: 'ACTIVE', 'attributes.parentResourceId': parentResourceId },
-        { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 } },
+        { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 }, ...(session ? { session } : {}) },
       )
       .sort({ resourceId: 1 })
       .limit(limit)
