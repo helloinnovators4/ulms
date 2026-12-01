@@ -186,18 +186,21 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       const now = new Date();
 
       await resources.insertOne({
+        tenantId: tenant.tenantId,
         resourceId: courseOfferingId,
         resourceType: 'course_offering',
         status: 'ACTIVE',
         attributes: { code: `RACE-${attempt}` },
       });
       await resources.insertOne({
+        tenantId: tenant.tenantId,
         resourceId: enrollmentId,
         resourceType: 'enrollment',
         status: 'ACTIVE',
         attributes: { parentResourceId: courseOfferingId },
       });
       await assessments.insertOne({
+        tenantId: tenant.tenantId,
         assessmentId,
         courseOfferingId,
         name: 'Concurrent submission acceptance',
