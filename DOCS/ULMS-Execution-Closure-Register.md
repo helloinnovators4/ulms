@@ -413,3 +413,7 @@ PR #187 merged the initial Tailwind responsive shell; PR #188 merged the static-
 - **DEVICE-001 — OPEN:** no ULMS Device SDK/browser-native bridge/enrollment/revocation acceptance is established.
 
 The current mainline six-gate CI passed. This is repository build/test evidence only, not real-browser, production, device or institution acceptance. These platform increments do not alter module accounting: 32 total, 0 complete, 7 foundation-only, 25 not started.
+
+## Offline synchronization and device security contract — design baseline
+
+The new [Offline Synchronization and Device Security Contract](ULMS-Offline-Synchronization-and-Device-Security-Contract.md) specifies the security and acceptance gates for DOC-120. It does not enable authenticated offline data or writes. Gate A (static PWA shell) is implemented at build-artifact level, while real-browser acceptance remains open. Gate B (narrow non-sensitive local preferences) requires product/security approval. Gates C–F (authenticated data, queued mutations, official academic/financial/identity writes, Device SDK/Local Bridge) remain blocked on explicit policy and technical acceptance. OFFLINE-001 and DEVICE-001 are not closed by this document.
