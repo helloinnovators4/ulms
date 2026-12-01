@@ -1,6 +1,6 @@
 # Phase 85 — Commit Acknowledgement Loss After Server Commit
 
-**Status:** implementation on PR branch; awaiting exact-head CI.  
+**Status:** merged through PR [#230](https://github.com/helloinnovators4/ulms/pull/230), merge commit `66d719f15f7bd43b37bb08596be4ff488aa90193`. Exact-head PR CI [46719352388](https://github.com/helloinnovators4/ulms/actions/runs/46719352388) and push CI [46719336200](https://github.com/helloinnovators4/ulms/actions/runs/46719336200) passed both standard verification and three-member MongoDB integration jobs.  
 **Scope:** exercise a real TCP response-loss boundary in the disposable three-member MongoDB replica-set integration environment.  
 **Module accounting:** unchanged — **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
