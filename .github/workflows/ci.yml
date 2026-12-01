@@ -40,9 +40,9 @@ jobs:
         run: |
           docker run --detach --name ulms-mongodb --network host mongo:7.0 bash -lc '
             mkdir -p /data/db1 /data/db2 /data/db3
-            mongod --replSet rs0 --port 27017 --dbpath /data/db1 --bind_ip_all --fork --logpath /tmp/mongo1.log
-            mongod --replSet rs0 --port 27018 --dbpath /data/db2 --bind_ip_all --fork --logpath /tmp/mongo2.log
-            mongod --replSet rs0 --port 27019 --dbpath /data/db3 --bind_ip_all --fork --logpath /tmp/mongo3.log
+            mongod --replSet rs0 --port 27017 --dbpath /data/db1 --bind_ip_all --setParameter enableTestCommands=1 --fork --logpath /tmp/mongo1.log
+            mongod --replSet rs0 --port 27018 --dbpath /data/db2 --bind_ip_all --setParameter enableTestCommands=1 --fork --logpath /tmp/mongo2.log
+            mongod --replSet rs0 --port 27019 --dbpath /data/db3 --bind_ip_all --setParameter enableTestCommands=1 --fork --logpath /tmp/mongo3.log
             tail -f /dev/null
           '
       - name: Initiate and verify three-member MongoDB replica set
