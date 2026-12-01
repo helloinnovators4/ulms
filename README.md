@@ -48,3 +48,6 @@ The offline synchronization and Device SDK security contract is documented in [D
 
 
 **Phase 83 unknown-commit-result acceptance:** PR [#226](https://github.com/helloinnovators4/ulms/pull/226), merge `4c5b885f98b0327b72e2b07d0fbd139df7ae1dcc`, injects a CI-only labelled `UnknownTransactionCommitResult` response once at commit. Exact-head PR CI [46716832449](https://github.com/helloinnovators4/ulms/actions/runs/46716832449) passed both jobs; commit retry occurs without replaying the score + audit transaction callback. A lost network acknowledgement after the server commits remains a separate acceptance item. See [Phase 83](DOCS/ULMS-Phase-83-Unknown-Transaction-Commit-Result-Retry.md).
+
+
+**Phase 84 commit connection-loss test (pending CI):** a CI-only failpoint drops the connection on one commitTransaction command and verifies commit retry without replaying the transaction callback. This does not prove loss of an acknowledgement after the server has committed. See [Phase 84](DOCS/ULMS-Phase-84-Commit-Retry-After-Connection-Loss.md).
