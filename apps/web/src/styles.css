@@ -1,5 +1,15 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+@theme {
+  --color-ulms-ink: #172033;
+  --color-ulms-canvas: #f4f7fb;
+  --color-ulms-surface: #ffffff;
+  --color-ulms-brand: #18385f;
+}
+
 * { box-sizing: border-box; }
-:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172033; background: #f4f7fb; font-synthesis: none; text-rendering: optimizeLegibility; }
+:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--color-ulms-ink); background: var(--color-ulms-canvas); font-synthesis: none; text-rendering: optimizeLegibility; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 .shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem; }
 .panel { width: min(100%, 720px); padding: clamp(2rem, 6vw, 4rem); background: white; border: 1px solid #e1e7f0; border-radius: 20px; box-shadow: 0 24px 70px rgb(22 38 66 / 8%); }
@@ -42,11 +52,11 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
   .mac-header > button, .mac-section-heading > button { width: 100%; }
 }
 
-.session-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: min(1120px, 100%); margin: 0 auto; padding: 1rem clamp(1.25rem, 4vw, 3rem) 0; color: #526581; font-size: .9rem; font-weight: 650; }
+.session-bar { width: min(1120px, 100%); margin: 0 auto; padding: 1rem clamp(1.25rem, 4vw, 3rem) 0; color: #526581; font-size: .9rem; font-weight: 650; }
 .session-bar button { padding: .62rem .9rem; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #243650; font: inherit; cursor: pointer; }
 .session-bar button:disabled { opacity: .55; cursor: not-allowed; }
 
-.workspace-nav { display: flex; flex-wrap: wrap; gap: .55rem; width: min(1120px, 100%); margin: 1rem auto 0; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+.workspace-nav { gap: .55rem; width: min(1120px, 100%); margin: 1rem auto 0; padding: 0 clamp(1.25rem, 4vw, 3rem); }
 .workspace-nav button { padding: .62rem .9rem; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #243650; font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer; }
 .workspace-nav button.workspace-active { border-color: #314e76; background: #eaf0f8; color: #18385f; }
 .mac-field { display: grid; gap: .4rem; margin: 1rem 0; color: #35465e; font-size: .9rem; font-weight: 650; }
