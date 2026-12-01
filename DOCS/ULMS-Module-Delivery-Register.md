@@ -151,3 +151,6 @@ The following merged PRs advance platform foundations without completing any of 
 WEB-001 remains open for complete design-system/component migration and responsive/accessibility acceptance. PWA-001 remains open for real-browser installability, Cache Storage/network inspection and update/rollback acceptance. OFFLINE-001 remains open: no IndexedDB, durable mutation queue, background sync, tenant-aware offline storage or conflict resolution is delivered. DEVICE-001 remains open. No module status is promoted by these cross-cutting increments.
 
 **Canonical accounting unchanged:** 32 specified modules; 0 complete; 7 foundation-only; 25 not started; 0% complete.
+
+
+**Phase 81 cross-cutting acceptance increment (2026-12-01; pending CI):** The transaction integration suite now injects a single server-labelled transient write conflict into the audit insert and verifies the MongoDB driver's transaction callback retry, committed score, and exactly one matching SUCCESS audit event. This is resilience evidence only; DOC-056 and DOC-057 remain FOUNDATION ONLY. It does not change the canonical accounting: **32 total / 0 complete / 7 foundation-only / 25 not started (0%)**.

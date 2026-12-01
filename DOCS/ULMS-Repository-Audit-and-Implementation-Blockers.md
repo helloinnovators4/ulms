@@ -359,3 +359,8 @@ The following increments supersede the previous PR #206–#209 snapshot:
 
 **Current acceptance boundary:** TOOL-001 remains VERIFIED CLOSED. Real MongoDB transaction rollback and five concurrent Gradebook score/submission races are verified on a single-node replica set; three-node primary election and a successful tenant transaction after election are also verified in CI. An already in-flight transaction retry through primary loss, production-topology/load, enrollment-lifecycle write coordination, WEB-001, PWA-001, OFFLINE-001, DEVICE-001, production deployment and production readiness remain open. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. These integrity and test increments do not complete DOC-056 or DOC-057.
 
+
+
+## Phase 81 implementation under CI — transient transaction retry
+
+The Phase 81 branch adds an integration test using MongoDB's CI-only `failCommand` failpoint to inject one labelled transient write conflict during the transaction-bound audit insert. It asserts a repeated transaction callback, one committed tenant-scoped score, and exactly one SUCCESS audit event. MongoDB test commands are enabled only in the ephemeral three-member CI processes; production runtime settings are unchanged. This narrows the open transaction-recovery gap but does **not** close actual in-flight primary-loss, network-partition, unknown-commit-result, or production-topology acceptance. PR and exact-head CI evidence will be added after verification. Module counts remain **32 / 0 / 7 / 25 (0%)**.

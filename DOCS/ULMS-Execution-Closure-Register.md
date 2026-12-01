@@ -505,3 +505,8 @@ The new [Offline Synchronization and Device Security Contract](ULMS-Offline-Sync
 PR #196 refreshed the repository audit history and reconciled the module, audit-closure and execution registers through PR #195. This is documentation/governance maintenance, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
 This historical PR #196 snapshot is superseded by the dated verification records below. TOOL-001 was subsequently verified closed by PR #201. WEB-001, PWA-001, OFFLINE-001 and DEVICE-001 remain open; production database topology, in-flight failover, enrollment lifecycle coordination and production readiness remain separate acceptance gates.
+
+
+## Phase 81 — transient transaction callback retry acceptance (2026-12-01)
+
+The Phase 81 implementation adds a CI-only MongoDB `failCommand` failpoint that injects one error-code 112 `WriteConflict` labelled `TransientTransactionError` during the transaction-bound audit insert. The integration test verifies that `withTransaction` reruns the complete callback, the Gradebook score is committed, and exactly one corresponding SUCCESS audit event is persisted. The test harness enables MongoDB test commands only on ephemeral CI mongod processes and disables the failpoint in cleanup. This is bounded evidence for transient callback retry, **not** proof of recovery through actual primary stepdown/network partition or unknown commit result. Phase 81 is pending PR CI and merge. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
