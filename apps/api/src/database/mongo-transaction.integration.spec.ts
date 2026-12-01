@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createServer, connect, Socket } from 'node:net';
+import { createServer, connect } from 'node:net';
 import { MongoClient } from 'mongodb';
 import { MongoDatabaseService } from './mongo-database.service';
 import { GradebookService } from '../academic/gradebook.service';
@@ -588,14 +588,13 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
     const entryId = randomUUID();
     const assessmentId = randomUUID();
     const enrollmentId = randomUUID();
-    const scores = proxyDatabase.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant);
-    const audits = proxyDatabase.tenantCollection<TenantDocument & TenantAuditEvent>('tenant_audit_events', tenant);
     const event = buildAuditEvent(tenant, 'integration.post_commit_ack_loss_retry', entryId, randomUUID());
     let callbackAttempts = 0;
 
     try {
       process.env.MONGODB_URI = proxyUri;
       await proxyDatabase.onModuleInit();
+      const scores = proxyDatabase.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant);
       await proxyDatabase.withTenantTransaction(async session => {
         callbackAttempts += 1;
         await scores.updateOne(
