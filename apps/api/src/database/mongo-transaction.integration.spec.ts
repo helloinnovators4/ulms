@@ -323,6 +323,68 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
     }
   }, 90000);
 
+  it('retries an unknown transaction commit result without rerunning the transaction callback', async () => {
+    const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    await client.connect();
+    const admin = client.db('admin');
+    const entryId = randomUUID();
+    const assessmentId = randomUUID();
+    const enrollmentId = randomUUID();
+    const scores = database.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant);
+    const audits = database.tenantCollection<TenantDocument & TenantAuditEvent>('tenant_audit_events', tenant);
+    const event = buildAuditEvent(tenant, 'integration.unknown_commit_result_retry', entryId, randomUUID());
+    let callbackAttempts = 0;
+    let failpointEnabled = false;
+
+    try {
+      // Inject one server-labelled ambiguous commit response. The driver should
+      // retry commitTransaction, not replay the transaction callback.
+      await admin.command({
+        configureFailPoint: 'failCommand',
+        mode: { times: 1 },
+        data: {
+          failCommands: ['commitTransaction'],
+          errorCode: 2,
+          errorLabels: ['UnknownTransactionCommitResult'],
+        },
+      });
+      failpointEnabled = true;
+
+      await database.withTenantTransaction(async session => {
+        callbackAttempts += 1;
+        await scores.updateOne(
+          { entryId },
+          {
+            $setOnInsert: {
+              entryId,
+              assessmentId,
+              enrollmentId,
+              score: 97,
+              status: 'DRAFT',
+            },
+          },
+          { upsert: true, session },
+        );
+        await database.appendTenantAuditEvent(event, tenant, session);
+      });
+
+      expect(callbackAttempts).toBe(1);
+      expect(await scores.findOne({ entryId })).toMatchObject({
+        entryId,
+        assessmentId,
+        enrollmentId,
+        score: 97,
+        status: 'DRAFT',
+      });
+      expect(await audits.countDocuments({ eventId: event.eventId })).toBe(1);
+    } finally {
+      if (failpointEnabled) {
+        await admin.command({ configureFailPoint: 'failCommand', mode: 'off' }).catch(() => undefined);
+      }
+      await client.close();
+    }
+  }, 60000);
+
   it('retries the complete score-and-audit transaction after a transient write conflict', async () => {
     const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await client.connect();

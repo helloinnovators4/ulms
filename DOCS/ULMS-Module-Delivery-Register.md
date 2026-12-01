@@ -157,3 +157,6 @@ WEB-001 remains open for complete design-system/component migration and responsi
 
 
 **Phase 82 cross-cutting acceptance increment (2026-12-01; merged):** PR [#224](https://github.com/helloinnovators4/ulms/pull/224), merge `dcfb79e5ac13392a7fd81493938532dfba5544b6`; exact-head PR CI [46715217593](https://github.com/helloinnovators4/ulms/actions/runs/46715217593) passed standard verification and three-member MongoDB integration.  Adds an in-flight transaction test that deliberately steps down the active primary between the score write and audit insert, then asserts callback retry and atomic score + SUCCESS audit persistence. This is not a functional module completion; DOC-056 and DOC-057 remain FOUNDATION ONLY. Canonical accounting remains **32 total / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+
+**Phase 83 cross-cutting acceptance increment (2026-12-01; pending CI):** Adds a labelled `UnknownTransactionCommitResult` commit-response test that verifies commit retry without callback replay and preserves exactly-once score + SUCCESS audit persistence. This is database resilience evidence, not module completion; DOC-056 and DOC-057 remain FOUNDATION ONLY. Canonical accounting remains **32 total / 0 complete / 7 foundation-only / 25 not started (0%)**.

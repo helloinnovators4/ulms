@@ -45,3 +45,6 @@ The offline synchronization and Device SDK security contract is documented in [D
 
 
 **Phase 82 in-flight failover acceptance:** PR [#224](https://github.com/helloinnovators4/ulms/pull/224), merge `dcfb79e5ac13392a7fd81493938532dfba5544b6`, steps down the active three-node replica-set primary after the score write and before the audit insert, then checks callback retry and atomic score/audit persistence. Exact-head PR CI [46715217593](https://github.com/helloinnovators4/ulms/actions/runs/46715217593) passed both required jobs. Other failure modes and production readiness remain open. Other failure modes and production readiness remain open. See [Phase 82](DOCS/ULMS-Phase-82-In-Flight-Transaction-Primary-Stepdown-Recovery.md).
+
+
+**Phase 83 unknown-commit-result test (pending CI):** a CI-only labelled `UnknownTransactionCommitResult` response is injected once at commit. The integration test verifies commit retry without replaying the score + audit transaction callback. A lost network acknowledgement after the server commits remains a separate acceptance item. See [Phase 83](DOCS/ULMS-Phase-83-Unknown-Transaction-Commit-Result-Retry.md).
