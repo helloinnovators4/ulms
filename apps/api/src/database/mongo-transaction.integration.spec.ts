@@ -533,6 +533,8 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       };
       clientSocket.on('error', closePair);
       upstream.on('error', closePair);
+      clientSocket.on('close', closePair);
+      upstream.on('close', closePair);
 
       clientSocket.on('data', chunk => {
         requestBuffer = Buffer.concat([requestBuffer, chunk]);
