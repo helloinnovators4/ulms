@@ -1,9 +1,9 @@
 # Phase 75 — Transactional Gradebook Audit Coupling
 
-**Status:** IMPLEMENTED ON PR BRANCH; required CI and merge evidence pending.  
+**Status:** MERGED; exact-head CI passed. Production and live replica-set acceptance remain open.  
 **Pull request:** [#206](https://github.com/helloinnovators4/ulms/pull/206)  
 **Depends on:** Phase 74 — Grade Assessment Submission and Score Serialization (PR #199).  
-**Module mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Academic Records.  
+**Module mapping:** DOC-057 Gradebook, Results and Academic Records; DOC-080 Assessment and Examination Management.  
 **Module accounting:** unchanged — 32 specified, 0 complete, 7 foundation-only, 25 not started.
 
 ## 1. Risk addressed
@@ -43,11 +43,12 @@ If the roster/score validation or audit insertion fails, the transaction aborts 
 - Gradebook tests verify that score and submission SUCCESS events are appended with the same transaction session used for business writes.
 - Existing non-transactional audit callers retain the two-argument persistence call shape.
 
-## 5. Explicit remaining acceptance
+## 5. Merge evidence and remaining acceptance
 
-1. Required PR CI must pass dependency installation, `docs:check`, lint, typecheck, tests and production build before merge.
-2. Execute concurrent score/submission tests against a supported MongoDB replica set, including transaction retries, write conflicts and failover.
-3. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission; the roster read is not yet serialized with those future write workflows.
-4. Verify deployed transaction timeout, retry limits, write concern, audit-failure rollback and operational recovery behavior.
+PR [#206](https://github.com/helloinnovators4/ulms/pull/206) merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. This verifies the repository gates for the merged change; live MongoDB replica-set concurrency/failover and enrollment-lifecycle coordination remain open.
+
+1. Execute concurrent score/submission tests against a supported MongoDB replica set, including transaction retries, write conflicts and failover.
+2. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission; the roster read is not yet serialized with those future write workflows.
+3. Verify deployed transaction timeout, retry limits, write concern, audit-failure rollback and operational recovery behavior.
 
 This phase adds no migration, no new workflow status and no new user-facing screen. It does not complete DOC-056 or DOC-057 and does not establish production readiness.

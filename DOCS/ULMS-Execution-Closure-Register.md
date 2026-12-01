@@ -34,17 +34,17 @@ PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148
 
 **Verification:** exact-head runs [46578028185](https://github.com/helloinnovators4/ulms/actions/runs/46578028185) and [46578034494](https://github.com/helloinnovators4/ulms/actions/runs/46578034494), plus post-merge main run [46578175019](https://github.com/helloinnovators4/ulms/actions/runs/46578175019), passed dependency installation, docs:check, lint, typecheck, tests and build.
 
-**Explicit limits / remaining acceptance:** this increment does not make enrollment-registry writes part of the same transaction, does not couple the post-commit audit append to the score/submission transaction, and does not constitute a live replica-set concurrency test. Those remain explicit follow-up gates. No migration was added. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+**Explicit limits / remaining acceptance:** this increment does not make enrollment-registry writes part of the same transaction and does not constitute a live replica-set concurrency test. The post-commit audit gap identified in Phase 74 was closed by Phase 75 (PR #206). Those remain explicit follow-up gates. No migration was added. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 
 ## Phase 75 — Transactional Gradebook Audit Coupling
 
-**Status:** IMPLEMENTED ON PR BRANCH; required CI and merge evidence pending.  
-**PR:** [#203](https://github.com/helloinnovators4/ulms/pull/206).
+**Status:** MERGED; exact-head CI passed.  
+**PR:** [#206](https://github.com/helloinnovators4/ulms/pull/206); merge commit `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`.
 
 The Phase 74 Gradebook score/submission transaction boundary now includes the corresponding tenant SUCCESS audit event. `AuditEventService.append` accepts an optional `ClientSession`; `MongoDatabaseService.appendTenantAuditEvent` verifies the established tenant/actor/membership attribution and digest, then inserts with that session. Draft-score writes and OPEN → SUBMITTED transitions append their audit events before the transaction commits. An audit failure therefore aborts the associated business mutation.
 
-Automated tests cover session propagation through the service and database boundary and verify the Gradebook events are appended with the business transaction session. No migration is added. Required CI is pending. Live replica-set concurrency/failover and enrollment-lifecycle coordination remain OPEN. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+Automated tests cover session propagation through the service and database boundary and verify the Gradebook events are appended with the business transaction session. No migration is added. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. Live replica-set concurrency/failover and enrollment-lifecycle coordination remain OPEN. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 ## Latest functional-domain implementation increment — Phase 72
 
