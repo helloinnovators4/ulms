@@ -43,3 +43,10 @@ Complete MAC navigation, broader platform-administration workflows, MAD dashboar
 ## Signing-algorithm compatibility
 
 The browser verifier currently accepts RS256 ID tokens only. The API bearer verifier accepts RS256 or ES256 JWT access tokens for the API audience. This is an intentional record of the current separate token-class contracts, not a claim that every OIDC provider is compatible. See the [OIDC Token Compatibility Contract](ULMS-OIDC-Token-Compatibility-Contract.md) for provider registration and live acceptance requirements.
+
+
+## OIDC callback correlation hardening — PR #184
+
+PR [#184](https://github.com/helloinnovators4/ulms/pull/184) ensures that authorization error callbacks are correlated to the initiating browser transaction using the saved state, PKCE verifier, nonce, and issuer. One-time transaction values are cleared before configuration validation so malformed configuration cannot leave stale callback secrets in session storage. Regression tests cover mismatched state on provider-error callbacks and cleanup when configuration is invalid. The change merged as `2750280a285886468a8e654f419982f9515f79da` after all six CI gates passed in [run 46568933275](https://github.com/helloinnovators4/ulms/actions/runs/46568933275).
+
+The current browser ID-token and API access-token algorithm/audience contract is documented in [ULMS OIDC Token Compatibility Contract](ULMS-OIDC-Token-Compatibility-Contract.md). Live identity-provider interoperability remains open.

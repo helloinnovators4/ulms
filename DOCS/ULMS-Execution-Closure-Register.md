@@ -388,3 +388,8 @@ The module register is the detailed source for per-module delivery state; this c
 ## Migration lock recovery consistency correction — PR #182
 
 PR [#182](https://github.com/helloinnovators4/ulms/pull/182) aligns the manual abandoned-lock recovery example in the MongoDB migration operations policy with the fixed ObjectId actually used by the migration CLI, and adds a unit assertion for that identifier. It merged as `07c4322a192aa56bca27363db0e98a78988eb820` after all six required CI gates passed in [run 46568424053](https://github.com/helloinnovators4/ulms/actions/runs/46568424053). This closes a documentation/test mismatch only. It does not close the live replica-set contention, failover, least-privilege role, or recovery-rehearsal acceptance gates for MIG-001 and does not alter module accounting (32 total, 0 complete, 7 foundation-only, 25 not started).
+
+
+## OIDC callback correlation hardening — PR #184
+
+PR [#184](https://github.com/helloinnovators4/ulms/pull/184) now validates the stored OIDC transaction for both successful and provider-error callbacks, including state, PKCE verifier, nonce, and issuer. It clears one-time values before configuration validation and adds regression tests for error-state mismatch and invalid-configuration cleanup. Merge commit: `2750280a285886468a8e654f419982f9515f79da`; exact-head CI run [46568933275](https://github.com/helloinnovators4/ulms/actions/runs/46568933275) passed all six gates. The OIDC token-class/signing contract is recorded in [the compatibility contract](ULMS-OIDC-Token-Compatibility-Contract.md) through PR #185; live provider/key-rotation acceptance remains OPEN.
