@@ -159,3 +159,12 @@ The latest main CI run passed all six gates. This does not certify a live deploy
 ## OFFLINE-001 / DEVICE-001 design-definition gate — 2026-12-01
 
 The [Offline Synchronization and Device Security Contract](ULMS-Offline-Synchronization-and-Device-Security-Contract.md) now records the security invariants, data-classification defaults, tenant/account partitioning, mutation-envelope/idempotency contract, conflict state machine, logout/revocation cleanup, device bridge trust boundary, acceptance matrix and decisions required before implementation. It explicitly keeps authenticated personal/academic data offline disabled by default, disallows credentials in browser persistence, and prohibits generic last-write-wins for authoritative records. This is a design baseline only; no IndexedDB queue or Device SDK is implemented. OFFLINE-001 and DEVICE-001 remain OPEN pending authorized policy decisions and implementation/acceptance evidence.
+
+
+## Superseding repository verification — PR #194 (2026-12-01)
+
+**Current main commit:** `af5e5b81b510febd901223d0bf9507ea8e3992da` (PR [#194](https://github.com/helloinnovators4/ulms/pull/194)). **Post-merge CI:** [run 46572313887](https://github.com/helloinnovators4/ulms/actions/runs/46572313887) completed successfully on that exact commit. All six gates passed: dependency installation, `docs:check`, lint, typecheck, tests and production build. **Open pull requests:** 0 at this check; no eligible mergeable PR was waiting.
+
+PR #194 reconciles the root README and module-delivery snapshot with the static-shell PWA and offline/device contract boundaries established through PR #193. This is documentation and cross-cutting foundation work, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+The green CI result establishes repository build/test gates only. It does not establish a reproducible frozen dependency install (no package-manager lockfile is tracked; TOOL-001 remains open), full responsive/accessibility/browser acceptance (WEB-001), real-browser PWA lifecycle acceptance (PWA-001), offline academic workflows (OFFLINE-001), Device SDK/Local Bridge implementation (DEVICE-001), production MongoDB replica-set acceptance, or production readiness. No local package-manager execution, browser automation, live database exercise or deployment acceptance is claimed.
