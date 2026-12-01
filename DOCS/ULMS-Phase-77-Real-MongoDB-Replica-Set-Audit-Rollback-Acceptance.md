@@ -33,7 +33,7 @@ CI run [46582707862](https://github.com/helloinnovators4/ulms/actions/runs/46582
 
 ## 4. Remaining acceptance
 
-1. Add real concurrent score-write versus assessment-submission tests against the replica set, including transaction conflict/retry behavior and invariant checks.
+1. Phase 78 (PR #214; CI [46583249154](https://github.com/helloinnovators4/ulms/actions/runs/46583249154)) now runs five real concurrent score-write versus assessment-submission races and verifies the persisted-state invariant on the single-node replica set. Production-topology/load and primary-failover acceptance remain open.
 2. Exercise primary stepdown/failover during transaction execution and recovery.
 3. Validate the production MongoDB topology, transaction timeout, retry limits, write concern, monitoring and operator recovery procedures.
 4. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission when writable enrollment lifecycle workflows are introduced. The current repository has no such enrollment write service, and the roster read is not part of the Gradebook transaction.
