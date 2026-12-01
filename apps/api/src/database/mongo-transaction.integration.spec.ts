@@ -227,6 +227,102 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
     }
   }, 60000);
 
+  it('retries an in-flight score-and-audit transaction after its primary steps down', async () => {
+    const topologyClient = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    await topologyClient.connect();
+    const admin = topologyClient.db('admin');
+    const initialHello = await admin.command({ hello: 1 });
+    const previousPrimary = initialHello.primary as string;
+    expect(previousPrimary).toBeTruthy();
+    const status = await admin.command({ replSetGetStatus: 1 });
+    expect(status.members).toHaveLength(3);
+    expect(status.members.every((member: { health: number }) => member.health === 1)).toBe(true);
+    const survivor = status.members.find((member: { name: string }) => member.name !== previousPrimary) as
+      { name: string } | undefined;
+    expect(survivor).toBeDefined();
+
+    const directPrimary = new MongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
+      serverSelectionTimeoutMS: 5000,
+    });
+    const directSurvivor = new MongoClient(`mongodb://${survivor!.name}/?directConnection=true`, {
+      serverSelectionTimeoutMS: 5000,
+    });
+    await Promise.all([directPrimary.connect(), directSurvivor.connect()]);
+    const entryId = randomUUID();
+    const assessmentId = randomUUID();
+    const enrollmentId = randomUUID();
+    const scores = database.tenantCollection<IntegrationGradeEntry>('tenant_grade_entries', tenant);
+    const audits = database.tenantCollection<TenantDocument & TenantAuditEvent>('tenant_audit_events', tenant);
+    const event = buildAuditEvent(tenant, 'integration.inflight_primary_stepdown_retry', entryId, randomUUID());
+    let callbackAttempts = 0;
+    let stepdownStarted = false;
+
+    try {
+      await database.withTenantTransaction(async session => {
+        callbackAttempts += 1;
+        await scores.updateOne(
+          { entryId },
+          {
+            $setOnInsert: {
+              entryId,
+              assessmentId,
+              enrollmentId,
+              score: 96,
+              status: 'DRAFT',
+            },
+          },
+          { upsert: true, session },
+        );
+
+        if (!stepdownStarted) {
+          stepdownStarted = true;
+          // Step down the exact primary that owns this in-flight transaction.
+          // The transaction's next operation must encounter the interrupted
+          // primary; the driver's withTransaction implementation must retry it.
+          void directPrimary.db('admin')
+            .command({ replSetStepDown: 60, force: true })
+            .catch(() => undefined);
+
+          const deadline = Date.now() + 30000;
+          let electedPrimary: string | undefined;
+          while (Date.now() < deadline) {
+            try {
+              const hello = await directSurvivor.db('admin').command({ hello: 1 });
+              if (hello.primary && hello.primary !== previousPrimary) {
+                electedPrimary = hello.primary as string;
+                break;
+              }
+            } catch {
+              // The selected secondary may briefly be unavailable during election.
+            }
+            await new Promise(resolve => setTimeout(resolve, 250));
+          }
+          expect(electedPrimary).toBeDefined();
+        }
+
+        await database.appendTenantAuditEvent(event, tenant, session);
+      });
+
+      expect(callbackAttempts).toBeGreaterThanOrEqual(2);
+      expect(await scores.findOne({ entryId })).toMatchObject({
+        entryId,
+        assessmentId,
+        enrollmentId,
+        score: 96,
+        status: 'DRAFT',
+      });
+      expect(await audits.countDocuments({ eventId: event.eventId })).toBe(1);
+      const finalStatus = await admin.command({ replSetGetStatus: 1 });
+      expect(finalStatus.members.filter((member: { health: number }) => member.health === 1)).toHaveLength(3);
+    } finally {
+      await Promise.all([
+        topologyClient.close().catch(() => undefined),
+        directPrimary.close().catch(() => undefined),
+        directSurvivor.close().catch(() => undefined),
+      ]);
+    }
+  }, 90000);
+
   it('retries the complete score-and-audit transaction after a transient write conflict', async () => {
     const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await client.connect();
