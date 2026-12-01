@@ -51,7 +51,7 @@ Automated tests cover session propagation through the service and database bound
 **Status:** MERGED; exact-head CI passed.  
 **PR:** [#208](https://github.com/helloinnovators4/ulms/pull/208); merge commit `b02edf31046bbdebb61c5a0adb5d264b37e775cf`.
 
-Adds explicit draft-score and assessment-submission tests proving that a rejected tenant SUCCESS audit append propagates from the transaction callback and carries the same transaction session. Exact-head CI [46581865229](https://github.com/helloinnovators4/ulms/actions/runs/46581865229) passed frozen install, docs:check, lint, typecheck, tests and build. These are mocked service-boundary tests, not proof of real MongoDB rollback. Replica-set rollback/concurrency/failover and enrollment-lifecycle coordination remain OPEN. No production behavior or module status changes; accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+Adds explicit draft-score and assessment-submission tests proving that a rejected tenant SUCCESS audit append propagates from the transaction callback and carries the same transaction session. Exact-head CI [46581865229](https://github.com/helloinnovators4/ulms/actions/runs/46581865229) passed frozen install, docs:check, lint, typecheck, tests and build. These are mocked service-boundary tests, not proof of real MongoDB rollback. Phase 77 provides real rollback acceptance and Phase 78 provides five concurrent race checks on a single-node replica set; production-topology/load, failover and enrollment-lifecycle coordination remain OPEN. No production behavior or module status changes; accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 ## Phase 77 — Real MongoDB Replica-Set Audit Rollback Acceptance
 
