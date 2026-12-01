@@ -23,7 +23,7 @@ Exact-head push CI [46578985504](https://github.com/helloinnovators4/ulms/action
 
 ## Latest gradebook integrity hardening — Phase 74
 
-**Status:** IMPLEMENTED IN REPOSITORY; production/replica-set concurrency acceptance remains OPEN.
+**Status:** IMPLEMENTED IN REPOSITORY; production-topology/load, primary-failover and enrollment-lifecycle acceptance remain OPEN. Phase 78 has verified five concurrent races on a single-node replica set.
 
 PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148298b76300150da7528b14e39aff31985e091`) serializes grade score mutations against assessment submission:
 
@@ -34,7 +34,7 @@ PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148
 
 **Verification:** exact-head runs [46578028185](https://github.com/helloinnovators4/ulms/actions/runs/46578028185) and [46578034494](https://github.com/helloinnovators4/ulms/actions/runs/46578034494), plus post-merge main run [46578175019](https://github.com/helloinnovators4/ulms/actions/runs/46578175019), passed dependency installation, docs:check, lint, typecheck, tests and build.
 
-**Explicit limits / remaining acceptance:** this increment does not make enrollment-registry writes part of the same transaction and does not constitute a live replica-set concurrency test. The post-commit audit gap identified in Phase 74 was closed by Phase 75 (PR #206). Those remain explicit follow-up gates. No migration was added. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+**Explicit limits / remaining acceptance:** Phase 74 by itself did not make enrollment-registry writes part of the same transaction. Phase 78 subsequently added five real concurrent score/submission race attempts on a single-node replica set. Production-topology/load, primary failover and enrollment-registry lifecycle coordination remain follow-up gates. The post-commit audit gap identified in Phase 74 was closed by Phase 75 (PR #206). No migration was added. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 
 ## Phase 75 — Transactional Gradebook Audit Coupling
@@ -44,14 +44,14 @@ PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148
 
 The Phase 74 Gradebook score/submission transaction boundary now includes the corresponding tenant SUCCESS audit event. `AuditEventService.append` accepts an optional `ClientSession`; `MongoDatabaseService.appendTenantAuditEvent` verifies the established tenant/actor/membership attribution and digest, then inserts with that session. Draft-score writes and OPEN → SUBMITTED transitions append their audit events before the transaction commits. An audit failure therefore aborts the associated business mutation.
 
-Automated tests cover session propagation through the service and database boundary and verify the Gradebook events are appended with the business transaction session. No migration is added. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. Live replica-set concurrency/failover and enrollment-lifecycle coordination remain OPEN. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+Automated tests cover session propagation through the service and database boundary and verify the Gradebook events are appended with the business transaction session. No migration is added. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. Phase 78 verifies five concurrent races on a single-node replica set; production-topology/load, primary failover and enrollment-lifecycle coordination remain OPEN. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 ## Phase 76 — Gradebook Audit Failure Rollback Tests
 
 **Status:** MERGED; exact-head CI passed.  
 **PR:** [#208](https://github.com/helloinnovators4/ulms/pull/208); merge commit `b02edf31046bbdebb61c5a0adb5d264b37e775cf`.
 
-Adds explicit draft-score and assessment-submission tests proving that a rejected tenant SUCCESS audit append propagates from the transaction callback and carries the same transaction session. Exact-head CI [46581865229](https://github.com/helloinnovators4/ulms/actions/runs/46581865229) passed frozen install, docs:check, lint, typecheck, tests and build. These are mocked service-boundary tests, not proof of real MongoDB rollback. Replica-set rollback/concurrency/failover and enrollment-lifecycle coordination remain OPEN. No production behavior or module status changes; accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
+Adds explicit draft-score and assessment-submission tests proving that a rejected tenant SUCCESS audit append propagates from the transaction callback and carries the same transaction session. Exact-head CI [46581865229](https://github.com/helloinnovators4/ulms/actions/runs/46581865229) passed frozen install, docs:check, lint, typecheck, tests and build. These are mocked service-boundary tests, not proof of real MongoDB rollback. Phase 77 provides real rollback acceptance and Phase 78 provides five concurrent race checks on a single-node replica set; production-topology/load, failover and enrollment-lifecycle coordination remain OPEN. No production behavior or module status changes; accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started**.
 
 ## Phase 77 — Real MongoDB Replica-Set Audit Rollback Acceptance
 
