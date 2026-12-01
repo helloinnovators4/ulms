@@ -729,3 +729,53 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
     expect(collection).not.toHaveBeenCalled();
   });
 });
+
+
+describe('MongoDatabaseService transaction-bound institutional resource reads', () => {
+  const context = () => {
+    const tenant = new TenantRequestContext();
+    tenant.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['lecturer'],
+    });
+    return tenant;
+  };
+
+  it('passes the caller transaction session to active institutional resource lookup', async () => {
+    const findOne = jest.fn().mockResolvedValue(null);
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ findOne }),
+    } as unknown as Db;
+    const session = { id: 'transaction-session' } as never;
+    await database.findTenantInstitutionalResource(
+      '123e4567-e89b-42d3-a456-426614174099', context(), session,
+    );
+    expect(findOne).toHaveBeenCalledWith(
+      { $and: [{ resourceId: '123e4567-e89b-42d3-a456-426614174099', status: 'ACTIVE' }, { tenantId: 'tenant-a' }] },
+      { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 }, session },
+    );
+  });
+
+  it('passes the caller transaction session to the bounded active enrollment roster query', async () => {
+    const toArray = jest.fn().mockResolvedValue([]);
+    const limit = jest.fn().mockReturnValue({ toArray });
+    const sort = jest.fn().mockReturnValue({ limit });
+    const find = jest.fn().mockReturnValue({ sort });
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ find }),
+    } as unknown as Db;
+    const session = { id: 'transaction-session' } as never;
+    await database.listTenantInstitutionalResources(
+      'enrollment', '123e4567-e89b-42d3-a456-426614174000', context(), 201, session,
+    );
+    expect(find).toHaveBeenCalledWith(
+      { $and: [
+        { resourceType: 'enrollment', status: 'ACTIVE', 'attributes.parentResourceId': '123e4567-e89b-42d3-a456-426614174000' },
+        { tenantId: 'tenant-a' },
+      ] },
+      { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 }, session },
+    );
+    expect(limit).toHaveBeenCalledWith(201);
+  });
+});
