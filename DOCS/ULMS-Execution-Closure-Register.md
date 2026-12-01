@@ -40,7 +40,7 @@ PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148
 ## Phase 75 — Transactional Gradebook Audit Coupling
 
 **Status:** IMPLEMENTED ON PR BRANCH; required CI and merge evidence pending.  
-**PR:** [#203](https://github.com/helloinnovators4/ulms/pull/205).
+**PR:** [#203](https://github.com/helloinnovators4/ulms/pull/206).
 
 The Phase 74 Gradebook score/submission transaction boundary now includes the corresponding tenant SUCCESS audit event. `AuditEventService.append` accepts an optional `ClientSession`; `MongoDatabaseService.appendTenantAuditEvent` verifies the established tenant/actor/membership attribution and digest, then inserts with that session. Draft-score writes and OPEN → SUBMITTED transitions append their audit events before the transaction commits. An audit failure therefore aborts the associated business mutation.
 
