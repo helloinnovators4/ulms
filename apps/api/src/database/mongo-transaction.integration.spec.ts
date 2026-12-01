@@ -166,8 +166,16 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
         await directPrimary.close().catch(() => undefined);
       }
 
-      // A fresh replica-set client must discover a different writable primary.
-      const recoveryClient = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 2000 });
+      // Connect directly to a surviving member. A replica-set URI cannot complete
+      // initial server selection while the set temporarily has no writable primary.
+      const survivingMember = initialStatus.members.find(
+        (member: { name: string }) => member.name !== previousPrimary,
+      ) as { name: string } | undefined;
+      expect(survivingMember).toBeDefined();
+      const recoveryClient = new MongoClient(
+        `mongodb://${survivingMember!.name}/?directConnection=true`,
+        { serverSelectionTimeoutMS: 5000 },
+      );
       await recoveryClient.connect();
       const recoveryAdmin = recoveryClient.db('admin');
       let electedPrimary: string | undefined;
@@ -175,12 +183,12 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       while (Date.now() < deadline) {
         try {
           const hello = await recoveryAdmin.command({ hello: 1 });
-          if (hello.isWritablePrimary === true && hello.primary && hello.primary !== previousPrimary) {
+          if (hello.primary && hello.primary !== previousPrimary) {
             electedPrimary = hello.primary as string;
             break;
           }
         } catch {
-          // No writable primary is selectable during the election window.
+          // The selected surviving member may be restarting during the election.
         }
         await new Promise(resolve => setTimeout(resolve, 250));
       }
