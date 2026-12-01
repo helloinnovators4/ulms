@@ -151,8 +151,6 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
         return;
       }
       window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-      const config = configuration();
-      if (!config) throw new Error('Configure VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID before processing an OIDC callback.');
       const expectedState = sessionStorage.getItem(OIDC_STATE_KEY);
       const verifier = sessionStorage.getItem(OIDC_VERIFIER_KEY);
       const nonce = sessionStorage.getItem(OIDC_NONCE_KEY);
@@ -161,6 +159,8 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       sessionStorage.removeItem(OIDC_VERIFIER_KEY);
       sessionStorage.removeItem(OIDC_NONCE_KEY);
       sessionStorage.removeItem(OIDC_ISSUER_KEY);
+      const config = configuration();
+      if (!config) throw new Error('Configure VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID before processing an OIDC callback.');
       if (!returnedState || returnedState !== expectedState || !verifier || !nonce || storedIssuer !== config.issuer) {
         throw new Error('OIDC state validation failed. Start sign-in again.');
       }
