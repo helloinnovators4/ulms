@@ -379,3 +379,8 @@ The Phase 83 branch adds a CI-only failCommand test that returns one error-code 
 ## Phase 84 implementation under CI — commit connection loss
 
 The Phase 84 branch adds a disposable-CI failCommand test that drops the connection for one commitTransaction command, then verifies the MongoDB driver's commit retry without transaction callback replay and checks exactly-once score + SUCCESS audit persistence. The failpoint closes the connection before command execution; it does not simulate a lost acknowledgement after the server has already committed. PR [#228](https://github.com/helloinnovators4/ulms/pull/228) merged as `351a33a3ffe66b40745363512b0891bceea90b97`; exact-head PR CI [46717753590](https://github.com/helloinnovators4/ulms/actions/runs/46717753590) passed both jobs. Post-commit response loss, arbitrary partitions, process crashes, topology/load and production operations remain open. Counts remain **32 / 0 / 7 / 25 (0%)**.
+
+
+## Phase 85 implementation under CI — post-commit acknowledgement loss
+
+A test-only loopback TCP proxy now forwards MongoDB wire-protocol frames and drops the server response matching the first `commitTransaction` request only after the backend has produced that response. The transaction then reconnects and retries commit; the test asserts a single callback execution, persisted tenant-scoped score, and exactly one SUCCESS audit event. This directly addresses the remaining lost-acknowledgement gap left by Phases 83 and 84, but is pending exact-head CI. It does not prove resilience to arbitrary network partitions, process crashes, sustained load or production topology. Counts remain **32 / 0 / 7 / 25 (0%)**.
