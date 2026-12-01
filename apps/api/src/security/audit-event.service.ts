@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ClientSession } from 'mongodb';
+import type { ClientSession } from 'mongodb';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { createAuditIntegrityHash } from './audit-event-integrity';
@@ -53,7 +53,8 @@ export class AuditEventService {
       ...payload,
       integrityHash: createAuditIntegrityHash(payload),
     });
-    await this.database.appendTenantAuditEvent(event, this.tenantContext, session);
+    if (session) await this.database.appendTenantAuditEvent(event, this.tenantContext, session);
+    else await this.database.appendTenantAuditEvent(event, this.tenantContext);
     return event;
   }
 }
