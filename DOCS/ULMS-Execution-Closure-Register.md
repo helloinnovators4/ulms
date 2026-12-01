@@ -393,3 +393,12 @@ PR [#182](https://github.com/helloinnovators4/ulms/pull/182) aligns the manual a
 ## OIDC callback correlation hardening — PR #184
 
 PR [#184](https://github.com/helloinnovators4/ulms/pull/184) now validates the stored OIDC transaction for both successful and provider-error callbacks, including state, PKCE verifier, nonce, and issuer. It clears one-time values before configuration validation and adds regression tests for error-state mismatch and invalid-configuration cleanup. Merge commit: `2750280a285886468a8e654f419982f9515f79da`; exact-head CI run [46568933275](https://github.com/helloinnovators4/ulms/actions/runs/46568933275) passed all six gates. The OIDC token-class/signing contract is recorded in [the compatibility contract](ULMS-OIDC-Token-Compatibility-Contract.md) through PR #185; live provider/key-rotation acceptance remains OPEN.
+
+
+## Responsive web foundation — PR #187
+
+PR [#187](https://github.com/helloinnovators4/ulms/pull/187) integrates Tailwind CSS 4.3.5 with the Vite plugin, defines ULMS theme tokens, and applies responsive utilities to the session bar and workspace navigation. Tailwind Preflight is excluded to preserve the existing interface styling during incremental migration. It merged as `0cb9cc4a64f6583528f9af71b35c1ec0fa27a2fa`; exact-head CI [46569468119](https://github.com/helloinnovators4/ulms/actions/runs/46569468119) passed all six gates. WEB-001 remains OPEN for the complete design system, component migration, accessibility and browser acceptance.
+
+## Static-shell PWA foundation — PR #188
+
+PR [#188](https://github.com/helloinnovators4/ulms/pull/188) adds a generated PWA manifest/service worker, static build-asset precache, explicit empty runtime cache, API/auth navigation-fallback exclusions, and prompt-based update handling. It merged as `439167b8327b28609cfcf935e45b8f038a7aac7c`; exact-head CI [46569795814](https://github.com/helloinnovators4/ulms/actions/runs/46569795814) passed all six gates. This does not deliver IndexedDB, offline writes, background sync, or offline access to private records. Browser installability, cache-boundary, update/rollback and offline workflow acceptance remain OPEN under PWA-001/OFFLINE-001.

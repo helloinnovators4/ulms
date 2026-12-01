@@ -210,3 +210,12 @@ The arithmetic is explicit: 0 + 7 + 25 = 32. Phase-level implementation incremen
 6. Do not generate an official transcript from an assessment publication or an unreleased result snapshot.
 7. Demo data remains synthetic, isolated, non-production, and MAC-managed (enable/disable, hide/unhide, remove); never seed production automatically.
 8. Treat architecture diagrams as explanatory views; the source code, tests, migration history, and closure register remain the evidence of actual implementation.
+
+
+## 3. Application shell foundations — 2026-12-01
+
+The React application now has an incremental Tailwind CSS foundation: Tailwind 4.3.5 is integrated through its Vite plugin, ULMS theme tokens reuse the existing approved palette, and the session bar/workspace navigation adapt for narrow screens. Tailwind Preflight is excluded so the existing workspace component styles are preserved while the shared design system is migrated incrementally. PR #187 merged as `0cb9cc4a64f6583528f9af71b35c1ec0fa27a2fa`; exact-head CI passed all six gates.
+
+The web client also has a generated PWA manifest and Workbox service worker. The offline cache is intentionally limited to static build assets; runtime caching is empty; API and auth navigation paths are denied the application-shell fallback. Service-worker updates are user-prompted. PR #188 merged as `439167b8327b28609cfcf935e45b8f038a7aac7c`; exact-head CI passed all six gates.
+
+**Not delivered by these increments:** full design-system/component migration, browser accessibility/installability acceptance, IndexedDB, durable offline mutation queue, background sync, tenant-aware offline storage, conflict resolution, or offline academic workflows. The PWA foundation must not be represented as an offline-ready university application.
