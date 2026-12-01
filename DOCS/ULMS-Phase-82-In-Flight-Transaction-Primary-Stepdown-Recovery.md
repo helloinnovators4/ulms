@@ -1,6 +1,6 @@
 # Phase 82 — In-Flight Transaction Recovery Across Primary Stepdown
 
-**Status:** implementation on PR branch; awaiting exact-head CI.  
+**Status:** merged through PR [#224](https://github.com/helloinnovators4/ulms/pull/224), merge commit `dcfb79e5ac13392a7fd81493938532dfba5544b6`. Exact-head PR CI [46715217593](https://github.com/helloinnovators4/ulms/actions/runs/46715217593) passed standard verification and the three-member MongoDB integration job.  
 **Scope:** real three-member MongoDB replica-set primary stepdown while a tenant-scoped Gradebook score + audit transaction is already in progress.  
 **Module accounting:** unchanged — **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
