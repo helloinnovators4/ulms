@@ -95,6 +95,7 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Audit Closure and Delivery Plan](ULMS-Audit-Closure-and-Delivery-Plan.md)
 - [MongoDB Schema Migration Operations Policy](ULMS-MongoDB-Schema-Migration-Operations-Policy.md) — database-wide fail-closed migration lock, operator recovery, least-privilege requirements, and production acceptance gates.
 - [PWA Shell and Offline Cache Boundary](ULMS-PWA-Offline-Cache-Boundary.md) — installable application shell, static-asset-only precache, prompt-based updates, and explicit exclusion of authenticated data from offline caches.
+- [Offline Synchronization and Device Security Contract](ULMS-Offline-Synchronization-and-Device-Security-Contract.md) — offline data classification, tenant/account partitioning, mutation idempotency, conflict handling, logout/revocation cleanup, and Device SDK trust gates.
 - [MAC and MAD — Core Platform Component Definition](ULMS-MAC-MAD-Core-Platform-Definition.md)
 
 ## Requirement extraction artifacts
