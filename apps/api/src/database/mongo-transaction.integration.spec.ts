@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 import { MongoDatabaseService } from './mongo-database.service';
+import { GradebookService } from '../academic/gradebook.service';
+import { AuditEventService } from '../security/audit-event.service';
 import { TenantDocument } from './tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { createAuditIntegrityHash } from '../security/audit-event-integrity';
@@ -138,4 +140,102 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
     expect(await auditCollection.findOne({ eventId: committedAudit.eventId })).not.toBeNull();
     expect(await auditCollection.findOne({ eventId: conflictingAudit.eventId })).toBeNull();
   }, 30000);
+
+  it('never commits a draft score after a concurrent assessment submission', async () => {
+    const resources = database.tenantCollection<TenantDocument & {
+      resourceId: string;
+      resourceType: 'course_offering' | 'enrollment';
+      status: 'ACTIVE';
+      attributes: Record<string, string | number | boolean | null>;
+    }>('tenant_resource_registry', tenant);
+    const assessments = database.tenantCollection<TenantDocument & {
+      assessmentId: string;
+      courseOfferingId: string;
+      name: string;
+      maxScore: number;
+      weightPercentage: number;
+      status: 'OPEN' | 'SUBMITTED';
+      createdBy: string;
+      createdAt: Date;
+      updatedAt: Date;
+      submittedBy?: string;
+      submittedAt?: Date;
+    }>('tenant_grade_assessments', tenant);
+    const entries = database.tenantCollection<TenantDocument & {
+      entryId: string;
+      assessmentId: string;
+      courseOfferingId: string;
+      enrollmentId: string;
+      score: number;
+      status: 'DRAFT';
+    }>('tenant_grade_entries', tenant);
+    const authorization = {
+      evaluate: async () => ({ allowed: true, outcome: 'SUCCESS' }),
+    };
+    const gradebook = new GradebookService(
+      database,
+      authorization as never,
+      tenant,
+      new AuditEventService(database, tenant),
+    );
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const courseOfferingId = randomUUID();
+      const enrollmentId = randomUUID();
+      const assessmentId = randomUUID();
+      const now = new Date();
+
+      await resources.insertOne({
+        tenantId: tenant.tenantId,
+        resourceId: courseOfferingId,
+        resourceType: 'course_offering',
+        status: 'ACTIVE',
+        attributes: { code: `RACE-${attempt}` },
+      });
+      await resources.insertOne({
+        tenantId: tenant.tenantId,
+        resourceId: enrollmentId,
+        resourceType: 'enrollment',
+        status: 'ACTIVE',
+        attributes: { parentResourceId: courseOfferingId },
+      });
+      await assessments.insertOne({
+        tenantId: tenant.tenantId,
+        assessmentId,
+        courseOfferingId,
+        name: 'Concurrent submission acceptance',
+        maxScore: 100,
+        weightPercentage: 100,
+        status: 'OPEN',
+        createdBy: tenant.actorId,
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      const [scoreResult, submissionResult] = await Promise.allSettled([
+        gradebook.recordDraftScore(courseOfferingId, assessmentId, enrollmentId, 82),
+        gradebook.submitAssessment(courseOfferingId, assessmentId),
+      ]);
+
+      const persistedAssessment = await assessments.findOne({ assessmentId });
+      const persistedEntry = await entries.findOne({ assessmentId, enrollmentId });
+
+      expect(persistedAssessment).not.toBeNull();
+      // Submission may win only if the score transaction committed first.
+      if (persistedAssessment?.status === 'SUBMITTED') {
+        expect(persistedEntry).not.toBeNull();
+        expect(persistedEntry?.status).toBe('DRAFT');
+      }
+      if (scoreResult.status === 'fulfilled') expect(persistedEntry).not.toBeNull();
+      if (submissionResult.status === 'fulfilled') {
+        expect(persistedAssessment?.status).toBe('SUBMITTED');
+        expect(persistedEntry).not.toBeNull();
+      }
+      // A rejected submission must leave the assessment OPEN; the score may then commit.
+      if (submissionResult.status === 'rejected') {
+        expect(persistedAssessment?.status).toBe('OPEN');
+      }
+    }
+  }, 60000);
+
 });
