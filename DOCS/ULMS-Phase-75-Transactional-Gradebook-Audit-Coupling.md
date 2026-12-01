@@ -3,7 +3,7 @@
 **Status:** MERGED; exact-head CI passed. Production and live replica-set acceptance remain open.  
 **Pull request:** [#206](https://github.com/helloinnovators4/ulms/pull/206)  
 **Depends on:** Phase 74 — Grade Assessment Submission and Score Serialization (PR #199).  
-**Module mapping:** DOC-056 Assessment and Examination Management; DOC-057 Grading, Results, and Academic Records.  
+**Module mapping:** DOC-057 Gradebook, Results and Academic Records; DOC-080 Assessment and Examination Management.  
 **Module accounting:** unchanged — 32 specified, 0 complete, 7 foundation-only, 25 not started.
 
 ## 1. Risk addressed
