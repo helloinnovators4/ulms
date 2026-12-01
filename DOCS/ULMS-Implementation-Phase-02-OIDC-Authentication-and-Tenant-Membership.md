@@ -63,3 +63,8 @@ Do not expose tenant-owned API routes until a real OIDC provider is configured, 
 GitHub Actions run 46177603189 passed install, documentation integrity, lint, typecheck, tests, and build. A real test issuer and MongoDB replica-set integration environment are still required for end-to-end verification.
 
 **Acceptance status:** Authentication and membership boundary code present; CI and live-provider/database verification pending. Not production-ready.
+
+
+## Signing-algorithm and token-class compatibility
+
+The repository-observed distinction between browser ID-token validation and API JWT access-token validation is recorded in the [OIDC Token Compatibility Contract](ULMS-OIDC-Token-Compatibility-Contract.md). Browser ID tokens are currently RS256-only and audience-bound to the public web client; API bearer JWT access tokens accept RS256 or ES256 and are audience-bound to the API. These token classes must not be interchanged. Provider selection and live issuer/JWKS interoperability remain open.
