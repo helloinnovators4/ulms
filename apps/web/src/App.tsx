@@ -15,7 +15,7 @@ function AuthenticatedApp() {
   const [workspace, setWorkspace] = useState<Workspace>('mac');
   return (
     <>
-      <header className="session-bar">
+      <header className="session-bar flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
         <span>ULMS platform identity</span>
         {session.status === 'authenticated'
           ? <button type="button" onClick={session.signOut}>Sign out</button>
@@ -23,33 +23,33 @@ function AuthenticatedApp() {
               {session.status === 'signing-in' ? 'Redirecting…' : 'Sign in with institution'}
             </button>}
       </header>
-      <nav className="workspace-nav" aria-label="ULMS workspaces">
+      <nav className="workspace-nav flex flex-wrap max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-2" aria-label="ULMS workspaces">
         <button type="button" aria-current={workspace === 'mac' ? 'page' : undefined}
-          className={workspace === 'mac' ? 'workspace-active' : ''} onClick={() => setWorkspace('mac')}>
+          className={`shrink-0 ${workspace === 'mac' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('mac')}>
           Master Admin Console
         </button>
         <button type="button" aria-current={workspace === 'policies' ? 'page' : undefined}
-          className={workspace === 'policies' ? 'workspace-active' : ''} onClick={() => setWorkspace('policies')}>
+          className={`shrink-0 ${workspace === 'policies' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('policies')}>
           Authorization policies
         </button>
         <button type="button" aria-current={workspace === 'audit' ? 'page' : undefined}
-          className={workspace === 'audit' ? 'workspace-active' : ''} onClick={() => setWorkspace('audit')}>
+          className={`shrink-0 ${workspace === 'audit' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('audit')}>
           Platform audit events
         </button>
         <button type="button" aria-current={workspace === 'tenant' ? 'page' : undefined}
-          className={workspace === 'tenant' ? 'workspace-active' : ''} onClick={() => setWorkspace('tenant')}>
+          className={`shrink-0 ${workspace === 'tenant' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('tenant')}>
           Tenant test workspace
         </button>
         <button type="button" aria-current={workspace === 'gradebook' ? 'page' : undefined}
-          className={workspace === 'gradebook' ? 'workspace-active' : ''} onClick={() => setWorkspace('gradebook')}>
+          className={`shrink-0 ${workspace === 'gradebook' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('gradebook')}>
           Academic gradebook
         </button>
         <button type="button" aria-current={workspace === 'mad' ? 'page' : undefined}
-          className={workspace === 'mad' ? 'workspace-active' : ''} onClick={() => setWorkspace('mad')}>
+          className={`shrink-0 ${workspace === 'mad' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('mad')}>
           Master Admin Dashboard
         </button>
         <button type="button" aria-current={workspace === 'student-results' ? 'page' : undefined}
-          className={workspace === 'student-results' ? 'workspace-active' : ''} onClick={() => setWorkspace('student-results')}>
+          className={`shrink-0 ${workspace === 'student-results' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('student-results')}>
           My released results
         </button>
       </nav>
