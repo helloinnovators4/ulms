@@ -101,3 +101,14 @@ All six repository gates passed on the exact PR head and post-merge main revisio
 The merge does not close production migration acceptance. A live MongoDB replica-set concurrency test, primary-failover behavior, least-privilege migration-role verification, process-termination recovery rehearsal, and confirmation that all deployment entrypoints use the protected CLI remain open. No migration was run against a live institutional database as part of this repository change.
 
 The canonical module tally remains **32 specified, 0 complete, 7 foundation-only, 25 not started (0% complete)**. PR #180 is cross-cutting infrastructure hardening and does not qualify any functional module as complete.
+
+
+## Repository and migration-lock consistency refresh — 2026-12-01
+
+**Audited revision:** `07c4322a192aa56bca27363db0e98a78988eb820` (PR #182 merge commit). The recursive Git tree was complete (not truncated) and contained 335 tree entries: 320 tracked files, 142 files under `DOCS/`, 143 Markdown files repository-wide, 179 paths under `apps/` (including directories), 159 application source files (`.ts`, `.tsx`, `.js`, `.mjs`, `.cjs`), 73 files matching the repository's spec/test filename convention, and one GitHub Actions workflow. No root `pnpm-lock.yaml`, `package-lock.json`, or `yarn.lock` is tracked. Counts use Git tree entry types explicitly; directory paths are not counted as files.
+
+PR [#180](https://github.com/helloinnovators4/ulms/pull/180) introduced the fail-closed MongoDB migration singleton lock and merged as `0db0b0ae957960a573313835cc1fbcd1b1e21c8e`. PR [#181](https://github.com/helloinnovators4/ulms/pull/181) reconciled the delivery registers and merged as `b2f9577213e22b79ec69d2dbabc6eee230f39f9f`. PR [#182](https://github.com/helloinnovators4/ulms/pull/182) corrected the runbook's lock identifier to the actual fixed MongoDB ObjectId and added a regression assertion for that identifier; it merged as the audited revision above after all six required CI gates passed in [run 46568424053](https://github.com/helloinnovators4/ulms/actions/runs/46568424053).
+
+The current post-merge mainline CI run is [46568579987](https://github.com/helloinnovators4/ulms/actions/runs/46568579987); its final outcome must be recorded only after completion. PR #182 is a documentation/test consistency correction and does not change migration runtime behavior or module delivery status.
+
+**Still open:** TOOL-001 (approved pnpm 9.15.0 lockfile generation and frozen CI installs); WEB-001; PWA-001; OFFLINE-001; DEVICE-001; production acceptance of MIG-001 including concurrent replica-set runners, failover, least-privilege migration role and manual abandoned-lock recovery rehearsal; and OIDC-001 algorithm/provider interoperability contract. This refresh does not assert complete source-line semantic review or production readiness. Canonical module accounting remains 32 specified, 0 complete, 7 foundation-only, 25 not started (0% complete).
