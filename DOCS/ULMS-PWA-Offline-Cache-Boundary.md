@@ -31,3 +31,8 @@
 - Validate CSP, cache versioning, deployment base path, and service-worker scope in each supported environment.
 
 **Acceptance status:** Static-shell PWA foundation implemented in source; production browser acceptance and true offline workflows remain OPEN.
+
+
+## Automated build-artifact verification
+
+The web production build now runs `pnpm verify:pwa` after Vite generates the distribution. The verifier requires the manifest, service worker, static application icon, expected standalone manifest fields, and API/auth navigation-fallback exclusions. It also rejects generated runtime caching strategies (NetworkFirst, CacheFirst, StaleWhileRevalidate, NetworkOnly, and BackgroundSyncPlugin). This is a build-artifact regression check; it does not replace browser-level Cache Storage inspection, installability tests, or offline workflow acceptance.
