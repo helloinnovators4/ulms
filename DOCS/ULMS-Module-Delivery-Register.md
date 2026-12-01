@@ -121,3 +121,17 @@ This register does not claim that the platform is production-ready. Module compl
 
 
 **Application experience foundations — PRs #187 and #188 (2026-12-01):** PR [#187](https://github.com/helloinnovators4/ulms/pull/187) adds Tailwind CSS 4.3.5, ULMS theme tokens, and responsive session/workspace navigation while preserving existing styles by excluding Tailwind Preflight; exact-head CI [46569468119](https://github.com/helloinnovators4/ulms/actions/runs/46569468119) passed all six gates. PR [#188](https://github.com/helloinnovators4/ulms/pull/188) adds the installable PWA manifest, static-asset-only Workbox precache, empty runtime cache, API/auth navigation fallback exclusions, and prompt-based update UI; exact-head CI [46569795814](https://github.com/helloinnovators4/ulms/actions/runs/46569795814) passed all six gates. Full responsive design-system acceptance remains open; PWA installability/browser acceptance and all offline data workflows remain open. These foundations do not change module counts: **32 total / 0 complete / 7 foundation-only / 25 not started**.
+
+## Cross-cutting application foundation update — 2026-12-01
+
+The following merged PRs advance platform foundations without completing any of the 32 functional/platform modules:
+
+- PR [#186](https://github.com/helloinnovators4/ulms/pull/186): OIDC security/delivery evidence reconciliation; merge `10667dd5eb264bab0c400d6f9c425c09a3b3fcf5`.
+- PR [#187](https://github.com/helloinnovators4/ulms/pull/187): Tailwind CSS 4.3.5 and initial responsive session/workspace navigation foundation; merge `0cb9cc4a64f6583528f9af71b35c1ec0fa27a2fa`.
+- PR [#188](https://github.com/helloinnovators4/ulms/pull/188): installable PWA manifest, static-only Workbox precache, empty runtime cache, API/auth fallback exclusions and prompt-based update UI; merge `439167b8327b28609cfcf935e45b8f038a7aac7c`.
+- PR [#189](https://github.com/helloinnovators4/ulms/pull/189): responsive-web/PWA documentation reconciliation; merge `660a4d0e869a58893b5ef238e79b876854ac1307`.
+- PR [#190](https://github.com/helloinnovators4/ulms/pull/190): production-build verification of manifest, service worker, icon and static cache boundaries; merge `d271ea160651fc264e7c79622a53cfa9134da674`. Exact-head CI [46570224386](https://github.com/helloinnovators4/ulms/actions/runs/46570224386) and post-merge main CI [46570203630](https://github.com/helloinnovators4/ulms/actions/runs/46570203630) passed all six gates.
+
+WEB-001 remains open for complete design-system/component migration and responsive/accessibility acceptance. PWA-001 remains open for real-browser installability, Cache Storage/network inspection and update/rollback acceptance. OFFLINE-001 remains open: no IndexedDB, durable mutation queue, background sync, tenant-aware offline storage or conflict resolution is delivered. DEVICE-001 remains open. No module status is promoted by these cross-cutting increments.
+
+**Canonical accounting unchanged:** 32 specified modules; 0 complete; 7 foundation-only; 25 not started; 0% complete.
