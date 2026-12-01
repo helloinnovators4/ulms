@@ -52,7 +52,7 @@ Exact-head CI runs [46578028185](https://github.com/helloinnovators4/ulms/action
 
 ## 6. Explicit remaining gates
 
-- Run true concurrent score/submission tests against a supported MongoDB replica set, including transaction retries and failover behavior.
+- Phase 78 now runs five real concurrent score/submission attempts on a MongoDB 7 single-node replica set (CI [46583249154](https://github.com/helloinnovators4/ulms/actions/runs/46583249154)). Production-topology/load, primary-failover and enrollment-lifecycle acceptance remain open.
 - Coordinate enrollment-registry mutations with submission if/when enrollment create, withdraw, transfer or archive workflows become writable; the current roster read is not part of the gradebook transaction.
 - Phase 75 (PR #206, merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`) now couples score/submission SUCCESS audit evidence to the same MongoDB transaction. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed all six gates. The remaining audit-related acceptance is live replica-set/failover verification, transaction retry behavior and operational recovery.
 - Verify operational transaction timeout, retry limits, write concern, observability and recovery behavior in deployed environments.
