@@ -14,6 +14,13 @@
 
 This register records phase-level implementation evidence; a merged increment does not imply full module completion or production acceptance.
 
+## TOOL-001 — Reproducible dependency installation — VERIFIED
+
+PR [#201](https://github.com/helloinnovators4/ulms/pull/201) adds the genuine `pnpm-lock.yaml` generated on a GitHub-hosted runner using the repository-pinned pnpm 9.15.0 toolchain. The temporary lockfile-generation workflow was removed before merge. The canonical CI workflow now runs `pnpm install --frozen-lockfile`.
+
+Exact-head push CI [46578985504](https://github.com/helloinnovators4/ulms/actions/runs/46578985504) and pull-request CI [46578993870](https://github.com/helloinnovators4/ulms/actions/runs/46578993870) passed dependency installation, docs:check, lint, typecheck, tests and build. This closes the repository-level lockfile/frozen-install gate; it does not guarantee zero supply-chain risk or replace dependency vulnerability review.
+
+
 ## Latest gradebook integrity hardening — Phase 74
 
 **Status:** IMPLEMENTED IN REPOSITORY; production/replica-set concurrency acceptance remains OPEN.
