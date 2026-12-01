@@ -1,6 +1,6 @@
 # Phase 84 — Commit Retry After Connection Loss
 
-**Status:** implementation on PR branch; awaiting exact-head CI.  
+**Status:** merged through PR [#228](https://github.com/helloinnovators4/ulms/pull/228), merge commit `351a33a3ffe66b40745363512b0891bceea90b97`. Exact-head PR CI [46717753590](https://github.com/helloinnovators4/ulms/actions/runs/46717753590) passed standard verification and the three-member MongoDB integration job.  
 **Scope:** exercise the MongoDB driver's handling of a connection dropped during commitTransaction, distinct from a server-labelled unknown-commit response.  
 **Module accounting:** unchanged — **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
