@@ -154,23 +154,37 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       const previousPrimary = before.primary as string;
       expect(previousPrimary).toBeTruthy();
 
-      // Step down the current primary. The command normally closes its connection.
-      await admin.command({ replSetStepDown: 5, force: true }).catch(() => undefined);
+      // Target the advertised primary directly so driver topology selection cannot
+      // redirect the stepdown command to a different member.
+      const directPrimary = new MongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
+        serverSelectionTimeoutMS: 3000,
+      });
+      await directPrimary.connect();
+      try {
+        await directPrimary.db('admin').command({ replSetStepDown: 60, force: true }).catch(() => undefined);
+      } finally {
+        await directPrimary.close().catch(() => undefined);
+      }
 
+      // A fresh replica-set client must discover a different writable primary.
+      const recoveryClient = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 2000 });
+      await recoveryClient.connect();
+      const recoveryAdmin = recoveryClient.db('admin');
       let electedPrimary: string | undefined;
       const deadline = Date.now() + 30000;
       while (Date.now() < deadline) {
         try {
-          const hello = await admin.command({ hello: 1 });
+          const hello = await recoveryAdmin.command({ hello: 1 });
           if (hello.isWritablePrimary === true && hello.primary && hello.primary !== previousPrimary) {
             electedPrimary = hello.primary as string;
             break;
           }
         } catch {
-          // The driver waits through the election and reconnects to the new primary.
+          // No writable primary is selectable during the election window.
         }
         await new Promise(resolve => setTimeout(resolve, 250));
       }
+      await recoveryClient.close();
       expect(electedPrimary).toBeDefined();
 
       const entryId = randomUUID();
