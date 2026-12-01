@@ -45,7 +45,7 @@ If the roster/score validation or audit insertion fails, the transaction aborts 
 
 ## 5. Merge evidence and remaining acceptance
 
-PR [#206](https://github.com/helloinnovators4/ulms/pull/206) merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. This verifies the repository gates for the merged change; live MongoDB replica-set concurrency/failover and enrollment-lifecycle coordination remain open.
+PR [#206](https://github.com/helloinnovators4/ulms/pull/206) merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed frozen dependency installation, `docs:check`, lint, typecheck, tests and production build. This verifies the repository gates for the merged change. Phase 78 later verifies five concurrent score/submission races on a single-node replica set; production-topology/load, primary-failover and enrollment-lifecycle coordination remain open.
 
 1. Phase 78 (PR #214; CI [46583249154](https://github.com/helloinnovators4/ulms/actions/runs/46583249154)) verifies five concurrent score/submission races against a real MongoDB single-node replica set. Production-topology/load, primary-failover and retry-exhaustion acceptance remain open. Phase 77 separately verifies rollback on audit-insert failure.
 2. Coordinate enrollment create, withdraw, transfer and archive mutations with assessment submission; the roster read is not yet serialized with those future write workflows.
