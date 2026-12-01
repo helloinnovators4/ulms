@@ -765,14 +765,15 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     await collection.insertOne({ ...event });
   }
 
-  async appendTenantAuditEvent(event: TenantAuditEvent, tenantContext: TenantRequestContext): Promise<void> {
+  async appendTenantAuditEvent(event: TenantAuditEvent, tenantContext: TenantRequestContext, session?: ClientSession): Promise<void> {
     if (!event || !tenantContext.isEstablished || event.tenantId !== tenantContext.tenantId ||
       event.actorId !== tenantContext.actorId || event.membershipId !== tenantContext.membershipId ||
       !verifyAuditIntegrity(event)) {
       throw new Error('Audit event attribution must match the verified request context');
     }
     const collection: Collection<TenantAuditEvent> = this.requireDatabase().collection<TenantAuditEvent>('tenant_audit_events');
-    await collection.insertOne({ ...event });
+    if (session) await collection.insertOne({ ...event }, { session });
+    else await collection.insertOne({ ...event });
   }
 
   async transitionCourseResultReleaseWithAudit(input: {
