@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { Db, Document } from 'mongodb';
 import { GRADE_ASSESSMENT_VALIDATOR } from './academic-gradebook-20261130';
+import { GRADE_ASSESSMENT_STATUSES } from '../../academic/gradebook.types';
 
 export const ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION = '202611300003';
 const baseSchema = GRADE_ASSESSMENT_VALIDATOR.$jsonSchema as Document;
@@ -10,7 +11,7 @@ const workflowValidator: Document = {
     ...baseSchema,
     properties: {
       ...baseProperties,
-      status: { enum: ['DRAFT', 'OPEN', 'SUBMITTED', 'APPROVED', 'REJECTED', 'PUBLISHED'] },
+      status: { enum: [...GRADE_ASSESSMENT_STATUSES] },
       submittedBy: { bsonType: 'string', minLength: 1, maxLength: 256 },
       submittedAt: { bsonType: 'date' },
       moderatedBy: { bsonType: 'string', minLength: 1, maxLength: 256 },
