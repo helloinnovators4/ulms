@@ -417,3 +417,12 @@ The current mainline six-gate CI passed. This is repository build/test evidence 
 ## Offline synchronization and device security contract — design baseline
 
 The new [Offline Synchronization and Device Security Contract](ULMS-Offline-Synchronization-and-Device-Security-Contract.md) specifies the security and acceptance gates for DOC-120. It does not enable authenticated offline data or writes. Gate A (static PWA shell) is implemented at build-artifact level, while real-browser acceptance remains open. Gate B (narrow non-sensitive local preferences) requires product/security approval. Gates C–F (authenticated data, queued mutations, official academic/financial/identity writes, Device SDK/Local Bridge) remain blocked on explicit policy and technical acceptance. OFFLINE-001 and DEVICE-001 are not closed by this document.
+
+
+## Superseding repository verification — PR #194 (2026-12-01)
+
+**Current main commit:** `af5e5b81b510febd901223d0bf9507ea8e3992da` (PR [#194](https://github.com/helloinnovators4/ulms/pull/194)). **Post-merge CI:** [run 46572313887](https://github.com/helloinnovators4/ulms/actions/runs/46572313887) completed successfully on that exact commit. All six gates passed: dependency installation, `docs:check`, lint, typecheck, tests and production build. **Open pull requests:** 0 at this check; no eligible mergeable PR was waiting.
+
+PR #194 reconciles the root README and module-delivery snapshot with the static-shell PWA and offline/device contract boundaries established through PR #193. This is documentation and cross-cutting foundation work, not completion of any functional/platform module. The conservative module position remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+The green CI result establishes repository build/test gates only. It does not establish a reproducible frozen dependency install (no package-manager lockfile is tracked; TOOL-001 remains open), full responsive/accessibility/browser acceptance (WEB-001), real-browser PWA lifecycle acceptance (PWA-001), offline academic workflows (OFFLINE-001), Device SDK/Local Bridge implementation (DEVICE-001), production MongoDB replica-set acceptance, or production readiness. No local package-manager execution, browser automation, live database exercise or deployment acceptance is claimed.
