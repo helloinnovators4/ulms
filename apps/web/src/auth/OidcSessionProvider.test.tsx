@@ -12,6 +12,23 @@ afterEach(() => {
   sessionStorage.clear();
   window.history.replaceState({}, document.title, '/');
   vi.unstubAllEnvs();
+});
+
+describe('OIDC web session provider', () => {
+  it('fails closed when the public OIDC client is not configured', async () => {
+    render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
+    expect(await screen.findByText('unconfigured')).toBeTruthy();
+  });
+
+  it('rejects an authorization callback without a matching state and PKCE verifier', async () => {
+    vi.stubEnv('VITE_OIDC_ISSUER', 'https://identity.example.test');
+    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
+    window.history.replaceState({}, document.title, '/?code=authorization-code&state=unexpected');
+    render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'OIDC state validation failed. Start sign-in again.');
+    expect(screen.getByText('error')).toBeTruthy();
+  });
+
   it('validates state before accepting an authorization error callback', async () => {
     vi.stubEnv('VITE_OIDC_ISSUER', 'https://identity.example.test');
     vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
@@ -43,22 +60,5 @@ afterEach(() => {
     expect(sessionStorage.getItem('ulms.oidc.verifier')).toBeNull();
     expect(sessionStorage.getItem('ulms.oidc.nonce')).toBeNull();
     expect(sessionStorage.getItem('ulms.oidc.issuer')).toBeNull();
-  });
-
-});
-
-describe('OIDC web session provider', () => {
-  it('fails closed when the public OIDC client is not configured', async () => {
-    render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
-    expect(await screen.findByText('unconfigured')).toBeTruthy();
-  });
-
-  it('rejects an authorization callback without a matching state and PKCE verifier', async () => {
-    vi.stubEnv('VITE_OIDC_ISSUER', 'https://identity.example.test');
-    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
-    window.history.replaceState({}, document.title, '/?code=authorization-code&state=unexpected');
-    render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'OIDC state validation failed. Start sign-in again.');
-    expect(screen.getByText('error')).toBeTruthy();
   });
 });
