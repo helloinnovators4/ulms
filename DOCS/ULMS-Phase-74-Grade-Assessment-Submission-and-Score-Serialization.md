@@ -44,7 +44,7 @@ This guarantee depends on MongoDB transaction support and the configured product
 - The score upsert does not mutate tenant ownership; the tenant-scoped collection wrapper supplies the tenant predicate.
 - The existing unique score-entry index prevents duplicate assessment/enrollment entries.
 - The assessment update remains conditional on status OPEN.
-- The score write and assessment transition are transactionally coupled; incomplete submission aborts the transition.
+- The score write and assessment transition are transactionally coupled; incomplete submission aborts the transition. Phase 75 additionally commits each corresponding SUCCESS audit event in the same transaction, so audit insertion failure aborts the business mutation.
 
 ## 5. Verification evidence
 
@@ -54,7 +54,7 @@ Exact-head CI runs [46578028185](https://github.com/helloinnovators4/ulms/action
 
 - Run true concurrent score/submission tests against a supported MongoDB replica set, including transaction retries and failover behavior.
 - Coordinate enrollment-registry mutations with submission if/when enrollment create, withdraw, transfer or archive workflows become writable; the current roster read is not part of the gradebook transaction.
-- Couple score/submission persistence and audit evidence atomically or otherwise define and test the recovery contract; audit append currently occurs after the business transaction commits.
+- Phase 75 (PR #206, merged as `1f6e94bcd5670b60e0c88c379521b6f05edaeb06`) now couples score/submission SUCCESS audit evidence to the same MongoDB transaction. Exact-head CI run [46581103902](https://github.com/helloinnovators4/ulms/actions/runs/46581103902) passed all six gates. The remaining audit-related acceptance is live replica-set/failover verification, transaction retry behavior and operational recovery.
 - Verify operational transaction timeout, retry limits, write concern, observability and recovery behavior in deployed environments.
 - Preserve the existing gradebook workflow rules and all tenant authorization gates.
 
