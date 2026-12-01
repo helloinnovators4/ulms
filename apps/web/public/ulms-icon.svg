@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">ULMS</title>
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <path d="M116 132h64v172c0 49 25 75 76 75s76-26 76-75V132h64v178c0 85-53 132-140 132s-140-47-140-132z" fill="#fff"/>
+  <path d="M204 132h104v28H204z" fill="#7dd3fc"/>
+</svg>

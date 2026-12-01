@@ -7,6 +7,7 @@ import { MadOperationsOverview } from './MadOperationsOverview';
 import { GradebookWorkspace } from './GradebookWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
+import { PwaUpdatePrompt } from './PwaUpdatePrompt';
 
 type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook' | 'student-results';
 
@@ -15,6 +16,7 @@ function AuthenticatedApp() {
   const [workspace, setWorkspace] = useState<Workspace>('mac');
   return (
     <>
+      <PwaUpdatePrompt />
       <header className="session-bar flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
         <span>ULMS platform identity</span>
         {session.status === 'authenticated'
