@@ -45,21 +45,33 @@ jobs:
             mongod --replSet rs0 --port 27019 --dbpath /data/db3 --bind_ip_all --fork --logpath /tmp/mongo3.log
             tail -f /dev/null
           '
-      - name: Initiate three-member MongoDB replica set
+      - name: Initiate and verify three-member MongoDB replica set
         run: |
+          uri='mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=1000'
           for attempt in $(seq 1 30); do
-            if docker exec ulms-mongodb mongosh --quiet --port 27017 --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+            if docker exec ulms-mongodb mongosh "$uri" --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
               break
             fi
             sleep 1
           done
-          docker exec ulms-mongodb mongosh --quiet --port 27017 --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}, {_id: 1, host: "127.0.0.1:27018"}, {_id: 2, host: "127.0.0.1:27019"}]})'
+          docker exec ulms-mongodb mongosh "$uri" --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}, {_id: 1, host: "127.0.0.1:27018"}, {_id: 2, host: "127.0.0.1:27019"}]})'
+          ready=0
           for attempt in $(seq 1 60); do
-            if docker exec ulms-mongodb mongosh --quiet --port 27017 --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
+            if docker exec ulms-mongodb mongosh "$uri" --quiet --eval 'const s = rs.status(); print(s.members.length === 3 && s.members.every(m => m.health === 1) && s.members.some(m => m.stateStr === "PRIMARY"))' 2>/dev/null | grep -q '^true      - name: Verify transactional audit rollback against MongoDB
+        env:
+          MONGODB_REPLICA_SET_URI: mongodb://localhost:27017/ulms_integration?replicaSet=rs0
+        run: pnpm --filter @ulms/api exec jest --runInBand src/database/mongo-transaction.integration.spec.ts
+; then
+              ready=1
               break
             fi
             sleep 1
           done
+          if [ "$ready" -ne 1 ]; then
+            docker exec ulms-mongodb mongosh "$uri" --quiet --eval 'printjson(rs.status())' || true
+            docker exec ulms-mongodb bash -lc 'cat /tmp/mongo1.log /tmp/mongo2.log /tmp/mongo3.log' || true
+            exit 1
+          fi
       - name: Verify transactional audit rollback against MongoDB
         env:
           MONGODB_REPLICA_SET_URI: mongodb://localhost:27017/ulms_integration?replicaSet=rs0
