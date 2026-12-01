@@ -1,6 +1,6 @@
 # Phase 81 — Transient Transaction Callback Retry Acceptance
 
-**Status:** IMPLEMENTED ON PR BRANCH; awaiting exact-head CI and merge.  
+**Status:** MERGED through PR [#222](https://github.com/helloinnovators4/ulms/pull/222), merge commit `8c5ed155ebae5840f16546cb3ada86424ae0ab7f`. Exact-head push CI [46710694726](https://github.com/helloinnovators4/ulms/actions/runs/46710694726) and PR CI [46710733383](https://github.com/helloinnovators4/ulms/actions/runs/46710733383) passed both standard verification and three-member MongoDB integration jobs.  
 **Scope:** MongoDB transaction resilience for the Gradebook score + audit atomicity boundary.  
 **Module accounting:** unchanged — **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
