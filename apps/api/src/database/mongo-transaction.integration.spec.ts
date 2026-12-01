@@ -154,23 +154,45 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       const previousPrimary = before.primary as string;
       expect(previousPrimary).toBeTruthy();
 
-      // Step down the current primary. The command normally closes its connection.
-      await admin.command({ replSetStepDown: 5, force: true }).catch(() => undefined);
+      // Target the advertised primary directly so driver topology selection cannot
+      // redirect the stepdown command to a different member.
+      const directPrimary = new MongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
+        serverSelectionTimeoutMS: 3000,
+      });
+      await directPrimary.connect();
+      try {
+        await directPrimary.db('admin').command({ replSetStepDown: 60, force: true }).catch(() => undefined);
+      } finally {
+        await directPrimary.close().catch(() => undefined);
+      }
 
+      // Connect directly to a surviving member. A replica-set URI cannot complete
+      // initial server selection while the set temporarily has no writable primary.
+      const survivingMember = initialStatus.members.find(
+        (member: { name: string }) => member.name !== previousPrimary,
+      ) as { name: string } | undefined;
+      expect(survivingMember).toBeDefined();
+      const recoveryClient = new MongoClient(
+        `mongodb://${survivingMember!.name}/?directConnection=true`,
+        { serverSelectionTimeoutMS: 5000 },
+      );
+      await recoveryClient.connect();
+      const recoveryAdmin = recoveryClient.db('admin');
       let electedPrimary: string | undefined;
       const deadline = Date.now() + 30000;
       while (Date.now() < deadline) {
         try {
-          const hello = await admin.command({ hello: 1 });
-          if (hello.isWritablePrimary === true && hello.primary && hello.primary !== previousPrimary) {
+          const hello = await recoveryAdmin.command({ hello: 1 });
+          if (hello.primary && hello.primary !== previousPrimary) {
             electedPrimary = hello.primary as string;
             break;
           }
         } catch {
-          // The driver waits through the election and reconnects to the new primary.
+          // The selected surviving member may be restarting during the election.
         }
         await new Promise(resolve => setTimeout(resolve, 250));
       }
+      await recoveryClient.close();
       expect(electedPrimary).toBeDefined();
 
       const entryId = randomUUID();
