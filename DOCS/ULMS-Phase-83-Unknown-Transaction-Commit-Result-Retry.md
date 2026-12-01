@@ -1,6 +1,6 @@
 # Phase 83 — Unknown Transaction Commit Result Retry
 
-**Status:** implementation on PR branch; awaiting exact-head CI.  
+**Status:** merged through PR [#226](https://github.com/helloinnovators4/ulms/pull/226), merge commit `4c5b885f98b0327b72e2b07d0fbd139df7ae1dcc`. Exact-head PR CI [46716832449](https://github.com/helloinnovators4/ulms/actions/runs/46716832449) passed standard verification and the three-member MongoDB integration job.  
 **Scope:** verify MongoDB transaction commit retry semantics independently from transaction callback retry.  
 **Module accounting:** unchanged — **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 
