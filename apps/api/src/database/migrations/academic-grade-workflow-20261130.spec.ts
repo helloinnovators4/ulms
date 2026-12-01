@@ -1,10 +1,11 @@
 import { Db } from 'mongodb';
 import { GRADE_ASSESSMENT_VALIDATOR } from './academic-gradebook-20261130';
+import { GRADE_ASSESSMENT_STATUSES } from '../../academic/gradebook.types';
 import { applyAcademicGradeWorkflowMigration, ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './academic-grade-workflow-20261130';
 describe('academic grade workflow migration',()=>{
  const workflowValidator={ $jsonSchema:{ ...(GRADE_ASSESSMENT_VALIDATOR.$jsonSchema as Record<string,unknown>),
   properties:{ ...((GRADE_ASSESSMENT_VALIDATOR.$jsonSchema as Record<string,Record<string,unknown>>).properties),
-   status:{enum:['DRAFT','OPEN','SUBMITTED','APPROVED','REJECTED','PUBLISHED']},
+   status:{enum:[...GRADE_ASSESSMENT_STATUSES]},
    submittedBy:{bsonType:'string',minLength:1,maxLength:256},submittedAt:{bsonType:'date'},
    moderatedBy:{bsonType:'string',minLength:1,maxLength:256},moderatedAt:{bsonType:'date'},moderationNote:{bsonType:'string',maxLength:2000},
    publishedBy:{bsonType:'string',minLength:1,maxLength:256},publishedAt:{bsonType:'date'}
