@@ -151,10 +151,8 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
         return;
       }
       window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-      if (providerError) throw new Error(params.get('error_description') || providerError);
-      if (!code) throw new Error('The OIDC authorization response is missing a code.');
       const config = configuration();
-      if (!config) throw new Error('Configure VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID before signing in.');
+      if (!config) throw new Error('Configure VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID before processing an OIDC callback.');
       const expectedState = sessionStorage.getItem(OIDC_STATE_KEY);
       const verifier = sessionStorage.getItem(OIDC_VERIFIER_KEY);
       const nonce = sessionStorage.getItem(OIDC_NONCE_KEY);
@@ -166,6 +164,8 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       if (!returnedState || returnedState !== expectedState || !verifier || !nonce || storedIssuer !== config.issuer) {
         throw new Error('OIDC state validation failed. Start sign-in again.');
       }
+      if (providerError) throw new Error(params.get('error_description') || providerError);
+      if (!code) throw new Error('The OIDC authorization response is missing a code.');
       const metadata = await discover(config.issuer);
       const body = new URLSearchParams({
         grant_type: 'authorization_code', client_id: config.clientId,
