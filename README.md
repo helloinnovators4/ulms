@@ -30,3 +30,12 @@ The security implementation is tracked in [DOCS/README.md](DOCS/README.md), incl
 ## Student identity lifecycle boundary
 
 Phases 69–71 provide tenant-bound identity linking and authenticated self-service for currently released results; Phase 72 adds audited identity-link revocation with audit-failure rollback. This is a partial foundation, not institutional identity proofing or a complete student records lifecycle. Identity proofing is planned as Phase 73 and remains blocked on institution-approved evidence classes, assurance levels, reviewer/approver roles, legal basis, retention/deletion, exceptions and audit visibility. No biometric collection, government-ID requirement, verification vendor, retention duration or cross-tenant identity matching is assumed. See [the Phase 73 decision record](DOCS/ULMS-Phase-73-Institutional-Student-Identity-Proofing-Policy.md).
+
+
+## Web application, PWA and offline capability boundary
+
+The web client includes the initial Tailwind CSS responsive shell foundation and an installable static-shell PWA. The service worker precaches versioned static build assets only, excludes `/api` and `/auth` from navigation fallback, has no runtime data cache, and presents prompt-based updates. The production build verifies the generated manifest, icon, service worker and static-only cache boundary. This does not mean authenticated university data or academic workflows work offline.
+
+The offline synchronization and Device SDK security contract is documented in [DOCS/ULMS-Offline-Synchronization-and-Device-Security-Contract.md](DOCS/ULMS-Offline-Synchronization-and-Device-Security-Contract.md). IndexedDB-backed authenticated data, durable mutation queues, background synchronization, conflict resolution, and the ULMS Device SDK/Local Bridge are not implemented. They remain blocked on explicit institutional/product/security decisions and acceptance. Credentials must not be persisted in browser offline storage; official academic, financial and identity records must not use generic last-write-wins synchronization.
+
+**Current acceptance status:** WEB-001 and PWA-001 remain open for full responsive/accessibility and real-browser acceptance; OFFLINE-001 and DEVICE-001 remain open. Dependency reproducibility TOOL-001 also remains open because no package-manager lockfile is tracked and CI uses non-frozen installation. The repository is not production-ready.
