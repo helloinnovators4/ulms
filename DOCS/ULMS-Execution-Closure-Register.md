@@ -23,7 +23,7 @@ Exact-head push CI [46578985504](https://github.com/helloinnovators4/ulms/action
 
 ## Latest gradebook integrity hardening — Phase 74
 
-**Status:** IMPLEMENTED IN REPOSITORY; production/replica-set concurrency acceptance remains OPEN.
+**Status:** IMPLEMENTED IN REPOSITORY; production-topology/load, primary-failover and enrollment-lifecycle acceptance remain OPEN. Phase 78 has verified five concurrent races on a single-node replica set.
 
 PR [#199](https://github.com/helloinnovators4/ulms/pull/199) (merge commit `d148298b76300150da7528b14e39aff31985e091`) serializes grade score mutations against assessment submission:
 
