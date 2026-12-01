@@ -645,7 +645,7 @@ export class GradebookService {
    if(lock.matchedCount!==1)throw new NotFoundException('An open assessment for this course offering was not found');
    await entries.updateOne({assessmentId,enrollmentId,courseOfferingId:resource.id},
     {$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now},
-     $setOnInsert:{tenantId:this.tenant.tenantId,entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,status:'DRAFT',createdAt:now}},
+     $setOnInsert:{entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,status:'DRAFT',createdAt:now}},
     {upsert:true,session});
   });
   await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:enrollmentId,outcome:'SUCCESS',requestId});
