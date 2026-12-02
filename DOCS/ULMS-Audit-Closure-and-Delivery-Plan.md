@@ -177,3 +177,8 @@ The green CI results establish repository build/test gates only. TOOL-001 is VER
 ## Phase 86 — enrollment reads share the Gradebook transaction session (2026-12-01)
 
 PR [#232](https://github.com/helloinnovators4/ulms/pull/232) merged as `2514d104bcddb2a7a4dabc42e8c732def120bbeb`; exact-head PR CI [46721449999](https://github.com/helloinnovators4/ulms/actions/runs/46721449999) and push CI [46721435644](https://github.com/helloinnovators4/ulms/actions/runs/46721435644) passed standard verification and the three-member MongoDB integration job. The Gradebook now passes its transaction session into active enrollment eligibility and roster reads. This resolves the read-outside-transaction defect, but not the independent lifecycle-writer race. The authoritative enrollment withdrawal/transfer/archive mutation path and shared serialization protocol remain a required next increment. DOC-056/DOC-057 remain foundation-only; module accounting remains 32 / 0 / 7 / 25 (0%).
+
+
+## Phase 88 candidate — Gradebook assessment audit atomicity
+
+A source review found five assessment state transitions that performed their business write and SUCCESS audit append as separate operations: draft creation, opening, moderation, rejected-assessment reopening, and publication. The Phase 88 candidate moves each paired write into a single MongoDB transaction and adds audit-failure regression coverage. This does not cover grading-scheme creation/retirement or course-result snapshots, which remain separate audit-boundary review items. It does not change module accounting or establish production readiness. See [Phase 88](ULMS-Phase-88-Gradebook-Assessment-Lifecycle-Audit-Atomicity.md).
