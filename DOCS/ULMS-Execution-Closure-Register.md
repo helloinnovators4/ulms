@@ -21,6 +21,12 @@ PR [#201](https://github.com/helloinnovators4/ulms/pull/201) adds the genuine `p
 Exact-head push CI [46578985504](https://github.com/helloinnovators4/ulms/actions/runs/46578985504) and pull-request CI [46578993870](https://github.com/helloinnovators4/ulms/actions/runs/46578993870) passed dependency installation, docs:check, lint, typecheck, tests and build. This closes the repository-level lockfile/frozen-install gate; it does not guarantee zero supply-chain risk or replace dependency vulnerability review.
 
 
+## Phase 87 — Enrollment Lifecycle Coordination Contract
+
+**Status: DECISION REQUIRED / BLOCKED for lifecycle writes.** Phase 86 (PR #232) makes Gradebook eligibility and roster reads use their transaction sessions, but the repository has no authoritative enrollment lifecycle write service or shared serialization protocol. The current enrollment resource schema only exposes `ACTIVE | ARCHIVED`; withdrawal, transfer, suspension, effective-time, reinstatement, academic consequences, approval roles, and lifecycle history require institution-approved policy and must not be inferred.
+
+[Phase 87 contract](ULMS-Phase-87-Enrollment-Lifecycle-Coordination-Contract.md) specifies the proposed tenant-scoped per-enrollment coordination record, transaction-coupled lifecycle/event/audit writes, Gradebook participation, deterministic bounded submission roster coordination, and required three-member replica-set race/fault tests. This is a design/decision artifact, not implementation evidence. Do not mark the enrollment lifecycle or DOC-056/DOC-057 complete. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
 ## Gradebook transactional serialization foundation — Phase 74
 
 **Status:** IMPLEMENTED IN REPOSITORY. Phase 78 verified five concurrent races on a single-node replica set; Phase 79 verified three-node primary election and a successful tenant transaction after election. In-flight transaction retry/failover, production-topology/load and enrollment-lifecycle acceptance remain OPEN.
