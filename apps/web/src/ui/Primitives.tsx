@@ -45,7 +45,7 @@ export function MetricCard({ label, value, context, status }: {
   label: string; value: ReactNode; context?: ReactNode; status?: ReactNode;
 }) {
   return (
-    <article className="ulms-metric-card">
+    <article className="ulms-metric-card" aria-label={label}>
       <div className="ulms-metric-top"><span>{label}</span>{status}</div>
       <strong>{value}</strong>
       {context && <p>{context}</p>}
