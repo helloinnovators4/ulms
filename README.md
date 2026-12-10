@@ -125,6 +125,11 @@ Phase 93 (PR [#247](https://github.com/helloinnovators4/ulms/pull/247), merge `a
 Phase 96 upgrades the MongoDB driver boundary regression test to TypeScript AST analysis. In addition to unsafe static imports, it rejects driver re-exports, TypeScript import-equals, literal dynamic imports and CommonJS require calls outside the API database layer. Only approved type-only `Document`, `Filter` and `ClientSession` imports remain allowed. See [Phase 96](DOCS/ULMS-Phase-96-AST-Based-MongoDB-Driver-Loading-Boundary-Guard.md). This remains a static source guard, not proof of tenant isolation or production readiness.
 
 
-## Phase 97 — bounded tenant-scoped cursor materialization (review pending)
+## Phase 97 — bounded tenant-scoped cursor materialization (verified / merged)
 
 The tenant-scoped MongoDB cursor now defaults `toArray()` to 200 records and rejects explicit limits outside 1–500. This closes an unbounded materialization path in the generic tenant repository while preserving the Gradebook's explicit 200-row page and 201-row look-ahead. Regression tests cover the default, valid explicit limits and invalid/excessive limits. See [Phase 97](DOCS/ULMS-Phase-97-Bounded-Tenant-Scoped-Cursor-Materialization.md). This is cross-cutting hardening, not a functional module completion.
+
+
+## Phase 98 — raw MongoDB collection access boundary (review pending)
+
+A new AST-based source regression test scans production TypeScript under `apps/api/src` and rejects direct `collection()` calls outside `apps/api/src/database/`, including literal bracket notation. Database-layer persistence methods and schema migrations remain the approved raw-driver boundary. The guard complements (and does not replace) the MongoDB driver import/loading checks. It is static analysis and does not detect computed property names, reflection, aliases, runtime JavaScript outside the scanned tree, or incorrect tenant predicates inside the privileged database layer. Exact-head CI and review are pending. See [Phase 98](DOCS/ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md).
