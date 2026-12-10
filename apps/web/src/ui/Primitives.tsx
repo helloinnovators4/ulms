@@ -54,7 +54,7 @@ export function MetricCard({ label, value, context, status }: {
 }
 
 export function FeedbackPanel({ kind, title, message, action }: {
-  kind: 'loading' | 'empty' | 'error' | 'denied'; title: string; message: string; action?: ReactNode;
+  kind: 'loading' | 'empty' | 'info' | 'error' | 'denied'; title: string; message: string; action?: ReactNode;
 }) {
   const role = kind === 'error' || kind === 'denied' ? 'alert' : 'status';
   return (
