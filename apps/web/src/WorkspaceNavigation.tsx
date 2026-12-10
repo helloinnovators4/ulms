@@ -1,0 +1,106 @@
+import { useMemo, useState } from 'react';
+
+export type WorkspaceId =
+  | 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook' | 'student-results'
+  | 'admissions' | 'student-records' | 'academic-structure' | 'courses' | 'learning-content'
+  | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
+  | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
+  | 'facilities' | 'reporting' | 'search' | 'records-management' | 'hosting' | 'ai-gateway'
+  | 'agents' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing';
+
+export type WorkspaceItem = {
+  id: WorkspaceId;
+  label: string;
+  code: string;
+  status: 'FOUNDATION ONLY' | 'NOT STARTED';
+  description: string;
+};
+
+export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> = [
+  { label: 'Platform control', items: [
+    { id: 'mac', label: 'Master Admin Console', code: 'DOC-070', status: 'FOUNDATION ONLY', description: 'Privileged platform configuration, tenant governance, security policies, integrations and demo-data controls.' },
+    { id: 'policies', label: 'Authorization policies', code: 'DOC-050 / DOC-070', status: 'FOUNDATION ONLY', description: 'Governed tenant policy inspection and platform policy approval workflows.' },
+    { id: 'audit', label: 'Platform audit events', code: 'DOC-070', status: 'FOUNDATION ONLY', description: 'Privileged platform audit evidence and integrity-verified audit reads.' },
+    { id: 'mad', label: 'Master Admin Dashboard', code: 'DOC-071', status: 'FOUNDATION ONLY', description: 'Read-only operational visibility into platform grants, approvals, memberships and demo-data governance.' },
+  ]},
+  { label: 'Academic journey', items: [
+    { id: 'admissions', label: 'Admissions & applicants', code: 'DOC-051', status: 'NOT STARTED', description: 'Applicant intake, application review, decisions and admissions lifecycle.' },
+    { id: 'student-records', label: 'Student records & enrolment', code: 'DOC-052', status: 'FOUNDATION ONLY', description: 'Student identity, records, enrolment lifecycle and academic support.' },
+    { id: 'academic-structure', label: 'Academic structure & curriculum', code: 'DOC-053', status: 'NOT STARTED', description: 'Faculties, schools, departments, programmes, terms, curricula and course catalogues.' },
+    { id: 'courses', label: 'Courses & learning', code: 'DOC-054', status: 'NOT STARTED', description: 'Course offerings, teaching spaces, learning activities and course delivery.' },
+    { id: 'learning-content', label: 'Learning content & resources', code: 'DOC-055', status: 'NOT STARTED', description: 'Learning materials, digital resources, content organization and access.' },
+    { id: 'assessments', label: 'Assessment & examinations', code: 'DOC-056', status: 'FOUNDATION ONLY', description: 'Assessment setup, examination operations, moderation and publication.' },
+    { id: 'gradebook', label: 'Grades & results workspace', code: 'DOC-057', status: 'FOUNDATION ONLY', description: 'Grade entry, moderation, weighted results, release governance and academic history.' },
+    { id: 'transcripts', label: 'Transcripts', code: 'DOC-057', status: 'FOUNDATION ONLY', description: 'GPA/CGPA, programme credit aggregation, transcript generation, issuance and verification.' },
+    { id: 'timetable-attendance', label: 'Timetabling & attendance', code: 'DOC-058', status: 'NOT STARTED', description: 'Academic timetables, room allocation, class sessions and attendance.' },
+    { id: 'student-results', label: 'My released results', code: 'DOC-052 / DOC-057', status: 'FOUNDATION ONLY', description: 'Authenticated student self-service for identity-bound, institutionally released results.' },
+  ]},
+  { label: 'University operations', items: [
+    { id: 'communications', label: 'Communication & collaboration', code: 'DOC-059', status: 'NOT STARTED', description: 'Institutional notices, announcements, messaging and collaboration.' },
+    { id: 'finance', label: 'Finance & payments', code: 'DOC-060', status: 'NOT STARTED', description: 'Fees, student accounts, billing, payments, reconciliation and financial administration.' },
+    { id: 'staff', label: 'Staff & faculty', code: 'DOC-061', status: 'NOT STARTED', description: 'Staff profiles, appointments, responsibilities and faculty administration.' },
+    { id: 'library', label: 'Library & digital resources', code: 'DOC-062', status: 'NOT STARTED', description: 'Library catalogue, circulation, lending, returns and digital collections.' },
+    { id: 'student-services', label: 'Student services & support', code: 'DOC-063', status: 'NOT STARTED', description: 'Student support cases, services, wellbeing referrals and service workflows.' },
+    { id: 'research', label: 'Research administration', code: 'DOC-064', status: 'NOT STARTED', description: 'Research projects, proposals, grants, ethics and institutional research records.' },
+    { id: 'quality', label: 'Quality & accreditation', code: 'DOC-065', status: 'NOT STARTED', description: 'Quality assurance, programme review, accreditation evidence and improvement plans.' },
+    { id: 'facilities', label: 'Facilities & assets', code: 'DOC-066', status: 'NOT STARTED', description: 'Facilities, rooms, assets, maintenance and resource allocation.' },
+    { id: 'reporting', label: 'Analytics & reporting', code: 'DOC-067', status: 'NOT STARTED', description: 'Institutional, academic, operational and management reporting.' },
+    { id: 'notifications', label: 'Notifications & messaging', code: 'DOC-068', status: 'NOT STARTED', description: 'Notification preferences, delivery channels, templates and message orchestration.' },
+    { id: 'search', label: 'Search & discovery', code: 'DOC-069', status: 'NOT STARTED', description: 'Cross-workspace search, discovery, filtering and relevance.' },
+    { id: 'records-management', label: 'Records management', code: 'Cross-cutting', status: 'NOT STARTED', description: 'Institutional records, document lifecycle, retention, legal hold and controlled export.' },
+  ]},
+  { label: 'Platform ecosystem', items: [
+    { id: 'hosting', label: 'Cloud & Hosting OS', code: 'DOC-072', status: 'NOT STARTED', description: 'Hosting orchestration, environments, deployments and infrastructure lifecycle.' },
+    { id: 'ai-gateway', label: 'AI Gateway', code: 'DOC-073', status: 'NOT STARTED', description: 'Governed AI provider access, routing, policy and usage controls.' },
+    { id: 'agents', label: 'Governed agents & automation', code: 'DOC-074', status: 'NOT STARTED', description: 'Governed autonomous agents, workflows, approvals and execution controls.' },
+    { id: 'marketplace', label: 'Marketplace & extensions', code: 'DOC-075', status: 'NOT STARTED', description: 'Extension discovery, validation, distribution and lifecycle governance.' },
+    { id: 'developer', label: 'Developer platform & APIs', code: 'DOC-076', status: 'NOT STARTED', description: 'Developer portal, API management, SDKs, keys and usage governance.' },
+    { id: 'partners', label: 'Partner onboarding', code: 'DOC-077', status: 'NOT STARTED', description: 'Provider adapters, partner registration, certification and onboarding.' },
+    { id: 'devices', label: 'Device platform', code: 'DOC-078', status: 'NOT STARTED', description: 'ULMS Device SDK, device registration and Local Device Bridge.' },
+    { id: 'tenant-lifecycle', label: 'Global tenant lifecycle', code: 'DOC-079', status: 'NOT STARTED', description: 'Global tenant provisioning, onboarding, lifecycle and deprovisioning.' },
+    { id: 'billing', label: 'Platform billing & entitlements', code: 'DOC-080', status: 'NOT STARTED', description: 'Platform subscriptions, entitlements, usage metering and billing.' },
+  ]},
+];
+
+export function findWorkspace(id: WorkspaceId): WorkspaceItem {
+  return workspaceGroups.flatMap(group => group.items).find(item => item.id === id)!;
+}
+
+export function WorkspaceNavigation({ active, onSelect }: { active: WorkspaceId; onSelect: (id: WorkspaceId) => void }) {
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => workspaceGroups.map(group => ({
+    ...group,
+    items: group.items.filter(item => (item.label + ' ' + item.code).toLowerCase().includes(query.trim().toLowerCase())),
+  })).filter(group => group.items.length > 0), [query]);
+
+  return (
+    <aside className="workspace-sidebar" aria-label="Workspace navigation">
+      <div className="sidebar-heading">
+        <span className="sidebar-eyebrow">ULMS ECOSYSTEM</span>
+        <strong>Workspaces</strong>
+      </div>
+      <label className="workspace-search">
+        <span className="sr-only">Filter workspaces</span>
+        <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a workspace…" type="search" />
+      </label>
+      <nav className="workspace-groups" aria-label="All ULMS workspaces">
+        {filtered.map(group => (
+          <section className="workspace-group" key={group.label} aria-label={group.label}>
+            <h2>{group.label}</h2>
+            {group.items.map(item => (
+              <button key={item.id} type="button" className={active === item.id ? 'workspace-link is-active' : 'workspace-link'}
+                aria-current={active === item.id ? 'page' : undefined} onClick={() => onSelect(item.id)}>
+                <span className="workspace-link-label">{item.label}</span>
+                <span className={item.status === 'FOUNDATION ONLY' ? 'workspace-state foundation' : 'workspace-state planned'}>
+                  {item.status === 'FOUNDATION ONLY' ? 'Foundation' : 'Planned'}
+                </span>
+              </button>
+            ))}
+          </section>
+        ))}
+        {filtered.length === 0 && <p className="sidebar-empty">No workspaces match “{query}”.</p>}
+      </nav>
+      <p className="sidebar-footnote">Navigation reflects the canonical DOC-049–DOC-080 catalogue. Availability does not imply module completion.</p>
+    </aside>
+  );
+}
