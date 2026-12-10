@@ -1,8 +1,8 @@
 # Phase 93 — MongoDB Client Construction Boundary Guard
 
-**Status:** IMPLEMENTED IN PULL REQUEST; exact-head CI pending  
+**Status:** IMPLEMENTED; PR [#247](https://github.com/helloinnovators4/ulms/pull/247) open; exact-head CI pending  
 **Date:** 2026-12-10  
-**Pull request:** pending
+**Pull request:** [#247](https://github.com/helloinnovators4/ulms/pull/247)
 
 ## Audit inventory
 
