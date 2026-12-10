@@ -40,7 +40,7 @@ describe('shared ULMS UI primitives', () => {
   });
 
   it('renders accessible data tables and empty states', () => {
-    render(<DataTable caption="Course list" columns={[{ key: 'name', header: 'Course', render: row => row.name }]} rows={[]} rowKey={row => row.id} />);
+    render(<DataTable caption="Course list" columns={[{ key: 'name', header: 'Course', render: row => row.name }]} rows={[] as Array<{ id: string; name: string }>} rowKey={row => row.id} />);
     expect(screen.getByRole('table', { name: 'Course list' })).toBeTruthy();
     expect(screen.getByText('No records are available.')).toBeTruthy();
   });
