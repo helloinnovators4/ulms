@@ -152,6 +152,11 @@ The existing student released-results workspace has also been migrated to the sh
 The existing gradebook page and academic scope controls now use shared accessible page, section, form and feedback components. The established assessment, roster, draft scoring, independent moderation, weighted results, immutable snapshots and institutional release workflows remain in place. See [Phase 102](DOCS/ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
 
 
-## Frontend Phase 103 — gradebook data tables (review pending)
+## Frontend Phase 103 — gradebook data tables (merged; exact-head CI passed)
 
 Course assessments, active enrolments and weighted course results now use the shared accessible data-table component, with explicit workflow statuses and empty states. See [Phase 103](DOCS/ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
+
+
+## Frontend Phase 104 — shareable workspace routes (in review)
+
+All canonical workspace destinations can now be opened with a validated `?workspace=` URL. Workspace selection updates browser history and back/forward navigation restores the selected destination. Unknown workspace identifiers safely fall back to MAC. This is navigation infrastructure only; it does not mark planned workspaces or functional modules complete. See [Phase 104](DOCS/ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md).
