@@ -1,4 +1,4 @@
-name: Dependency review
+name: Dependency vulnerability audit
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -7,20 +7,24 @@ concurrency:
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
-  dependency-review:
-    name: Review dependency changes
+  audit:
+    name: Audit locked dependencies
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v5
+      - uses: pnpm/action-setup@v4
         with:
-          fail-on-severity: high
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+      - name: Audit dependency lockfile
+        run: pnpm audit --audit-level high
