@@ -250,3 +250,12 @@ No provider, region, compliance regime, RPO/RTO, or scale target is selected her
 ## 12. Research validation
 
 This is an architecture synthesis, not legal compliance advice or a vendor-specific deployment prescription. Before production, validate against current official MongoDB replica-set/transaction docs, NestJS/Fastify compatibility, OpenAPI, OWASP API Security, NIST identity/access-control guidance, WCAG, and selected provider documentation. Record URLs, versions, access dates, requirement IDs, and decision impact in a research register.
+
+## 13. Runtime encapsulation controls — verified implementation updates
+
+The implementation now uses ECMAScript private fields at three sensitive boundaries:
+- Tenant-scoped collection wrappers keep the native collection, tenant ID and native cursor private and return a restricted cursor facade (Phase 90, PR #242).
+- The request-scoped verified membership context stores its actor, tenant, membership and role snapshot in `#verified` (Phase 91, PR #244).
+- The MongoDB database service stores its native client and database handles in `#client` and `#database`, without public getters; test injection setters reject use outside `NODE_ENV=test` (Phase 92, PR #245).
+
+These controls reduce the runtime-visible capabilities available to arbitrary consumers of these objects. They do not replace architectural access-control enforcement, least-privilege MongoDB roles, trusted tenant derivation, or end-to-end isolation tests. Security review must still enumerate all native driver construction, raw collection access, worker and integration boundaries, and verify cross-tenant denial in a deployed-like environment.
