@@ -200,3 +200,10 @@ The GitHub rulesets endpoint returned an empty list, and branch-protection detai
 - **Next identity work:** complete production OIDC/JWKS rotation, MFA, session refresh/revocation, membership lifecycle and privileged-worker identity/audit acceptance.
 - **Operational blockers:** real deployment topology, secrets, backup/restore, monitoring, incident response, load/failover and disaster recovery remain unverified. Do not equate passing CI with production readiness.
 - **Module accounting:** cross-cutting security work does not complete functional modules. Canonical status remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+## Phases 93–94 — MongoDB entrypoint controls
+
+- **Phase 93 merged:** PR #247 adds a production-source guard for direct MongoDB client construction; exact-head ULMS CI, three-member replica-set integration, CodeQL, dependency audit and governance passed. Merge: `afac80a4bb10c162f199f9768526300deeb6ceea`. Post-merge main checks were still running at the latest status check.
+- **Phase 94 in progress:** a static regression guard restricts `runSchemaMigrations` references to the locked CLI and runner definition, preventing a second production entrypoint from bypassing the singleton lock. Exact-head checks and PR review are pending.
+- **Follow-on:** complete raw database/collection access inventory; verify actual runtime and migration database users, role grants and network restrictions; run migration lock contention, failover and abandoned-lock acceptance; continue tenant propagation and cross-tenant negative testing.
+- **Module status:** these controls are cross-cutting security hardening and do not change functional module completion. Canonical count remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
