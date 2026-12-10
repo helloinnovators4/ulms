@@ -18,20 +18,30 @@ function collectProductionTypeScriptFiles(directory: string): string[] {
 }
 
 function importedMongoSymbols(statement: string): string[] | null {
-  if (!/\bfrom\s+['"]mongodb['"]\s*;?\s*$/.test(statement)) return null;
+  const fromMongo = /\bfrom\s+['"]mongodb['"]\s*;?\s*$/.test(statement);
+  const sideEffectMongo = /^\s*import\s+['"]mongodb['"]\s*;?\s*$/.test(statement);
+  if (!fromMongo && !sideEffectMongo) return null;
+  if (sideEffectMongo) return [];
 
+  const typeOnlyDeclaration = /^\s*(?:import|export)\s+type\s+/.test(statement);
   const clause = statement
     .replace(/^\s*(?:import|export)\s+/, '')
+    .replace(/^\s*type\s+/, '')
     .replace(/\s+from\s+['"]mongodb['"]\s*;?\s*$/, '')
-    .replace(/^type\s+/, '')
     .trim();
   const named = clause.match(/^\{([\s\S]*)\}$/);
   if (!named) return [];
 
   return named[1]
     .split(',')
-    .map((specifier) => specifier.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
-    .filter(Boolean);
+    .map((specifier) => specifier.trim())
+    .filter(Boolean)
+    .flatMap((specifier) => {
+      const isTypeOnlySpecifier = typeOnlyDeclaration || /^type\s+/.test(specifier);
+      const importedName = specifier.replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim();
+      if (!isTypeOnlySpecifier) return ['<runtime import: ' + importedName + '>'];
+      return [importedName];
+    });
 }
 
 describe('MongoDB driver import boundary', () => {
