@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { DashboardGrid, FeedbackPanel, MetricCard, PageHeader, SectionCard, StatusBadge, WorkspaceTabs } from './ui/Primitives';
 
 type DashboardCounts = {
   activePlatformGrants: number;
@@ -58,112 +59,71 @@ export function MadOperationsOverview({ accessToken }: MadOperationsOverviewProp
 
   const refresh = useCallback(async () => {
     if (!accessToken) {
-      setOverview(null);
-      setError('Connect a verified platform administrator OIDC session to view operational metrics.');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const response = await fetch('/api/platform/mad/overview', {
-        headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
-      });
-      if (response.status === 401 || response.status === 403) {
-        throw new Error('Access denied. An active platform-admin grant and recent MFA step-up are required.');
-      }
-      if (response.status === 503) {
-        throw new Error('The MAD overview is unavailable because database readiness or audit evidence could not be confirmed.');
-      }
-      if (!response.ok) throw new Error(`MAD overview request failed (${response.status}).`);
-      const result: unknown = await response.json();
-      if (!isDashboardOverview(result)) throw new Error('MAD overview returned an invalid aggregate response.');
-      setOverview(result);
-    } catch (cause) {
-      setOverview(null);
-      setError(cause instanceof Error ? cause.message : 'Unable to load the MAD overview.');
-    } finally {
-      setBusy(false);
-    }
-  }, [accessToken]);
-
-  useEffect(() => { void refresh(); }, [refresh]);
-
-  if (!accessToken) {
     return (
-      <section className="mac-panel" aria-labelledby="mad-title">
-        <p className="eyebrow">ULMS · Master Admin Dashboard</p>
-        <h1 id="mad-title">Platform operations overview</h1>
-        <p className="mac-muted">Read-only visibility into platform operations and MAC-governed demo-data status.</p>
-        <div className="mac-alert" role="status">Sign in with a verified platform administrator account. The overview requires an active grant and recent MFA.</div>
-      </section>
+      <main className="mac-shell">
+        <PageHeader eyebrow="ULMS · Master Admin Dashboard" title="Platform operations overview"
+          description="Read-only visibility into platform operations and MAC-governed demo-data status." />
+        <FeedbackPanel kind="denied" title="Administrator session required"
+          message="Sign in with a verified platform administrator account. The overview requires an active grant and recent MFA." />
+      </main>
     );
   }
 
   return (
     <main className="mac-shell">
-      <header className="mac-header">
-        <div>
-          <p className="eyebrow">ULMS · Master Admin Dashboard</p>
-          <h1 id="mad-title">Platform operations overview</h1>
-          <p className="mac-muted">Aggregate, read-only operational visibility. Administrative changes remain in MAC.</p>
-        </div>
-        <button type="button" onClick={() => void refresh()} disabled={busy}>Refresh overview</button>
-      </header>
+      <PageHeader
+        eyebrow="ULMS · Master Admin Dashboard"
+        title="Platform operations overview"
+        description="Aggregate, read-only operational visibility. Administrative changes remain in MAC."
+        status={overview ? <StatusBadge variant="success">Live aggregate</StatusBadge> : <StatusBadge variant="neutral">Awaiting data</StatusBadge>}
+        actions={<button type="button" onClick={() => void refresh()} disabled={busy}>Refresh overview</button>}
+      />
 
-      {error && <div className="mac-alert mac-error" role="alert">{error}</div>}
-      {busy && <p className="mac-muted" role="status">Loading platform overview…</p>}
+      {error && <FeedbackPanel kind="error" title="Overview unavailable" message={error} />}
+      {busy && <FeedbackPanel kind="loading" title="Loading platform overview" message="Retrieving authorized aggregate metrics." />}
       {overview && (
         <>
           <p className="mac-muted mad-generated">Generated {new Date(overview.generatedAt).toLocaleString()}</p>
-          <section className="mad-metric-grid" aria-label="Platform summary">
-            <article className="mad-metric-card" aria-label="Active platform grants">
-              <span>Active platform grants</span><strong>{overview.activePlatformGrants}</strong>
-            </article>
-            <article className="mad-metric-card" aria-label="Pending approvals">
-              <span>Pending approvals</span><strong>{overview.pendingPlatformApprovals}</strong>
-            </article>
-            <article className="mad-metric-card" aria-label="Active tenant memberships">
-              <span>Active tenant memberships</span><strong>{overview.activeTenantMemberships}</strong>
-            </article>
-          </section>
+          <SectionCard title="Platform summary" description="Current aggregate operational indicators.">
+            <DashboardGrid columns={3}>
+              <MetricCard label="Active platform grants" value={overview.activePlatformGrants} />
+              <MetricCard label="Pending approvals" value={overview.pendingPlatformApprovals} />
+              <MetricCard label="Active tenant memberships" value={overview.activeTenantMemberships} />
+            </DashboardGrid>
+          </SectionCard>
 
-          <section className="mac-panel" aria-labelledby="mad-demo-title">
-            <div className="mac-section-heading">
-              <div><h2 id="mad-demo-title">MAC demo-data status</h2><p className="mac-muted">Aggregate counts only. Use MAC for approved lifecycle operations.</p></div>
-              <span className="mac-count">{overview.demoDatasets.total} datasets</span>
-            </div>
-            <div className="mad-metric-grid">
-              {([
-                ['Enabled', overview.demoDatasets.enabled],
-                ['Disabled', overview.demoDatasets.disabled],
-                ['Visible', overview.demoDatasets.visible],
-                ['Hidden', overview.demoDatasets.hidden],
-                ['TEST', overview.demoDatasets.test],
-                ['SANDBOX', overview.demoDatasets.sandbox],
-              ] as const).map(([label, count]) => (
-                <article className="mad-metric-card" key={label} aria-label={`${label} demo datasets`}>
-                  <span>{label}</span><strong>{count}</strong>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section className="mac-panel" aria-labelledby="mad-audit-title">
-            <div className="mac-section-heading">
-              <div><h2 id="mad-audit-title">Platform-admin action outcomes</h2><p className="mac-muted">Integrity-protected aggregate audit outcomes.</p></div>
-            </div>
-            <div className="mad-metric-grid">
-              {([
-                ['Success', overview.platformAdminActions.success],
-                ['Denied', overview.platformAdminActions.denied],
-                ['Failure', overview.platformAdminActions.failure],
-              ] as const).map(([label, count]) => (
-                <article className="mad-metric-card" key={label} aria-label={`${label} platform-admin actions`}>
-                  <span>{label}</span><strong>{count}</strong>
-                </article>
-              ))}
-            </div>
-          </section>
+          <WorkspaceTabs label="Platform operations detail" tabs={[
+            {
+              id: 'demo-data',
+              label: 'Demo-data governance',
+              content: (
+                <SectionCard title="MAC demo-data status" description="Aggregate counts only. Use MAC for approved lifecycle operations.">
+                  <p className="mac-muted">{overview.demoDatasets.total} datasets across TEST and SANDBOX governance.</p>
+                  <DashboardGrid columns={3}>
+                    <MetricCard label="Enabled" value={overview.demoDatasets.enabled} />
+                    <MetricCard label="Disabled" value={overview.demoDatasets.disabled} />
+                    <MetricCard label="Visible" value={overview.demoDatasets.visible} />
+                    <MetricCard label="Hidden" value={overview.demoDatasets.hidden} />
+                    <MetricCard label="TEST" value={overview.demoDatasets.test} />
+                    <MetricCard label="SANDBOX" value={overview.demoDatasets.sandbox} />
+                  </DashboardGrid>
+                </SectionCard>
+              ),
+            },
+            {
+              id: 'audit-outcomes',
+              label: 'Administrative audit',
+              content: (
+                <SectionCard title="Platform-admin action outcomes" description="Integrity-protected aggregate audit outcomes.">
+                  <DashboardGrid columns={3}>
+                    <MetricCard label="Successful actions" value={overview.platformAdminActions.success} />
+                    <MetricCard label="Denied actions" value={overview.platformAdminActions.denied} />
+                    <MetricCard label="Failed actions" value={overview.platformAdminActions.failure} />
+                  </DashboardGrid>
+                </SectionCard>
+              ),
+            },
+          ]} />
           <p className="mac-footnote">MAD is read-only. It does not create, enable, disable, hide, unhide or remove demo data, and it does not expose fixture records or personal identifiers.</p>
         </>
       )}
