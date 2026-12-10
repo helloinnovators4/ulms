@@ -15,7 +15,7 @@ function mongoDriverImportViolations(sourceText: string, fileName: string): stri
 
   const record = (node: ts.Node, reason: string): void => {
     const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
-    violations.push(\`line \${line + 1}: \${reason}\`);
+    violations.push('line ' + (line + 1) + ': ' + reason);
   };
 
   const visit = (node: ts.Node): void => {
@@ -29,7 +29,7 @@ function mongoDriverImportViolations(sourceText: string, fileName: string): stri
         for (const element of bindings.elements) {
           const imported = (element.propertyName ?? element.name).text;
           if (!(clause.isTypeOnly || element.isTypeOnly) || !APPROVED_MONGODB_TYPE_IMPORTS.has(imported)) {
-            record(element, \`unapproved MongoDB import "\${imported}"; only approved type-only symbols are allowed\`);
+            record(element, 'unapproved MongoDB import "' + imported + '"; only approved type-only symbols are allowed');
           }
         }
       }
