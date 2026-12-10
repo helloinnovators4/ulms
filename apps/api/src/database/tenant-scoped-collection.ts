@@ -87,10 +87,10 @@ export class TenantScopedCollection<T extends TenantDocument> {
     if (suppliedTenant !== undefined && suppliedTenant !== this.tenantId) {
       throw new Error('Document tenant does not match the verified tenant context');
     }
-    return this.collection.insertOne(
-      { ...document, tenantId: this.tenantId } as OptionalUnlessRequiredId<T>,
-      options,
-    );
+    const tenantDocument = { ...document, tenantId: this.tenantId } as OptionalUnlessRequiredId<T>;
+    return options
+      ? this.collection.insertOne(tenantDocument, options)
+      : this.collection.insertOne(tenantDocument);
   }
 
   updateOne(
