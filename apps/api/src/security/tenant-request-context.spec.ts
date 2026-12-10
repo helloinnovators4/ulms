@@ -15,7 +15,6 @@ describe('TenantRequestContext', () => {
     expect(Object.keys(context)).toEqual([]);
     expect(Object.getOwnPropertyNames(context)).toEqual([]);
     expect('verified' in context).toBe(false);
-    expect('verified' in context).toBe(false);
   });
 
   it('ignores a forged runtime property named verified', () => {
