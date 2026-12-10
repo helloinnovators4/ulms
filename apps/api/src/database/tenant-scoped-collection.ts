@@ -20,14 +20,21 @@ export interface TenantDocument extends Document {
   tenantId: string;
 }
 
+const DEFAULT_TENANT_READ_LIMIT = 200;
+const MAX_TENANT_READ_LIMIT = 500;
+
 /**
  * Minimal tenant-scoped read cursor. The native MongoDB FindCursor exposes
  * filter(), which replaces its query and would allow callers to discard the
  * repository's enforced tenant predicate. Keep the native cursor in an
  * ECMAScript private field and expose only the read operations ULMS uses.
+ *
+ * Every materialized result is bounded: an omitted limit defaults to 200,
+ * and explicit limits must be between 1 and 500.
  */
 export class TenantScopedFindCursor<T extends TenantDocument> {
   #cursor: FindCursor<WithId<T>>;
+  #limit?: number;
 
   constructor(cursor: FindCursor<WithId<T>>) {
     this.#cursor = cursor;
@@ -39,11 +46,16 @@ export class TenantScopedFindCursor<T extends TenantDocument> {
   }
 
   limit(value: number): this {
+    if (!Number.isInteger(value) || value < 1 || value > MAX_TENANT_READ_LIMIT) {
+      throw new Error(`Tenant-scoped read limit must be an integer between 1 and ${MAX_TENANT_READ_LIMIT}`);
+    }
     this.#cursor.limit(value);
+    this.#limit = value;
     return this;
   }
 
   toArray(): Promise<WithId<T>[]> {
+    if (this.#limit === undefined) this.#cursor.limit(DEFAULT_TENANT_READ_LIMIT);
     return this.#cursor.toArray();
   }
 }
