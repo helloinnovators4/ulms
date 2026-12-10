@@ -220,3 +220,6 @@ The gradebook assessment list, active roster and weighted course results now use
 ## Frontend delivery update — Phase 104 (in review)
 
 The application now supports validated shareable workspace URLs and browser history restoration across the canonical workspace catalogue. Unknown destinations fall back safely. This navigation capability does not mark any destination workflow or functional module complete. See [Phase 104](ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md).
+
+
+**Phase 98 — raw MongoDB collection access boundary (under CI):** AST source guard added to reject direct `collection()` calls outside the approved API database layer, including literal bracket notation. It complements driver-import controls but does not prove method-level tenant safety or detect computed/reflection/alias-based access. Exact-head CI pending. Cross-cutting hardening only; module accounting remains **32 / 0 / 7 / 25 (0%)**. See [Phase 98](ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md).
