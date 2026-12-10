@@ -76,9 +76,12 @@ describe('shareable ULMS workspace routes', () => {
   });
 
   it('updates the URL when a workspace is selected and restores browser history navigation', () => {
+    window.history.replaceState({}, '', '/?campaign=autumn#workspace-main');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /my released results/i }));
     expect(new URLSearchParams(window.location.search).get('workspace')).toBe('student-results');
+    expect(new URLSearchParams(window.location.search).get('campaign')).toBe('autumn');
+    expect(window.location.hash).toBe('#workspace-main');
     window.history.replaceState({}, '', '/?workspace=mad');
     fireEvent.popState(window);
     expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
