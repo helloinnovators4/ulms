@@ -245,3 +245,8 @@ Introduced accessible keyboard-operable workspace tabs, responsive one-to-four-c
 
 
 The student released-results workspace is also migrated to shared page headers, section cards, status/feedback/form primitives and accessible result tables. Authenticated self-service API access, tenant-scoped requests, strict payload validation, cursor pagination, stale-response protection and omission of enrollment identifiers from visible rows are retained.
+
+
+## Frontend academic workspace update — Phase 102
+
+The existing gradebook page now uses the shared page header, section-card, labelled form-field and feedback components. Its existing assessment lifecycle, tenant-scoped roster, draft score entry, independent moderation, weighted results, immutable result snapshots and institutional release/history journeys are retained. This is a progressive frontend migration, not a module-completion claim. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
