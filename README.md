@@ -128,3 +128,8 @@ Phase 96 upgrades the MongoDB driver boundary regression test to TypeScript AST 
 ## Phase 97 — bounded tenant-scoped cursor materialization (review pending)
 
 The tenant-scoped MongoDB cursor now defaults `toArray()` to 200 records and rejects explicit limits outside 1–500. This closes an unbounded materialization path in the generic tenant repository while preserving the Gradebook's explicit 200-row page and 201-row look-ahead. Regression tests cover the default, valid explicit limits and invalid/excessive limits. See [Phase 97](DOCS/ULMS-Phase-97-Bounded-Tenant-Scoped-Cursor-Materialization.md). This is cross-cutting hardening, not a functional module completion.
+
+
+## Frontend Phase 99 — complete workspace navigation (review pending)
+
+The React application now has a shared ULMS header and grouped, searchable workspace navigation for the canonical DOC-049–DOC-080 catalogue. Existing MAC, MAD, tenant fixture, gradebook and student released-results screens remain connected. Other module destinations clearly show their delivery status and do not simulate unfinished business workflows or live data. The shell includes responsive mobile navigation, active-route semantics, keyboard skip navigation and reduced-motion handling. This is a frontend foundation, not completion of the 32 functional modules. See [Phase 99](DOCS/ULMS-Frontend-Phase-99-Complete-Workspace-Shell.md).
