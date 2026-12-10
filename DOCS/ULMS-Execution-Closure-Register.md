@@ -591,8 +591,8 @@ This closes ordinary runtime access to handles through this service class, not e
 
 PR [#247](https://github.com/helloinnovators4/ulms/pull/247) merged on 2026-12-10 as `afac80a4bb10c162f199f9768526300deeb6ceea`. The new production-source regression test restricts direct `new MongoClient(...)` construction to the application `MongoDatabaseService`, the locked schema-migration CLI and the audit-privilege verifier. Exact-head ULMS CI (including the three-member MongoDB replica-set integration job), CodeQL, dependency audit and repository governance all passed before merge.
 
-The guard is intentionally narrow: it detects direct constructor placement in production TypeScript under `apps/api/src`, not indirect factories, raw `Db`/`Collection` access or runtime dynamic construction. The post-merge main workflows on `afac80a4bb10c162f199f9768526300deeb6ceea` were still running at the latest status check; production readiness is not inferred from PR checks.
-## Phase 94 — locked schema migration entrypoint guard (IMPLEMENTED; PR checks pending)
+The guard is intentionally narrow: it detects direct constructor placement in production TypeScript under `apps/api/src`, not indirect factories, raw `Db`/`Collection` access or runtime dynamic construction. Post-merge main CI and security/governance workflows subsequently completed successfully. Production readiness is not inferred from CI checks.
+## Phase 94 — locked schema migration entrypoint guard (MERGED)
 
 A new regression test in `apps/api/src/database/schema-migration-entrypoint-boundary.spec.ts` enforces the existing MongoDB migration operations policy: production code may reference `runSchemaMigrations` only from the locked `database/migrate.ts` CLI and its defining `database/schema-migration-runner.ts`. This prevents a future worker, deployment hook or second CLI from silently bypassing the database-wide singleton migration lock. The test scans production TypeScript under `apps/api/src` and excludes test files. See [Phase 94](ULMS-Phase-94-Locked-Schema-Migration-Entrypoint-Guard.md).
 
@@ -604,12 +604,12 @@ Neither phase completes a functional module. Canonical accounting remains **32 s
 
 PR [#248](https://github.com/helloinnovators4/ulms/pull/248) merged as `5293270ba65ef7a51689c28c874d79d29b5080c0`. Exact-head docs, lint, typecheck, unit/build verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and repository governance checks passed. The source regression test restricts production references to `runSchemaMigrations` to the locked migration CLI and runner definition. Production-like lock contention, failover, process termination and stale-lock recovery acceptance remain open.
 
-## Phase 95 — MongoDB driver import boundary guard (IN PROGRESS)
+## Phase 95 — MongoDB driver import boundary guard (MERGED)
 
 The new source regression test restricts imports of raw MongoDB `Db`, `Collection`, `MongoClient` and other unapproved driver symbols outside `apps/api/src/database/`. It deliberately permits the existing type-only `Document`, `Filter` and `ClientSession` imports. Static import checks do not detect dynamic imports, CommonJS loading, indirect factories or raw access within the privileged database layer. See [Phase 95](ULMS-Phase-95-MongoDB-Driver-Import-Boundary-Guard.md).
 
 
-## Phase 96 — AST-based MongoDB driver loading boundary guard (IN PROGRESS)
+## Phase 96 — AST-based MongoDB driver loading boundary guard (MERGED)
 
 The Phase 95 import-boundary test is upgraded to TypeScript AST analysis. It rejects default, namespace, side-effect and runtime imports, driver re-exports, TypeScript import-equals, literal dynamic imports and CommonJS require calls outside `apps/api/src/database/`. Approved type-only `Document`, `Filter` and `ClientSession` imports remain allowed. Focused source fixtures cover both allowed and denied patterns. The guard does not detect computed/aliased loader functions, reflective loading, JavaScript or code outside the scanned API TypeScript tree. See [Phase 96](ULMS-Phase-96-AST-Based-MongoDB-Driver-Loading-Boundary-Guard.md).
 
