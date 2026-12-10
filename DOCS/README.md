@@ -215,3 +215,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [Phase 95 — MongoDB Driver Import Boundary Guard](ULMS-Phase-95-MongoDB-Driver-Import-Boundary-Guard.md) — source regression guard keeping raw MongoDB client/database/collection imports inside the API database layer while preserving approved driver types; implementation PR checks pending.
 - [Phase 96 — AST-Based MongoDB Driver Loading Boundary Guard](ULMS-Phase-96-AST-Based-MongoDB-Driver-Loading-Boundary-Guard.md) — TypeScript AST guard for static and dynamic MongoDB driver loading outside the API database layer; pull request checks pending.
+
+- [Phase 97 — Bounded Tenant-Scoped Cursor Materialization](ULMS-Phase-97-Bounded-Tenant-Scoped-Cursor-Materialization.md) — implementation on the review branch; defaults tenant cursor materialization to 200 rows and rejects explicit limits outside 1–500. Exact-head checks and merge pending.
