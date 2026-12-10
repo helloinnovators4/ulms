@@ -29,6 +29,7 @@ function AuthenticatedApp() {
   }, []);
 
   const selectWorkspace = (next: WorkspaceId) => {
+    if (next === workspace) return;
     setWorkspace(next);
     const url = new URL(window.location.href);
     url.searchParams.set('workspace', next);
