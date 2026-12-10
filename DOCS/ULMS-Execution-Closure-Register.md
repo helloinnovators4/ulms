@@ -634,3 +634,8 @@ Added reusable React primitives for page headers, section cards, metric cards, s
 Added keyboard-operable tabsets with valid tab/panel relationships and disabled-state handling, responsive dashboard grids, split workspace layouts and validated native progress indicators. Migrated MAD to shared design-system primitives and separated demo-data governance and audit aggregates into tabs while preserving authenticated API loading, response validation and read-only behavior. Component tests cover tab semantics/keyboard navigation, disabled tabs, dashboard/split composition and progress clamping. Exact-head CI is pending. See [Phase 101](ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md).
 
 The student released-results workspace was additionally migrated to shared accessible page, card, status, feedback, form and table primitives. The signed-in self-service endpoint, explicit tenant scope, strict response validation, cursor pagination and stale-request protections remain intact; enrollment identifiers remain internal row keys and are not displayed.
+
+
+## Frontend Phase 102 — gradebook workspace migration (review pending)
+
+The existing gradebook page header, academic scope panel, tenant/course selectors and feedback states have been migrated to shared accessible components. The existing authenticated API workflows and tenant/course context invalidation are preserved. Exact-head CI is pending; this does not close the whole academic frontend or alter canonical module counts. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
