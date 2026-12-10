@@ -758,9 +758,13 @@ describe('MongoDatabaseService transaction-bound institutional resource reads', 
 
   it('passes the caller transaction session to the bounded active enrollment roster query', async () => {
     const toArray = jest.fn().mockResolvedValue([]);
-    const limit = jest.fn().mockReturnValue({ toArray });
-    const sort = jest.fn().mockReturnValue({ limit });
-    const find = jest.fn().mockReturnValue({ sort });
+    const cursor = {
+      sort: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      toArray,
+    };
+    const limit = cursor.limit;
+    const find = jest.fn().mockReturnValue(cursor);
     const database = new MongoDatabaseService();
     (database as unknown as { database: Db }).database = {
       collection: jest.fn().mockReturnValue({ find }),
