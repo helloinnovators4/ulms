@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createServer, connect } from 'node:net';
-import { MongoClient } from 'mongodb';
+import { MongoClient, MongoClientOptions } from 'mongodb';
+import * as os from 'node:os';
 import { MongoDatabaseService } from './mongo-database.service';
 import { GradebookService } from '../academic/gradebook.service';
 import { AuditEventService } from '../security/audit-event.service';
@@ -12,8 +13,12 @@ import { TenantAuditEvent, TenantAuditEventPayload } from '../security/audit-eve
 const replicaSetUri = process.env.MONGODB_REPLICA_SET_URI?.trim();
 const replicaSetDescribe = replicaSetUri ? describe : describe.skip;
 
+function createTestMongoClient(uri: string, options: MongoClientOptions = {}): MongoClient {
+  return new MongoClient(uri, { ...options, runtimeAdapters: { os } });
+}
+
 async function waitForReplicaSetPrimary(uri: string): Promise<void> {
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 2000 });
+  const client = createTestMongoClient(uri, { serverSelectionTimeoutMS: 2000 });
   await client.connect();
   try {
     const deadline = Date.now() + 20000;
@@ -143,7 +148,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
   }, 30000);
 
   it('recovers tenant transactions after a three-node replica-set primary election', async () => {
-    const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    const client = createTestMongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await client.connect();
     try {
       const admin = client.db('admin');
@@ -157,7 +162,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
 
       // Target the advertised primary directly so driver topology selection cannot
       // redirect the stepdown command to a different member.
-      const directPrimary = new MongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
+      const directPrimary = createTestMongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
         serverSelectionTimeoutMS: 3000,
       });
       await directPrimary.connect();
@@ -173,7 +178,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
         (member: { name: string }) => member.name !== previousPrimary,
       ) as { name: string } | undefined;
       expect(survivingMember).toBeDefined();
-      const recoveryClient = new MongoClient(
+      const recoveryClient = createTestMongoClient(
         `mongodb://${survivingMember!.name}/?directConnection=true`,
         { serverSelectionTimeoutMS: 5000 },
       );
@@ -229,7 +234,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
   }, 60000);
 
   it('retries an in-flight score-and-audit transaction after its primary steps down', async () => {
-    const topologyClient = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    const topologyClient = createTestMongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await topologyClient.connect();
     const admin = topologyClient.db('admin');
     const initialHello = await admin.command({ hello: 1 });
@@ -242,10 +247,10 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
       { name: string } | undefined;
     expect(survivor).toBeDefined();
 
-    const directPrimary = new MongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
+    const directPrimary = createTestMongoClient(`mongodb://${previousPrimary}/?directConnection=true`, {
       serverSelectionTimeoutMS: 5000,
     });
-    const directSurvivor = new MongoClient(`mongodb://${survivor!.name}/?directConnection=true`, {
+    const directSurvivor = createTestMongoClient(`mongodb://${survivor!.name}/?directConnection=true`, {
       serverSelectionTimeoutMS: 5000,
     });
     await Promise.all([directPrimary.connect(), directSurvivor.connect()]);
@@ -325,7 +330,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
   }, 90000);
 
   it('retries commit after the connection is dropped during commitTransaction', async () => {
-    const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    const client = createTestMongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await client.connect();
     const admin = client.db('admin');
     const entryId = randomUUID();
@@ -387,7 +392,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
   }, 60000);
 
   it('retries an unknown transaction commit result without rerunning the transaction callback', async () => {
-    const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    const client = createTestMongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await client.connect();
     const admin = client.db('admin');
     const entryId = randomUUID();
@@ -449,7 +454,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
   }, 60000);
 
   it('retries the complete score-and-audit transaction after a transient write conflict', async () => {
-    const client = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    const client = createTestMongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await client.connect();
     const admin = client.db('admin');
     const entryId = randomUUID();
@@ -512,7 +517,7 @@ replicaSetDescribe('MongoDB replica-set transaction acceptance', () => {
   }, 60000);
 
   it('retries commit after the server commits but the client loses the commit acknowledgement', async () => {
-    const topologyClient = new MongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
+    const topologyClient = createTestMongoClient(replicaSetUri!, { serverSelectionTimeoutMS: 5000 });
     await topologyClient.connect();
     const primary = (await topologyClient.db('admin').command({ hello: 1 })).primary as string;
     expect(primary).toBeTruthy();
