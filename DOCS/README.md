@@ -1,5 +1,7 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
+- [Recovered Repository Comparison and Consolidation Audit](ULMS-Recovered-Repository-Comparison-and-Consolidation-Audit.md) — snapshot-based comparison of the recovered original and develop repositories, evidence-backed differences, security/CI observations, and selective consolidation rules.
+
   [Implementation Phase 01 — Tenant Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
 - [Implementation Phase 02 — OIDC Authentication and Tenant Membership](ULMS-Implementation-Phase-02-OIDC-Authentication-and-Tenant-Membership.md) — provider-neutral JWT/JWKS verification, bearer guard, active membership checks, tenant context, configuration, and remaining authorization gates.
 - [OIDC Token Compatibility Contract](ULMS-OIDC-Token-Compatibility-Contract.md) — source-observed distinction between RS256 browser ID tokens and RS256/ES256 API JWT access tokens, provider registration requirements, and live acceptance gates.
