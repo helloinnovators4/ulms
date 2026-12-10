@@ -204,6 +204,18 @@ The GitHub rulesets endpoint returned an empty list, and branch-protection detai
 ## Phases 93–94 — MongoDB entrypoint controls
 
 - **Phase 93 merged:** PR #247 adds a production-source guard for direct MongoDB client construction; exact-head ULMS CI, three-member replica-set integration, CodeQL, dependency audit and governance passed. Merge: `afac80a4bb10c162f199f9768526300deeb6ceea`. Post-merge main checks were still running at the latest status check.
-- **Phase 94 in progress:** a static regression guard restricts `runSchemaMigrations` references to the locked CLI and runner definition, preventing a second production entrypoint from bypassing the singleton lock. Exact-head checks and PR review are pending.
+- **Phase 94 merged:** PR #248 adds the locked migration-entrypoint guard; exact-head docs, lint, typecheck, unit/build, three-member replica-set integration, CodeQL, dependency audit and governance checks passed.
 - **Follow-on:** complete raw database/collection access inventory; verify actual runtime and migration database users, role grants and network restrictions; run migration lock contention, failover and abandoned-lock acceptance; continue tenant propagation and cross-tenant negative testing.
 - **Module status:** these controls are cross-cutting security hardening and do not change functional module completion. Canonical count remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+
+## Superseding execution update — Phases 95–97 and recovered-repository comparison (2026-12-10)
+
+- **Phase 95 merged:** MongoDB driver import-boundary guard restricts raw driver imports outside the approved database layer.
+- **Phase 96 merged:** AST-based loading-boundary analysis extends coverage to runtime imports, re-exports, import-equals, literal dynamic imports and CommonJS requires.
+- **Phase 97 merged:** tenant-scoped cursor materialization defaults to 200 rows and accepts explicit limits only from 1 through 500. PR [#251](https://github.com/helloinnovators4/ulms/pull/251) and post-merge main CI/security/governance checks passed.
+- **Repository comparison refreshed:** PR [#252](https://github.com/helloinnovators4/ulms/pull/252) merged the live recursive-tree/blob snapshot. The canonical original tree contains 361 tracked blobs; the additional source tree contains 216; 19 paths are shared and all 19 have different blob content. These counts do not represent modules or completion.
+- **Current immediate technical work:** complete raw database/collection access and tenant source-to-sink inventory; add adversarial tenant-isolation tests across HTTP, workers, scheduled jobs and event handling; verify runtime/migration MongoDB roles against a real deployment; continue provider-specific OIDC/JWKS rotation, MFA, revocation and session acceptance.
+- **Product decisions still blocking lifecycle writes:** enrollment withdrawal/transfer/suspension/reinstatement states, effective-time semantics, approval roles and academic consequences require institution-approved policy. Do not invent these rules. Continue independent work that does not depend on these decisions.
+- **Operational gates remain open:** production topology and credentials, backup/restore, monitoring, failover/load, deployment and disaster-recovery acceptance.
+- **Module accounting remains:** **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. Cross-cutting security and repository-governance phases do not complete functional modules.
