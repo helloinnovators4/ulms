@@ -1,8 +1,9 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
+- [Phase 90 — Tenant-Scoped MongoDB Cursor Encapsulation](ULMS-Phase-90-Tenant-Scoped-Cursor-Encapsulation.md) — closes the native FindCursor.filter replacement path and runtime exposure of the raw collection/tenant scope; PR #242 merged with exact-head CI passing.
 - [Recovered Repository Comparison and Consolidation Audit](ULMS-Recovered-Repository-Comparison-and-Consolidation-Audit.md) — snapshot-based comparison of the recovered original and develop repositories, evidence-backed differences, security/CI observations, and selective consolidation rules.
 
-- [CI Security and Dependency Remediation Record](ULMS-Recovered-Repository-Comparison-and-Consolidation-Audit.md#consolidation-execution-update--2026-12-10) — PRs #237–#239 record repository reconciliation, Node.js 20.19 CI alignment, CodeQL, dependency auditing, governance checks, and patched frontend build/test dependencies.
+- [CI Security and Dependency Remediation Record](ULMS-Recovered-Repository-Comparison-and-Consolidation-Audit.md#consolidation-execution-update--2026-12-10) — PRs #237–#240 record repository reconciliation, Node.js 20.19 CI alignment, CodeQL, dependency auditing, governance checks, and patched frontend build/test dependencies.
 
   [Implementation Phase 01 — Tenant Safe MongoDB Foundation](ULMS-Implementation-Phase-01-Tenant-Safe-MongoDB-Foundation.md) — MongoDB lifecycle, restricted tenant-scoped collection operations, readiness semantics, automated tests, and explicit security limitations.
 - [Implementation Phase 02 — OIDC Authentication and Tenant Membership](ULMS-Implementation-Phase-02-OIDC-Authentication-and-Tenant-Membership.md) — provider-neutral JWT/JWKS verification, bearer guard, active membership checks, tenant context, configuration, and remaining authorization gates.
