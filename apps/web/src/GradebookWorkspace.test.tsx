@@ -23,6 +23,8 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
   expect(await screen.findByText('Final examination')).toBeTruthy();
+  expect(screen.getByRole('table', { name: 'Course assessments and workflow status' })).toBeTruthy();
+  expect(screen.getByRole('columnheader', { name: 'Workflow status' })).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledWith(`/api/academic/gradebook/offerings/${offeringId}/assessments`,expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
  it('loads the active roster using the same verified tenant and course offering',async()=>{
@@ -32,6 +34,8 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load roster/i}));
   expect(await screen.findByText(enrollmentId)).toBeTruthy();
+  expect(screen.getByRole('table', { name: 'Active course enrolments' })).toBeTruthy();
+  expect(screen.getByRole('columnheader', { name: 'Verified student identity' })).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/enrollments',expect.objectContaining({headers:expect.objectContaining({'X-Tenant-ID':'tenant-a'})}));
  });
  it('creates an assessment and keeps it explicitly in draft state',async()=>{
@@ -104,6 +108,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
   expect(await screen.findByText('87.25%')).toBeTruthy();
+  expect(screen.getByRole('table', { name: 'Weighted course results' })).toBeTruthy();
   expect(fetchMock).toHaveBeenCalledWith('/api/academic/gradebook/offerings/'+offeringId+'/results',expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})}));
  });
  it('does not display course results after an authorization denial',async()=>{
