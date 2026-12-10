@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 export type WorkspaceId =
-  | 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook' | 'student-results'
+  | 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'tenant-management' | 'identity-access' | 'gradebook' | 'student-results'
   | 'admissions' | 'student-records' | 'academic-structure' | 'courses' | 'learning-content'
   | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
   | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
@@ -18,9 +18,12 @@ export type WorkspaceItem = {
 
 export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> = [
   { label: 'Platform control', items: [
+    { id: 'tenant-management', label: 'Institutional identity & tenants', code: 'DOC-049', status: 'FOUNDATION ONLY', description: 'Institutional identity, tenant registration, verified membership context and tenant lifecycle governance.' },
+    { id: 'identity-access', label: 'Identity & access management', code: 'DOC-050', status: 'FOUNDATION ONLY', description: 'Authentication, account and session lifecycle, role-based and attribute-based authorization, MFA and access policy.' },
     { id: 'mac', label: 'Master Admin Console', code: 'DOC-070', status: 'FOUNDATION ONLY', description: 'Privileged platform configuration, tenant governance, security policies, integrations and demo-data controls.' },
     { id: 'policies', label: 'Authorization policies', code: 'DOC-050 / DOC-070', status: 'FOUNDATION ONLY', description: 'Governed tenant policy inspection and platform policy approval workflows.' },
     { id: 'audit', label: 'Platform audit events', code: 'DOC-070', status: 'FOUNDATION ONLY', description: 'Privileged platform audit evidence and integrity-verified audit reads.' },
+    { id: 'tenant', label: 'Tenant test workspace', code: 'Test utility', status: 'FOUNDATION ONLY', description: 'Read-only tenant-scoped synthetic fixture consumer for isolated TEST and SANDBOX data.' },
     { id: 'mad', label: 'Master Admin Dashboard', code: 'DOC-071', status: 'FOUNDATION ONLY', description: 'Read-only operational visibility into platform grants, approvals, memberships and demo-data governance.' },
   ]},
   { label: 'Academic journey', items: [
