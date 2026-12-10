@@ -165,3 +165,7 @@ All canonical workspace destinations can now be opened with a validated `?worksp
 ## Phase 98 — raw MongoDB collection access boundary (review pending)
 
 A new AST-based source regression test scans production TypeScript under `apps/api/src` and rejects direct `collection()` calls outside `apps/api/src/database/`, including literal bracket notation. Database-layer persistence methods and schema migrations remain the approved raw-driver boundary. The guard complements (and does not replace) the MongoDB driver import/loading checks. It is static analysis and does not detect computed property names, reflection, aliases, runtime JavaScript outside the scanned tree, or incorrect tenant predicates inside the privileged database layer. Exact-head CI and review are pending. See [Phase 98](DOCS/ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md).
+
+## Recovered repository reconciliation
+
+The original repository is being reconciled with the 91-module development repository. See [the reconciliation record](DOCS/ULMS-Recovered-Repository-Reconciliation-2026-12-11.md); the 32-module delivery register and 38 workspace destinations are distinct from the 91 atomic-module catalogue.
