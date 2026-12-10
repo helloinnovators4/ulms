@@ -145,3 +145,8 @@ The web client now has reusable `PageHeader`, `SectionCard`, `MetricCard`, `Stat
 Added keyboard-operable tabsets, responsive dashboard grids, split workspace composition and accessible progress cards. The existing MAD now uses shared page/card/metric/feedback/status components and separates demo-data governance from administrative audit aggregates into tabs while retaining its authenticated API loading and read-only security boundary. See [Phase 101](DOCS/ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md).
 
 The existing student released-results workspace has also been migrated to the shared page/card/status/feedback/form/table components. Official released result snapshots now use accessible data tables while retaining the authenticated self-service API, tenant membership header, strict payload validation, request-race protection, cursor paging, and omission of enrollment identifiers from rendered results.
+
+
+## Frontend Phase 102 — gradebook workspace migration (review pending)
+
+The existing gradebook page and academic scope controls now use shared accessible page, section, form and feedback components. The established assessment, roster, draft scoring, independent moderation, weighted results, immutable snapshots and institutional release workflows remain in place. See [Phase 102](DOCS/ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).

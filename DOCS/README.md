@@ -225,3 +225,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Frontend Phase 101 — Accessible Tabs and Responsive Dashboard Layouts](ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md) — keyboard-operable tabsets, responsive KPI/card grids, split layouts, progress indicators and MAD migration.
 
 - Phase 101 also migrates the student released-results view to shared accessible components and tables while preserving the verified self-service API and data-minimization boundaries.
+
+- [Frontend Phase 102 — Gradebook Workspace Migration](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md) — migration of the existing authenticated gradebook interface to shared accessible page, section, form and feedback primitives.

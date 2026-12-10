@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { DataTable, FeedbackPanel, FormField, PageHeader, SectionCard, StatusBadge } from './ui/Primitives';
 
 type Assessment = {
   assessmentId: string; courseOfferingId: string; name: string; description?: string;
@@ -712,21 +713,25 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
 
   return (
     <main className="mac-shell">
-      <header className="mac-header">
-        <div><p className="eyebrow">ULMS · Academic workspace</p><h1>Grade entry and assessment</h1>
-          <p className="mac-muted">Configure course assessments and record draft marks within a verified tenant and course offering.</p></div>
-        <button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Refresh gradebook</button>
-      </header>
-      {!accessToken && <div className="mac-alert" role="status">Sign in with the institution identity provider before accessing the gradebook.</div>}
-      {error && <div className="mac-alert mac-error" role="alert">{error}</div>}
-      {notice && <div className="mac-alert" role="status">{notice}</div>}
-      <section className="mac-panel" aria-labelledby="gradebook-scope-title">
-        <h2 id="gradebook-scope-title">Academic scope</h2>
-        <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" /></label>
+      <PageHeader
+        eyebrow="ULMS · Academic workspace"
+        title="Grade entry and assessment"
+        description="Configure course assessments and record draft marks within a verified tenant and course offering."
+        status={accessToken ? <StatusBadge variant="success">Authenticated session</StatusBadge> : <StatusBadge variant="warning">Sign-in required</StatusBadge>}
+        actions={<button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Refresh gradebook</button>}
+      />
+      {!accessToken && <FeedbackPanel kind="denied" title="Institution sign-in required" message="Sign in with the institution identity provider before accessing the gradebook." />}
+      {error && <FeedbackPanel kind="error" title="Gradebook request failed" message={error} />}
+      {notice && <FeedbackPanel kind="info" title="Gradebook update" message={notice} />}
+      <SectionCard title="Academic scope" description="The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.">
+        <FormField id="gradebook-tenant" label="Tenant identifier">
+          <input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" />
+        </FormField>
+        <FormField id="gradebook-course-offering" label="Course-offering identifier">
+          <input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" />
+        </FormField>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
-      </section>
+      </SectionCard>
 
       <section className="mac-panel" aria-labelledby="student-academic-history-title">
         <h2 id="student-academic-history-title">Student academic history</h2>
@@ -737,9 +742,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <div className="mac-dataset-top"><div><h3>Result snapshot</h3><p className="mac-muted">Created {new Date(snapshot.createdAt).toLocaleString()}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
           <p className="mac-id">Course offering: {snapshot.courseOfferingId}</p>
           {snapshot.gradingScheme&&<p className="mac-muted">{snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
-          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme&&<><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-            {snapshot.items.map(item=><tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme&&<><td>{item.grade??'—'}</td><td>{item.gradePoint===undefined?'—':item.gradePoint}</td></>}</tr>)}
-          </tbody></table>
+          <DataTable caption="Student academic-history result entries" columns={[
+            { key: 'enrollment', header: 'Enrolment ID', render: item => item.enrollmentId },
+            { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+            { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+            { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' },
+          ]} rows={snapshot.items} rowKey={item => item.enrollmentId} />
           <p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div>:<p className="mac-muted">No student academic-history snapshots loaded.</p>}
         {historyHasMore&&<div className="mac-actions"><button type="button" disabled={busy||!accessToken||!historyNextCursor} onClick={()=>void loadStudentAcademicHistory(true)}>Load more academic history</button></div>}
@@ -751,9 +759,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <div className="mac-dataset-top"><div><h4>Currently released result</h4><p className="mac-muted">Released {new Date(snapshot.release.releasedAt).toLocaleString()} · release version {snapshot.release.releaseVersion}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
           <p className="mac-id">Course offering: {snapshot.courseOfferingId}</p>
           {snapshot.gradingScheme&&<p className="mac-muted">{snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
-          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme&&<><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-            {snapshot.items.map(item=><tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme&&<><td>{item.grade??'—'}</td><td>{item.gradePoint===undefined?'—':item.gradePoint}</td></>}</tr>)}
-          </tbody></table>
+          <DataTable caption="Currently released result entries" columns={[
+            { key: 'enrollment', header: 'Enrolment ID', render: item => item.enrollmentId },
+            { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+            { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+            { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' },
+          ]} rows={snapshot.items} rowKey={item => item.enrollmentId} />
           <p className="mac-id">Release event: {snapshot.release.releaseEventId}</p><p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div>:<p className="mac-muted">No currently released student-result snapshots loaded.</p>}
         {releasedHistoryHasMore&&<div className="mac-actions"><button type="button" disabled={busy||!accessToken||!releasedHistoryNextCursor} onClick={()=>void loadStudentReleasedResultHistory(true)}>Load more released results</button></div>}
@@ -776,9 +787,11 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
             {scheme.status === 'DRAFT' && <button type="button" disabled={busy || !accessToken} onClick={() => void changeGradingSchemeStatus(scheme, 'activate')}>Activate version</button>}
             {scheme.status === 'ACTIVE' && <button type="button" disabled={busy || !accessToken} onClick={() => void changeGradingSchemeStatus(scheme, 'retire')}>Retire active version</button>}
           </div>
-          <table className="mac-results-table"><thead><tr><th>Grade</th><th>Minimum percentage</th><th>Grade point</th></tr></thead><tbody>
-            {scheme.bands.map(band => <tr key={band.grade}><td>{band.grade}</td><td>{band.minimumPercentage}%</td><td>{band.gradePoint}</td></tr>)}
-          </tbody></table>
+          <DataTable caption="Institutional grading bands" columns={[
+            { key: 'grade', header: 'Grade', render: band => band.grade },
+            { key: 'minimum', header: 'Minimum percentage', render: band => band.minimumPercentage + '%', align: 'right' },
+            { key: 'points', header: 'Grade point', render: band => band.gradePoint, align: 'right' },
+          ]} rows={scheme.bands} rowKey={band => band.grade} />
         </article>)}</div> : <p className="mac-muted">No grading schemes loaded for this course offering.</p>}
         <h3>Create grading-scheme version</h3>
         <label className="mac-field">Grading-scheme name<input value={gradingSchemeName} onChange={event => setGradingSchemeName(event.target.value)} maxLength={120}/></label>
@@ -802,9 +815,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         {resultSnapshots.length > 0 ? <div className="mac-dataset-list">{resultSnapshots.map(snapshot => <article className="mac-dataset" key={snapshot.snapshotId}>
           <div className="mac-dataset-top"><div><h3>Snapshot {snapshot.snapshotId}</h3><p className="mac-muted">{new Date(snapshot.createdAt).toLocaleString()} · {snapshot.assessmentCount} published assessment(s) · {snapshot.items.length} enrolment(s)</p></div><span className="mac-status-pill">IMMUTABLE</span></div>
           <p className="mac-muted">{snapshot.gradingScheme ? 'Grading scheme: ' + snapshot.gradingScheme.name + ' · Version ' + snapshot.gradingScheme.version : 'No active grading scheme; percentage-only snapshot.'}</p>
-          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-            {snapshot.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>)}
-          </tbody></table>
+          <DataTable caption="Immutable course-result snapshot entries" columns={[
+            { key: 'enrollment', header: 'Enrolment ID', render: item => item.enrollmentId },
+            { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+            { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+            { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' },
+          ]} rows={snapshot.items} rowKey={item => item.enrollmentId} />
           <p className="mac-id">Created by: {snapshot.createdBy}</p>
           <p className="mac-id">Source SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div> : <p className="mac-muted">No result snapshots loaded for this course offering.</p>}
@@ -887,7 +903,11 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <h2 id="gradebook-review-title">Assessment review and results</h2>
         <p className="mac-muted">{activeAssessment.name} · Status {activeAssessment.status}. Result access and moderation are permission-checked by the API.</p>
         <button type="button" disabled={busy} onClick={() => void loadEntries(activeAssessment)}>Load result entries</button>
-        {resultEntries.length > 0 && <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Score</th><th>Last updated</th></tr></thead><tbody>{resultEntries.map(entry => <tr key={entry.enrollmentId}><td>{entry.enrollmentId}</td><td>{entry.score}</td><td>{new Date(entry.updatedAt).toLocaleString()}</td></tr>)}</tbody></table>}
+        {resultEntries.length > 0 && <DataTable caption="Assessment result entries" columns={[
+          { key: 'enrollment', header: 'Enrolment ID', render: entry => entry.enrollmentId },
+          { key: 'score', header: 'Score', render: entry => entry.score, align: 'right' },
+          { key: 'updated', header: 'Last updated', render: entry => new Date(entry.updatedAt).toLocaleString() },
+        ]} rows={resultEntries} rowKey={entry => entry.enrollmentId} />}
         {activeAssessment.status === 'SUBMITTED' && <>
           <label className="mac-field">Moderation note (required for rejection)<input value={moderationNote} onChange={event => setModerationNote(event.target.value)} maxLength={2000}/></label>
           <div className="mac-actions"><button type="button" disabled={busy} onClick={() => void moderateAssessment('APPROVE')}>Approve independently</button><button type="button" className="mac-danger" disabled={busy || !moderationNote.trim()} onClick={() => void moderateAssessment('REJECT')}>Reject with reason</button></div>

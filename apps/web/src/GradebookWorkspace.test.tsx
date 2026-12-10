@@ -94,7 +94,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent','Access denied. Verify tenant membership and the academic gradebook permission.');
+  expect((await screen.findByRole('alert')).textContent).toContain('Access denied. Verify tenant membership and the academic gradebook permission.');
   expect(screen.queryByText('Final examination')).toBeNull();
  });
  it('calculates and displays weighted course results through the tenant-scoped API',async()=>{
@@ -112,7 +112,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent','Access denied. Verify tenant membership and the academic gradebook permission.');
+  expect((await screen.findByRole('alert')).textContent).toContain('Access denied. Verify tenant membership and the academic gradebook permission.');
   expect(screen.queryByRole('heading',{name:/weighted course results/i})).toBeNull();
  });
 
@@ -235,7 +235,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/load student identities/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent','The student identity API returned an invalid roster projection.');
+  expect((await screen.findByRole('alert')).textContent).toContain('The student identity API returned an invalid roster projection.');
   expect(screen.queryByText('Ada Lovelace')).toBeNull();
  });
 
@@ -297,7 +297,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
   fireEvent.change(screen.getByLabelText(/student resource identifier/i),{target:{value:studentId}});
   fireEvent.click(screen.getByRole('button',{name:/load student academic history/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent','The student academic-history API returned an invalid response.');
+  expect((await screen.findByRole('alert')).textContent).toContain('The student academic-history API returned an invalid response.');
   expect(screen.queryByText('91.00%')).toBeNull();
  });
  it('clears loaded student history when tenant context changes',async()=>{
@@ -395,7 +395,7 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
   fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent','Access denied. Verify tenant membership and the academic gradebook permission.');
+  expect((await screen.findByRole('alert')).textContent).toContain('Access denied. Verify tenant membership and the academic gradebook permission.');
   expect(screen.queryByRole('button',{name:/revoke current release/i})).toBeNull();
   expect(screen.getByText('NOT_RELEASED')).toBeTruthy();
  });
@@ -479,7 +479,7 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
   fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+  expect((await screen.findByRole('alert')).textContent).toContain(
    'The institutional decision was committed, but refreshing its current state and history failed: The academic operation is unavailable because authorization or audit evidence could not be verified. Reload release state and history.');
   expect(screen.getByText(new RegExp(event.releaseEventId))).toBeTruthy();
   expect(screen.queryByText('NOT_RELEASED')).toBeNull();
@@ -521,7 +521,7 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText('NOT_RELEASED')).toBeTruthy();
   fireEvent.change(screen.getByLabelText(/institutional decision reason/i),{target:{value:'Approved by academic registrar'}});
   fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
-  expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+  expect((await screen.findByRole('alert')).textContent).toContain(
    'The academic operation is unavailable because authorization or audit evidence could not be verified.');
   fireEvent.click(screen.getByRole('button',{name:/release this snapshot/i}));
   expect(await screen.findByText('RELEASED')).toBeTruthy();
