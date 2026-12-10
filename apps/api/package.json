@@ -2,6 +2,7 @@
   "name": "@ulms/api",
   "private": true,
   "version": "0.1.0",
+  "engines": { "node": ">=20.19.0" },
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
@@ -19,7 +20,7 @@
     "rxjs": "^7.8.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
-    "mongodb": "^6.17.0",
+    "mongodb": "7.10.0",
     "jsonwebtoken": "^9.0.2",
     "jwks-rsa": "^3.2.0"
   },
