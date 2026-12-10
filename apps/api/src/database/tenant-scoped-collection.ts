@@ -7,6 +7,7 @@ import {
   Filter,
   FindCursor,
   FindOptions,
+  InsertOneOptions,
   InsertOneResult,
   OptionalUnlessRequiredId,
   UpdateFilter,
@@ -81,14 +82,15 @@ export class TenantScopedCollection<T extends TenantDocument> {
     return this.collection.countDocuments(this.scope(filter));
   }
 
-  async insertOne(document: OptionalUnlessRequiredId<T>): Promise<InsertOneResult<T>> {
+  async insertOne(document: OptionalUnlessRequiredId<T>, options?: InsertOneOptions): Promise<InsertOneResult<T>> {
     const suppliedTenant = (document as Partial<TenantDocument>).tenantId;
     if (suppliedTenant !== undefined && suppliedTenant !== this.tenantId) {
       throw new Error('Document tenant does not match the verified tenant context');
     }
-    return this.collection.insertOne(
-      { ...document, tenantId: this.tenantId } as OptionalUnlessRequiredId<T>,
-    );
+    const tenantDocument = { ...document, tenantId: this.tenantId } as OptionalUnlessRequiredId<T>;
+    return options
+      ? this.collection.insertOne(tenantDocument, options)
+      : this.collection.insertOne(tenantDocument);
   }
 
   updateOne(

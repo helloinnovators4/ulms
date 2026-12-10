@@ -53,6 +53,20 @@ describe('TenantScopedCollection', () => {
     );
   });
 
+  it('forwards MongoDB insert options, including the transaction session', async () => {
+    const raw = makeCollection();
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
+    const session = { id: 'transaction-session' } as never;
+    await repository.insertOne({ name: 'record', tenantId: 'tenant-a' }, { session });
+    expect(raw.insertOne).toHaveBeenCalledWith(
+      { name: 'record', tenantId: 'tenant-a' },
+      { session },
+    );
+    await expect(repository.insertOne({ name: 'forged', tenantId: 'tenant-b' }, { session })).rejects.toThrow(
+      'Document tenant does not match the verified tenant context',
+    );
+  });
+
   it('prevents tenant ownership changes through updates', async () => {
     const raw = makeCollection();
     const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
