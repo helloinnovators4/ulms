@@ -250,3 +250,8 @@ The student released-results workspace is also migrated to shared page headers, 
 ## Frontend academic workspace update — Phase 102
 
 The existing gradebook page now uses the shared page header, section-card, labelled form-field and feedback components. Its existing assessment lifecycle, tenant-scoped roster, draft score entry, independent moderation, weighted results, immutable result snapshots and institutional release/history journeys are retained. This is a progressive frontend migration, not a module-completion claim. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
+
+
+## Gradebook data presentation update — Phase 103
+
+Assessment workflows, active roster and weighted course results now use shared accessible data tables. Student identity remains an explicitly requested projection; empty roster/result states and assessment lifecycle statuses are explicit. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
