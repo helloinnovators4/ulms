@@ -86,3 +86,10 @@ The December 10 dependency remediation upgraded Vite to 6.4.6 and Vitest to 3.2.
 
 The dependency audit uses the pnpm registry audit endpoint rather than GitHub's dependency-review API because the latter returned HTTP 403 in this repository. Branch-protection/ruleset configuration is still not verified. These improvements do not establish production readiness; deployment topology, secrets, identity provider/MFA, database role provisioning, backups/recovery, monitoring, and operational acceptance remain open.
 
+
+
+## Tenant-scoped MongoDB cursor hardening — Phase 90
+
+PR [#242](https://github.com/helloinnovators4/ulms/pull/242) merged as `5af6eb639fe5b286872edb442af8f398f1588704`. The tenant-scoped repository now hides the native MongoDB cursor, raw collection and captured tenant ID in ECMAScript private fields, and exposes only the safe cursor operations ULMS uses. This closes the discovered `FindCursor.filter()` tenant-predicate replacement path. Exact-head checks and post-merge ULMS CI, three-member MongoDB replica-set integration, CodeQL, dependency audit and governance checks all passed. See [Phase 90](DOCS/ULMS-Phase-90-Tenant-Scoped-Cursor-Encapsulation.md).
+
+This is a security foundation, not complete tenant-isolation or production-readiness acceptance. The canonical module count remains 32 specified / 0 complete / 7 foundation-only / 25 not started.
