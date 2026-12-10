@@ -50,7 +50,7 @@ describe('MongoDB driver import boundary', () => {
         if (symbols.length === 0) return [relativePath];
 
         const unsafe = symbols.filter((symbol) => !APPROVED_MONGODB_TYPE_IMPORTS.has(symbol));
-        return unsafe.length > 0 ? [\`\${relativePath}: \${unsafe.join(', ')}\`] : [];
+        return unsafe.length > 0 ? [relativePath + ': ' + unsafe.join(', ')] : [];
       });
     });
 
