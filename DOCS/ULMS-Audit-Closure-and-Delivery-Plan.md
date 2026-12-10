@@ -219,3 +219,8 @@ The GitHub rulesets endpoint returned an empty list, and branch-protection detai
 - **Product decisions still blocking lifecycle writes:** enrollment withdrawal/transfer/suspension/reinstatement states, effective-time semantics, approval roles and academic consequences require institution-approved policy. Do not invent these rules. Continue independent work that does not depend on these decisions.
 - **Operational gates remain open:** production topology and credentials, backup/restore, monitoring, failover/load, deployment and disaster-recovery acceptance.
 - **Module accounting remains:** **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. Cross-cutting security and repository-governance phases do not complete functional modules.
+
+
+## Phase 98 — raw MongoDB collection access boundary (implementation on review branch)
+
+A TypeScript AST regression guard scans production API TypeScript and rejects direct MongoDB `collection()` calls outside the approved database layer, including property access and literal bracket notation. Database-layer persistence operations and schema migrations remain allowed. The guard complements driver import/loading controls; computed property names, reflection, aliases, runtime JavaScript outside the scan, and method-level tenant correctness remain outside its proof scope. Exact-head CI and review are pending. This change does not alter functional-module accounting.
