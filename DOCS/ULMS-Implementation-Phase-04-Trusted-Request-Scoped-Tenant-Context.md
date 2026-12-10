@@ -50,3 +50,10 @@ Unit tests cover context establishment, immutable role snapshots, clearing, acce
 - Complete adversarial penetration and production deployment verification.
 
 **Acceptance status:** Trusted request-context and repository-factory contract implemented; Phase 04 CI passed. Live integration verification remains pending. Not production-ready.
+
+
+## Cross-cutting hardening — Phase 90
+
+Phase 90 (PR [#242](https://github.com/helloinnovators4/ulms/pull/242), merge `5af6eb639fe5b286872edb442af8f398f1588704`) closes two runtime encapsulation gaps in the tenant-scoped MongoDB repository: the native driver's `FindCursor.filter()` could replace the enforced tenant query, and TypeScript-only private fields left the raw collection and tenant identifier accessible as ordinary JavaScript properties. The repository now returns a minimal cursor facade and stores its native cursor, raw collection and tenant ID in ECMAScript private fields. Exact-head and post-merge CI, CodeQL, dependency audit, governance and three-member replica-set integration checks passed. See [Phase 90](ULMS-Phase-90-Tenant-Scoped-Cursor-Encapsulation.md).
+
+This hardening does not replace full source-to-deployment tenant-isolation review or live production acceptance. Tenant context propagation to workers, caches, object storage, search, exports and analytics remains a separate architecture/verification boundary.
