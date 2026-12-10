@@ -14,7 +14,7 @@ A source search of the canonical API found production `MongoClient` construction
 
 Other constructor occurrences are in integration/unit test files.
 
-Exact-head PR verification passed ULMS CI (including the three-member replica-set integration), CodeQL, dependency vulnerability audit and repository governance. Post-merge main workflows were still running at the latest status check. Migration modules receive a `Db` from the dedicated migration runner and use raw collection operations to create validators, indexes, migration history and the migration lock. These privileged operations are intentionally separate from tenant request repositories.
+Exact-head PR verification passed ULMS CI (including the three-member replica-set integration), CodeQL, dependency vulnerability audit and repository governance. Post-merge main verification, three-member MongoDB replica-set integration and CodeQL were started on the merge commit; their final outcomes are tracked in the subsequent phase records. Migration modules receive a `Db` from the dedicated migration runner and use raw collection operations to create validators, indexes, migration history and the migration lock. These privileged operations are intentionally separate from tenant request repositories.
 
 ## Implemented guard
 

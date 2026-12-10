@@ -1,6 +1,6 @@
 # Phase 94 — Locked Schema Migration Entrypoint Guard
 
-**Status:** IMPLEMENTED; PR [#248](https://github.com/helloinnovators4/ulms/pull/248) open; exact-head checks pending  
+**Status:** MERGED / VERIFIED; PR [#248](https://github.com/helloinnovators4/ulms/pull/248); merge commit `5293270ba65ef7a51689c28c874d79d29b5080c0`  
 **Date:** 2026-12-10  
 **Pull request:** [#248](https://github.com/helloinnovators4/ulms/pull/248)
 
@@ -14,7 +14,7 @@ The new `schema-migration-entrypoint-boundary.spec.ts` recursively scans product
 - `database/migrate.ts` — the approved CLI entrypoint, which acquires the singleton lock before invoking the runner.
 - `database/schema-migration-runner.ts` — the function definition and migration registry.
 
-The check intentionally rejects even aliased imports because the imported symbol name must appear in the importing source. Any future production entrypoint must be reviewed and explicitly authorized rather than silently bypassing the migration lock.
+The check intentionally rejects even aliased imports because the imported symbol name must appear in the importing source. Exact-head docs, lint, typecheck, unit/build verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and repository governance checks passed before merge. Any future production entrypoint must be reviewed and explicitly authorized rather than silently bypassing the migration lock.
 
 ## Scope and limitations
 
