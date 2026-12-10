@@ -8,68 +8,55 @@ import { GradebookWorkspace } from './GradebookWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
-
-type Workspace = 'mac' | 'policies' | 'audit' | 'tenant' | 'mad' | 'gradebook' | 'student-results';
+import { findWorkspace, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
+import { PlannedWorkspace } from './PlannedWorkspace';
 
 function AuthenticatedApp() {
   const session = useOidcSession();
-  const [workspace, setWorkspace] = useState<Workspace>('mac');
+  const [workspace, setWorkspace] = useState<WorkspaceId>('mac');
+
+  let activeWorkspace;
+  switch (workspace) {
+    case 'mac': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} />; break;
+    case 'policies': activeWorkspace = <MacAuthorizationPolicyConsole accessToken={session.accessToken} />; break;
+    case 'audit': activeWorkspace = <MacPlatformAuditConsole accessToken={session.accessToken} />; break;
+    case 'tenant': activeWorkspace = <TenantDemoFixtureConsumer accessToken={session.accessToken} />; break;
+    case 'mad': activeWorkspace = <MadOperationsOverview accessToken={session.accessToken} />; break;
+    case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
+    case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
+    default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
+  }
+
   return (
     <>
       <PwaUpdatePrompt />
-      <header className="session-bar flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
-        <span>ULMS platform identity</span>
-        {session.status === 'authenticated'
-          ? <button type="button" onClick={session.signOut}>Sign out</button>
-          : <button type="button" onClick={() => void session.signIn()} disabled={session.status === 'signing-in' || session.status === 'unconfigured'}>
-              {session.status === 'signing-in' ? 'Redirecting…' : 'Sign in with institution'}
-            </button>}
+      <a className="skip-to-workspace" href="#workspace-main">Skip to workspace</a>
+      <header className="app-topbar">
+        <a className="app-brand" href="#workspace-main" aria-label="ULMS home">
+          <span className="app-brand-mark" aria-hidden="true">U</span>
+          <span><strong>ULMS</strong><small>University platform</small></span>
+        </a>
+        <div className="app-topbar-context">
+          <span className="app-platform-label">Unified learning & institutional services</span>
+          {session.error && <span className="session-error" role="alert">{session.error}</span>}
+        </div>
+        <div className="app-session-actions">
+          <span className="session-state">{session.status === 'authenticated' ? 'Authenticated session' : 'Institution access'}</span>
+          {session.status === 'authenticated'
+            ? <button type="button" onClick={session.signOut}>Sign out</button>
+            : <button type="button" onClick={() => void session.signIn()} disabled={session.status === 'signing-in' || session.status === 'unconfigured'}>
+                {session.status === 'signing-in' ? 'Redirecting…' : 'Sign in'}
+              </button>}
+        </div>
       </header>
-      <nav className="workspace-nav flex flex-wrap max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:pb-2" aria-label="ULMS workspaces">
-        <button type="button" aria-current={workspace === 'mac' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'mac' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('mac')}>
-          Master Admin Console
-        </button>
-        <button type="button" aria-current={workspace === 'policies' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'policies' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('policies')}>
-          Authorization policies
-        </button>
-        <button type="button" aria-current={workspace === 'audit' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'audit' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('audit')}>
-          Platform audit events
-        </button>
-        <button type="button" aria-current={workspace === 'tenant' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'tenant' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('tenant')}>
-          Tenant test workspace
-        </button>
-        <button type="button" aria-current={workspace === 'gradebook' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'gradebook' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('gradebook')}>
-          Academic gradebook
-        </button>
-        <button type="button" aria-current={workspace === 'mad' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'mad' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('mad')}>
-          Master Admin Dashboard
-        </button>
-        <button type="button" aria-current={workspace === 'student-results' ? 'page' : undefined}
-          className={`shrink-0 ${workspace === 'student-results' ? 'workspace-active' : ''}`} onClick={() => setWorkspace('student-results')}>
-          My released results
-        </button>
-      </nav>
-      {session.error && <div className="mac-alert mac-error" role="alert">{session.error}</div>}
-      {session.status === 'unconfigured' && <div className="mac-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
-      {workspace === 'mac'
-        ? <MacDemoDataConsole accessToken={session.accessToken} />
-        : workspace === 'policies'
-          ? <MacAuthorizationPolicyConsole accessToken={session.accessToken} />
-          : workspace === 'audit'
-            ? <MacPlatformAuditConsole accessToken={session.accessToken} />
-            : workspace === 'tenant'
-              ? <TenantDemoFixtureConsumer accessToken={session.accessToken} />
-            : workspace === 'gradebook'
-              ? <GradebookWorkspace accessToken={session.accessToken} />
-              : workspace === 'student-results'
-                ? <StudentReleasedResultsWorkspace accessToken={session.accessToken} />
-                : <MadOperationsOverview accessToken={session.accessToken} />}
+      {session.status === 'unconfigured' &&
+        <div className="app-config-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
+      <div className="app-layout">
+        <WorkspaceNavigation active={workspace} onSelect={setWorkspace} />
+        <div className="app-main" id="workspace-main" tabIndex={-1}>
+          {activeWorkspace}
+        </div>
+      </div>
     </>
   );
 }
