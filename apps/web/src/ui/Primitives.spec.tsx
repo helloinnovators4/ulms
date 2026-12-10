@@ -77,6 +77,6 @@ describe('workspace composition primitives', () => {
   it('clamps progress values to a valid range', () => {
     render(<ProgressCard label="Course completion" value={140} max={100} description="Current course" />);
     expect(screen.getByRole('progressbar', { name: 'Course completion' }).getAttribute('value')).toBe('100');
-    expect(screen.getByText('100%')).toBeTruthy();
+    expect(screen.getByText('100%', { selector: 'span' })).toBeTruthy();
   });
 });
