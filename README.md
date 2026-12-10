@@ -101,3 +101,15 @@ This is a security foundation, not complete tenant-isolation or production-readi
 - Exact-head PR checks for both changes passed ULMS verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and governance. Current main commit `a0b2a6f811df7336d02419ce13f81d37d3e9df61` passed all five checks.
 - These are cross-cutting security improvements, not module completions. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
 - Remaining acceptance includes end-to-end tenant propagation across requests/workers/caches/storage/search/exports/analytics, full direct-driver/raw-collection inventory, production least-privilege MongoDB role verification, identity/MFA/session lifecycle acceptance, and production operational controls.
+
+## Phase 93 — MongoDB client construction boundary guard (MERGED)
+
+PR [#247](https://github.com/helloinnovators4/ulms/pull/247) merged on 2026-12-10 as `afac80a4bb10c162f199f9768526300deeb6ceea`. The new production-source regression test restricts direct `new MongoClient(...)` construction to the application `MongoDatabaseService`, the locked schema-migration CLI and the audit-privilege verifier. Exact-head ULMS CI (including the three-member MongoDB replica-set integration job), CodeQL, dependency audit and repository governance all passed before merge.
+
+The guard is intentionally narrow: it detects direct constructor placement in production TypeScript under `apps/api/src`, not indirect factories, raw `Db`/`Collection` access or runtime dynamic construction. The post-merge main workflows on `afac80a4bb10c162f199f9768526300deeb6ceea` were still running at the latest status check; production readiness is not inferred from PR checks.
+## Phase 94 — locked schema migration entrypoint guard (IMPLEMENTED; PR checks pending)
+
+A new regression test in `apps/api/src/database/schema-migration-entrypoint-boundary.spec.ts` enforces the existing MongoDB migration operations policy: production code may reference `runSchemaMigrations` only from the locked `database/migrate.ts` CLI and its defining `database/schema-migration-runner.ts`. This prevents a future worker, deployment hook or second CLI from silently bypassing the database-wide singleton migration lock. The test scans production TypeScript under `apps/api/src` and excludes test files. See [Phase 94](ULMS-Phase-94-Locked-Schema-Migration-Entrypoint-Guard.md).
+
+This static guard complements, but does not replace, the database lock and production-like acceptance for concurrent attempts, failover, process termination and operator recovery. It is cross-cutting hardening, not a functional module completion.
+Canonical functional-module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. Phase 93 is merged; Phase 94 awaits exact-head CI and merge. Post-merge main CI for Phase 93 was still in progress at the latest check.

@@ -1,8 +1,9 @@
 # Phase 93 — MongoDB Client Construction Boundary Guard
 
-**Status:** IMPLEMENTED; PR [#247](https://github.com/helloinnovators4/ulms/pull/247) open; exact-head CI pending  
+**Status:** MERGED / VERIFIED  
 **Date:** 2026-12-10  
-**Pull request:** [#247](https://github.com/helloinnovators4/ulms/pull/247)
+**Pull request:** [#247](https://github.com/helloinnovators4/ulms/pull/247)  
+**Merge commit:** `afac80a4bb10c162f199f9768526300deeb6ceea`
 
 ## Audit inventory
 
@@ -11,11 +12,13 @@ A source search of the canonical API found production `MongoClient` construction
 2. `database/migrate.ts` — the dedicated schema-migration CLI, using the separate migration connection string.
 3. `database/verify-mongodb-audit-privileges.ts` — the operational verifier that compares runtime and migration MongoDB principals.
 
-Other constructor occurrences are in integration/unit test files. Migration modules receive a `Db` from the dedicated migration runner and use raw collection operations to create validators, indexes, migration history and the migration lock. These privileged operations are intentionally separate from tenant request repositories.
+Other constructor occurrences are in integration/unit test files.
+
+Exact-head PR verification passed ULMS CI (including the three-member replica-set integration), CodeQL, dependency vulnerability audit and repository governance. Post-merge main workflows were still running at the latest status check. Migration modules receive a `Db` from the dedicated migration runner and use raw collection operations to create validators, indexes, migration history and the migration lock. These privileged operations are intentionally separate from tenant request repositories.
 
 ## Implemented guard
 
-The new `mongo-client-construction-boundary.spec.ts` recursively scans production TypeScript under `apps/api/src`, excluding test files, and fails if a direct `new MongoClient(...)` construction appears outside the three reviewed entry points. The allowlist is explicit so a new runtime or operational client path requires a deliberate security review and test update.
+The merged `mongo-client-construction-boundary.spec.ts` recursively scans production TypeScript under `apps/api/src`, excluding test files, and fails if a direct `new MongoClient(...)` construction appears outside the three reviewed entry points. The allowlist is explicit so a new runtime or operational client path requires a deliberate security review and test update.
 
 ## Security scope and limitations
 
