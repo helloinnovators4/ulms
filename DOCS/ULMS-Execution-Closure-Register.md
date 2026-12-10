@@ -641,6 +641,11 @@ The student released-results workspace was additionally migrated to shared acces
 The existing gradebook page header, academic scope panel, tenant/course selectors and feedback states have been migrated to shared accessible components. The existing authenticated API workflows and tenant/course context invalidation are preserved. Exact-head CI is pending; this does not close the whole academic frontend or alter canonical module counts. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
 
 
-## Frontend Phase 103 — gradebook data tables (review pending)
+## Frontend Phase 103 — gradebook data tables (merged; exact-head CI passed)
 
-Migrated assessment, roster and weighted-results presentation to accessible shared tables; added table caption/header regression checks and explicit empty states. Exact-head CI is pending. Phase 102 is merged at 3766dae with full exact-head CI success. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
+Migrated assessment, roster and weighted-results presentation to accessible shared tables; added table caption/header regression checks and explicit empty states. PR #259 is merged at `6eb8afbb183d7bc63694ef7524177c35109acba7`. Exact-head run [48652545986](https://github.com/helloinnovators4/ulms/actions/runs/48652545986) passed docs:check, lint, typecheck, unit tests, production build and MongoDB three-member replica-set integration including transactional audit rollback. CodeQL run [48652545805](https://github.com/helloinnovators4/ulms/actions/runs/48652545805) and canonical-register governance run [48652546063](https://github.com/helloinnovators4/ulms/actions/runs/48652546063) also passed. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
+
+
+## Frontend Phase 104 — shareable workspace routes (IN PROGRESS)
+
+The application now resolves canonical workspace deep links, writes selected workspaces to browser history, restores back/forward navigation and safely falls back from unknown identifiers. Tests cover these navigation behaviors. This is a cross-cutting frontend navigation increment only; it does not close any functional module or planned workspace. Exact-head CI and merge acceptance remain open. See [Phase 104](ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md).
