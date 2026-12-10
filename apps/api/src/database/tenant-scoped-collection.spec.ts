@@ -9,7 +9,11 @@ interface ExampleDocument extends Document {
 
 describe('TenantScopedCollection', () => {
   const makeCollection = () => ({
-    find: jest.fn().mockReturnValue({ toArray: jest.fn() }),
+    find: jest.fn().mockReturnValue({
+      toArray: jest.fn().mockResolvedValue([]),
+      limit: jest.fn().mockReturnThis(),
+      sort: jest.fn().mockReturnThis(),
+    }),
     findOne: jest.fn().mockResolvedValue(null),
     countDocuments: jest.fn().mockResolvedValue(0),
     insertOne: jest.fn().mockResolvedValue({ acknowledged: true, insertedId: 'id' }),
@@ -34,10 +38,42 @@ describe('TenantScopedCollection', () => {
     expect(raw.find).toHaveBeenCalledWith(scope, undefined);
   });
 
+  it('bounds cursor materialization to a default page when no limit is supplied', async () => {
+    const raw = makeCollection();
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
+    const cursor = repository.find({ name: 'record' });
+    await cursor.toArray();
+    const nativeCursor = raw.find.mock.results[0].value;
+    expect(nativeCursor.limit).toHaveBeenCalledWith(200);
+    expect(nativeCursor.toArray).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves an explicit bounded cursor page size', async () => {
+    const raw = makeCollection();
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
+    const cursor = repository.find({ name: 'record' }).sort({ name: 1 }).limit(201);
+    await cursor.toArray();
+    const nativeCursor = raw.find.mock.results[0].value;
+    expect(nativeCursor.limit).toHaveBeenCalledWith(201);
+    expect(nativeCursor.toArray).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects invalid or excessive cursor limits before materialization', async () => {
+    const raw = makeCollection();
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
+    const cursor = repository.find({ name: 'record' });
+    for (const value of [0, -1, 1.5, 501, Number.NaN]) {
+      expect(() => cursor.limit(value)).toThrow('Tenant-scoped read limit must be an integer between 1 and 500');
+    }
+    const nativeCursor = raw.find.mock.results[0].value;
+    expect(nativeCursor.limit).not.toHaveBeenCalled();
+    await cursor.toArray();
+    expect(nativeCursor.limit).toHaveBeenCalledWith(200);
+  });
+
   it('does not expose the raw collection or mutable tenant scope', () => {
     const raw = makeCollection();
     const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
-
     expect(Object.keys(repository)).toEqual([]);
     expect('collection' in repository).toBe(false);
     expect('tenantId' in repository).toBe(false);
@@ -47,7 +83,6 @@ describe('TenantScopedCollection', () => {
     const raw = makeCollection();
     const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     const cursor = repository.find({ name: 'record' });
-
     expect('filter' in cursor).toBe(false);
     expect(Object.keys(cursor)).toEqual([]);
     expect(Object.getOwnPropertyNames(Object.getPrototypeOf(cursor))).toEqual(
@@ -89,7 +124,7 @@ describe('TenantScopedCollection', () => {
     );
   });
 
-  it('prevents tenant ownership changes through updates', async () => {
+  it('prevents tenant ownership changes through updates', () => {
     const raw = makeCollection();
     const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
     expect(() => repository.updateOne({ name: 'record' }, { $set: { tenantId: 'tenant-b' } })).toThrow(
