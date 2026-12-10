@@ -6,6 +6,33 @@ describe('TenantRequestContext', () => {
     expect(context.isEstablished).toBe(false);
     expect(() => context.requireTenantId()).toThrow('Verified tenant request context is not established');
   });
+  it('keeps verified membership state out of runtime-visible object properties', () => {
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'],
+    });
+
+    expect(Object.keys(context)).toEqual([]);
+    expect(Object.getOwnPropertyNames(context)).toEqual([]);
+    expect('verified' in context).toBe(false);
+  });
+
+  it('ignores a forged runtime property named verified', () => {
+    const context = new TenantRequestContext();
+    context.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: ['student'],
+    });
+
+    Reflect.set(context, 'verified', {
+      actorId: 'attacker', tenantId: 'tenant-b', membershipId: 'forged', roleIds: ['admin'],
+    });
+
+    expect(context.actorId).toBe('actor-1');
+    expect(context.tenantId).toBe('tenant-a');
+    expect(context.membershipId).toBe('membership-1');
+    expect(context.roleIds).toEqual(['student']);
+  });
+
   it('stores an immutable, normalized membership context', () => {
     const context = new TenantRequestContext();
     context.establishVerifiedMembership({

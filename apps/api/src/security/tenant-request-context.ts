@@ -7,7 +7,7 @@ import { Injectable, Scope } from '@nestjs/common';
  */
 @Injectable({ scope: Scope.REQUEST })
 export class TenantRequestContext {
-  private verified?: Readonly<{
+  #verified?: Readonly<{
     actorId: string;
     tenantId: string;
     membershipId: string;
@@ -20,12 +20,12 @@ export class TenantRequestContext {
     membershipId: string;
     roleIds: readonly string[];
   }): void {
-    if (this.verified) throw new Error('Tenant request context is already established');
+    if (this.#verified) throw new Error('Tenant request context is already established');
     if (!input.actorId.trim() || !input.tenantId.trim() || !input.membershipId.trim() ||
       !Array.isArray(input.roleIds) || input.roleIds.some((role) => typeof role !== 'string' || !role.trim())) {
       throw new Error('A valid verified membership is required to establish tenant context');
     }
-    this.verified = Object.freeze({
+    this.#verified = Object.freeze({
       actorId: input.actorId.trim(),
       tenantId: input.tenantId.trim(),
       membershipId: input.membershipId.trim(),
@@ -34,11 +34,11 @@ export class TenantRequestContext {
   }
 
   clear(): void {
-    this.verified = undefined;
+    this.#verified = undefined;
   }
 
   get isEstablished(): boolean {
-    return this.verified !== undefined;
+    return this.#verified !== undefined;
   }
 
   get actorId(): string {
@@ -62,7 +62,7 @@ export class TenantRequestContext {
   }
 
   private requireVerified() {
-    if (!this.verified) throw new Error('Verified tenant request context is not established');
-    return this.verified;
+    if (!this.#verified) throw new Error('Verified tenant request context is not established');
+    return this.#verified;
   }
 }
