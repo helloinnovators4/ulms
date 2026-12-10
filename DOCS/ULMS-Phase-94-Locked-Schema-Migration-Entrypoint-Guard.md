@@ -1,8 +1,8 @@
 # Phase 94 — Locked Schema Migration Entrypoint Guard
 
-**Status:** IMPLEMENTED IN PR; exact-head checks pending  
+**Status:** IMPLEMENTED; PR [#248](https://github.com/helloinnovators4/ulms/pull/248) open; exact-head checks pending  
 **Date:** 2026-12-10  
-**Pull request:** pending
+**Pull request:** [#248](https://github.com/helloinnovators4/ulms/pull/248)
 
 ## Security finding
 
