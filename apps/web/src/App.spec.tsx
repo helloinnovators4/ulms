@@ -30,4 +30,31 @@ describe('ULMS application shell', () => {
     expect(screen.getByRole('heading', { name: 'My released results' })).toBeTruthy();
     expect(screen.getByText(/sign in with the institution identity provider/i)).toBeTruthy();
   });
+
+  it('exposes the canonical academic, operations and ecosystem workspace catalogue', () => {
+    render(<App />);
+    expect(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /transcripts/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /finance & payments/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /developer platform & APIs/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /device platform/i })).toBeTruthy();
+  });
+
+  it('shows an honest delivery boundary for modules whose workflows are not implemented', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /transcripts/i }));
+    expect(screen.getByRole('heading', { name: 'Transcripts' })).toBeTruthy();
+    expect(screen.getByText(/not yet accepted as complete/i)).toBeTruthy();
+    expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
+  });
+
+  it('filters workspace navigation and restores the full catalogue', () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole('searchbox', { name: /filter workspaces/i }), { target: { value: 'finance' } });
+    expect(screen.getByRole('button', { name: /finance & payments/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox', { name: /filter workspaces/i }), { target: { value: '' } });
+    expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
+  });
 });
