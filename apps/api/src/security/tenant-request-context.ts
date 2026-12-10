@@ -7,7 +7,7 @@ import { Injectable, Scope } from '@nestjs/common';
  */
 @Injectable({ scope: Scope.REQUEST })
 export class TenantRequestContext {
-   #verified?: Readonly<{
+  #verified?: Readonly<{
     actorId: string;
     tenantId: string;
     membershipId: string;
