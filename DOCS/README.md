@@ -212,3 +212,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [Phase 93 — MongoDB Client Construction Boundary Guard](ULMS-Phase-93-MongoDB-Client-Construction-Boundary-Guard.md) — **merged** through PR [#247](https://github.com/helloinnovators4/ulms/pull/247), merge commit `afac80a4bb10c162f199f9768526300deeb6ceea`; exact-head CI, three-member replica-set integration, CodeQL, dependency audit and governance passed.
 - [Phase 94 — Locked Schema Migration Entrypoint Guard](ULMS-Phase-94-Locked-Schema-Migration-Entrypoint-Guard.md) — implementation and regression test added on the active security branch; PR and exact-head checks pending.
+
+- [Phase 95 — MongoDB Driver Import Boundary Guard](ULMS-Phase-95-MongoDB-Driver-Import-Boundary-Guard.md) — source regression guard keeping raw MongoDB client/database/collection imports inside the API database layer while preserving approved driver types; implementation PR checks pending.
