@@ -65,7 +65,7 @@ describe('shareable ULMS workspace routes', () => {
   it('restores a valid workspace from a shared URL', () => {
     window.history.replaceState({}, '', '/?workspace=gradebook');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Gradebook' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Grade entry and assessment' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /grades & results workspace/i }).getAttribute('aria-current')).toBe('page');
   });
 
