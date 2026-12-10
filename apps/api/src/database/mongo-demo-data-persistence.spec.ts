@@ -124,15 +124,18 @@ describe('MongoDB demo-data transactional persistence', () => {
   });
 
   it('refuses all demo dataset persistence in production', async () => {
+    const state = setup();
     const old = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
-    const state = setup();
-    await expect(state.database.updateDemoDataDatasetWithAudit({
-      datasetId, actorId: 'platform-admin-1', now, patch: { enabled: true },
-      event: event('platform.demo_data.enable'),
-    })).resolves.toBe(false);
-    expect(state.session.withTransaction).not.toHaveBeenCalled();
-    if (old === undefined) delete process.env.NODE_ENV;
-    else process.env.NODE_ENV = old;
+    try {
+      await expect(state.database.updateDemoDataDatasetWithAudit({
+        datasetId, actorId: 'platform-admin-1', now, patch: { enabled: true },
+        event: event('platform.demo_data.enable'),
+      })).resolves.toBe(false);
+      expect(state.session.withTransaction).not.toHaveBeenCalled();
+    } finally {
+      if (old === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = old;
+    }
   });
 });

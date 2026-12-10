@@ -7,6 +7,28 @@ import { TenantAuditEvent } from '../security/audit-event.types';
 import { Db, Document } from 'mongodb';
 
 describe('MongoDatabaseService configuration', () => {
+  it('keeps raw MongoDB handles runtime-private and disables test injection outside tests', () => {
+    const service = new MongoDatabaseService();
+    expect(Object.keys(service)).toEqual([]);
+    expect(Object.getOwnPropertyNames(service)).toEqual([]);
+    expect(Reflect.get(service, 'database')).toBeUndefined();
+    expect(Reflect.get(service, 'client')).toBeUndefined();
+
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      expect(() => Reflect.set(service, 'database', {})).toThrow(
+        'MongoDB database test injection is disabled outside the test environment',
+      );
+      expect(() => Reflect.set(service, 'client', {})).toThrow(
+        'MongoDB client test injection is disabled outside the test environment',
+      );
+    } finally {
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
   const originalUri = process.env.MONGODB_URI;
   const originalDatabase = process.env.MONGODB_DATABASE;
   const originalNodeEnv = process.env.NODE_ENV;

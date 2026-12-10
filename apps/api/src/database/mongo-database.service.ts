@@ -35,14 +35,30 @@ export interface TenantMembershipRecord extends TenantDocument {
 
 @Injectable()
 export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
-  private client?: MongoClient;
-  private database?: Db;
+  #client?: MongoClient;
+  #database?: Db;
 
-  get isReady(): boolean { return this.database !== undefined; }
+  // Unit tests may supply in-memory MongoDB doubles through these setters.
+  // They deliberately have no getters, and reject use outside NODE_ENV=test.
+  private set client(value: MongoClient | undefined) {
+    if (process.env.NODE_ENV !== 'test') {
+      throw new Error('MongoDB client test injection is disabled outside the test environment');
+    }
+    this.#client = value;
+  }
+
+  private set database(value: Db | undefined) {
+    if (process.env.NODE_ENV !== 'test') {
+      throw new Error('MongoDB database test injection is disabled outside the test environment');
+    }
+    this.#database = value;
+  }
+
+  get isReady(): boolean { return this.#database !== undefined; }
 
   async checkReady(): Promise<boolean> {
-    if (!this.database) return false;
-    try { await this.database.command({ ping: 1 }); return true; } catch { return false; }
+    if (!this.#database) return false;
+    try { await this.#database.command({ ping: 1 }); return true; } catch { return false; }
   }
 
   async onModuleInit(): Promise<void> {
@@ -64,8 +80,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         runtimeAdapters: { os },
       });
       await client.connect();
-      this.client = client;
-      this.database = client.db(databaseName);
+      this.#client = client;
+      this.#database = client.db(databaseName);
     } catch {
       if (client) await client.close().catch(() => undefined);
       // Do not attach driver errors: connection diagnostics can contain URI credentials.
@@ -74,8 +90,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   private requireDatabase(): Db {
-    if (!this.database) throw new ServiceUnavailableException('Database is not configured or ready');
-    return this.database;
+    if (!this.#database) throw new ServiceUnavailableException('Database is not configured or ready');
+    return this.#database;
   }
 
   async replaceTenantAuthorizationPolicyWithAudit(input: {
@@ -123,7 +139,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !verifyPlatformAuditIntegrity(input.event)) {
       throw new Error('Tenant policy replacement violates the approved policy and audit contract');
     }
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional policy persistence is unavailable');
     const session = client.startSession();
     try {
@@ -280,7 +296,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.request', input.requestedBy, input.approvalId, input.now)) {
       throw new Error('Platform approval request violates the bounded transactional evidence contract');
     }
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
     const session = client.startSession();
     try {
@@ -307,7 +323,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !Number.isFinite(input.now.getTime())) return false;
     const operation = input.decision === 'APPROVED' ? 'platform.approval.approve' : 'platform.approval.reject';
     if (!this.isPlatformApprovalLifecycleEvent(input.event, operation, input.approverId, input.approvalId, input.now)) return false;
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
     const session = client.startSession();
     try {
@@ -338,7 +354,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !input.targetId.trim() || input.targetId.length > 256 || !isHighImpactPlatformOperation(input.operation) ||
       !isPlatformAdminTargetValid(input.operation, input.targetType) || !Number.isFinite(input.now.getTime()) ||
       !this.isPlatformApprovalLifecycleEvent(input.event, 'platform.approval.consume', input.requestedBy, input.approvalId, input.now)) return false;
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional platform approval persistence is unavailable');
     const session = client.startSession();
     try {
@@ -376,7 +392,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !this.isPlatformGrantLifecycleEvent(event, 'platform.grant.issue', grant.grantedBy, grant.actorId, grant.permission, grant.grantReference)) {
       throw new Error('Platform grant issuance violates the persistence contract');
     }
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
     const session = client.startSession();
     try {
@@ -400,7 +416,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (!this.isPlatformGrantLifecycleEvent(
       input.event, operation, input.changedBy, input.actorId, input.permission, input.grantReference,
     )) return false;
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
     const session = client.startSession();
     try {
@@ -431,7 +447,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !this.isPlatformGrantLifecycleEvent(
         input.event, 'platform.grant.renew', input.changedBy, input.actorId, input.permission, input.grantReference,
       )) return false;
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional platform grant persistence is unavailable');
     const session = client.startSession();
     try {
@@ -585,7 +601,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.create', dataset.createdBy, dataset.datasetId, dataset.createdAt)) {
       throw new Error('Demo dataset creation violates the isolated fixture persistence contract');
     }
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
     const session = client.startSession();
     try {
@@ -612,7 +628,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       : input.patch.enabled === false ? 'platform.demo_data.disable'
       : input.patch.hidden === true ? 'platform.demo_data.hide' : 'platform.demo_data.unhide';
     if (!this.isDemoDataAuditEvent(input.event, operation, input.actorId, input.datasetId, input.now)) return false;
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
     const session = client.startSession();
     try {
@@ -639,7 +655,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     if (process.env.NODE_ENV === 'production' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.datasetId) ||
       !input.actorId.trim() || !Number.isFinite(input.now.getTime()) ||
       !this.isDemoDataAuditEvent(input.event, 'platform.demo_data.remove', input.actorId, input.datasetId, input.now)) return false;
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional demo-data persistence is unavailable');
     const session = client.startSession();
     try {
@@ -909,7 +925,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async withTenantTransaction<T>(operation: (session: ClientSession) => Promise<T>): Promise<T> {
-    const client = this.client;
+    const client = this.#client;
     if (!client) throw new ServiceUnavailableException('Transactional MongoDB access is unavailable');
     const session = client.startSession();
     try {
@@ -929,9 +945,9 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
-    const client = this.client;
-    this.client = undefined;
-    this.database = undefined;
+    const client = this.#client;
+    this.#client = undefined;
+    this.#database = undefined;
     if (client) await client.close();
   }
 }
