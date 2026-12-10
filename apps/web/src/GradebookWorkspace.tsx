@@ -742,9 +742,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <div className="mac-dataset-top"><div><h3>Result snapshot</h3><p className="mac-muted">Created {new Date(snapshot.createdAt).toLocaleString()}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
           <p className="mac-id">Course offering: {snapshot.courseOfferingId}</p>
           {snapshot.gradingScheme&&<p className="mac-muted">{snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
-          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme&&<><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-            {snapshot.items.map(item=><tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme&&<><td>{item.grade??'—'}</td><td>{item.gradePoint===undefined?'—':item.gradePoint}</td></>}</tr>)}
-          </tbody></table>
+          <DataTable caption="Student academic-history result entries" columns={[
+            { key: 'enrollment', header: 'Enrolment ID', render: item => item.enrollmentId },
+            { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+            { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+            { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' },
+          ]} rows={snapshot.items} rowKey={item => item.enrollmentId} />
           <p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div>:<p className="mac-muted">No student academic-history snapshots loaded.</p>}
         {historyHasMore&&<div className="mac-actions"><button type="button" disabled={busy||!accessToken||!historyNextCursor} onClick={()=>void loadStudentAcademicHistory(true)}>Load more academic history</button></div>}
@@ -781,9 +784,11 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
             {scheme.status === 'DRAFT' && <button type="button" disabled={busy || !accessToken} onClick={() => void changeGradingSchemeStatus(scheme, 'activate')}>Activate version</button>}
             {scheme.status === 'ACTIVE' && <button type="button" disabled={busy || !accessToken} onClick={() => void changeGradingSchemeStatus(scheme, 'retire')}>Retire active version</button>}
           </div>
-          <table className="mac-results-table"><thead><tr><th>Grade</th><th>Minimum percentage</th><th>Grade point</th></tr></thead><tbody>
-            {scheme.bands.map(band => <tr key={band.grade}><td>{band.grade}</td><td>{band.minimumPercentage}%</td><td>{band.gradePoint}</td></tr>)}
-          </tbody></table>
+          <DataTable caption="Institutional grading bands" columns={[
+            { key: 'grade', header: 'Grade', render: band => band.grade },
+            { key: 'minimum', header: 'Minimum percentage', render: band => band.minimumPercentage + '%', align: 'right' },
+            { key: 'points', header: 'Grade point', render: band => band.gradePoint, align: 'right' },
+          ]} rows={scheme.bands} rowKey={band => band.grade} />
         </article>)}</div> : <p className="mac-muted">No grading schemes loaded for this course offering.</p>}
         <h3>Create grading-scheme version</h3>
         <label className="mac-field">Grading-scheme name<input value={gradingSchemeName} onChange={event => setGradingSchemeName(event.target.value)} maxLength={120}/></label>
@@ -892,7 +897,11 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         <h2 id="gradebook-review-title">Assessment review and results</h2>
         <p className="mac-muted">{activeAssessment.name} · Status {activeAssessment.status}. Result access and moderation are permission-checked by the API.</p>
         <button type="button" disabled={busy} onClick={() => void loadEntries(activeAssessment)}>Load result entries</button>
-        {resultEntries.length > 0 && <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Score</th><th>Last updated</th></tr></thead><tbody>{resultEntries.map(entry => <tr key={entry.enrollmentId}><td>{entry.enrollmentId}</td><td>{entry.score}</td><td>{new Date(entry.updatedAt).toLocaleString()}</td></tr>)}</tbody></table>}
+        {resultEntries.length > 0 && <DataTable caption="Assessment result entries" columns={[
+          { key: 'enrollment', header: 'Enrolment ID', render: entry => entry.enrollmentId },
+          { key: 'score', header: 'Score', render: entry => entry.score, align: 'right' },
+          { key: 'updated', header: 'Last updated', render: entry => new Date(entry.updatedAt).toLocaleString() },
+        ]} rows={resultEntries} rowKey={entry => entry.enrollmentId} />}
         {activeAssessment.status === 'SUBMITTED' && <>
           <label className="mac-field">Moderation note (required for rejection)<input value={moderationNote} onChange={event => setModerationNote(event.target.value)} maxLength={2000}/></label>
           <div className="mac-actions"><button type="button" disabled={busy} onClick={() => void moderateAssessment('APPROVE')}>Approve independently</button><button type="button" className="mac-danger" disabled={busy || !moderationNote.trim()} onClick={() => void moderateAssessment('REJECT')}>Reject with reason</button></div>
