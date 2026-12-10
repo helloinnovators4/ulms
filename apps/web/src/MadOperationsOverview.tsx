@@ -59,6 +59,37 @@ export function MadOperationsOverview({ accessToken }: MadOperationsOverviewProp
 
   const refresh = useCallback(async () => {
     if (!accessToken) {
+      setOverview(null);
+      setError('Connect a verified platform administrator OIDC session to view operational metrics.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/platform/mad/overview', {
+        headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+      });
+      if (response.status === 401 || response.status === 403) {
+        throw new Error('Access denied. An active platform-admin grant and recent MFA step-up are required.');
+      }
+      if (response.status === 503) {
+        throw new Error('The MAD overview is unavailable because database readiness or audit evidence could not be confirmed.');
+      }
+      if (!response.ok) throw new Error(`MAD overview request failed (${response.status}).`);
+      const result: unknown = await response.json();
+      if (!isDashboardOverview(result)) throw new Error('MAD overview returned an invalid aggregate response.');
+      setOverview(result);
+    } catch (cause) {
+      setOverview(null);
+      setError(cause instanceof Error ? cause.message : 'Unable to load the MAD overview.');
+    } finally {
+      setBusy(false);
+    }
+  }, [accessToken]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  if (!accessToken) {
     return (
       <main className="mac-shell">
         <PageHeader eyebrow="ULMS · Master Admin Dashboard" title="Platform operations overview"
@@ -91,38 +122,29 @@ export function MadOperationsOverview({ accessToken }: MadOperationsOverviewProp
               <MetricCard label="Active tenant memberships" value={overview.activeTenantMemberships} />
             </DashboardGrid>
           </SectionCard>
-
           <WorkspaceTabs label="Platform operations detail" tabs={[
-            {
-              id: 'demo-data',
-              label: 'Demo-data governance',
-              content: (
-                <SectionCard title="MAC demo-data status" description="Aggregate counts only. Use MAC for approved lifecycle operations.">
-                  <p className="mac-muted">{overview.demoDatasets.total} datasets across TEST and SANDBOX governance.</p>
-                  <DashboardGrid columns={3}>
-                    <MetricCard label="Enabled" value={overview.demoDatasets.enabled} />
-                    <MetricCard label="Disabled" value={overview.demoDatasets.disabled} />
-                    <MetricCard label="Visible" value={overview.demoDatasets.visible} />
-                    <MetricCard label="Hidden" value={overview.demoDatasets.hidden} />
-                    <MetricCard label="TEST" value={overview.demoDatasets.test} />
-                    <MetricCard label="SANDBOX" value={overview.demoDatasets.sandbox} />
-                  </DashboardGrid>
-                </SectionCard>
-              ),
-            },
-            {
-              id: 'audit-outcomes',
-              label: 'Administrative audit',
-              content: (
-                <SectionCard title="Platform-admin action outcomes" description="Integrity-protected aggregate audit outcomes.">
-                  <DashboardGrid columns={3}>
-                    <MetricCard label="Successful actions" value={overview.platformAdminActions.success} />
-                    <MetricCard label="Denied actions" value={overview.platformAdminActions.denied} />
-                    <MetricCard label="Failed actions" value={overview.platformAdminActions.failure} />
-                  </DashboardGrid>
-                </SectionCard>
-              ),
-            },
+            { id: 'demo-data', label: 'Demo-data governance', content: (
+              <SectionCard title="MAC demo-data status" description="Aggregate counts only. Use MAC for approved lifecycle operations.">
+                <p className="mac-muted">{overview.demoDatasets.total} datasets across TEST and SANDBOX governance.</p>
+                <DashboardGrid columns={3}>
+                  <MetricCard label="Enabled" value={overview.demoDatasets.enabled} />
+                  <MetricCard label="Disabled" value={overview.demoDatasets.disabled} />
+                  <MetricCard label="Visible" value={overview.demoDatasets.visible} />
+                  <MetricCard label="Hidden" value={overview.demoDatasets.hidden} />
+                  <MetricCard label="TEST" value={overview.demoDatasets.test} />
+                  <MetricCard label="SANDBOX" value={overview.demoDatasets.sandbox} />
+                </DashboardGrid>
+              </SectionCard>
+            )},
+            { id: 'audit-outcomes', label: 'Administrative audit', content: (
+              <SectionCard title="Platform-admin action outcomes" description="Integrity-protected aggregate audit outcomes.">
+                <DashboardGrid columns={3}>
+                  <MetricCard label="Successful actions" value={overview.platformAdminActions.success} />
+                  <MetricCard label="Denied actions" value={overview.platformAdminActions.denied} />
+                  <MetricCard label="Failed actions" value={overview.platformAdminActions.failure} />
+                </DashboardGrid>
+              </SectionCard>
+            )},
           ]} />
           <p className="mac-footnote">MAD is read-only. It does not create, enable, disable, hide, unhide or remove demo data, and it does not expose fixture records or personal identifiers.</p>
         </>
