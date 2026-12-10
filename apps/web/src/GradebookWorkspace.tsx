@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { DataTable, FeedbackPanel, FormField, PageHeader, SectionCard, StatusBadge } from './ui/Primitives';
 
 type Assessment = {
   assessmentId: string; courseOfferingId: string; name: string; description?: string;
@@ -712,21 +713,25 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
 
   return (
     <main className="mac-shell">
-      <header className="mac-header">
-        <div><p className="eyebrow">ULMS · Academic workspace</p><h1>Grade entry and assessment</h1>
-          <p className="mac-muted">Configure course assessments and record draft marks within a verified tenant and course offering.</p></div>
-        <button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Refresh gradebook</button>
-      </header>
-      {!accessToken && <div className="mac-alert" role="status">Sign in with the institution identity provider before accessing the gradebook.</div>}
-      {error && <div className="mac-alert mac-error" role="alert">{error}</div>}
-      {notice && <div className="mac-alert" role="status">{notice}</div>}
-      <section className="mac-panel" aria-labelledby="gradebook-scope-title">
-        <h2 id="gradebook-scope-title">Academic scope</h2>
-        <p className="mac-muted">The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.</p>
-        <label className="mac-field">Tenant identifier<input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" /></label>
-        <label className="mac-field">Course-offering identifier<input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" /></label>
+      <PageHeader
+        eyebrow="ULMS · Academic workspace"
+        title="Grade entry and assessment"
+        description="Configure course assessments and record draft marks within a verified tenant and course offering."
+        status={accessToken ? <StatusBadge variant="success">Authenticated session</StatusBadge> : <StatusBadge variant="warning">Sign-in required</StatusBadge>}
+        actions={<button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Refresh gradebook</button>}
+      />
+      {!accessToken && <FeedbackPanel kind="denied" title="Institution sign-in required" message="Sign in with the institution identity provider before accessing the gradebook." />}
+      {error && <FeedbackPanel kind="error" title="Gradebook request failed" message={error} />}
+      {notice && <FeedbackPanel kind="info" title="Gradebook update" message={notice} />}
+      <SectionCard title="Academic scope" description="The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.">
+        <FormField id="gradebook-tenant" label="Tenant identifier">
+          <input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" />
+        </FormField>
+        <FormField id="gradebook-course-offering" label="Course-offering identifier">
+          <input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" />
+        </FormField>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
-      </section>
+      </SectionCard>
 
       <section className="mac-panel" aria-labelledby="student-academic-history-title">
         <h2 id="student-academic-history-title">Student academic history</h2>
