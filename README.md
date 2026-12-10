@@ -10,7 +10,7 @@ University Learning Management System workspace. This repository is being built 
 
 ## Prerequisites
 
-- Node.js 20.11 or newer.
+- Node.js 20.19.0 or newer (required by the pinned MongoDB Node.js driver 7.10.0).
 - pnpm 9.15.0 (the package manager version is pinned in the root manifest).
 
 ## Commands
@@ -64,6 +64,11 @@ The offline synchronization and Device SDK security contract is documented in [D
 Phase 86 (PR #232) binds Gradebook eligibility and roster reads to their MongoDB business transaction sessions. This does not serialize concurrent enrollment withdrawal, transfer, suspension or archive mutations. The repository does not yet contain an authoritative enrollment lifecycle write service or shared serialization protocol. Phase 87 records the required institution-approved lifecycle decisions, proposed per-enrollment transaction coordination design, and three-member replica-set race/fault acceptance criteria. This is a decision/design contract, not an implemented lifecycle workflow. See [DOCS/ULMS-Phase-87-Enrollment-Lifecycle-Coordination-Contract.md](DOCS/ULMS-Phase-87-Enrollment-Lifecycle-Coordination-Contract.md) and [DOCS/ULMS-Execution-Closure-Register.md](DOCS/ULMS-Execution-Closure-Register.md). Module status remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. Do not deploy this starter as a production service.
 
 
-## Phase 88 — Gradebook assessment audit atomicity (candidate)
+## Phase 88 — Gradebook assessment audit atomicity (merged)
 
-The current Phase 88 candidate transaction-couples assessment creation, opening, moderation, reopening after rejection, and publication with their corresponding SUCCESS audit evidence. Audit-failure tests verify that failures escape the transaction callback. The candidate is not considered delivered until exact-head standard and three-member MongoDB replica-set CI pass and the PR is merged. Grading-scheme and course-result snapshot mutation boundaries remain separate review items. Module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. See [Phase 88 contract](DOCS/ULMS-Phase-88-Gradebook-Assessment-Lifecycle-Audit-Atomicity.md).
+Phase 88 was merged through PR [#235](https://github.com/helloinnovators4/ulms/pull/235) as `24e4fe4c5888db31e24b477335602ba85d82ef5e`. Exact-head docs, lint, typecheck, tests, build and three-member MongoDB replica-set transactional audit rollback checks passed, as did post-merge main CI. Assessment creation, opening, moderation, reopening after rejection and publication are transaction-coupled with their corresponding SUCCESS audit evidence. Grading-scheme and course-result snapshot mutation boundaries remain separate review items. See [Phase 88 contract](DOCS/ULMS-Phase-88-Gradebook-Assessment-Lifecycle-Audit-Atomicity.md).
+
+
+## Phase 89 — MongoDB driver SRV validation security remediation (merged)
+
+Phase 89 was merged through PR [#236](https://github.com/helloinnovators4/ulms/pull/236) as `fd6f65faeaf7b1a08624ef80d6f3c629af2ff3ba`. The API MongoDB Node.js driver is pinned to 7.10.0, the root/API Node.js engine baseline is >=20.19.0, and the pnpm lockfile and runtime adapter configuration were updated. Both exact-head PR and push CI runs passed. Post-merge main CI run [48609951914](https://github.com/helloinnovators4/ulms/actions/runs/48609951914) completed successfully; production runtime inventory and deployment verification remain outstanding. See [Phase 89 contract](DOCS/ULMS-Phase-89-MongoDB-Driver-SRV-Validation-Security-Remediation.md).
