@@ -198,3 +198,8 @@ The application shell now exposes all canonical DOC-049–DOC-080 destinations t
 ## Frontend design-system update — Phase 100 (review pending)
 
 Shared React UI primitives are now introduced and used by the planned-workspace entry view. This is incremental frontend infrastructure only; it does not change module-level delivery status or the canonical count of **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. See [Frontend Phase 100](ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).
+
+
+## Frontend delivery update — Phase 101 (review pending)
+
+Shared tab and dashboard composition primitives have been introduced and applied to MAD. This improves the platform dashboard frontend but does not complete additional functional modules or alter the canonical module count. See [Frontend Phase 101](ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md).
