@@ -559,3 +559,16 @@ PR [#236](https://github.com/helloinnovators4/ulms/pull/236) merged as `fd6f65fa
 - PR [#240](https://github.com/helloinnovators4/ulms/pull/240): records merged security-governance and dependency-remediation status.
 
 Main commit `8fc1a07d7ee537d02297cb6fc1169467c4ef3b71` passed ULMS CI, CodeQL, dependency vulnerability audit and repository-governance checks. The pnpm audit uses the registry audit endpoint because GitHub's dependency-review API returned HTTP 403 for this integration. GitHub rulesets query returned an empty list; branch-protection read returned HTTP 403, so required-check enforcement is not verified. Do not equate green CI with branch protection or production readiness.
+
+
+## Phase 90 — tenant-scoped MongoDB cursor encapsulation (VERIFIED / MERGED)
+
+PR [#242](https://github.com/helloinnovators4/ulms/pull/242) merged as `5af6eb639fe5b286872edb442af8f398f1588704`. The native MongoDB `FindCursor.filter()` API could replace the tenant predicate when the native cursor was returned directly. The repository now returns a restricted cursor facade exposing only `sort`, `limit`, and `toArray`; native cursor, raw collection and captured tenant identifier are held in ECMAScript private fields. Regression tests verify that neither the cursor filter API nor raw repository internals are exposed.
+
+Exact-head PR CI on `d895c7dd7758a07a935bf4a57ab40905a6c07832` passed docs, dependency audit, CodeQL, lint, typecheck, unit tests, build and the three-member MongoDB replica-set integration test. Post-merge main commit `5af6eb639fe5b286872edb442af8f398f1588704` also passed:
+- ULMS CI [run 48618656883](https://github.com/helloinnovators4/ulms/actions/runs/48618656883) — verify and three-member replica-set jobs.
+- CodeQL [run 48618625034](https://github.com/helloinnovators4/ulms/actions/runs/48618625034).
+- Dependency audit [run 48618624751](https://github.com/helloinnovators4/ulms/actions/runs/48618624751).
+- Repository governance [run 48618625172](https://github.com/helloinnovators4/ulms/actions/runs/48618625172).
+
+This closes the identified native-cursor replacement and runtime property exposure paths in the tenant-scoped wrapper only. It is not complete end-to-end tenant-isolation or production acceptance. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
