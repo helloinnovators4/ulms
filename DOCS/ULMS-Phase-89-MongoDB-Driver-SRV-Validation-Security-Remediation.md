@@ -15,6 +15,7 @@ The original ULMS repository resolved `mongodb@6.22.0` from its `^6.17.0` API de
 - Pin `apps/api` to MongoDB Node.js driver `7.10.0`, which is beyond the fixed release and includes later 7.9 security fixes.
 - Update the pnpm v9 lockfile with the matching BSON 7.3.4 and MongoDB connection-string URL 7.0.2 dependency graph.
 - Raise the root and API Node.js engine baseline to `>=20.19.0`, matching the driver runtime requirement.
+- Inject the Node.js `os` runtime adapter into `MongoClient` explicitly. MongoDB driver 7.6+ can otherwise emit a misleading missing `client.driver` metadata error in Jest's CommonJS runtime, preventing replica-set tests from connecting.
 - Preserve the existing MongoDB replica-set test topology and transaction/audit acceptance tests.
 
 ## Acceptance gates
