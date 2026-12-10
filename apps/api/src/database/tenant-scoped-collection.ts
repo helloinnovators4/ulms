@@ -105,22 +105,22 @@ export class TenantScopedCollection<T extends TenantDocument> {
   }
 
   findOne(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): Promise<T | null> {
-    return this.collection.findOne(this.scope(filter), options);
+    return this.#collection.findOne(this.scope(filter), options);
   }
 
   countDocuments(filter: Filter<T> = {} as Filter<T>): Promise<number> {
-    return this.collection.countDocuments(this.scope(filter));
+    return this.#collection.countDocuments(this.scope(filter));
   }
 
   async insertOne(document: OptionalUnlessRequiredId<T>, options?: InsertOneOptions): Promise<InsertOneResult<T>> {
     const suppliedTenant = (document as Partial<TenantDocument>).tenantId;
-    if (suppliedTenant !== undefined && suppliedTenant !== this.tenantId) {
+    if (suppliedTenant !== undefined && suppliedTenant !== this.#tenantId) {
       throw new Error('Document tenant does not match the verified tenant context');
     }
-    const tenantDocument = { ...document, tenantId: this.tenantId } as OptionalUnlessRequiredId<T>;
+    const tenantDocument = { ...document, tenantId: this.#tenantId } as OptionalUnlessRequiredId<T>;
     return options
-      ? this.collection.insertOne(tenantDocument, options)
-      : this.collection.insertOne(tenantDocument);
+      ? this.#collection.insertOne(tenantDocument, options)
+      : this.#collection.insertOne(tenantDocument);
   }
 
   updateOne(
@@ -129,10 +129,10 @@ export class TenantScopedCollection<T extends TenantDocument> {
     options?: UpdateOptions,
   ): Promise<UpdateResult<T>> {
     assertTenantImmutable(update as UpdateFilter<TenantDocument>);
-    return this.collection.updateOne(this.scope(filter), update, options);
+    return this.#collection.updateOne(this.scope(filter), update, options);
   }
 
   deleteOne(filter: Filter<T>, options?: DeleteOptions): Promise<DeleteResult> {
-    return this.collection.deleteOne(this.scope(filter), options);
+    return this.#collection.deleteOne(this.scope(filter), options);
   }
 }
