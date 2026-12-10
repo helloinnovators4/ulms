@@ -236,3 +236,7 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
   .ulms-dashboard-grid-2, .ulms-dashboard-grid-3, .ulms-dashboard-grid-4 { grid-template-columns: minmax(0, 1fr); }
   .ulms-tab-list [role="tab"] { padding: .7rem .8rem; }
 }
+
+.ulms-feedback-info { border-color: #d3e2f2; background: #f0f6fc; }
+.ulms-result-snapshots { display: grid; gap: .9rem; min-width: 0; }
+.ulms-result-snapshots > .ulms-section-card { margin: 0; }
