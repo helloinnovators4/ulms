@@ -2,7 +2,7 @@
 
 ## Status
 
-Implementation candidate on branch `security/mongodb-driver-7-10-0-srv-validation`. Do not mark the repository security finding resolved until exact-head CI and post-merge checks pass and deployed environments are verified.
+**Merged** through PR [#236](https://github.com/helloinnovators4/ulms/pull/236) as `fd6f65faeaf7b1a08624ef80d6f3c629af2ff3ba`. Exact-head PR and push CI passed, and post-merge main CI run [48609951914](https://github.com/helloinnovators4/ulms/actions/runs/48609951914) completed successfully. Production acceptance still requires inspection of the installed driver and Node.js runtime in every deployed environment; source merge does not prove deployment remediation.
 
 ## Security finding
 
