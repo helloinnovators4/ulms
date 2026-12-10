@@ -38,7 +38,11 @@ Exact-head PR CI on `d895c7dd7758a07a935bf4a57ab40905a6c07832` passed:
 - High-severity pnpm lockfile vulnerability audit.
 - Repository-governance checks.
 
-Post-merge verification is tracked separately against merge commit `5af6eb639fe5b286872edb442af8f398f1588704`; do not infer post-merge success from PR checks alone.
+Post-merge verification against merge commit `5af6eb639fe5b286872edb442af8f398f1588704` also passed:
+- ULMS CI [run 48618656883](https://github.com/helloinnovators4/ulms/actions/runs/48618656883), including the three-member MongoDB replica-set job.
+- CodeQL [run 48618625034](https://github.com/helloinnovators4/ulms/actions/runs/48618625034).
+- Dependency audit [run 48618624751](https://github.com/helloinnovators4/ulms/actions/runs/48618624751).
+- Repository governance [run 48618625172](https://github.com/helloinnovators4/ulms/actions/runs/48618625172).
 
 ## Scope and remaining acceptance
 
