@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
@@ -8,12 +8,33 @@ import { GradebookWorkspace } from './GradebookWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
-import { findWorkspace, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
+import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
+
+function workspaceFromLocation(): WorkspaceId {
+  const requested = new URLSearchParams(window.location.search).get('workspace');
+  return workspaceGroups.flatMap(group => group.items).some(item => item.id === requested)
+    ? requested as WorkspaceId
+    : 'mac';
+}
 
 function AuthenticatedApp() {
   const session = useOidcSession();
-  const [workspace, setWorkspace] = useState<WorkspaceId>('mac');
+  const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
+
+  useEffect(() => {
+    const restoreWorkspace = () => setWorkspace(workspaceFromLocation());
+    window.addEventListener('popstate', restoreWorkspace);
+    return () => window.removeEventListener('popstate', restoreWorkspace);
+  }, []);
+
+  const selectWorkspace = (next: WorkspaceId) => {
+    if (next === workspace) return;
+    setWorkspace(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set('workspace', next);
+    window.history.pushState({ workspace: next }, '', url.pathname + url.search + url.hash);
+  };
 
   let activeWorkspace;
   switch (workspace) {
@@ -52,7 +73,7 @@ function AuthenticatedApp() {
       {session.status === 'unconfigured' &&
         <div className="app-config-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
       <div className="app-layout">
-        <WorkspaceNavigation active={workspace} onSelect={setWorkspace} />
+        <WorkspaceNavigation active={workspace} onSelect={selectWorkspace} />
         <div className="app-main" id="workspace-main" tabIndex={-1}>
           {activeWorkspace}
         </div>

@@ -21,7 +21,7 @@ Continue the whole-frontend implementation by improving the high-volume academic
 
 ## Verification required
 
-Exact-head CI must pass docs:check, lint, typecheck, unit tests, production build and MongoDB replica-set integration before merge.
+**Verified:** PR [#259](https://github.com/helloinnovators4/ulms/pull/259) merged at `6eb8afbb183d7bc63694ef7524177c35109acba7`. Exact-head run [48652545986](https://github.com/helloinnovators4/ulms/actions/runs/48652545986) passed docs:check, lint, typecheck, unit tests, production build and MongoDB three-member replica-set integration including transactional audit rollback. CodeQL [48652545805](https://github.com/helloinnovators4/ulms/actions/runs/48652545805) and canonical-register governance [48652546063](https://github.com/helloinnovators4/ulms/actions/runs/48652546063) also passed.
 
 ## Scope and next work
 
