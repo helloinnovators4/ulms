@@ -212,6 +212,11 @@ The student released-results interface now consumes shared frontend components a
 The gradebook interface has begun migrating to shared accessible UI components while retaining existing assessment, moderation, scoring, results and release workflows. This is frontend refactoring only and does not change canonical module completion counts. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
 
 
-## Frontend delivery update — Phase 103 (review pending)
+## Frontend delivery update — Phase 103 (merged; exact-head CI passed)
 
-The gradebook assessment list, active roster and weighted course results now use the shared accessible data table. This is a progressive frontend improvement and does not change module completion counts. Phase 102's gradebook shell/scope migration is merged; this phase remains under verification. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
+The gradebook assessment list, active roster and weighted course results now use the shared accessible data table. This is a progressive frontend improvement and does not change module completion counts. Phase 102 and Phase 103 are merged. Phase 103 exact-head run [48652545986](https://github.com/helloinnovators4/ulms/actions/runs/48652545986) passed all six verification gates; CodeQL [48652545805](https://github.com/helloinnovators4/ulms/actions/runs/48652545805) and canonical-register governance [48652546063](https://github.com/helloinnovators4/ulms/actions/runs/48652546063) also passed. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
+
+
+## Frontend delivery update — Phase 104 (in review)
+
+The application now supports validated shareable workspace URLs and browser history restoration across the canonical workspace catalogue. Unknown destinations fall back safely. This navigation capability does not mark any destination workflow or functional module complete. See [Phase 104](ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md).
