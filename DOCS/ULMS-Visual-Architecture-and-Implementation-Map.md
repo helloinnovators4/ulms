@@ -232,3 +232,8 @@ The web build generates a standalone PWA manifest and Workbox service worker. It
 ## Frontend implementation update — Phase 99
 
 The web application now uses a shared ULMS header and grouped, searchable sidebar representing the complete canonical DOC-049–DOC-080 module catalogue. Existing MAC/MAD, tenant fixture, gradebook and student released-results workspaces remain connected; other destinations are explicitly identified as foundation-only or planned and do not pretend to provide live workflows. Responsive mobile navigation, skip navigation, active-route semantics and reduced-motion handling are included. This is an application-shell foundation; the domain workflows, shared component system, accessibility/browser acceptance and full PWA/offline implementation remain open. See [Frontend Phase 99](ULMS-Frontend-Phase-99-Complete-Workspace-Shell.md).
+
+
+## Frontend design-system update — Phase 100
+
+Introduced reusable React primitives for page headers, section cards, metric cards, semantic status badges, live-region feedback states, responsive semantic data tables and labelled/validated form fields. The planned-workspace view is the first migrated consumer; broad migration of domain screens, tabs/dialogs/charts and full accessibility/browser acceptance remain open. See [Frontend Phase 100](ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).
