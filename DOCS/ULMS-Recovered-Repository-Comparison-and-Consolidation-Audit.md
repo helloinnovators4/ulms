@@ -143,3 +143,32 @@ A source-level review of MongoDB Node.js driver 7.10.0 found that the native `Fi
 PR [#242](https://github.com/helloinnovators4/ulms/pull/242) merged as `5af6eb639fe5b286872edb442af8f398f1588704`. The fix wraps native cursors in a restricted `sort/limit/toArray` facade and uses ECMAScript private fields for the cursor, raw collection and tenant ID. Regression tests cover the bypass API and runtime state exposure. Exact-head PR checks and post-merge main CI, CodeQL, dependency audit and governance all passed; post-merge CI [48618656883](https://github.com/helloinnovators4/ulms/actions/runs/48618656883), CodeQL [48618625034](https://github.com/helloinnovators4/ulms/actions/runs/48618625034), dependency audit [48618624751](https://github.com/helloinnovators4/ulms/actions/runs/48618624751), and governance [48618625172](https://github.com/helloinnovators4/ulms/actions/runs/48618625172) completed successfully.
 
 This is a specific repository-boundary correction, not proof of end-to-end tenant isolation across workers, caches, object storage, search, exports, analytics or deployed infrastructure. The remaining cross-system isolation and production acceptance work stays open.
+
+
+## Live repository snapshot refresh — 2026-12-10 (after Phase 97)
+
+This addendum refreshes the comparison without rewriting the earlier historical snapshot above. The recursive Git tree comparison was repeated against the exact current main commits:
+
+- Canonical original `helloinnovators4/ulms`: `11bfcd7d9b45b2cf549a220b9b8655546f13359a` (Phase 97 merge).
+- Additional source `developulms/ulms`: `06d23afb4728a07fdca8d77959e2bb3227f8b667`.
+
+| Measure | Original | Develop |
+|---|---:|---:|
+| Recursive tree entries (including directories) | 378 | 252 |
+| Tracked blob files | 361 | 216 |
+| Shared paths | 19 | 19 |
+| Shared paths with identical blob content | 0 | 0 |
+| Shared paths with different blob content | 19 | 19 |
+| Blob paths unique to snapshot | 342 | 197 |
+
+These are exact tree-path/blob counts, not quality scores, feature counts or module-completion measures. The 19 shared paths all differ at the blob level and still require semantic review; a matching path is not evidence of equivalent behavior.
+
+### Phase 97 consolidation execution
+
+PR [#251](https://github.com/helloinnovators4/ulms/pull/251) merged on 2026-12-10 as `11bfcd7d9b45b2cf549a220b9b8655546f13359a`. It bounds tenant-scoped cursor materialization to a default of 200 rows and validates explicit limits from 1 through 500. Exact-head PR checks passed, including the three-member MongoDB replica-set integration, CodeQL, dependency audit and repository governance. Post-merge governance and dependency audit passed; post-merge ULMS CI and CodeQL were still running at the time of this refresh and must be checked before being recorded as passed.
+
+This is persistence-boundary hardening, not a functional module completion. The canonical functional-module accounting remains 32 specified / 0 complete / 7 foundation-only / 25 not started (0%) as recorded by the module register; do not infer module progress from phase count or tree size.
+
+### Current consolidation direction
+
+The canonical repository remains `helloinnovators4/ulms`. The develop repository remains a source of selectively adoptable frontend, workspace, architecture, governance and integration material. Preserve the no-wholesale-merge rule. Continue with evidence-led mapping of the frontend/API architecture, module catalog, MAC/MAD control and visibility boundaries, and missing domain workflows. Keep production readiness blocked until the documented live identity-provider, database-role, deployment, backup/recovery, monitoring and operational acceptance gates are satisfied.
