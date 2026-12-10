@@ -612,3 +612,8 @@ The new source regression test restricts imports of raw MongoDB `Db`, `Collectio
 ## Phase 96 — AST-based MongoDB driver loading boundary guard (IN PROGRESS)
 
 The Phase 95 import-boundary test is upgraded to TypeScript AST analysis. It rejects default, namespace, side-effect and runtime imports, driver re-exports, TypeScript import-equals, literal dynamic imports and CommonJS require calls outside `apps/api/src/database/`. Approved type-only `Document`, `Filter` and `ClientSession` imports remain allowed. Focused source fixtures cover both allowed and denied patterns. The guard does not detect computed/aliased loader functions, reflective loading, JavaScript or code outside the scanned API TypeScript tree. See [Phase 96](ULMS-Phase-96-AST-Based-MongoDB-Driver-Loading-Boundary-Guard.md).
+
+
+## Phase 97 — bounded tenant-scoped cursor materialization (IMPLEMENTED; REVIEW PENDING)
+
+The Phase 90 cursor facade previously hid native `filter()` but allowed `toArray()` without a limit. The tenant-scoped facade now defaults materialization to 200 rows and accepts only explicit integer limits from 1 through 500. Regression tests cover default and explicit bounds and invalid/excessive limits. This protects the tenant repository API against accidental unbounded reads; it does not bound privileged raw database-layer operations or aggregations. See [Phase 97](ULMS-Phase-97-Bounded-Tenant-Scoped-Cursor-Materialization.md). This is cross-cutting security/performance hardening, not a functional module completion. Canonical accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)** until functional acceptance evidence changes.
