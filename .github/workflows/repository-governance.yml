@@ -1,0 +1,37 @@
+name: Repository governance
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  required-documents:
+    name: Verify canonical project registers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required project documents
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            README.md
+            DOCS/README.md
+            DOCS/ULMS-Recovered-Repository-Comparison-and-Consolidation-Audit.md
+            DOCS/ULMS-Phase-89-MongoDB-Driver-SRV-Validation-Security-Remediation.md
+            .github/workflows/ci.yml
+          )
+          for file in "${files[@]}"; do
+            test -s "$file" || { echo "::error file=$file::Missing or empty canonical project file"; exit 1; }
+          done
+          echo "Canonical ULMS project registers and baseline CI are present."
