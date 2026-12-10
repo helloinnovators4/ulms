@@ -231,3 +231,6 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Frontend Phase 103 — Gradebook Data Tables](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md) — accessible assessment, roster and weighted-results tables with explicit workflow states.
 
 - [Frontend Phase 104 — Shareable Workspace Routes](ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md) — validated deep links for the canonical workspace catalogue, browser history restoration and safe fallback behavior.
+
+
+- [Phase 98 — Raw MongoDB Collection Access Boundary](ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md) — AST-based guard against direct raw collection access outside the approved API database layer.
