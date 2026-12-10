@@ -127,21 +127,21 @@ export function MadOperationsOverview({ accessToken }: MadOperationsOverviewProp
               <SectionCard title="MAC demo-data status" description="Aggregate counts only. Use MAC for approved lifecycle operations.">
                 <p className="mac-muted">{overview.demoDatasets.total} datasets across TEST and SANDBOX governance.</p>
                 <DashboardGrid columns={3}>
-                  <MetricCard label="Enabled" value={overview.demoDatasets.enabled} />
-                  <MetricCard label="Disabled" value={overview.demoDatasets.disabled} />
-                  <MetricCard label="Visible" value={overview.demoDatasets.visible} />
-                  <MetricCard label="Hidden" value={overview.demoDatasets.hidden} />
-                  <MetricCard label="TEST" value={overview.demoDatasets.test} />
-                  <MetricCard label="SANDBOX" value={overview.demoDatasets.sandbox} />
+                  <MetricCard label="Enabled demo datasets" value={overview.demoDatasets.enabled} />
+                  <MetricCard label="Disabled demo datasets" value={overview.demoDatasets.disabled} />
+                  <MetricCard label="Visible demo datasets" value={overview.demoDatasets.visible} />
+                  <MetricCard label="Hidden demo datasets" value={overview.demoDatasets.hidden} />
+                  <MetricCard label="TEST demo datasets" value={overview.demoDatasets.test} />
+                  <MetricCard label="SANDBOX demo datasets" value={overview.demoDatasets.sandbox} />
                 </DashboardGrid>
               </SectionCard>
             )},
             { id: 'audit-outcomes', label: 'Administrative audit', content: (
               <SectionCard title="Platform-admin action outcomes" description="Integrity-protected aggregate audit outcomes.">
                 <DashboardGrid columns={3}>
-                  <MetricCard label="Successful actions" value={overview.platformAdminActions.success} />
-                  <MetricCard label="Denied actions" value={overview.platformAdminActions.denied} />
-                  <MetricCard label="Failed actions" value={overview.platformAdminActions.failure} />
+                  <MetricCard label="Success platform-admin actions" value={overview.platformAdminActions.success} />
+                  <MetricCard label="Denied platform-admin actions" value={overview.platformAdminActions.denied} />
+                  <MetricCard label="Failure platform-admin actions" value={overview.platformAdminActions.failure} />
                 </DashboardGrid>
               </SectionCard>
             )},
