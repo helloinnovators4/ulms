@@ -20,6 +20,34 @@ export interface TenantDocument extends Document {
   tenantId: string;
 }
 
+/**
+ * Minimal tenant-scoped read cursor. The native MongoDB FindCursor exposes
+ * filter(), which replaces its query and would allow callers to discard the
+ * repository's enforced tenant predicate. Keep the native cursor in an
+ * ECMAScript private field and expose only the read operations ULMS uses.
+ */
+export class TenantScopedFindCursor<T extends TenantDocument> {
+  #cursor: FindCursor<WithId<T>>;
+
+  constructor(cursor: FindCursor<WithId<T>>) {
+    this.#cursor = cursor;
+  }
+
+  sort(...args: Parameters<FindCursor<WithId<T>>['sort']>): this {
+    this.#cursor.sort(...args);
+    return this;
+  }
+
+  limit(value: number): this {
+    this.#cursor.limit(value);
+    return this;
+  }
+
+  toArray(): Promise<WithId<T>[]> {
+    return this.#cursor.toArray();
+  }
+}
+
 function assertTenantId(tenantId: string): string {
   if (typeof tenantId !== 'string' || tenantId.trim().length === 0) {
     throw new Error('A verified, non-empty tenant ID is required');
@@ -70,8 +98,8 @@ export class TenantScopedCollection<T extends TenantDocument> {
     return { $and: [filter, { tenantId: this.tenantId }] } as Filter<T>;
   }
 
-  find(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): FindCursor<WithId<T>> {
-    return this.collection.find(this.scope(filter), options);
+  find(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): TenantScopedFindCursor<T> {
+    return new TenantScopedFindCursor(this.collection.find(this.scope(filter), options));
   }
 
   findOne(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): Promise<T | null> {
