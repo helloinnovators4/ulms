@@ -40,7 +40,7 @@ function collectProductionTypeScriptFiles(directory: string): string[] {
 describe('MongoDB raw collection access boundary', () => {
   it('keeps direct collection access inside the approved database and migration layer', () => {
     const violations = collectProductionTypeScriptFiles(SOURCE_ROOT).flatMap((path) => {
-      const relativePath = relative(SOURCE_ROOT, path).split(/[\\\\/]/).join('/');
+      const relativePath = relative(SOURCE_ROOT, path).split(/[\\/]/).join('/');
       if (relativePath.startsWith('database/')) return [];
 
       const source = readFileSync(path, 'utf8');
