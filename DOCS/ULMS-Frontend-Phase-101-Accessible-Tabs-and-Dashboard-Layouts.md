@@ -27,3 +27,7 @@ The components are presentation/layout primitives only. They do not authorize ac
 ## Remaining whole-frontend work
 
 This increment does not complete the entire frontend. Continue migrating the gradebook and released-results experiences, then implement the student, faculty, registrar, admissions, curriculum, course delivery, assessment, transcript, timetabling, finance, HR, library, communications, records, research, quality, facilities, reporting, developer, partner and device journeys. Add domain-specific form controls, filters, charts, dialogs, notification surfaces and workflow confirmations; connect each screen only to verified API contracts and permission-aware tenant context. Complete cross-browser, accessibility, responsive, PWA and offline acceptance.
+
+## Additional workspace migration — student released results
+
+The existing student self-service results page now uses the shared page header, section cards, status badges, feedback states, labelled form field and accessible data table. Official result entries are rendered as structured tables inside immutable snapshot cards. The existing authenticated endpoint, tenant-scoped request header, strict payload validation, cursor pagination, stale-response/account-change protections and data-minimization boundary (enrolment IDs are not displayed) are preserved.
