@@ -255,3 +255,8 @@ The existing gradebook page now uses the shared page header, section-card, label
 ## Gradebook data presentation update — Phase 103
 
 Assessment workflows, active roster and weighted course results now use shared accessible data tables. Student identity remains an explicitly requested projection; empty roster/result states and assessment lifecycle statuses are explicit. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
+
+
+## Shareable workspace navigation — Phase 104
+
+The React shell now resolves workspace selection from a validated `workspace` query parameter, writes selections into browser history, and restores state on back/forward navigation. The resolver uses the canonical navigation catalogue and falls back safely for unknown identifiers. This is a cross-cutting navigation capability, not evidence that the planned destination's domain workflow is implemented. See [Phase 104](ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md).
