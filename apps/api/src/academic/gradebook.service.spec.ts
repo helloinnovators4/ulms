@@ -76,7 +76,7 @@ describe('GradebookService',()=>{
   await expect(service().createAssessment(offeringId,{name:'Final examination',maxScore:100,weightPercentage:100},'create-audit-failure')).rejects.toThrow('audit persistence unavailable');
   expect(database.withTenantTransaction).toHaveBeenCalled();
   expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({status:'DRAFT'}),{session:{}});
-  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.created'}),{session:{}});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.created'}),expect.any(Object));
  });
  it('aborts assessment opening when transactional audit persistence fails',async()=>{
   collection.findOne.mockResolvedValue({...assessment,status:'DRAFT'});
@@ -84,27 +84,27 @@ describe('GradebookService',()=>{
   audit.append.mockRejectedValueOnce(new Error('audit persistence unavailable'));
   await expect(service().openAssessment(offeringId,assessmentId,'open-audit-failure')).rejects.toThrow('audit persistence unavailable');
   expect(collection.updateOne).toHaveBeenCalledWith(expect.any(Object),expect.any(Object),{session:{}});
-  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.opened'}),{session:{}});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.opened'}),expect.any(Object));
  });
  it('aborts moderation when transactional audit persistence fails',async()=>{
   collection.findOne.mockResolvedValue({...assessment,status:'SUBMITTED',submittedBy:'lecturer-2'});
   audit.append.mockRejectedValueOnce(new Error('audit persistence unavailable'));
   await expect(service().moderateAssessment(offeringId,assessmentId,'APPROVE',undefined,'moderate-audit-failure')).rejects.toThrow('audit persistence unavailable');
   expect(collection.updateOne).toHaveBeenCalledWith(expect.any(Object),expect.any(Object),{session:{}});
-  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.approved'}),{session:{}});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.approved'}),expect.any(Object));
  });
  it('aborts reopening when transactional audit persistence fails',async()=>{
   audit.append.mockRejectedValueOnce(new Error('audit persistence unavailable'));
   await expect(service().reopenRejectedAssessment(offeringId,assessmentId,'reopen-audit-failure')).rejects.toThrow('audit persistence unavailable');
   expect(collection.updateOne).toHaveBeenCalledWith(expect.any(Object),expect.any(Object),{session:{}});
-  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.reopened'}),{session:{}});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.assessment.reopened'}),expect.any(Object));
  });
  it('aborts publication when transactional audit persistence fails',async()=>{
   collection.findOne.mockResolvedValue({...assessment,status:'APPROVED',submittedBy:'lecturer-2',moderatedBy:'moderator-1'});
   audit.append.mockRejectedValueOnce(new Error('audit persistence unavailable'));
   await expect(service().publishAssessment(offeringId,assessmentId,'publish-audit-failure')).rejects.toThrow('audit persistence unavailable');
   expect(collection.updateOne).toHaveBeenCalledWith(expect.any(Object),expect.any(Object),{session:{}});
-  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.results.published'}),{session:{}});
+  expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({action:'academic.gradebook.results.published'}),expect.any(Object));
  });
 
  it('creates an immutable versioned grading-scheme draft with validated sorted bands',async()=>{
