@@ -234,3 +234,6 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 
 - [Phase 98 — Raw MongoDB Collection Access Boundary](ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md) — AST-based guard against direct raw collection access outside the approved API database layer.
+
+
+- [Recovered repository reconciliation — 2026-12-11](ULMS-Recovered-Repository-Reconciliation-2026-12-11.md) — verified comparison of the recovered original and the 91-module development repository, with count semantics and a safe migration sequence.
