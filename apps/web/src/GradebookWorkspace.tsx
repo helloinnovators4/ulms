@@ -817,10 +817,8 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
                  { key: 'student', header: 'Student', render: item => studentIdentities.length > 0 ? studentIdentityByEnrollment.get(item.enrollmentId)?.displayName ?? 'No verified identity linked' : 'Not loaded' },
                  { key: 'student-number', header: 'Student number', render: item => studentIdentities.length > 0 ? studentIdentityByEnrollment.get(item.enrollmentId)?.studentNumber ?? '—' : 'Not loaded' },
                  { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
-                 ...(courseResults.gradingScheme ? [
-                   { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
-                   { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' as const },
-                 ] : []),
+                 { key: 'grade', header: 'Grade', render: item => courseResults.gradingScheme ? item.grade ?? '—' : 'Not configured' },
+                 { key: 'grade-point', header: 'Grade point', render: item => courseResults.gradingScheme && item.gradePoint !== undefined ? item.gradePoint : '—', align: 'right' },
                ]}
                rows={courseResults.items}
                rowKey={item => item.enrollmentId}
