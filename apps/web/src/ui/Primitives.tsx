@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
 
 export type StatusVariant = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
@@ -93,14 +93,22 @@ export function DataTable<T>({ caption, columns, rows, rowKey, emptyMessage = 'N
 }
 
 export function FormField({ id, label, hint, error, required, children }: {
-  id: string; label: string; hint?: string; error?: string; required?: boolean; children: ReactNode;
+  id: string; label: string; hint?: string; error?: string; required?: boolean;
+  children: ReactElement<{ id?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }>;
 }) {
   const hintId = useId();
   const errorId = useId();
+  const describedBy = [children.props['aria-describedby'], hint ? hintId : undefined, error ? errorId : undefined]
+    .filter(Boolean).join(' ');
+  const control = cloneElement(children, {
+    id,
+    'aria-describedby': describedBy || undefined,
+    'aria-invalid': error ? true : undefined,
+  });
   return (
     <div className="ulms-form-field">
       <label htmlFor={id}>{label}{required && <span aria-hidden="true"> *</span>}</label>
-      {children}
+      {control}
       {hint && <p id={hintId} className="ulms-field-hint">{hint}</p>}
       {error && <p id={errorId} className="ulms-field-error" role="alert">{error}</p>}
     </div>
