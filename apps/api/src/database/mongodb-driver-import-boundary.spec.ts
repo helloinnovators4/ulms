@@ -18,11 +18,11 @@ function collectProductionTypeScriptFiles(directory: string): string[] {
 }
 
 function importedMongoSymbols(statement: string): string[] | null {
-  if (!/\bfrom\s+['"]mongodb['"]\\s*;?\\s*$/.test(statement)) return null;
+  if (!/\bfrom\s+['"]mongodb['"]\s*;?\s*$/.test(statement)) return null;
 
   const clause = statement
     .replace(/^\s*(?:import|export)\s+/, '')
-    .replace(/\s+from\s+['"]mongodb['"]\\s*;?\\s*$/, '')
+    .replace(/\s+from\s+['"]mongodb['"]\s*;?\s*$/, '')
     .replace(/^type\s+/, '')
     .trim();
   const named = clause.match(/^\{([\s\S]*)\}$/);
