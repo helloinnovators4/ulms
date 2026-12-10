@@ -1,6 +1,6 @@
 # Phase 95 — MongoDB Driver Import Boundary Guard
 
-**Status:** IMPLEMENTED; pull request checks pending  
+**Status:** MERGED / VERIFIED; PR [#249](https://github.com/helloinnovators4/ulms/pull/249); merge commit `2dd402656c8bed7940fc9d8e06aaf3ae50681545`  
 **Date:** 2026-12-10  
 **Scope:** API production TypeScript outside `apps/api/src/database/`
 
@@ -14,9 +14,9 @@ The persistence layer owns native MongoDB client, database and collection handle
 
 ## Security scope and limitations
 
-This is a source-level architecture regression check, not a sandbox or proof of tenant isolation. It does not detect dynamic imports, CommonJS `require`, computed module loading, indirect factories, raw driver access inside the intentionally privileged database layer, JavaScript files, generated code, or code outside `apps/api/src`. It does not replace code review, tenant-scoped repository tests, runtime role verification, or production-like integration tests.
+This is a source-level architecture regression check, not a sandbox or proof of tenant isolation. Phase 96 upgrades the guard to TypeScript AST analysis and adds coverage for literal dynamic imports, CommonJS `require`, TypeScript import-equals and driver re-exports. The remaining limitations include computed or aliased loader functions, reflective loading, raw driver access inside the intentionally privileged database layer, JavaScript files, generated code, and code outside `apps/api/src`. It does not replace code review, tenant-scoped repository tests, runtime role verification, or production-like integration tests.
 
-The next acceptance work remains:
+The exact-head Phase 95 docs, lint, typecheck, unit/build verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and repository governance checks passed before merge. Post-merge workflows were started on the merge commit. The next acceptance work remains:
 - inspect every database-layer public method for tenant predicate enforcement, session propagation and bounded operations;
 - verify worker, scheduler, event, webhook, cache, storage, search, export and analytics tenant-context propagation;
 - test cross-tenant read/write denial through real HTTP routes and a three-member MongoDB replica set;

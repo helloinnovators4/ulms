@@ -607,3 +607,8 @@ PR [#248](https://github.com/helloinnovators4/ulms/pull/248) merged as `5293270b
 ## Phase 95 — MongoDB driver import boundary guard (IN PROGRESS)
 
 The new source regression test restricts imports of raw MongoDB `Db`, `Collection`, `MongoClient` and other unapproved driver symbols outside `apps/api/src/database/`. It deliberately permits the existing type-only `Document`, `Filter` and `ClientSession` imports. Static import checks do not detect dynamic imports, CommonJS loading, indirect factories or raw access within the privileged database layer. See [Phase 95](ULMS-Phase-95-MongoDB-Driver-Import-Boundary-Guard.md).
+
+
+## Phase 96 — AST-based MongoDB driver loading boundary guard (IN PROGRESS)
+
+The Phase 95 import-boundary test is upgraded to TypeScript AST analysis. It rejects default, namespace, side-effect and runtime imports, driver re-exports, TypeScript import-equals, literal dynamic imports and CommonJS require calls outside `apps/api/src/database/`. Approved type-only `Document`, `Filter` and `ClientSession` imports remain allowed. Focused source fixtures cover both allowed and denied patterns. The guard does not detect computed/aliased loader functions, reflective loading, JavaScript or code outside the scanned API TypeScript tree. See [Phase 96](ULMS-Phase-96-AST-Based-MongoDB-Driver-Loading-Boundary-Guard.md).
