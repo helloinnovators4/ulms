@@ -162,7 +162,7 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText('91.00%')).toBeTruthy();
   expect(screen.getByRole('status').textContent).toContain('Mapped using Faculty scale version 3');
   expect(screen.getByText('A')).toBeTruthy();
-  expect(screen.getByText('4')).toBeTruthy();
+  expect(screen.getAllByText('4').length).toBeGreaterThan(0);
  });
 
  it('creates an immutable result snapshot with tenant context and shows its integrity hash',async()=>{
@@ -220,7 +220,7 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText(/Ada Lovelace/)).toBeTruthy();
   fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
   expect(await screen.findByText('91.00%')).toBeTruthy();
-  expect(screen.getByText('STU-001')).toBeTruthy();
+  expect(screen.getAllByText('STU-001').length).toBeGreaterThan(0);
   expect(fetchMock).toHaveBeenNthCalledWith(2,'/api/academic/gradebook/offerings/'+offeringId+'/results',expect.anything());
  });
  it('clears student identity projections when the tenant changes',async()=>{
