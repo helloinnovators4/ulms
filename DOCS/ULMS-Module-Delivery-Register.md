@@ -210,3 +210,8 @@ The student released-results interface now consumes shared frontend components a
 ## Frontend delivery update — Phase 102 (review pending)
 
 The gradebook interface has begun migrating to shared accessible UI components while retaining existing assessment, moderation, scoring, results and release workflows. This is frontend refactoring only and does not change canonical module completion counts. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
+
+
+## Frontend delivery update — Phase 103 (review pending)
+
+The gradebook assessment list, active roster and weighted course results now use the shared accessible data table. This is a progressive frontend improvement and does not change module completion counts. Phase 102's gradebook shell/scope migration is merged; this phase remains under verification. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).

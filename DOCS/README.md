@@ -227,3 +227,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - Phase 101 also migrates the student released-results view to shared accessible components and tables while preserving the verified self-service API and data-minimization boundaries.
 
 - [Frontend Phase 102 — Gradebook Workspace Migration](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md) — migration of the existing authenticated gradebook interface to shared accessible page, section, form and feedback primitives.
+
+- [Frontend Phase 103 — Gradebook Data Tables](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md) — accessible assessment, roster and weighted-results tables with explicit workflow states.
