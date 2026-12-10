@@ -49,3 +49,11 @@ Post-merge verification against merge commit `5af6eb639fe5b286872edb442af8f398f1
 This closes the identified native-cursor filter replacement and runtime property exposure paths in `TenantScopedCollection`. It is not proof that every MongoDB access path, external integration, cache, worker, export or deployment boundary has passed end-to-end tenant-isolation testing. Continue the whole-project review of raw collection access and tenant context propagation. Live institutional MongoDB role verification, production deployment, penetration testing, enrollment lifecycle serialization, and broader tenant-isolation acceptance remain open.
 
 This is a cross-cutting security foundation, not completion of a functional ULMS module. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+## Subsequent runtime-encapsulation phases
+
+The follow-on reviews continued the same runtime-boundary principle:
+- Phase 91 / PR [#244](https://github.com/helloinnovators4/ulms/pull/244) moved verified request tenant membership state to ECMAScript private field `#verified`; see [Phase 91](ULMS-Phase-91-Runtime-Private-Tenant-Request-Context.md).
+- Phase 92 / PR [#245](https://github.com/helloinnovators4/ulms/pull/245) moved MongoDB client/database handles to ECMAScript private fields and constrained test injection; see [Phase 92](ULMS-Phase-92-Runtime-Private-MongoDB-Handles.md).
+
+Together, Phases 90–92 harden three specific runtime object boundaries. They do not establish end-to-end tenant isolation across all platform services or production deployment readiness.

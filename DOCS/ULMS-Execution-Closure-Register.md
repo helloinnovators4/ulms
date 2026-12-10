@@ -572,3 +572,17 @@ Exact-head PR CI on `d895c7dd7758a07a935bf4a57ab40905a6c07832` passed docs, depe
 - Repository governance [run 48618625172](https://github.com/helloinnovators4/ulms/actions/runs/48618625172).
 
 This closes the identified native-cursor replacement and runtime property exposure paths in the tenant-scoped wrapper only. It is not complete end-to-end tenant-isolation or production acceptance. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+## Phase 91 — runtime-private verified tenant request context (VERIFIED / MERGED)
+
+PR [#244](https://github.com/helloinnovators4/ulms/pull/244) merged as `4d8910ea86a15bc773abee7970416707489149f9`. `TenantRequestContext` now stores its verified actor, tenant, membership and role snapshot in ECMAScript private field `#verified` rather than a TypeScript-only private property. Regression tests verify the instance has no own runtime state and that a forged ordinary property named `verified` cannot change trusted accessors.
+
+Exact-head PR checks on `dda052b3a7686bbe90d57d2981fa4582709a9eb5` passed ULMS verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and repository governance. Current main commit `a0b2a6f811df7336d02419ce13f81d37d3e9df61` passed all five checks. This closes runtime property exposure for this context object only; complete tenant propagation and production identity/session acceptance remain open.
+
+## Phase 92 — runtime-private MongoDB client and database handles (VERIFIED / MERGED)
+
+PR [#245](https://github.com/helloinnovators4/ulms/pull/245) merged as `a0b2a6f811df733d11dd16267e555dc8b904407` (merge commit `a0b2a6f811df7336d02419ce13f81d37d3e9df61`). `MongoDatabaseService` now stores native client/database handles in ECMAScript private fields `#client` and `#database`; public getters are removed. Test-only injection setters reject use unless `NODE_ENV=test`. Tests cover runtime non-exposure and production-mode injection rejection, and the demo-data test restores process-global environment state in `finally`.
+
+Exact-head PR checks on `ed74451e0b17d463d11dd16267e555dc8b904407` passed ULMS verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and governance. Current main commit `a0b2a6f811df7336d02419ce13f81d37d3e9df61` passed all five checks: verify, mongo-replica-set, CodeQL, dependency audit and repository governance.
+
+This closes ordinary runtime access to handles through this service class, not every direct driver or raw collection path in the repository. Continue whole-project inventory, least-privilege role verification and end-to-end tenant-isolation acceptance. Neither phase completes a functional module; canonical accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.

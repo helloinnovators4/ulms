@@ -93,3 +93,11 @@ The dependency audit uses the pnpm registry audit endpoint rather than GitHub's 
 PR [#242](https://github.com/helloinnovators4/ulms/pull/242) merged as `5af6eb639fe5b286872edb442af8f398f1588704`. The tenant-scoped repository now hides the native MongoDB cursor, raw collection and captured tenant ID in ECMAScript private fields, and exposes only the safe cursor operations ULMS uses. This closes the discovered `FindCursor.filter()` tenant-predicate replacement path. Exact-head checks and post-merge ULMS CI, three-member MongoDB replica-set integration, CodeQL, dependency audit and governance checks all passed. See [Phase 90](DOCS/ULMS-Phase-90-Tenant-Scoped-Cursor-Encapsulation.md).
 
 This is a security foundation, not complete tenant-isolation or production-readiness acceptance. The canonical module count remains 32 specified / 0 complete / 7 foundation-only / 25 not started.
+
+## Runtime-private tenant context and MongoDB handles — Phases 91–92
+
+- **Phase 91 — tenant request context runtime privacy:** PR [#244](https://github.com/helloinnovators4/ulms/pull/244), merge `4d8910ea86a15bc773abee7970416707489149f9`, replaces TypeScript-only privacy with ECMAScript `#verified` for the verified actor/tenant/membership/role snapshot. Tests prove forged ordinary runtime properties cannot alter the trusted state.
+- **Phase 92 — MongoDB handle runtime privacy:** PR [#245](https://github.com/helloinnovators4/ulms/pull/245), merge `a0b2a6f811df7336d02419ce13f81d37d3e9df61`, stores the MongoDB client/database in ECMAScript private fields, removes handle getters, and restricts injection setters to `NODE_ENV=test`.
+- Exact-head PR checks for both changes passed ULMS verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and governance. Current main commit `a0b2a6f811df7336d02419ce13f81d37d3e9df61` passed all five checks.
+- These are cross-cutting security improvements, not module completions. Canonical module accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+- Remaining acceptance includes end-to-end tenant propagation across requests/workers/caches/storage/search/exports/analytics, full direct-driver/raw-collection inventory, production least-privilege MongoDB role verification, identity/MFA/session lifecycle acceptance, and production operational controls.
