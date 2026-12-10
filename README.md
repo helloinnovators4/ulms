@@ -118,3 +118,8 @@ Canonical functional-module accounting remains **32 specified / 0 complete / 7 f
 ## MongoDB persistence boundary — Phases 93–95
 
 Phase 93 (PR [#247](https://github.com/helloinnovators4/ulms/pull/247), merge `afac80a4bb10c162f199f9768526300deeb6ceea`) restricts direct MongoClient construction to reviewed database and operational entrypoints. Phase 94 (PR [#248](https://github.com/helloinnovators4/ulms/pull/248), merge `5293270ba65ef7a51689c28c874d79d29b5080c0`) restricts production migration-runner references to the locked migration CLI and runner definition. Exact-head checks passed; post-merge MongoDB replica-set and CodeQL checks were still running at the latest recorded check. Phase 95 adds a source-level guard against importing raw MongoDB database/client/collection handles outside the API database layer while preserving approved type-only imports. See [Phase 95](DOCS/ULMS-Phase-95-MongoDB-Driver-Import-Boundary-Guard.md). These static guards do not establish production readiness or complete tenant isolation.
+
+
+## MongoDB driver loading boundary — Phase 96
+
+Phase 96 upgrades the MongoDB driver boundary regression test to TypeScript AST analysis. In addition to unsafe static imports, it rejects driver re-exports, TypeScript import-equals, literal dynamic imports and CommonJS require calls outside the API database layer. Only approved type-only `Document`, `Filter` and `ClientSession` imports remain allowed. See [Phase 96](DOCS/ULMS-Phase-96-AST-Based-MongoDB-Driver-Loading-Boundary-Guard.md). This remains a static source guard, not proof of tenant isolation or production readiness.
