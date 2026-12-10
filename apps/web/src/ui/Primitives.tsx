@@ -1,4 +1,4 @@
-import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 
 export type StatusVariant = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
@@ -112,5 +112,95 @@ export function FormField({ id, label, hint, error, required, children }: {
       {hint && <p id={hintId} className="ulms-field-hint">{hint}</p>}
       {error && <p id={errorId} className="ulms-field-error" role="alert">{error}</p>}
     </div>
+  );
+}
+
+
+export type WorkspaceTab = { id: string; label: string; content: ReactNode; disabled?: boolean };
+
+export function WorkspaceTabs({ tabs, label = 'Workspace sections', defaultTabId }: {
+  tabs: WorkspaceTab[]; label?: string; defaultTabId?: string;
+}) {
+  const baseId = useId();
+  const [selectedId, setSelectedId] = useState(defaultTabId ?? tabs.find(tab => !tab.disabled)?.id ?? '');
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const availableTabs = tabs.filter(tab => !tab.disabled);
+  const activeId = availableTabs.some(tab => tab.id === selectedId) ? selectedId : availableTabs[0]?.id ?? '';
+  const activeIndex = availableTabs.findIndex(tab => tab.id === activeId);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || availableTabs.length === 0) return;
+    event.preventDefault();
+    const nextIndex = event.key === 'Home' ? 0
+      : event.key === 'End' ? availableTabs.length - 1
+      : (activeIndex + (event.key === 'ArrowRight' ? 1 : -1) + availableTabs.length) % availableTabs.length;
+    const next = availableTabs[nextIndex];
+    setSelectedId(next.id);
+    tabRefs.current[tabs.findIndex(tab => tab.id === next.id)]?.focus();
+  };
+
+  if (tabs.length === 0) return null;
+  const activeTab = tabs.find(tab => tab.id === activeId);
+  return (
+    <div className="ulms-workspace-tabs">
+      <div className="ulms-tab-list" role="tablist" aria-label={label}>
+        {tabs.map((tab, index) => (
+          <button
+            key={tab.id}
+            ref={node => { tabRefs.current[index] = node; }}
+            id={\`\${baseId}-tab-\${tab.id}\`}
+            type="button"
+            role="tab"
+            aria-selected={tab.id === activeId}
+            aria-controls={\`\${baseId}-panel-\${tab.id}\`}
+            tabIndex={tab.id === activeId ? 0 : -1}
+            disabled={tab.disabled}
+            onClick={() => setSelectedId(tab.id)}
+            onKeyDown={onKeyDown}
+          >{tab.label}</button>
+        ))}
+      </div>
+      {activeTab && (
+        <section
+          className="ulms-tab-panel"
+          id={\`\${baseId}-panel-\${activeTab.id}\`}
+          role="tabpanel"
+          aria-labelledby={\`\${baseId}-tab-\${activeTab.id}\`}
+          tabIndex={0}
+        >{activeTab.content}</section>
+      )}
+    </div>
+  );
+}
+
+export function DashboardGrid({ children, columns = 3, className = '' }: {
+  children: ReactNode; columns?: 1 | 2 | 3 | 4; className?: string;
+}) {
+  return <div className={\`ulms-dashboard-grid ulms-dashboard-grid-\${columns} \${className}\`.trim()}>{children}</div>;
+}
+
+export function SplitWorkspace({ primary, secondary, className = '' }: {
+  primary: ReactNode; secondary: ReactNode; className?: string;
+}) {
+  return (
+    <div className={\`ulms-split-workspace \${className}\`.trim()}>
+      <div className="ulms-split-primary">{primary}</div>
+      <aside className="ulms-split-secondary">{secondary}</aside>
+    </div>
+  );
+}
+
+export function ProgressCard({ label, value, max = 100, description }: {
+  label: string; value: number; max?: number; description?: string;
+}) {
+  const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
+  const safeValue = Number.isFinite(value) ? Math.min(Math.max(value, 0), safeMax) : 0;
+  const percentage = Math.round((safeValue / safeMax) * 100);
+  return (
+    <section className="ulms-progress-card">
+      <div className="ulms-progress-heading"><strong>{label}</strong><span>{percentage}%</span></div>
+      <progress max={safeMax} value={safeValue} aria-label={label}>{percentage}%</progress>
+      {description && <p>{description}</p>}
+    </section>
   );
 }
