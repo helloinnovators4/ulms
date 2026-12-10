@@ -193,3 +193,8 @@ These repository, dependency and audit-governance increments are cross-cutting i
 ## Frontend delivery update — Phase 99 (review pending)
 
 The application shell now exposes all canonical DOC-049–DOC-080 destinations through grouped, searchable, responsive navigation and preserves the existing implemented workspace screens. Not-yet-delivered destinations show explicit foundation/planned status rather than fake workflows. This improves frontend discoverability but does not complete any functional module; the module tally remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. See [Frontend Phase 99](ULMS-Frontend-Phase-99-Complete-Workspace-Shell.md).
+
+
+## Frontend design-system update — Phase 100 (review pending)
+
+Shared React UI primitives are now introduced and used by the planned-workspace entry view. This is incremental frontend infrastructure only; it does not change module-level delivery status or the canonical count of **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**. See [Frontend Phase 100](ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).
