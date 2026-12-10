@@ -160,7 +160,7 @@ describe('GradebookWorkspace',()=>{
   fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
   fireEvent.click(screen.getByRole('button',{name:/calculate weighted course results/i}));
   expect(await screen.findByText('91.00%')).toBeTruthy();
-  expect(screen.getByRole('status').textContent).toContain('Mapped using Faculty scale version 3');
+  expect(screen.getAllByRole('status')[0].textContent).toContain('Mapped using Faculty scale version 3');
   expect(screen.getByText('A')).toBeTruthy();
   expect(screen.getAllByText('4').length).toBeGreaterThan(0);
  });
