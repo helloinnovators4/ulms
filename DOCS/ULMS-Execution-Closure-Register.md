@@ -649,3 +649,8 @@ Migrated assessment, roster and weighted-results presentation to accessible shar
 ## Frontend Phase 104 — shareable workspace routes (IN PROGRESS)
 
 The application now resolves canonical workspace deep links, writes selected workspaces to browser history, restores back/forward navigation and safely falls back from unknown identifiers. Tests cover these navigation behaviors. This is a cross-cutting frontend navigation increment only; it does not close any functional module or planned workspace. Exact-head CI and merge acceptance remain open. See [Phase 104](ULMS-Frontend-Phase-104-Shareable-Workspace-Routes.md).
+
+
+## Phase 98 — raw MongoDB collection access boundary (implementation under CI)
+
+A TypeScript AST regression test scans production API source and rejects direct `collection()` invocations outside `apps/api/src/database/`, including literal bracket access. The approved database layer continues to own raw persistence operations and schema migrations. Fixtures cover property calls, generic calls, bracket calls and non-invoked property references. This complements the existing driver import/loading guards. The static check does not detect computed keys, reflection, aliases, runtime JavaScript outside the scan, or incorrect tenant filtering inside the privileged database layer. Exact-head CI and review remain pending. See [Phase 98](ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md). This is cross-cutting hardening, not a functional module completion; canonical counts remain **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
