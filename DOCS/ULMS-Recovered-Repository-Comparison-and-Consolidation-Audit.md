@@ -104,3 +104,33 @@ The original snapshot contains substantial implementation and evidence that must
 ## Status
 
 This document records a repository snapshot comparison and a selective consolidation plan. It does not claim that cross-repository consolidation is complete, that develop-only features are production-ready, or that ULMS is production-ready.
+
+
+## Consolidation execution update — 2026-12-10
+
+The following selective consolidation items have since been implemented in the canonical repository and verified on their exact pull-request heads:
+
+- PR [#237](https://github.com/helloinnovators4/ulms/pull/237), merge commit `c31ebf997ea7f56deea8c216c2a34ec8bdd904c8): reconciled Phase 88/89 documentation and added this repository comparison audit to the canonical DOCS register.
+- PR [#238](https://github.com/helloinnovators4/ulms/pull/238), merge commit `c236260fcaa76078ea1bafbb9a6092b93c42e716`: pins both canonical CI jobs to Node.js 20.19.0, matching the root/API engine baseline. The three-member MongoDB replica-set test remains intact.
+- PR [#239](https://github.com/helloinnovators4/ulms/pull/239), merge commit `d0a3f3ecb948ee6197654a8a9ea13ff3a91aed10`: adds scheduled/PR CodeQL analysis, a lockfile-based dependency vulnerability audit, and a governance check for canonical project registers.
+
+### Dependency remediation evidence
+
+The initial lockfile audit identified 3 critical and 2 high-severity findings affecting Vitest, Tinypool, Rollup and Vite. PR #239 also updates the dependency manifests and lockfile:
+
+- Vitest: `3.2.7` (patched line at or above 3.2.6).
+- Tinypool override: `2.1.2`.
+- Rollup override: `4.59.0).
+- Vite: `6.4.6` (patched line at or above 6.4.4).
+
+The exact-head `pnpm audit --audit-level high` job passed after these updates. Exact-head CodeQL, governance, docs, lint, typecheck, unit tests, build, and three-member MongoDB replica-set integration checks also passed before PR #239 was merged. Post-merge CI and CodeQL were started for merge commit `d0a3f3e`; their completion is tracked separately and must not be inferred from PR-head success.
+
+### Updated consolidation status
+
+- P0 repository security/governance workflow adoption: implemented in PR #239; exact-head checks passed. Repository branch-protection/ruleset configuration remains unverified because the connected integration previously returned 403 for administration-level inspection.
+- P0 architecture/security document adoption: still requires semantic reconciliation against original source, canonical DOC IDs, and executable acceptance evidence; not complete.
+- P1 MAC/MAD, interface foundation, frontend workspace and module catalog: still require domain-by-domain mapping and tested implementation; not complete.
+- P2 workspace/infra/service layout: still requires migration mapping and operational verification; not complete.
+
+The 91-module figure in the develop repository remains a source-repository snapshot only. The canonical module count and module completion statuses must continue to be taken from the original repository's canonical registers and evidence, not copied from develop.
+

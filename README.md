@@ -72,3 +72,17 @@ Phase 88 was merged through PR [#235](https://github.com/helloinnovators4/ulms/p
 ## Phase 89 — MongoDB driver SRV validation security remediation (merged)
 
 Phase 89 was merged through PR [#236](https://github.com/helloinnovators4/ulms/pull/236) as `fd6f65faeaf7b1a08624ef80d6f3c629af2ff3ba`. The API MongoDB Node.js driver is pinned to 7.10.0, the root/API Node.js engine baseline is >=20.19.0, and the pnpm lockfile and runtime adapter configuration were updated. Both exact-head PR and push CI runs passed. Post-merge main CI run [48609951914](https://github.com/helloinnovators4/ulms/actions/runs/48609951914) completed successfully; production runtime inventory and deployment verification remain outstanding. See [Phase 89 contract](DOCS/ULMS-Phase-89-MongoDB-Driver-SRV-Validation-Security-Remediation.md).
+
+
+## CI security and dependency baseline (2026-12-10)
+
+The canonical repository now runs:
+- ULMS CI on Node.js 20.19.0 with frozen-lockfile install, documentation checks, lint, typecheck, tests, build, and a three-member MongoDB replica-set transactional audit rollback test.
+- CodeQL analysis for JavaScript/TypeScript on pull requests, main pushes, and a weekly schedule.
+- A pnpm lockfile vulnerability audit that fails on high-severity findings.
+- A repository-governance check that verifies the canonical README, DOCS register, recovered-repository audit, Phase 89 remediation record, and CI workflow remain present.
+
+The December 10 dependency remediation upgraded Vite to 6.4.6 and Vitest to 3.2.7 and pinned Rollup to 4.59.0 and Tinypool to 2.1.2. The exact-head dependency audit, CodeQL, governance, docs, lint, typecheck, tests, build, and three-member MongoDB integration checks passed before merge. The merge commit is `d0a3f3ecb948ee6197654a8a9ea13ff3a91aed10`; post-merge CI/CodeQL runs must be independently checked before claiming main-branch post-merge success.
+
+The dependency audit uses the pnpm registry audit endpoint rather than GitHub's dependency-review API because the latter returned HTTP 403 in this repository. Branch-protection/ruleset configuration is still not verified. These improvements do not establish production readiness; deployment topology, secrets, identity provider/MFA, database role provisioning, backups/recovery, monitoring, and operational acceptance remain open.
+
