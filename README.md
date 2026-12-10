@@ -147,6 +147,11 @@ Added keyboard-operable tabsets, responsive dashboard grids, split workspace com
 The existing student released-results workspace has also been migrated to the shared page/card/status/feedback/form/table components. Official released result snapshots now use accessible data tables while retaining the authenticated self-service API, tenant membership header, strict payload validation, request-race protection, cursor paging, and omission of enrollment identifiers from rendered results.
 
 
-## Frontend Phase 102 — gradebook workspace migration (review pending)
+## Frontend Phase 102 — gradebook workspace migration (merged; CI passed)
 
 The existing gradebook page and academic scope controls now use shared accessible page, section, form and feedback components. The established assessment, roster, draft scoring, independent moderation, weighted results, immutable snapshots and institutional release workflows remain in place. See [Phase 102](DOCS/ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
+
+
+## Frontend Phase 103 — gradebook data tables (review pending)
+
+Course assessments, active enrolments and weighted course results now use the shared accessible data-table component, with explicit workflow statuses and empty states. See [Phase 103](DOCS/ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
