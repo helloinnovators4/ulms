@@ -85,21 +85,23 @@ function assertTenantImmutable(update: UpdateFilter<TenantDocument>): void {
  * replacement, and raw collection access must use separately reviewed APIs.
  */
 export class TenantScopedCollection<T extends TenantDocument> {
-  private readonly tenantId: string;
+  #collection: Collection<T>;
+  #tenantId: string;
 
-  constructor(private readonly collection: Collection<T>, tenantContext: TenantRequestContext) {
+  constructor(collection: Collection<T>, tenantContext: TenantRequestContext) {
     if (!(tenantContext instanceof TenantRequestContext) || !tenantContext.isEstablished) {
       throw new Error('A verified tenant request context is required');
     }
-    this.tenantId = assertTenantId(tenantContext.requireTenantId());
+    this.#collection = collection;
+    this.#tenantId = assertTenantId(tenantContext.requireTenantId());
   }
 
   private scope(filter: Filter<T> = {} as Filter<T>): Filter<T> {
-    return { $and: [filter, { tenantId: this.tenantId }] } as Filter<T>;
+    return { $and: [filter, { tenantId: this.#tenantId }] } as Filter<T>;
   }
 
   find(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): TenantScopedFindCursor<T> {
-    return new TenantScopedFindCursor(this.collection.find(this.scope(filter), options));
+    return new TenantScopedFindCursor(this.#collection.find(this.scope(filter), options));
   }
 
   findOne(filter: Filter<T> = {} as Filter<T>, options?: FindOptions): Promise<T | null> {
