@@ -772,11 +772,19 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-roster-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-roster-title">Active course roster</h2><p className="mac-muted">Only active enrolments linked to this course offering are returned.</p></div>
           <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void loadRoster()}>Load roster</button><button type="button" disabled={busy || !accessToken} onClick={() => void loadStudentIdentities()}>Load student identities</button></div></div>
-        {enrollments.length > 0 ? <div className="mac-dataset-list">{enrollments.map(id => { const identity = studentIdentityByEnrollment.get(id); return <article className="mac-dataset" key={id}>
-          <div className="mac-dataset-top"><h3>Enrolment</h3><span className="mac-id">{id}</span></div>
-          {studentIdentities.length > 0 && <p className="mac-muted">{identity?.displayName ?? 'No verified student identity linked'}{identity?.studentNumber ? ' · ' + identity.studentNumber : ''}</p>}
-          {activeAssessment?.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>}
-        </article>; })}</div> : <p className="mac-muted">Roster not loaded or no active enrolments were returned.</p>}
+        {enrollments.length > 0 ? <DataTable
+          caption="Active course enrolments"
+          columns={[
+            { key: 'enrollment', header: 'Enrolment identifier', render: id => <span className="mac-id">{id}</span> },
+            { key: 'student', header: 'Verified student identity', render: id => { const identity = studentIdentityByEnrollment.get(id); return studentIdentities.length === 0 ? 'Not loaded' : identity?.displayName ?? 'No verified identity linked'; } },
+            { key: 'student-number', header: 'Student number', render: id => studentIdentityByEnrollment.get(id)?.studentNumber ?? '—' },
+            { key: 'actions', header: 'Actions', render: id => activeAssessment?.status === 'OPEN'
+              ? <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>
+              : <span className="mac-muted">Select an open assessment to enter marks</span> },
+          ]}
+          rows={enrollments}
+          rowKey={id => id}
+        /> : <FeedbackPanel kind="empty" title="No active enrolments" message="The roster has not been loaded or no active enrolments were returned for this course offering." />}
       </section>}
 
       {courseOfferingId && <section className="mac-panel" aria-labelledby="grading-scheme-title">
@@ -802,10 +810,22 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       {courseResults && <section className="mac-panel" aria-labelledby="course-results-title">
         <div className="mac-section-heading"><div><h2 id="course-results-title">Weighted course results</h2><p className="mac-muted">Calculated from {courseResults.assessmentCount} published assessment(s). Results remain keyed by enrolment ID; the separately authorized student identity projection is displayed only when explicitly loaded. {courseResults.gradingScheme ? 'Mapped using ' + courseResults.gradingScheme.name + ' version ' + courseResults.gradingScheme.version + '.' : 'No active grading scheme is configured; percentages are shown without letter grades or grade points.'}</p></div><span className="mac-count">{courseResults.items.length} enrolments</span></div>
         {courseResults.items.length > 0
-          ? <table className="mac-results-table"><thead><tr><th>Enrolment ID</th>{studentIdentities.length > 0 && <><th>Student</th><th>Student number</th></>}<th>Weighted result</th>{courseResults.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-              {courseResults.items.map(item => { const identity = studentIdentityByEnrollment.get(item.enrollmentId); return <tr key={item.enrollmentId}><td>{item.enrollmentId}</td>{studentIdentities.length > 0 && <><td>{identity?.displayName ?? '—'}</td><td>{identity?.studentNumber ?? '—'}</td></>}<td>{item.weightedPercentage.toFixed(2)}%</td>{courseResults.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>; })}
-            </tbody></table>
-          : <p className="mac-muted">No active enrolments were returned.</p>}
+           ? <DataTable
+               caption="Weighted course results"
+               columns={[
+                 { key: 'enrollment', header: 'Enrolment ID', render: item => <span className="mac-id">{item.enrollmentId}</span> },
+                 { key: 'student', header: 'Student', render: item => studentIdentities.length > 0 ? studentIdentityByEnrollment.get(item.enrollmentId)?.displayName ?? 'No verified identity linked' : 'Not loaded' },
+                 { key: 'student-number', header: 'Student number', render: item => studentIdentities.length > 0 ? studentIdentityByEnrollment.get(item.enrollmentId)?.studentNumber ?? '—' : 'Not loaded' },
+                 { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+                 ...(courseResults.gradingScheme ? [
+                   { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+                   { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' as const },
+                 ] : []),
+               ]}
+               rows={courseResults.items}
+               rowKey={item => item.enrollmentId}
+             />
+           : <FeedbackPanel kind="empty" title="No course results" message="No active enrolments were returned for the weighted course calculation." />}
       </section>}
 
       {courseOfferingId && <section className="mac-panel" aria-labelledby="course-result-snapshots-title">
@@ -867,13 +887,14 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       </section>}
       {items.length > 0 && <section className="mac-panel" aria-labelledby="gradebook-assessments-title">
         <div className="mac-section-heading"><div><h2 id="gradebook-assessments-title">Assessments</h2><p className="mac-muted">Maximum 200 items. Status labels are explicit and are not represented by colour alone.</p></div><span className="mac-count">{items.length} assessments</span></div>
-        <div className="mac-dataset-list">
-          {items.map(item => <article className="mac-dataset" key={item.assessmentId}>
-            <div className="mac-dataset-top"><div><h3>{item.name}</h3><p className="mac-muted">{item.weightPercentage}% weight · Maximum {item.maxScore}</p></div><span className="mac-status-pill">{item.status}</span></div>
-            {item.description && <p className="mac-muted">{item.description}</p>}
-            {item.dueAt && <p className="mac-id">Due: {new Date(item.dueAt).toLocaleString()}</p>}
-            <p className="mac-id">Assessment ID: {item.assessmentId}</p>
-            <div className="mac-actions">
+        <DataTable
+          caption="Course assessments and workflow status"
+          columns={[
+            { key: 'assessment', header: 'Assessment', render: item => <><strong>{item.name}</strong>{item.description && <p className="mac-muted">{item.description}</p>}</> },
+            { key: 'weight', header: 'Weight / maximum', render: item => item.weightPercentage + '% / ' + item.maxScore, align: 'right' },
+            { key: 'due', header: 'Due date', render: item => item.dueAt ? new Date(item.dueAt).toLocaleString() : 'Not set' },
+            { key: 'status', header: 'Workflow status', render: item => <StatusBadge variant={item.status === 'REJECTED' ? 'danger' : item.status === 'DRAFT' ? 'neutral' : item.status === 'OPEN' ? 'info' : item.status === 'SUBMITTED' ? 'warning' : 'success'}>{item.status}</StatusBadge> },
+            { key: 'actions', header: 'Available actions', render: item => <div className="mac-actions">
               {item.status === 'DRAFT' && <button type="button" disabled={busy} onClick={() => void openAssessment(item)}>Open assessment</button>}
               {item.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => setActiveAssessment(item)}>Enter draft score</button>}
               {item.status === 'OPEN' && <button type="button" disabled={busy} onClick={() => void submitAssessment(item)}>Submit for moderation</button>}
@@ -881,10 +902,11 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
               {item.status === 'APPROVED' && <button type="button" disabled={busy} onClick={() => void publishAssessment(item)}>Publish results</button>}
               {item.status === 'REJECTED' && <button type="button" disabled={busy} onClick={() => void reopenAssessment(item)}>Reopen for revision</button>}
               {item.status === 'PUBLISHED' && <button type="button" disabled={busy} onClick={() => void loadEntries(item)}>View published results</button>}
-
-            </div>
-          </article>)}
-        </div>
+            </div> },
+          ]}
+          rows={items}
+          rowKey={item => item.assessmentId}
+        />
       </section>}
       {items.length === 0 && courseOfferingId && <section className="mac-panel"><h2>Assessment setup</h2><p className="mac-muted">No assessment list is loaded yet, or the selected course offering has no assessments. Load the gradebook to verify.</p></section>}
       {courseOfferingId && <section className="mac-panel" aria-labelledby="gradebook-create-title">
