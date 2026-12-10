@@ -237,3 +237,8 @@ The web application now uses a shared ULMS header and grouped, searchable sideba
 ## Frontend design-system update — Phase 100
 
 Introduced reusable React primitives for page headers, section cards, metric cards, semantic status badges, live-region feedback states, responsive semantic data tables and labelled/validated form fields. The planned-workspace view is the first migrated consumer; broad migration of domain screens, tabs/dialogs/charts and full accessibility/browser acceptance remain open. See [Frontend Phase 100](ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).
+
+
+## Frontend composition update — Phase 101
+
+Introduced accessible keyboard-operable workspace tabs, responsive one-to-four-column dashboard grids, split primary/contextual layouts and native progress cards. MAD is the first operational dashboard migrated: its summary metrics, demo-data governance and platform-admin audit aggregates now use shared components and separate tabs. Its verified OIDC token, API contract validation, read-only boundary and aggregate-only data policy are preserved. See [Frontend Phase 101](ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md).
