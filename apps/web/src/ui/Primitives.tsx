@@ -140,7 +140,6 @@ export function WorkspaceTabs({ tabs, label = 'Workspace sections', defaultTabId
   };
 
   if (tabs.length === 0) return null;
-  const activeTab = tabs.find(tab => tab.id === activeId);
   return (
     <div className="ulms-workspace-tabs">
       <div className="ulms-tab-list" role="tablist" aria-label={label}>
@@ -160,7 +159,7 @@ export function WorkspaceTabs({ tabs, label = 'Workspace sections', defaultTabId
           >{tab.label}</button>
         ))}
       </div>
-      {availableTabs.map(tab => (
+      {tabs.map(tab => (
         <section
           key={tab.id}
           className="ulms-tab-panel"
