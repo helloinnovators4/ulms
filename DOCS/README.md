@@ -209,3 +209,6 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 
 - [Phase 91 — Runtime-Private Tenant Request Context](ULMS-Phase-91-Runtime-Private-Tenant-Request-Context.md) — **merged / verified** through PR [#244](https://github.com/helloinnovators4/ulms/pull/244); ECMAScript private storage for verified request membership state; forged runtime property regression tests.
 - [Phase 92 — Runtime-Private MongoDB Handles](ULMS-Phase-92-Runtime-Private-MongoDB-Handles.md) — **merged / verified** through PR [#245](https://github.com/helloinnovators4/ulms/pull/245); runtime-private MongoDB client/database handles and test-only injection setters.
+
+- [Phase 93 — MongoDB Client Construction Boundary Guard](ULMS-Phase-93-MongoDB-Client-Construction-Boundary-Guard.md) — **merged** through PR [#247](https://github.com/helloinnovators4/ulms/pull/247), merge commit `afac80a4bb10c162f199f9768526300deeb6ceea`; exact-head CI, three-member replica-set integration, CodeQL, dependency audit and governance passed.
+- [Phase 94 — Locked Schema Migration Entrypoint Guard](ULMS-Phase-94-Locked-Schema-Migration-Entrypoint-Guard.md) — implementation and regression test added on the active security branch; PR and exact-head checks pending.
