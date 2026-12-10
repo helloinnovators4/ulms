@@ -134,3 +134,12 @@ The exact-head `pnpm audit --audit-level high` job passed after these updates. E
 
 The 91-module figure in the develop repository remains a source-repository snapshot only. The canonical module count and module completion statuses must continue to be taken from the original repository's canonical registers and evidence, not copied from develop.
 
+
+
+## Tenant-isolation review continuation — Phase 90 (2026-12-10)
+
+A source-level review of MongoDB Node.js driver 7.10.0 found that the native `FindCursor.filter()` method replaces its query. Because the tenant-scoped repository returned the native cursor after adding the tenant predicate, the caller could replace that predicate. The review also found that TypeScript-only `private` fields did not provide runtime encapsulation for the raw MongoDB collection and tenant identifier.
+
+PR [#242](https://github.com/helloinnovators4/ulms/pull/242) merged as `5af6eb639fe5b286872edb442af8f398f1588704`. The fix wraps native cursors in a restricted `sort/limit/toArray` facade and uses ECMAScript private fields for the cursor, raw collection and tenant ID. Regression tests cover the bypass API and runtime state exposure. Exact-head PR checks and post-merge main CI, CodeQL, dependency audit and governance all passed; post-merge CI [48618656883](https://github.com/helloinnovators4/ulms/actions/runs/48618656883), CodeQL [48618625034](https://github.com/helloinnovators4/ulms/actions/runs/48618625034), dependency audit [48618624751](https://github.com/helloinnovators4/ulms/actions/runs/48618624751), and governance [48618625172](https://github.com/helloinnovators4/ulms/actions/runs/48618625172) completed successfully.
+
+This is a specific repository-boundary correction, not proof of end-to-end tenant isolation across workers, caches, object storage, search, exports, analytics or deployed infrastructure. The remaining cross-system isolation and production acceptance work stays open.
