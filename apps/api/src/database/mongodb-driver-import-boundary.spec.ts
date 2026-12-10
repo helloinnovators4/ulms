@@ -18,31 +18,30 @@ function collectProductionTypeScriptFiles(directory: string): string[] {
 }
 
 function importedMongoSymbols(statement: string): string[] | null {
-  const match = statement.match(/\\bfrom\\s+['"]mongodb['"]\\s*$/);
-  if (!match) return null;
+  if (!/\bfrom\s+['"]mongodb['"]\s*$/.test(statement)) return null;
 
   const clause = statement
-    .replace(/^\\s*(?:import|export)\\s+/, '')
-    .replace(/\\s+from\\s+['"]mongodb['"]\\s*$/, '')
-    .replace(/^type\\s+/, '')
+    .replace(/^\s*(?:import|export)\s+/, '')
+    .replace(/\s+from\s+['"]mongodb['"]\s*$/, '')
+    .replace(/^type\s+/, '')
     .trim();
-  const named = clause.match(/^\\{([\\s\\S]*)\\}$/);
+  const named = clause.match(/^\{([\s\S]*)\}$/);
   if (!named) return [];
 
   return named[1]
     .split(',')
-    .map((specifier) => specifier.trim().replace(/^type\\s+/, '').split(/\\s+as\\s+/)[0].trim())
+    .map((specifier) => specifier.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
     .filter(Boolean);
 }
 
 describe('MongoDB driver import boundary', () => {
   it('keeps raw database, collection and client handles inside the database layer', () => {
     const violations = collectProductionTypeScriptFiles(SOURCE_ROOT).flatMap((path) => {
-      const relativePath = relative(SOURCE_ROOT, path).split(/[\\\\/]/).join('/');
+      const relativePath = relative(SOURCE_ROOT, path).split(/[\\/]/).join('/');
       if (relativePath.startsWith('database/')) return [];
 
       const source = readFileSync(path, 'utf8');
-      const statements = [...source.matchAll(/^\\s*(?:import|export)\\s+([\\s\\S]*?);/gm)]
+      const statements = [...source.matchAll(/^\s*(?:import|export)\s+([\s\S]*?);/gm)]
         .map((match) => match[0]);
 
       return statements.flatMap((statement) => {
@@ -51,7 +50,7 @@ describe('MongoDB driver import boundary', () => {
         if (symbols.length === 0) return [relativePath];
 
         const unsafe = symbols.filter((symbol) => !APPROVED_MONGODB_TYPE_IMPORTS.has(symbol));
-        return unsafe.length > 0 ? [`${relativePath}: ${unsafe.join(', ')}`] : [];
+        return unsafe.length > 0 ? [\`\${relativePath}: \${unsafe.join(', ')}\`] : [];
       });
     });
 
