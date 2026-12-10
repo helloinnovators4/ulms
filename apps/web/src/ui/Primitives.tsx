@@ -148,11 +148,11 @@ export function WorkspaceTabs({ tabs, label = 'Workspace sections', defaultTabId
           <button
             key={tab.id}
             ref={node => { tabRefs.current[index] = node; }}
-            id={\`\${baseId}-tab-\${tab.id}\`}
+            id={`${baseId}-tab-${tab.id}`}
             type="button"
             role="tab"
             aria-selected={tab.id === activeId}
-            aria-controls={\`\${baseId}-panel-\${tab.id}\`}
+            aria-controls={`${baseId}-panel-${tab.id}`}
             tabIndex={tab.id === activeId ? 0 : -1}
             disabled={tab.disabled}
             onClick={() => setSelectedId(tab.id)}
@@ -160,15 +160,17 @@ export function WorkspaceTabs({ tabs, label = 'Workspace sections', defaultTabId
           >{tab.label}</button>
         ))}
       </div>
-      {activeTab && (
+      {availableTabs.map(tab => (
         <section
+          key={tab.id}
           className="ulms-tab-panel"
-          id={\`\${baseId}-panel-\${activeTab.id}\`}
+          id={`${baseId}-panel-${tab.id}`}
           role="tabpanel"
-          aria-labelledby={\`\${baseId}-tab-\${activeTab.id}\`}
+          aria-labelledby={`${baseId}-tab-${tab.id}`}
           tabIndex={0}
-        >{activeTab.content}</section>
-      )}
+          hidden={tab.id !== activeId}
+        >{tab.content}</section>
+      ))}
     </div>
   );
 }
@@ -176,14 +178,14 @@ export function WorkspaceTabs({ tabs, label = 'Workspace sections', defaultTabId
 export function DashboardGrid({ children, columns = 3, className = '' }: {
   children: ReactNode; columns?: 1 | 2 | 3 | 4; className?: string;
 }) {
-  return <div className={\`ulms-dashboard-grid ulms-dashboard-grid-\${columns} \${className}\`.trim()}>{children}</div>;
+  return <div className={`ulms-dashboard-grid ulms-dashboard-grid-${columns} ${className}`.trim()}>{children}</div>;
 }
 
 export function SplitWorkspace({ primary, secondary, className = '' }: {
   primary: ReactNode; secondary: ReactNode; className?: string;
 }) {
   return (
-    <div className={\`ulms-split-workspace \${className}\`.trim()}>
+    <div className={`ulms-split-workspace ${className}`.trim()}>
       <div className="ulms-split-primary">{primary}</div>
       <aside className="ulms-split-secondary">{secondary}</aside>
     </div>
