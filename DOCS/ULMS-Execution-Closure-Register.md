@@ -636,6 +636,11 @@ Added keyboard-operable tabsets with valid tab/panel relationships and disabled-
 The student released-results workspace was additionally migrated to shared accessible page, card, status, feedback, form and table primitives. The signed-in self-service endpoint, explicit tenant scope, strict response validation, cursor pagination and stale-request protections remain intact; enrollment identifiers remain internal row keys and are not displayed.
 
 
-## Frontend Phase 102 — gradebook workspace migration (review pending)
+## Frontend Phase 102 — gradebook workspace migration (merged; CI passed)
 
 The existing gradebook page header, academic scope panel, tenant/course selectors and feedback states have been migrated to shared accessible components. The existing authenticated API workflows and tenant/course context invalidation are preserved. Exact-head CI is pending; this does not close the whole academic frontend or alter canonical module counts. See [Phase 102](ULMS-Frontend-Phase-102-Gradebook-Workspace-Migration.md).
+
+
+## Frontend Phase 103 — gradebook data tables (review pending)
+
+Migrated assessment, roster and weighted-results presentation to accessible shared tables; added table caption/header regression checks and explicit empty states. Exact-head CI is pending. Phase 102 is merged at 3766dae with full exact-head CI success. See [Phase 103](ULMS-Frontend-Phase-103-Gradebook-Data-Tables.md).
