@@ -181,7 +181,7 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
             {items.map(snapshot => (
               <SectionCard key={snapshot.snapshotId} title={"Course offering " + snapshot.courseOfferingId.slice(0, 8).toUpperCase()}
                 description={"Released " + new Date(snapshot.release.releasedAt).toLocaleString() + " · " + snapshot.assessmentCount + " assessment" + (snapshot.assessmentCount === 1 ? "" : "s")}
-                actions={<StatusBadge variant="success">Released · v{snapshot.release.releaseVersion}</StatusBadge>}>
+                actions={<StatusBadge variant="success">RELEASED · v{snapshot.release.releaseVersion}</StatusBadge>}>
                 {snapshot.gradingScheme && <p className="mac-muted">Grading scheme: {snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
                 <DataTable
                   caption="Published result entries"
