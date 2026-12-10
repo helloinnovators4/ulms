@@ -61,3 +61,12 @@ These counts must remain separately labelled until a reviewed crosswalk records 
 
 This document is a verified starting point for reconciliation, not a declaration that the repositories have already been merged or that ULMS is production-ready.
 
+
+
+## Crosswalk evidence update
+
+The recovered original's module register explicitly defines its earlier functional/platform catalogue as **DOC-049–DOC-080 (32 entries)**. Its React workspace navigation exposes **38 destinations**, and the navigation metadata references those 32 unique DOC identifiers (with some destinations sharing a specification and two destinations labelled as cross-cutting/test utility rather than a DOC module).
+
+The current development repository's 91 atomic IDs are therefore best treated as a finer-grained planning decomposition against the earlier 32 broader specification entries—not as an extra 91 modules to add to 32. A proposed 91-row mapping now bridges atomic module IDs to the recovered original's 38 workspace IDs and derives the corresponding DOC references: [PR #167](https://github.com/developulms/ulms/pull/167), merged as `49c2bd8d6bff8378b13448b94eb1df85cf6ac578`; [crosswalk document](https://github.com/developulms/ulms/blob/main/docs/modules/repository-workspace-crosswalk.md).
+
+This is a traceability proposal, not proof that every legacy DOC acceptance criterion has been fully decomposed. The crosswalk explicitly identifies eight workspace destinations without a dedicated atomic module in catalog v0.1.0 (including the tenant fixture utility), and calls for specification-level review before any catalogue scope or completion status changes. The legacy 32-entry register's **0 complete / 7 foundation-only / 25 not started** status remains unchanged.
