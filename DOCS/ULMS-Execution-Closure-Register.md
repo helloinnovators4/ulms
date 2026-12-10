@@ -632,3 +632,5 @@ Added reusable React primitives for page headers, section cards, metric cards, s
 ## Frontend Phase 101 — accessible tabs and dashboard composition (review pending)
 
 Added keyboard-operable tabsets with valid tab/panel relationships and disabled-state handling, responsive dashboard grids, split workspace layouts and validated native progress indicators. Migrated MAD to shared design-system primitives and separated demo-data governance and audit aggregates into tabs while preserving authenticated API loading, response validation and read-only behavior. Component tests cover tab semantics/keyboard navigation, disabled tabs, dashboard/split composition and progress clamping. Exact-head CI is pending. See [Phase 101](ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md).
+
+The student released-results workspace was additionally migrated to shared accessible page, card, status, feedback, form and table primitives. The signed-in self-service endpoint, explicit tenant scope, strict response validation, cursor pagination and stale-request protections remain intact; enrollment identifiers remain internal row keys and are not displayed.
