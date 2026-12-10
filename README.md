@@ -133,3 +133,8 @@ The tenant-scoped MongoDB cursor now defaults `toArray()` to 200 records and rej
 ## Frontend Phase 99 — complete workspace navigation (review pending)
 
 The React application now has a shared ULMS header and grouped, searchable workspace navigation for the canonical DOC-049–DOC-080 catalogue. Existing MAC, MAD, tenant fixture, gradebook and student released-results screens remain connected. Other module destinations clearly show their delivery status and do not simulate unfinished business workflows or live data. The shell includes responsive mobile navigation, active-route semantics, keyboard skip navigation and reduced-motion handling. This is a frontend foundation, not completion of the 32 functional modules. See [Phase 99](DOCS/ULMS-Frontend-Phase-99-Complete-Workspace-Shell.md).
+
+
+## Frontend Phase 100 — shared accessible UI primitives (review pending)
+
+The web client now has reusable `PageHeader`, `SectionCard`, `MetricCard`, `StatusBadge`, `FeedbackPanel`, `DataTable` and `FormField` primitives. The planned-workspace view has been migrated as the first consumer. Component tests cover semantic hierarchy, status and feedback announcements, form error association, and accessible table empty states. This is the start of the shared design system, not a complete screen migration. See [Phase 100](DOCS/ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).

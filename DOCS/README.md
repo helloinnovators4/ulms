@@ -219,3 +219,5 @@ The chronological master register reserves DOC-017–DOC-122 for different title
 - [Phase 97 — Bounded Tenant-Scoped Cursor Materialization](ULMS-Phase-97-Bounded-Tenant-Scoped-Cursor-Materialization.md) — implementation on the review branch; defaults tenant cursor materialization to 200 rows and rejects explicit limits outside 1–500. Exact-head checks and merge pending.
 
 - [Frontend Phase 99 — Complete ULMS Workspace Shell](ULMS-Frontend-Phase-99-Complete-Workspace-Shell.md) — grouped/searchable navigation for the canonical module catalogue, responsive shell, active destinations and transparent not-yet-delivered module states.
+
+- [Frontend Phase 100 — Shared Accessible UI Primitives](ULMS-Frontend-Phase-100-Shared-UI-Primitives.md) — reusable page headers, cards, metrics, status, feedback, data tables and accessible form-field primitives.

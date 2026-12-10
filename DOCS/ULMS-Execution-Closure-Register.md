@@ -622,3 +622,8 @@ The Phase 90 cursor facade previously hid native `filter()` but allowed `toArray
 ## Frontend Phase 99 — complete workspace shell (review pending)
 
 Added the canonical grouped/searchable workspace navigation, shared ULMS header, responsive desktop/mobile shell, active-route and keyboard skip-navigation semantics, reduced-motion handling, and honest status pages for module destinations not yet implemented. Existing MAC, policy, audit, tenant-fixture, MAD, gradebook and student released-results components remain connected. Application tests cover existing routes, canonical navigation visibility, not-yet-delivered messaging and filtering. Exact-head CI is pending. This is frontend shell delivery only; no functional-module completion status changes. See [Phase 99](ULMS-Frontend-Phase-99-Complete-Workspace-Shell.md).
+
+
+## Frontend Phase 100 — shared accessible UI primitives (review pending)
+
+Added reusable React primitives for page headers, section cards, metric cards, semantic status badges, loading/empty/error/denied feedback panels, accessible data tables and form fields with associated hints/validation. The planned-workspace view is migrated as the first consumer. Tests cover semantic hierarchy, announcements, form accessibility and table empty states. Exact-head CI is pending; this is a design-system foundation and does not complete functional modules. See [Phase 100](ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).
