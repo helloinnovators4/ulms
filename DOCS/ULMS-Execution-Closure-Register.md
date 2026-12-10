@@ -598,3 +598,12 @@ A new regression test in `apps/api/src/database/schema-migration-entrypoint-boun
 
 This static guard complements, but does not replace, the database lock and production-like acceptance for concurrent attempts, failover, process termination and operator recovery. It is cross-cutting hardening, not a functional module completion.
 Neither phase completes a functional module. Canonical accounting remains **32 specified / 0 complete / 7 foundation-only / 25 not started (0%)**.
+
+
+## Phase 94 — locked schema migration entrypoint guard (MERGED)
+
+PR [#248](https://github.com/helloinnovators4/ulms/pull/248) merged as `5293270ba65ef7a51689c28c874d79d29b5080c0`. Exact-head docs, lint, typecheck, unit/build verification, three-member MongoDB replica-set integration, CodeQL, dependency audit and repository governance checks passed. The source regression test restricts production references to `runSchemaMigrations` to the locked migration CLI and runner definition. Production-like lock contention, failover, process termination and stale-lock recovery acceptance remain open.
+
+## Phase 95 — MongoDB driver import boundary guard (IN PROGRESS)
+
+The new source regression test restricts imports of raw MongoDB `Db`, `Collection`, `MongoClient` and other unapproved driver symbols outside `apps/api/src/database/`. It deliberately permits the existing type-only `Document`, `Filter` and `ClientSession` imports. Static import checks do not detect dynamic imports, CommonJS loading, indirect factories or raw access within the privileged database layer. See [Phase 95](ULMS-Phase-95-MongoDB-Driver-Import-Boundary-Guard.md).
