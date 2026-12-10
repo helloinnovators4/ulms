@@ -759,9 +759,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
           <div className="mac-dataset-top"><div><h4>Currently released result</h4><p className="mac-muted">Released {new Date(snapshot.release.releasedAt).toLocaleString()} · release version {snapshot.release.releaseVersion}</p></div><span className="mac-count">{snapshot.items.length} result row(s)</span></div>
           <p className="mac-id">Course offering: {snapshot.courseOfferingId}</p>
           {snapshot.gradingScheme&&<p className="mac-muted">{snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
-          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme&&<><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-            {snapshot.items.map(item=><tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme&&<><td>{item.grade??'—'}</td><td>{item.gradePoint===undefined?'—':item.gradePoint}</td></>}</tr>)}
-          </tbody></table>
+          <DataTable caption="Currently released result entries" columns={[
+            { key: 'enrollment', header: 'Enrolment ID', render: item => item.enrollmentId },
+            { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+            { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+            { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' },
+          ]} rows={snapshot.items} rowKey={item => item.enrollmentId} />
           <p className="mac-id">Release event: {snapshot.release.releaseEventId}</p><p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p><p className="mac-id">SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div>:<p className="mac-muted">No currently released student-result snapshots loaded.</p>}
         {releasedHistoryHasMore&&<div className="mac-actions"><button type="button" disabled={busy||!accessToken||!releasedHistoryNextCursor} onClick={()=>void loadStudentReleasedResultHistory(true)}>Load more released results</button></div>}
@@ -812,9 +815,12 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         {resultSnapshots.length > 0 ? <div className="mac-dataset-list">{resultSnapshots.map(snapshot => <article className="mac-dataset" key={snapshot.snapshotId}>
           <div className="mac-dataset-top"><div><h3>Snapshot {snapshot.snapshotId}</h3><p className="mac-muted">{new Date(snapshot.createdAt).toLocaleString()} · {snapshot.assessmentCount} published assessment(s) · {snapshot.items.length} enrolment(s)</p></div><span className="mac-status-pill">IMMUTABLE</span></div>
           <p className="mac-muted">{snapshot.gradingScheme ? 'Grading scheme: ' + snapshot.gradingScheme.name + ' · Version ' + snapshot.gradingScheme.version : 'No active grading scheme; percentage-only snapshot.'}</p>
-          <table className="mac-results-table"><thead><tr><th>Enrolment ID</th><th>Weighted result</th>{snapshot.gradingScheme && <><th>Grade</th><th>Grade point</th></>}</tr></thead><tbody>
-            {snapshot.items.map(item => <tr key={item.enrollmentId}><td>{item.enrollmentId}</td><td>{item.weightedPercentage.toFixed(2)}%</td>{snapshot.gradingScheme && <><td>{item.grade ?? '—'}</td><td>{item.gradePoint === undefined ? '—' : item.gradePoint}</td></>}</tr>)}
-          </tbody></table>
+          <DataTable caption="Immutable course-result snapshot entries" columns={[
+            { key: 'enrollment', header: 'Enrolment ID', render: item => item.enrollmentId },
+            { key: 'percentage', header: 'Weighted result', render: item => item.weightedPercentage.toFixed(2) + '%', align: 'right' },
+            { key: 'grade', header: 'Grade', render: item => item.grade ?? '—' },
+            { key: 'grade-point', header: 'Grade point', render: item => item.gradePoint === undefined ? '—' : item.gradePoint, align: 'right' },
+          ]} rows={snapshot.items} rowKey={item => item.enrollmentId} />
           <p className="mac-id">Created by: {snapshot.createdBy}</p>
           <p className="mac-id">Source SHA-256: {snapshot.sourceHash}</p>
         </article>)}</div> : <p className="mac-muted">No result snapshots loaded for this course offering.</p>}
