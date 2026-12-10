@@ -34,6 +34,15 @@ describe('TenantScopedCollection', () => {
     expect(raw.find).toHaveBeenCalledWith(scope, undefined);
   });
 
+  it('does not expose the raw collection or mutable tenant scope', () => {
+    const raw = makeCollection();
+    const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
+
+    expect(Object.keys(repository)).toEqual([]);
+    expect('collection' in repository).toBe(false);
+    expect('tenantId' in repository).toBe(false);
+  });
+
   it('does not expose the native cursor filter replacement API', () => {
     const raw = makeCollection();
     const repository = new TenantScopedCollection(raw as unknown as Collection<ExampleDocument>, verifiedContext());
