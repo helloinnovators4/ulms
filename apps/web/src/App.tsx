@@ -50,7 +50,7 @@ function AuthenticatedApp() {
         </div>
       </header>
       {session.status === 'unconfigured' &&
-        <div className="app-config-alert" role="status">Institution sign-in is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
+        <div className="app-config-alert" role="status">OIDC is not configured. Set the public VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID settings.</div>}
       <div className="app-layout">
         <WorkspaceNavigation active={workspace} onSelect={setWorkspace} />
         <div className="app-main" id="workspace-main" tabIndex={-1}>
