@@ -1,6 +1,6 @@
 # Phase 88 — Gradebook Assessment Lifecycle Audit Atomicity
 
-**Status:** implementation candidate; awaiting exact-head CI and merge.
+**Status:** merged through PR [#235](https://github.com/helloinnovators4/ulms/pull/235) as `24e4fe4c5888db31e24b477335602ba85d82ef5e`. The final PR head `22538e58295692d5ce8bbde8e4bd4e3468c8644c` passed docs, lint, typecheck, tests, build and the three-member MongoDB replica-set transactional audit rollback job; post-merge main CI also passed.
 **Baseline:** main after Phase 87 merge `bc99088707bfc5da5392f27c8263b141c1fbd03f`.
 **Scope:** assessment creation, opening, moderation, reopening after rejection, and publication.
 

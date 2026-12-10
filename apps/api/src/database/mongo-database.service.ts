@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ClientSession, Collection, Db, MongoClient } from 'mongodb';
 import { randomUUID } from 'node:crypto';
+import * as os from 'node:os';
 import { TenantDocument, TenantScopedCollection } from './tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { resolveMongoDatabaseName } from './mongo-database-config';
@@ -56,7 +57,12 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
     const databaseName = resolveMongoDatabaseName(uri, process.env.MONGODB_DATABASE);
     let client: MongoClient | undefined;
     try {
-      client = new MongoClient(uri, { appName: 'ulms-api', retryWrites: true, serverSelectionTimeoutMS: 5000 });
+      client = new MongoClient(uri, {
+        appName: 'ulms-api', retryWrites: true, serverSelectionTimeoutMS: 5000,
+        // Jest's CommonJS runtime does not expose the driver's dynamic-import callback.
+        // Inject node:os explicitly so driver 7.6+ can construct valid handshake metadata.
+        runtimeAdapters: { os },
+      });
       await client.connect();
       this.client = client;
       this.database = client.db(databaseName);
