@@ -138,3 +138,10 @@ The React application now has a shared ULMS header and grouped, searchable works
 ## Frontend Phase 100 — shared accessible UI primitives (review pending)
 
 The web client now has reusable `PageHeader`, `SectionCard`, `MetricCard`, `StatusBadge`, `FeedbackPanel`, `DataTable` and `FormField` primitives. The planned-workspace view has been migrated as the first consumer. Component tests cover semantic hierarchy, status and feedback announcements, form error association, and accessible table empty states. This is the start of the shared design system, not a complete screen migration. See [Phase 100](DOCS/ULMS-Frontend-Phase-100-Shared-UI-Primitives.md).
+
+
+## Frontend Phase 101 — accessible tabs and responsive dashboard layouts (review pending)
+
+Added keyboard-operable tabsets, responsive dashboard grids, split workspace composition and accessible progress cards. The existing MAD now uses shared page/card/metric/feedback/status components and separates demo-data governance from administrative audit aggregates into tabs while retaining its authenticated API loading and read-only security boundary. See [Phase 101](DOCS/ULMS-Frontend-Phase-101-Accessible-Tabs-and-Dashboard-Layouts.md).
+
+The existing student released-results workspace has also been migrated to the shared page/card/status/feedback/form/table components. Official released result snapshots now use accessible data tables while retaining the authenticated self-service API, tenant membership header, strict payload validation, request-race protection, cursor paging, and omission of enrollment identifiers from rendered results.

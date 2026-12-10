@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { DataTable, FeedbackPanel, FormField, PageHeader, SectionCard, StatusBadge } from './ui/Primitives';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type ReleasedResult = { enrollmentId: string; weightedPercentage: number; grade?: string; gradePoint?: number };
@@ -154,63 +155,57 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
   };
 
   return (
-    <main className="mac-shell" aria-labelledby="student-results-title">
-      <header className="mac-header">
-        <div>
-          <p className="mac-eyebrow">STUDENT SELF-SERVICE</p>
-          <h1 id="student-results-title">My released results</h1>
-          <p className="mac-muted">View only results formally released by your institution. Your student identity is resolved from your signed-in account and selected tenant membership.</p>
-        </div>
-      </header>
-      <section className="mac-panel" aria-labelledby="student-results-access-title">
-        <h2 id="student-results-access-title">Institution access</h2>
-        {!accessToken && <p className="mac-muted" role="status">Sign in with the institution identity provider to view your released results.</p>}
-        <label className="mac-field">Tenant identifier
+    <main className="mac-shell">
+      <PageHeader
+        eyebrow="Student self-service"
+        title="My released results"
+        description="View only results formally released by your institution. Your student identity is resolved from your signed-in account and selected tenant membership."
+        status={<StatusBadge variant="info">Official results only</StatusBadge>}
+      />
+      <SectionCard title="Institution access" description="Select the institution membership whose released results you are authorized to view.">
+        {!accessToken && <FeedbackPanel kind="denied" title="Sign-in required" message="Sign in with the institution identity provider to view your released results." />}
+        <FormField id="student-results-tenant" label="Tenant identifier" hint="Use the tenant identifier provided by your institution.">
           <input value={tenantId} onChange={event => changeTenant(event.target.value)} maxLength={128} autoComplete="off" placeholder="Enter your institution tenant ID" />
-        </label>
+        </FormField>
         <div className="mac-actions">
           <button type="button" disabled={busy || !accessToken || !tenantId.trim()} onClick={() => void loadResults(false)}>Load my released results</button>
         </div>
         <p className="mac-footnote">Draft, unpublished, revoked and superseded results are not shown. If your account has not been linked to an institutional student record, contact your registrar.</p>
-      </section>
-      {error && <div className="mac-alert mac-error" role="alert">{error}</div>}
-      {notice && <div className="mac-alert" role="status" aria-live="polite">{notice}</div>}
-      {(items.length > 0 || hasMore) && <section className="mac-panel" aria-labelledby="student-results-list-title">
-        <div className="mac-section-heading">
-          <div><h2 id="student-results-list-title">Official released results</h2><p className="mac-muted">Each entry is an immutable result snapshot with a verified institutional release decision.</p></div>
-          <span className="mac-status-pill">{items.length} snapshot{items.length === 1 ? '' : 's'}</span>
-        </div>
-        <div className="mac-dataset-list">
-          {items.map(snapshot => (
-            <article className="mac-dataset" key={snapshot.snapshotId}>
-              <div className="mac-dataset-top">
-                <h3>Course offering {snapshot.courseOfferingId.slice(0, 8).toUpperCase()}</h3>
-                <span className="mac-status-pill">RELEASED · v{snapshot.release.releaseVersion}</span>
-              </div>
-              <p className="mac-muted">Released {new Date(snapshot.release.releasedAt).toLocaleString()} · {snapshot.assessmentCount} assessment{snapshot.assessmentCount === 1 ? '' : 's'}</p>
-              {snapshot.gradingScheme && <p className="mac-muted">Grading scheme: {snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
-              <div className="mac-student-result-grid">
-                {snapshot.items.map((result, index) => (
-                  <div className="mac-student-result-metric" key={result.enrollmentId}>
-                    <span>Result {index + 1}</span>
-                    <strong>{result.weightedPercentage.toFixed(2)}%</strong>
-                    {result.grade && <span>Grade {result.grade}</span>}
-                    {result.gradePoint !== undefined && <span>Grade point {result.gradePoint.toFixed(2)}</span>}
-                  </div>
-                ))}
-              </div>
-              <details>
-                <summary>Release verification details</summary>
-                <p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p>
-                <p className="mac-id">Release event: {snapshot.release.releaseEventId}</p>
-                <p className="mac-id">Source SHA-256: {snapshot.sourceHash}</p>
-              </details>
-            </article>
-          ))}
-        </div>
-        {hasMore && <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void loadResults(true)}>Load more released results</button></div>}
-      </section>}
-      {busy && <p role="status" aria-live="polite" className="mac-muted">Loading your released academic results…</p>}
+      </SectionCard>
+      {error && <FeedbackPanel kind="error" title="Results unavailable" message={error} />}
+      {notice && <FeedbackPanel kind="info" title="Results update" message={notice} />}
+      {(items.length > 0 || hasMore) && (
+        <SectionCard title="Official released results" description="Each entry is an immutable result snapshot with a verified institutional release decision."
+          actions={<StatusBadge variant="success">{items.length} snapshot{items.length === 1 ? "" : "s"}</StatusBadge>}>
+          <div className="ulms-result-snapshots">
+            {items.map(snapshot => (
+              <SectionCard key={snapshot.snapshotId} title={"Course offering " + snapshot.courseOfferingId.slice(0, 8).toUpperCase()}
+                description={"Released " + new Date(snapshot.release.releasedAt).toLocaleString() + " · " + snapshot.assessmentCount + " assessment" + (snapshot.assessmentCount === 1 ? "" : "s")}
+                actions={<StatusBadge variant="success">RELEASED · v{snapshot.release.releaseVersion}</StatusBadge>}>
+                {snapshot.gradingScheme && <p className="mac-muted">Grading scheme: {snapshot.gradingScheme.name} · version {snapshot.gradingScheme.version}</p>}
+                <DataTable
+                  caption="Published result entries"
+                  columns={[
+                    { key: "percentage", header: "Weighted result", render: result => result.weightedPercentage.toFixed(2) + "%", align: "right" },
+                    { key: "grade", header: "Grade", render: result => result.grade ?? "—" },
+                    { key: "grade-point", header: "Grade point", render: result => result.gradePoint === undefined ? "—" : result.gradePoint.toFixed(2), align: "right" },
+                  ]}
+                  rows={snapshot.items}
+                  rowKey={result => result.enrollmentId}
+                />
+                <details>
+                  <summary>Release verification details</summary>
+                  <p className="mac-id">Snapshot ID: {snapshot.snapshotId}</p>
+                  <p className="mac-id">Release event: {snapshot.release.releaseEventId}</p>
+                  <p className="mac-id">Source SHA-256: {snapshot.sourceHash}</p>
+                </details>
+              </SectionCard>
+            ))}
+          </div>
+          {hasMore && <div className="mac-actions"><button type="button" disabled={busy || !accessToken} onClick={() => void loadResults(true)}>Load more released results</button></div>}
+        </SectionCard>
+      )}
+      {busy && <FeedbackPanel kind="loading" title="Loading released results" message="Retrieving institutionally released academic records." />}
     </main>
   );
 }

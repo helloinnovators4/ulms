@@ -48,7 +48,7 @@ describe('StudentReleasedResultsWorkspace', () => {
     render(<StudentReleasedResultsWorkspace accessToken="verified-token" />);
     fireEvent.change(screen.getByLabelText(/tenant identifier/i), { target: { value: 'tenant-a' } });
     fireEvent.click(screen.getByRole('button', { name: /load my released results/i }));
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+    expect((await screen.findByRole('alert')).textContent).toContain(
       'No active student identity is linked to this tenant membership. Contact your institution registrar.');
   });
 
@@ -57,7 +57,7 @@ describe('StudentReleasedResultsWorkspace', () => {
     render(<StudentReleasedResultsWorkspace accessToken="verified-token" />);
     fireEvent.change(screen.getByLabelText(/tenant identifier/i), { target: { value: 'tenant-a' } });
     fireEvent.click(screen.getByRole('button', { name: /load my released results/i }));
-    expect(await screen.findByRole('alert')).toHaveProperty('textContent',
+    expect((await screen.findByRole('alert')).textContent).toContain(
       'The student-results response failed validation and was not displayed.');
     expect(screen.queryByText('87.50%')).toBeNull();
   });

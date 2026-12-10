@@ -46,6 +46,7 @@ describe('MadOperationsOverview', () => {
     expect(screen.getByRole('article', { name: 'Pending approvals' }).textContent).toContain('2');
     expect(screen.getByRole('article', { name: 'Active tenant memberships' }).textContent).toContain('9');
     expect(screen.getByRole('article', { name: 'Hidden demo datasets' }).textContent).toContain('3');
+    fireEvent.click(screen.getByRole('tab', { name: 'Administrative audit' }));
     expect(screen.getByRole('article', { name: 'Failure platform-admin actions' }).textContent).toContain('2');
     expect(fetchMock).toHaveBeenCalledWith('/api/platform/mad/overview', expect.objectContaining({
       headers: expect.objectContaining({ Authorization: 'Bearer verified-session-token' }),
