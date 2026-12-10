@@ -1,8 +1,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { fireEvent } from '@testing-library/react';
 
+beforeEach(() => window.history.replaceState({}, '', '/'));
 afterEach(() => cleanup());
 
 describe('ULMS application shell', () => {
@@ -56,5 +57,30 @@ describe('ULMS application shell', () => {
     expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
     fireEvent.change(screen.getByRole('searchbox', { name: /filter workspaces/i }), { target: { value: '' } });
     expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
+  });
+});
+
+
+describe('shareable ULMS workspace routes', () => {
+  it('restores a valid workspace from a shared URL', () => {
+    window.history.replaceState({}, '', '/?workspace=gradebook');
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Gradebook' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /grades & results workspace/i }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('falls back safely when a URL contains an unknown workspace', () => {
+    window.history.replaceState({}, '', '/?workspace=not-a-real-workspace');
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Demo data governance' })).toBeTruthy();
+  });
+
+  it('updates the URL when a workspace is selected and restores browser history navigation', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /my released results/i }));
+    expect(new URLSearchParams(window.location.search).get('workspace')).toBe('student-results');
+    window.history.replaceState({}, '', '/?workspace=mad');
+    fireEvent.popState(window);
+    expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
   });
 });
