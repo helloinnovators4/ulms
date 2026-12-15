@@ -1,6 +1,6 @@
 # Frontend Phase 107 — Provider-Neutral Deployment Readiness
 
-**Status:** merged in PR #266 (merge commit `879dcbff5504e47e7a5224b9acfa2ad01e3de06f`).  
+**Status:** merged in PR #266 (merge commit `879dcbff5504e47e7a5224b9acfa2ad01e3de06f`). Subsequent Phase 108 merged the API production entrypoint.  
 **Workspace:** DOC-072 — Cloud & Hosting OS.
 
 ## Delivered in this increment
@@ -18,7 +18,7 @@
 - Root package requires Node.js >=20.19.
 - Frontend build command: `pnpm --filter @ulms/web build`; output directory: `apps/web/dist`.
 - API build command: `pnpm --filter @ulms/api build`.
-- The current API package does **not** define a production `start:prod` script. A production entrypoint must be implemented and verified before claiming the API is deployable.
+- Phase 108 adds `pnpm --filter @ulms/api start:prod` → `node dist/main.js`; exact-head CI, MongoDB replica-set integration, CodeQL, dependency audit and governance all passed before merge.
 - Production MongoDB requires a server-side replica-set connection. `MONGODB_URI` must never be exposed through Vite's public `VITE_*` environment.
 - External provider credentials and account access are not required to use this readiness planner. They are required for live provider deployment and cannot be fabricated or bypassed.
 
