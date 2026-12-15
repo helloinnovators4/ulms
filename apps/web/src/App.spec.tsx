@@ -9,7 +9,7 @@ afterEach(() => cleanup());
 describe('ULMS application shell', () => {
   it('renders the MAC demo-data console and requires a verified session', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Demo data governance' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
     expect(screen.getByText(/OIDC is not configured/i)).toBeTruthy();
     expect(screen.getByText(/Sign-in integration required/i)).toBeTruthy();
   });
@@ -22,7 +22,7 @@ describe('ULMS application shell', () => {
     expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
     expect(screen.getByText(/active grant and recent MFA/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /master admin console/i }));
-    expect(screen.getByRole('heading', { name: 'Demo data governance' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
   });
 
   it('navigates to the authenticated student released-results workspace', () => {
@@ -83,7 +83,7 @@ describe('shareable ULMS workspace routes', () => {
   it('falls back safely when a URL contains an unknown workspace', () => {
     window.history.replaceState({}, '', '/?workspace=not-a-real-workspace');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Demo data governance' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
   });
 
   it('updates the URL when a workspace is selected and restores browser history navigation', () => {
@@ -101,22 +101,20 @@ describe('shareable ULMS workspace routes', () => {
 
 
 describe('provider-neutral deployment readiness workspace', () => {
-  it('prepares Vercel deployment without provider credentials and reports API/runtime blockers', () => {
+  it('routes hosting planning into the MAC control plane and keeps it behind platform-admin sign-in', () => {
     window.history.replaceState({}, '', '/?workspace=hosting');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Cloud & Hosting OS' })).toBeTruthy();
-    expect(screen.getByText(/No external deployment has been triggered/i)).toBeTruthy();
-    expect(screen.getByText(/The API package currently has no start:prod script/i)).toBeTruthy();
-    expect(screen.getByText(/never expose it as a VITE_ variable/i)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Master Admin Console sections' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cloud & hosting' })).toBeTruthy();
+    expect(screen.getByText(/Connect a verified platform administrator OIDC session/i)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Cloud & Hosting OS' })).toBeNull();
   });
 
-  it('switches provider profiles and validates HTTPS application configuration', () => {
+  it('keeps the hosting shortcut inside MAC instead of exposing an independent workspace', () => {
     window.history.replaceState({}, '', '/?workspace=hosting');
     render(<App />);
-    fireEvent.change(screen.getByLabelText(/Hosting provider/i), { target: { value: 'bluehost' } });
-    expect(screen.getByText(/Node.js application hosting depends on the selected Bluehost plan/i)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(/Public application URL/i), { target: { value: 'http://lms.example.edu' } });
-    expect(screen.getByText('Public application domain uses HTTPS')).toBeTruthy();
-    expect(screen.getAllByText('Blocked').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
+    expect(screen.getByText(/verified platform administrator OIDC session/i)).toBeTruthy();
   });
 });
