@@ -191,6 +191,19 @@ export function MacDemoDataConsole({ accessToken, initialSection = 'demo-data' }
     );
   }
 
+  if (section === 'hosting') {
+    return (
+      <main className="mac-shell mac-control-plane">
+        <header className="mac-header">
+          <div><p className="eyebrow">ULMS · Master Admin Console</p><h1 id="mac-title">Platform deployment control</h1>
+            <p className="mac-muted">Plan and govern deployments across hosting providers from MAC.</p></div>
+        </header>
+        {sectionNavigation}
+        <HostingDeploymentWorkspace />
+      </main>
+    );
+  }
+
   return (
     <main className="mac-shell">
       <header className="mac-header">
