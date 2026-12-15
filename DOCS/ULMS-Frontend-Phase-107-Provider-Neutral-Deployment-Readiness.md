@@ -1,0 +1,31 @@
+# Frontend Phase 107 — Provider-Neutral Deployment Readiness
+
+**Status:** implementation branch; CI and merge pending.  
+**Workspace:** DOC-072 — Cloud & Hosting OS.
+
+## Delivered in this increment
+
+- Adds a dedicated deployment-readiness workspace to the ULMS application shell.
+- Adds provider profiles for Vercel, Namecheap cPanel, Bluehost cPanel and a generic Node.js/container host.
+- Separates frontend static hosting from the NestJS API runtime. Vercel is treated as a frontend target with an external Node.js API until a serverless adapter is implemented and verified. Namecheap/Bluehost Node.js support is explicitly plan-dependent.
+- Captures a target environment, application URL, API URL and public OIDC browser settings in an in-memory browser form.
+- Validates HTTPS URLs and presence of public OIDC settings; reports repository-evidenced build commands and explicit blockers.
+- Generates a provider-neutral JSON deployment manifest. The manifest contains secret variable names only and marks provider execution as disconnected/not executed.
+- Adds responsive layout and application navigation tests.
+
+## Verified repository facts and blockers
+
+- Root package requires Node.js >=20.19.
+- Frontend build command: `pnpm --filter @ulms/web build`; output directory: `apps/web/dist`.
+- API build command: `pnpm --filter @ulms/api build`.
+- The current API package does **not** define a production `start:prod` script. A production entrypoint must be implemented and verified before claiming the API is deployable.
+- Production MongoDB requires a server-side replica-set connection. `MONGODB_URI` must never be exposed through Vite's public `VITE_*` environment.
+- External provider credentials and account access are not required to use this readiness planner. They are required for live provider deployment and cannot be fabricated or bypassed.
+
+## Scope boundary
+
+This phase does not create provider API integrations, persist deployment targets, store secrets, provision infrastructure, configure DNS, or deploy ULMS. It is a truthful planning/readiness surface and a first increment of DOC-072, not completion of the hosting module. Further work must add a server-side deployment target model, encrypted secret references, provider adapters, approvals/audit, health checks, rollback and end-to-end provider acceptance.
+
+## Acceptance
+
+- CI must pass docs integrity, lint, typecheck, tests, production build, MongoDB integration, CodeQL, dependency audit and repository governance before merge.
