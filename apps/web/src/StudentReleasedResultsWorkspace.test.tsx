@@ -99,4 +99,20 @@ describe('StudentReleasedResultsWorkspace', () => {
     view.rerender(<StudentReleasedResultsWorkspace accessToken="verified-token-two" />);
     expect(screen.queryByText('87.50%')).toBeNull();
   });
+  it('invalidates an in-flight response synchronously when the authenticated account changes', async () => {
+    let resolveResponse!: (value: { ok: boolean; status: number; json: () => Promise<unknown> }) => void;
+    fetchMock.mockReturnValueOnce(new Promise(resolve => { resolveResponse = resolve; }));
+    const view = render(<StudentReleasedResultsWorkspace accessToken="verified-token-one" />);
+    fireEvent.change(screen.getByLabelText(/tenant identifier/i), { target: { value: 'tenant-a' } });
+    fireEvent.click(screen.getByRole('button', { name: /load my released results/i }));
+    view.rerender(<StudentReleasedResultsWorkspace accessToken="verified-token-two" />);
+    await act(async () => {
+      resolveResponse({ ok: true, status: 200, json: async () => page });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.queryByText('87.50%')).toBeNull();
+    expect(screen.queryByText(/Loaded 1 released result snapshot/)).toBeNull();
+  });
+
 });
