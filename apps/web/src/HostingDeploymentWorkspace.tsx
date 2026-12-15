@@ -31,7 +31,7 @@ export function HostingDeploymentWorkspace() {
     { label: 'Public API base URL uses HTTPS', ready: validHttpsUrl(apiUrl), detail: apiUrl ? 'Enter a complete https:// URL.' : 'Add the separately reachable NestJS API URL.' },
     { label: 'OIDC issuer is configured', ready: validHttpsUrl(oidcIssuer), detail: 'The browser client requires a public HTTPS VITE_OIDC_ISSUER.' },
     { label: 'OIDC public client ID is configured', ready: oidcClientId.trim().length > 0, detail: 'Set VITE_OIDC_CLIENT_ID; never put a client secret in the browser.' },
-    { label: 'API production start command is defined', ready: false, detail: 'The API package currently has no start:prod script. Add and verify a production process entrypoint before deployment.' },
+    { label: 'API production start command is defined', ready: true, detail: 'pnpm --filter @ulms/api start:prod → node dist/main.js' },
     { label: 'MongoDB production replica-set URI is provisioned', ready: false, detail: 'Provision a server-side MONGODB_URI in the host secret manager; never expose it as a VITE_ variable.' },
     { label: 'Provider account and deployment authorization connected', ready: false, detail: 'Optional for readiness planning; required only to execute a deployment through that provider.' },
   ], [domain, apiUrl, oidcIssuer, oidcClientId]);

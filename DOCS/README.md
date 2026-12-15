@@ -1,5 +1,7 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
+- [Deployment Phase 108 — NestJS Production Entrypoint](Deployment-Phase-108-NestJS-Production-Entrypoint.md) — adds the explicit API production process command and aligns MAC readiness validation.
+
 - [Frontend Phase 107 — Provider-Neutral Deployment Readiness](ULMS-Frontend-Phase-107-Provider-Neutral-Deployment-Readiness.md) — adds a provider-neutral ULMS hosting readiness workspace for Vercel, Namecheap, Bluehost and generic Node.js hosts; validates configuration and emits a secret-safe planning manifest without requiring provider accounts.
 
 - [Phase 90 — Tenant-Scoped MongoDB Cursor Encapsulation](ULMS-Phase-90-Tenant-Scoped-Cursor-Encapsulation.md) — closes the native FindCursor.filter replacement path and runtime exposure of the raw collection/tenant scope; PR #242 merged with exact-head CI passing.

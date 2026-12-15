@@ -1,6 +1,6 @@
 # Frontend Phase 107 — Provider-Neutral Deployment Readiness
 
-**Status:** implementation branch; CI and merge pending.  
+**Status:** merged in PR #266 (merge commit `879dcbff5504e47e7a5224b9acfa2ad01e3de06f`).  
 **Workspace:** DOC-072 — Cloud & Hosting OS.
 
 ## Delivered in this increment
