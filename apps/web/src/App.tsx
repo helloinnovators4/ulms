@@ -10,7 +10,6 @@ import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider'
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
 import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
-import { HostingDeploymentWorkspace } from './HostingDeploymentWorkspace';
 
 function workspaceFromLocation(): WorkspaceId {
   const requested = new URLSearchParams(window.location.search).get('workspace');
@@ -46,7 +45,7 @@ function AuthenticatedApp() {
     case 'mad': activeWorkspace = <MadOperationsOverview accessToken={session.accessToken} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
-    case 'hosting': activeWorkspace = <HostingDeploymentWorkspace />; break;
+    case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
     default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
   }
 
