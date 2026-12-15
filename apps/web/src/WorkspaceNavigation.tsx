@@ -73,7 +73,7 @@ export function WorkspaceNavigation({ active, onSelect }: { active: WorkspaceId;
   const [query, setQuery] = useState('');
   const filtered = useMemo(() => workspaceGroups.map(group => ({
     ...group,
-    items: group.items.filter(item => (item.label + ' ' + item.code).toLowerCase().includes(query.trim().toLowerCase())),
+    items: group.items.filter(item => (item.label + ' ' + item.code + ' ' + item.description + ' ' + item.status).toLowerCase().includes(query.trim().toLowerCase())),
   })).filter(group => group.items.length > 0), [query]);
 
   return (
@@ -84,8 +84,9 @@ export function WorkspaceNavigation({ active, onSelect }: { active: WorkspaceId;
       </div>
       <label className="workspace-search">
         <span className="sr-only">Filter workspaces</span>
-        <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a workspace…" type="search" />
+        <input value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setQuery(""); }} placeholder="Find by name, capability or code…" type="search" />
       </label>
+      <p className="sidebar-result-count" role="status" aria-live="polite">{filtered.reduce((count, group) => count + group.items.length, 0)} of {workspaceGroups.reduce((count, group) => count + group.items.length, 0)} workspaces</p>
       <nav className="workspace-groups" aria-label="All ULMS workspaces">
         {filtered.map(group => (
           <section className="workspace-group" key={group.label} aria-label={group.label}>
