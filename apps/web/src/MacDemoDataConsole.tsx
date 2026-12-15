@@ -71,14 +71,7 @@ export function MacDemoDataConsole({ accessToken, initialSection = 'demo-data' }
   }, [accessToken]);
 
   const refresh = useCallback(async () => {
-    const sectionNavigation = (
-    <nav className="mac-section-tabs" aria-label="Master Admin Console sections">
-      <button type="button" aria-pressed={section === 'demo-data'} onClick={() => setSection('demo-data')}>Platform demo data</button>
-      <button type="button" aria-pressed={section === 'hosting'} onClick={() => setSection('hosting')}>Cloud & hosting</button>
-    </nav>
-  );
-
-  if (!accessToken) {
+    if (!accessToken) {
       setDatasets([]);
       return;
     }
@@ -93,6 +86,13 @@ export function MacDemoDataConsole({ accessToken, initialSection = 'demo-data' }
       setBusy(false);
     }
   }, [accessToken, request]);
+
+  const sectionNavigation = (
+    <nav className="mac-section-tabs" aria-label="Master Admin Console sections">
+      <button type="button" aria-pressed={section === 'demo-data'} onClick={() => setSection('demo-data')}>Platform demo data</button>
+      <button type="button" aria-pressed={section === 'hosting'} onClick={() => setSection('hosting')}>Cloud & hosting</button>
+    </nav>
+  );
 
   useEffect(() => { void refresh(); }, [refresh]);
 
