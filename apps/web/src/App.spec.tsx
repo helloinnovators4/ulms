@@ -50,6 +50,17 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
   });
 
+  it('finds workspaces by capability description and clears search with Escape', () => {
+    render(<App />);
+    const search = screen.getByRole('searchbox', { name: /filter workspaces/i });
+    fireEvent.change(search, { target: { value: 'weighted results' } });
+    expect(screen.getByRole('button', { name: /grades & results workspace/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
+    expect(screen.getByText(/1 of 39 workspaces/)).toBeTruthy();
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
+  });
+
   it('filters workspace navigation and restores the full catalogue', () => {
     render(<App />);
     fireEvent.change(screen.getByRole('searchbox', { name: /filter workspaces/i }), { target: { value: 'finance' } });
