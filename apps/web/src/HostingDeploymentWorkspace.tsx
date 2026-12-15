@@ -44,7 +44,7 @@ export function HostingDeploymentWorkspace() {
     publicApplicationUrl: domain || null,
     publicApiBaseUrl: apiUrl || null,
     frontend: { root: 'apps/web', buildCommand: 'pnpm --filter @ulms/web build', outputDirectory: 'apps/web/dist' },
-    api: { root: 'apps/api', buildCommand: 'pnpm --filter @ulms/api build', runtime: 'Node.js >=20.19', productionStartCommand: null, requiresExternalNodeService: provider.id !== 'node-host' },
+    api: { root: 'apps/api', buildCommand: 'pnpm --filter @ulms/api build', runtime: 'Node.js >=20.19', productionStartCommand: 'pnpm --filter @ulms/api start:prod', requiresExternalNodeService: provider.id !== 'node-host' },
     publicEnvironmentVariables: { VITE_OIDC_ISSUER: oidcIssuer || null, VITE_OIDC_CLIENT_ID: oidcClientId || null },
     secretEnvironmentVariableNames: ['MONGODB_URI', 'OIDC_API_AUDIENCE', 'OIDC_JWKS_URI'],
     execution: { credentialsConnected: false, deploymentExecuted: false },
