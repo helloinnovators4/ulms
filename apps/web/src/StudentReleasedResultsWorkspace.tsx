@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { DataTable, FeedbackPanel, FormField, PageHeader, SectionCard, StatusBadge } from './ui/Primitives';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -72,7 +72,7 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
   const scope = useRef({ tenantId: '', accessToken });
   const previousToken = useRef(accessToken);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const tokenChanged = previousToken.current !== accessToken;
     previousToken.current = accessToken;
     scope.current = { tenantId: tenantId.trim(), accessToken };
