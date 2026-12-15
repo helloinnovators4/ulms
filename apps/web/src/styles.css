@@ -240,3 +240,16 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .ulms-feedback-info { border-color: #d3e2f2; background: #f0f6fc; }
 .ulms-result-snapshots { display: grid; gap: .9rem; min-width: 0; }
 .ulms-result-snapshots > .ulms-section-card { margin: 0; }
+
+
+/* Frontend Phase 107 — provider-neutral deployment readiness */
+.hosting-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem 1rem; }
+.hosting-form-grid .mac-field { min-width: 0; }
+.hosting-form-grid input, .hosting-form-grid select { width: 100%; max-width: none; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #172033; font: inherit; }
+.hosting-check-list { display: grid; gap: .75rem; }
+.hosting-check { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: start; gap: .75rem; padding: .85rem; border: 1px solid #e5eaf1; border-radius: 10px; }
+.hosting-check strong { color: #243650; font-size: .9rem; }
+.hosting-check p { margin: .25rem 0 0; color: #63728a; font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; }
+.hosting-manifest { max-height: 420px; overflow: auto; padding: 1rem; border-radius: 10px; background: #172033; color: #e8eef7; font-size: .78rem; line-height: 1.55; }
+.hosting-provider-list { padding-left: 1.2rem; color: #52627a; line-height: 1.8; }
+@media (max-width: 640px) { .hosting-form-grid { grid-template-columns: minmax(0, 1fr); } .hosting-check { grid-template-columns: 1fr; } }
