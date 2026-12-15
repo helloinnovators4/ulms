@@ -2,7 +2,9 @@
   "name": "@ulms/api",
   "private": true,
   "version": "0.1.0",
-  "engines": { "node": ">=20.19.0" },
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
@@ -10,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
     "db:migrate": "pnpm build && node dist/database/migrate.js",
-    "db:verify-audit-privileges": "pnpm build && node dist/database/verify-mongodb-audit-privileges.js"
+    "db:verify-audit-privileges": "pnpm build && node dist/database/verify-mongodb-audit-privileges.js",
+    "start:prod": "node dist/main.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
