@@ -51,7 +51,7 @@ export function HostingDeploymentWorkspace() {
   };
 
   return (
-    <main className="mac-shell hosting-workspace">
+    <section className="hosting-workspace" aria-label="Cloud and hosting deployment readiness">
       <PageHeader eyebrow="ULMS ECOSYSTEM · DOC-072" title="Cloud & Hosting OS" description="Prepare, validate and standardize ULMS deployments across hosting providers. Provider credentials are not required to plan or generate a deployment manifest." status={<StatusBadge variant="warning">Readiness foundation</StatusBadge>} />
       <DashboardGrid columns={3}>
         <MetricCard label="Readiness checks passed" value={`${readyCount}/${checks.length}`} context="Based on the configuration entered below." />
