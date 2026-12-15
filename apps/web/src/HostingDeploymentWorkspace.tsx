@@ -108,6 +108,6 @@ export function HostingDeploymentWorkspace() {
           <li><strong>Other providers:</strong> use the generic Node.js/container profile and verify runtime, process supervision, TLS, secret storage, network access and backups.</li>
         </ul>
       </SectionCard>
-    </main>
+    </section>
   );
 }
