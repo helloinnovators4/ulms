@@ -253,3 +253,10 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .hosting-manifest { max-height: 420px; overflow: auto; padding: 1rem; border-radius: 10px; background: #172033; color: #e8eef7; font-size: .78rem; line-height: 1.55; }
 .hosting-provider-list { padding-left: 1.2rem; color: #52627a; line-height: 1.8; }
 @media (max-width: 640px) { .hosting-form-grid { grid-template-columns: minmax(0, 1fr); } .hosting-check { grid-template-columns: 1fr; } }
+
+
+/* MAC control-plane section navigation */
+.mac-section-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid #e5eaf1; }
+.mac-section-tabs button { border: 1px solid #cbd5e1; border-radius: 999px; padding: .55rem .9rem; background: #fff; color: #334155; font: inherit; cursor: pointer; }
+.mac-section-tabs button[aria-pressed="true"] { border-color: #244b78; background: #edf4fc; color: #173b64; font-weight: 650; }
+.mac-control-plane > .hosting-workspace { margin-top: 1rem; }
