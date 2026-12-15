@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { HostingDeploymentWorkspace } from './HostingDeploymentWorkspace';
 
 type DemoOperation = 'create' | 'enable' | 'disable' | 'hide' | 'unhide' | 'remove';
 type DemoRecord = {
@@ -34,11 +35,14 @@ type ApprovalTask = {
 const API = '/api/platform/mac/demo-data';
 
 export interface MacDemoDataConsoleProps {
+  /** Open the hosting control-plane tab when the MAC hosting shortcut is selected. */
+  initialSection?: 'demo-data' | 'hosting';
   /** Supplied by the authenticated OIDC session provider; never persisted by this component. */
   accessToken?: string;
 }
 
-export function MacDemoDataConsole({ accessToken }: MacDemoDataConsoleProps) {
+export function MacDemoDataConsole({ accessToken, initialSection = 'demo-data' }: MacDemoDataConsoleProps) {
+  const [section, setSection] = useState<'demo-data' | 'hosting'>(initialSection);
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
   const [template, setTemplate] = useState<DemoDatasetInput | null>(null);
   const [approval, setApproval] = useState<ApprovalTask | null>(null);
@@ -82,6 +86,13 @@ export function MacDemoDataConsole({ accessToken }: MacDemoDataConsoleProps) {
       setBusy(false);
     }
   }, [accessToken, request]);
+
+  const sectionNavigation = (
+    <nav className="mac-section-tabs" aria-label="Master Admin Console sections">
+      <button type="button" aria-pressed={section === 'demo-data'} onClick={() => setSection('demo-data')}>Platform demo data</button>
+      <button type="button" aria-pressed={section === 'hosting'} onClick={() => setSection('hosting')}>Cloud & hosting</button>
+    </nav>
+  );
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -172,21 +183,36 @@ export function MacDemoDataConsole({ accessToken }: MacDemoDataConsoleProps) {
     return (
       <section className="mac-panel" aria-labelledby="mac-title">
         <p className="eyebrow">ULMS · Master Admin Console</p>
-        <h1 id="mac-title">Demo data governance</h1>
-        <p className="mac-muted">Connect a verified platform administrator OIDC session to manage isolated test datasets.</p>
+        <h1 id="mac-title">Master Admin Console</h1>
+        <p className="mac-muted">Connect a verified platform administrator OIDC session to manage platform configuration, hosting and isolated test datasets.</p>
+        {sectionNavigation}
         <div className="mac-alert" role="status">Sign-in integration required. No access token is stored or requested by this screen.</div>
       </section>
+    );
+  }
+
+  if (section === 'hosting') {
+    return (
+      <main className="mac-shell mac-control-plane">
+        <header className="mac-header">
+          <div><p className="eyebrow">ULMS · Master Admin Console</p><h1 id="mac-title">Platform deployment control</h1>
+            <p className="mac-muted">Plan and govern deployments across hosting providers from MAC.</p></div>
+        </header>
+        {sectionNavigation}
+        <HostingDeploymentWorkspace />
+      </main>
     );
   }
 
   return (
     <main className="mac-shell">
       <header className="mac-header">
-        <div><p className="eyebrow">ULMS · Master Admin Console</p><h1 id="mac-title">Demo data governance</h1>
-          <p className="mac-muted">Manage synthetic test fixtures separately from institutional records.</p></div>
+        <div><p className="eyebrow">ULMS · Master Admin Console</p><h1 id="mac-title">Master Admin Console</h1>
+          <p className="mac-muted">Manage privileged platform configuration and synthetic test fixtures separately from institutional records.</p></div>
         <button type="button" onClick={() => void refresh()} disabled={busy}>Refresh inventory</button>
       </header>
 
+      {sectionNavigation}
       {error && <div className="mac-alert mac-error" role="alert">{error}</div>}
       {notice && <div className="mac-alert" role="status">{notice}</div>}
 

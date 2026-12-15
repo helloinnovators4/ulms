@@ -45,6 +45,7 @@ function AuthenticatedApp() {
     case 'mad': activeWorkspace = <MadOperationsOverview accessToken={session.accessToken} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
+    case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
     default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
   }
 

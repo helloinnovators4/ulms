@@ -1,5 +1,7 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
+- [Frontend Phase 107 — Provider-Neutral Deployment Readiness](ULMS-Frontend-Phase-107-Provider-Neutral-Deployment-Readiness.md) — adds a provider-neutral ULMS hosting readiness workspace for Vercel, Namecheap, Bluehost and generic Node.js hosts; validates configuration and emits a secret-safe planning manifest without requiring provider accounts.
+
 - [Phase 90 — Tenant-Scoped MongoDB Cursor Encapsulation](ULMS-Phase-90-Tenant-Scoped-Cursor-Encapsulation.md) — closes the native FindCursor.filter replacement path and runtime exposure of the raw collection/tenant scope; PR #242 merged with exact-head CI passing.
 - [Recovered Repository Comparison and Consolidation Audit](ULMS-Recovered-Repository-Comparison-and-Consolidation-Audit.md) — snapshot-based comparison of the recovered original and develop repositories, evidence-backed differences, security/CI observations, and selective consolidation rules.
 
