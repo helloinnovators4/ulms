@@ -1,5 +1,7 @@
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
+- [Deployment Phase 109 — MAC Production Start Manifest](Deployment-Phase-109-MAC-Production-Start-Manifest.md) — aligns the MAC planning manifest with the verified API production start command and adds regression coverage; no live deployment is claimed.
+
 - [Deployment Phase 108 — NestJS Production Entrypoint](Deployment-Phase-108-NestJS-Production-Entrypoint.md) — adds the explicit API production process command and aligns MAC readiness validation.
 
 - [Frontend Phase 107 — Provider-Neutral Deployment Readiness](ULMS-Frontend-Phase-107-Provider-Neutral-Deployment-Readiness.md) — adds a provider-neutral ULMS hosting readiness workspace for Vercel, Namecheap, Bluehost and generic Node.js hosts; validates configuration and emits a secret-safe planning manifest without requiring provider accounts.
