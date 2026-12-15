@@ -5,7 +5,7 @@
 
 ## Delivered in this increment
 
-- Adds a dedicated deployment-readiness workspace to the ULMS application shell.
+- Adds a deployment-readiness control-plane section inside the Master Admin Console (MAC). The hosting shortcut routes into MAC; deployment controls are not exposed as a separate unauthenticated workspace.
 - Adds provider profiles for Vercel, Namecheap cPanel, Bluehost cPanel and a generic Node.js/container host.
 - Separates frontend static hosting from the NestJS API runtime. Vercel is treated as a frontend target with an external Node.js API until a serverless adapter is implemented and verified. Namecheap/Bluehost Node.js support is explicitly plan-dependent.
 - Captures a target environment, application URL, API URL and public OIDC browser settings in an in-memory browser form.
