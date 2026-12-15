@@ -98,3 +98,25 @@ describe('shareable ULMS workspace routes', () => {
     expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
   });
 });
+
+
+describe('provider-neutral deployment readiness workspace', () => {
+  it('prepares Vercel deployment without provider credentials and reports API/runtime blockers', () => {
+    window.history.replaceState({}, '', '/?workspace=hosting');
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Cloud & Hosting OS' })).toBeTruthy();
+    expect(screen.getByText(/No external deployment has been triggered/i)).toBeTruthy();
+    expect(screen.getByText(/The API package currently has no start:prod script/i)).toBeTruthy();
+    expect(screen.getByText(/never expose it as a VITE_ variable/i)).toBeTruthy();
+  });
+
+  it('switches provider profiles and validates HTTPS application configuration', () => {
+    window.history.replaceState({}, '', '/?workspace=hosting');
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/Hosting provider/i), { target: { value: 'bluehost' } });
+    expect(screen.getByText(/Node.js application hosting depends on the selected Bluehost plan/i)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Public application URL/i), { target: { value: 'http://lms.example.edu' } });
+    expect(screen.getByText('Public application domain uses HTTPS')).toBeTruthy();
+    expect(screen.getAllByText('Blocked').length).toBeGreaterThan(0);
+  });
+});
