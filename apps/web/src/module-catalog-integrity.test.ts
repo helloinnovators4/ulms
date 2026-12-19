@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
-const catalog = readFileSync(new URL("../../../DOCS/ULMS-91-Module-Catalog.md", import.meta.url), "utf8");
+const catalog = readFileSync("../../DOCS/ULMS-91-Module-Catalog.md", "utf8");
 const rows = catalog.split("\n")
   .filter(line => /^\|\s*[A-Z]{3}-\d{3}\s*\|/.test(line))
   .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
