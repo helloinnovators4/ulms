@@ -9,6 +9,7 @@ import { GradebookWorkspace } from './GradebookWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
+import DeviceWorkspace from './DeviceWorkspace';
 import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
 import { WorkspaceTabs } from './WorkspaceTabs';
@@ -93,6 +94,7 @@ function AuthenticatedApp() {
     case 'student-records': activeWorkspace = <StudentRecordsWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
+    case 'devices': activeWorkspace = <DeviceWorkspace installAvailable={false} installed={false} installStatus="unavailable" installing={false} onInstall={() => {}} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
     default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
   }
