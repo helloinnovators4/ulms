@@ -19,6 +19,8 @@ const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspa
 const CourseOfferingWorkspace = lazy(() => import('./CourseOfferingWorkspace'));
 const StudentRecordsWorkspace = lazy(() => import('./StudentRecordsWorkspace'));
 
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }> };
+
 function workspaceFromLocation(): WorkspaceId {
   const requested = new URLSearchParams(window.location.search).get('workspace');
   return workspaceGroups.flatMap(group => group.items).some(item => item.id === requested)
@@ -47,6 +49,38 @@ function AuthenticatedApp() {
   }, [session.accessToken]);
   const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
   const [openTabs, setOpenTabs] = useState<WorkspaceId[]>(() => [workspaceFromLocation()]);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installing, setInstalling] = useState(false);
+  const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
+  const [installStatus, setInstallStatus] = useState<'idle' | 'accepted' | 'dismissed' | 'unavailable'>('idle');
+
+  useEffect(() => {
+    const onInstall = (event: Event) => { event.preventDefault(); setInstallPrompt(event as InstallPromptEvent); };
+    const onInstalled = () => { setInstalled(true); setInstallPrompt(null); setInstallStatus('accepted'); };
+    window.addEventListener('beforeinstallprompt', onInstall);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  async function installApp() {
+    if (!installPrompt || installing || installed) return;
+    setInstalling(true);
+    const promptEvent = installPrompt;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      setInstallPrompt(null);
+      setInstallStatus(choice.outcome);
+    } catch {
+      setInstallPrompt(null);
+      setInstallStatus('unavailable');
+    } finally {
+      setInstalling(false);
+    }
+  }
 
   useEffect(() => {
     const restoreWorkspace = () => {
@@ -94,7 +128,7 @@ function AuthenticatedApp() {
     case 'student-records': activeWorkspace = <StudentRecordsWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
-    case 'devices': activeWorkspace = <DeviceWorkspace installAvailable={false} installed={false} installStatus="unavailable" installing={false} onInstall={() => {}} />; break;
+    case 'devices': activeWorkspace = <DeviceWorkspace installAvailable={Boolean(installPrompt)} installed={installed} installStatus={installStatus} installing={installing} onInstall={installApp} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
     default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
   }
