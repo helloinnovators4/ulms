@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { verifyIdToken } from '../oidc-id-token.mjs';
 
 type SessionStatus = 'unconfigured' | 'ready' | 'signing-in' | 'authenticated' | 'error';
 type OidcContextValue = {
@@ -14,16 +15,6 @@ type Discovery = {
   authorization_endpoint: string;
   token_endpoint: string;
   jwks_uri: string;
-};
-
-type JwtClaims = {
-  iss?: string;
-  aud?: string | string[];
-  azp?: string;
-  exp?: number;
-  iat?: number;
-  nbf?: number;
-  nonce?: string;
 };
 
 const OIDC_STATE_KEY = 'ulms.oidc.state';
@@ -42,6 +33,12 @@ function configuration() {
   if (!issuer || !clientId) return null;
   const issuerUrl = new URL(issuer);
   const redirectUrl = new URL(redirectUri);
+  if (issuerUrl.username || issuerUrl.password || issuerUrl.search || issuerUrl.hash) {
+    throw new Error('The OIDC issuer URL must not contain credentials, query parameters or fragments.');
+  }
+  if (redirectUrl.username || redirectUrl.password || redirectUrl.hash) {
+    throw new Error('The OIDC redirect URI must not contain credentials or a fragment.');
+  }
   if (issuerUrl.protocol !== 'https:' && issuerUrl.hostname !== 'localhost') {
     throw new Error('The OIDC issuer must use HTTPS.');
   }
@@ -64,68 +61,17 @@ function randomBase64Url(bytes = 32): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function decodeBase64Url(value: string): Uint8Array {
-  const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
-  const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '='));
-  return Uint8Array.from(binary, char => char.charCodeAt(0));
-}
-
-function decodeClaims(idToken: string): { header: { alg?: string; kid?: string }; claims: JwtClaims; signingInput: Uint8Array; signature: Uint8Array } {
-  const parts = idToken.split('.');
-  if (parts.length !== 3) throw new Error('The identity provider returned a malformed ID token.');
-  const header = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[0]))) as { alg?: string; kid?: string };
-  const claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(parts[1]))) as JwtClaims;
-  return {
-    header,
-    claims,
-    signingInput: new TextEncoder().encode(parts.slice(0, 2).join('.')),
-    signature: decodeBase64Url(parts[2]),
-  };
-}
-
 async function discover(issuer: string): Promise<Discovery> {
-  const response = await fetch(`${issuer}/.well-known/openid-configuration`, { headers: { Accept: 'application/json' } });
+  const response = await fetch(`${issuer}/.well-known/openid-configuration`, { method: 'GET', headers: { Accept: 'application/json' }, credentials: 'omit', cache: 'no-store', redirect: 'error' });
   if (!response.ok) throw new Error(`OIDC discovery failed (${response.status}).`);
   const metadata = await response.json() as Discovery;
-  if (metadata.issuer?.replace(/\/$/, '') !== issuer) throw new Error('OIDC discovery issuer does not match the configured issuer.');
+  if (metadata.issuer !== issuer) throw new Error('OIDC discovery issuer does not match the configured issuer.');
   for (const endpoint of [metadata.authorization_endpoint, metadata.token_endpoint, metadata.jwks_uri]) {
     if (!endpoint) throw new Error('OIDC discovery is missing a required endpoint.');
     const url = new URL(endpoint);
-    if (url.protocol !== 'https:' && url.hostname !== 'localhost') throw new Error('OIDC endpoints must use HTTPS.');
+    if ((url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost')) || url.username || url.password || url.hash) throw new Error('OIDC endpoints must use trusted HTTPS URLs.');
   }
   return metadata;
-}
-
-async function verifyIdToken(idToken: string, metadata: Discovery, expected: {
-  issuer: string; clientId: string; nonce: string;
-}): Promise<void> {
-  const { header, claims, signingInput, signature } = decodeClaims(idToken);
-  if (header.alg !== 'RS256' || !header.kid) throw new Error('The ID token uses an unsupported signing algorithm or has no key ID.');
-  const keysResponse = await fetch(metadata.jwks_uri, { headers: { Accept: 'application/json' } });
-  if (!keysResponse.ok) throw new Error(`OIDC signing-key retrieval failed (${keysResponse.status}).`);
-  const jwks = await keysResponse.json() as { keys?: JsonWebKey[] };
-  const key = jwks.keys?.find(candidate => {
-    const metadata = candidate as JsonWebKey & { kid?: string; alg?: string; use?: string; kty?: string; key_ops?: string[] };
-    return metadata.kid === header.kid && metadata.kty === 'RSA' &&
-      (!metadata.use || metadata.use === 'sig') && (!metadata.alg || metadata.alg === 'RS256') &&
-      (!metadata.key_ops || metadata.key_ops.includes('verify'));
-  });
-  if (!key) throw new Error('No matching OIDC signing key was published for the ID token.');
-  const publicKey = await crypto.subtle.importKey(
-    'jwk', key, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'],
-  );
-  const validSignature = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', publicKey, signature, signingInput);
-  const now = Math.floor(Date.now() / 1000);
-  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!validSignature || claims.iss?.replace(/\/$/, '') !== expected.issuer ||
-      !audiences.includes(expected.clientId) ||
-      (audiences.length > 1 && claims.azp !== expected.clientId) ||
-      typeof claims.exp !== 'number' || claims.exp <= now ||
-      typeof claims.iat !== 'number' || claims.iat > now + 60 ||
-      (typeof claims.nbf === 'number' && claims.nbf > now) ||
-      claims.nonce !== expected.nonce) {
-    throw new Error('The OIDC ID token failed signature or claims validation.');
-  }
 }
 
 export function OidcSessionProvider({ children }: { children: ReactNode }) {
@@ -172,12 +118,13 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
         code, redirect_uri: config.redirectUri, code_verifier: verifier,
       });
       const response = await fetch(metadata.token_endpoint, {
-        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body,
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body, credentials: 'omit', cache: 'no-store', redirect: 'error',
       });
       if (!response.ok) throw new Error(`OIDC token exchange failed (${response.status}).`);
       const tokens = await response.json() as { access_token?: string; id_token?: string; token_type?: string; expires_in?: number };
-      if (!tokens.access_token || tokens.token_type?.toLowerCase() !== 'bearer' || !tokens.id_token ||
-          typeof tokens.expires_in !== 'number' || !Number.isFinite(tokens.expires_in) || tokens.expires_in <= 0) {
+      if (typeof tokens.access_token !== 'string' || tokens.access_token.length === 0 || tokens.access_token.length > 8192 ||
+          tokens.token_type?.toLowerCase() !== 'bearer' || typeof tokens.id_token !== 'string' || tokens.id_token.length === 0 ||
+          typeof tokens.expires_in !== 'number' || !Number.isSafeInteger(tokens.expires_in) || tokens.expires_in < 1 || tokens.expires_in > 3600) {
         throw new Error('The OIDC token response is incomplete.');
       }
       await verifyIdToken(tokens.id_token, metadata, { issuer: config.issuer, clientId: config.clientId, nonce });
