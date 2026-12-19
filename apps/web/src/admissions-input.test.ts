@@ -66,4 +66,38 @@ describe('admissions input contracts', () => {
     expect(isAdmissionApplication({ ...application, studentProvisioned: "yes" })).toBe(false);
     expect(isAdmissionApplication({ ...application, applicantSubjectId: 'private-subject' })).toBe(false);
   });
+
+  it('rejects loose and impossible date-time strings', () => {
+    for (const opensAt of ['December 1, 2026', '2026-12-01', '2026-02-30T12:00', '2026-12-01 12:00', '2026-12-01T25:00']) {
+      expect(() => normalizeAdmissionsIntakeInput({
+        programId: 'program-123', code: '2027-A', name: 'September intake',
+        opensAt, closesAt: '2027-01-01T00:00:00.000Z',
+        minimumQualificationScore: 60, acceptedQualificationCodes: 'DIPLOMA'
+      })).toThrow(/ISO application window/i);
+    }
+    const offset = normalizeAdmissionsIntakeInput({
+      programId: 'program-123', code: '2027-A', name: 'September intake',
+      opensAt: '2026-12-01T02:00:00+02:00', closesAt: '2027-01-01T00:00:00.000Z',
+      minimumQualificationScore: 60, acceptedQualificationCodes: 'DIPLOMA'
+    });
+    expect(offset.opensAt).toBe('2026-12-01T00:00:00.000Z');
+  });
+
+  it('rejects empty, null and boolean score coercions in intake and applicant input', () => {
+    for (const score of ['', '  ', null, true, false]) {
+      expect(() => normalizeAdmissionsIntakeInput({
+        programId: 'program-123', code: '2027-A', name: 'September intake',
+        opensAt: '2026-12-01T00:00:00.000Z', closesAt: '2027-01-01T00:00:00.000Z',
+        minimumQualificationScore: score, acceptedQualificationCodes: 'DIPLOMA'
+      })).toThrow(/score/i);
+      expect(() => normalizeAdmissionsApplicationInput({
+        intakeId: 'intake-123', applicantName: 'Ada Applicant', contactEmail: 'ada@example.edu',
+        qualificationCode: 'DIPLOMA', qualificationScore: score
+      })).toThrow(/score/i);
+    }
+    expect(normalizeAdmissionsApplicationInput({
+      intakeId: 'intake-123', applicantName: 'Ada Applicant', contactEmail: 'ada@example.edu',
+      qualificationCode: 'DIPLOMA', qualificationScore: 82
+    }).qualificationScore).toBe(82);
+  });
 });
