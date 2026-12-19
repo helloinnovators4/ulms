@@ -1,5 +1,5 @@
 import type {
-  ClientSession, DeleteResult, Document, Filter, InsertOneResult, OptionalUnlessRequiredId,
+  ClientSession, DeleteResult, Filter, InsertOneResult, OptionalUnlessRequiredId,
   Projection, Sort, UpdateFilter, UpdateResult
 } from 'mongodb';
 import {
