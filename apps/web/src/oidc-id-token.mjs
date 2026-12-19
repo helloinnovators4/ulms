@@ -30,8 +30,10 @@ export async function verifyIdToken(idToken, provider, expected, fetcher = fetch
   } catch {
     throw new Error("The identity provider returned an unreadable ID token.");
   }
-  if (!header || typeof header !== "object" || !claims || typeof claims !== "object" ||
-      header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+  if (!header || typeof header !== "object" || Array.isArray(header) ||
+      !claims || typeof claims !== "object" || Array.isArray(claims) ||
+      header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid ||
+      header.crit !== undefined || header.b64 === false) {
     throw new Error("The ID token uses an unsupported signing algorithm or has no key ID.");
   }
   const response = await fetcher(provider.jwks_uri, {
@@ -46,13 +48,27 @@ export async function verifyIdToken(idToken, provider, expected, fetcher = fetch
       jwks.keys.length < 1 || jwks.keys.length > MAX_JWKS_KEYS) {
     throw new Error("The identity provider returned an invalid signing-key set.");
   }
-  const key = jwks.keys.find(candidate =>
+  const matchingKeys = jwks.keys.filter(candidate =>
     candidate && candidate.kid === header.kid && candidate.kty === "RSA" &&
     (!candidate.use || candidate.use === "sig") &&
     (!candidate.alg || candidate.alg === "RS256") &&
-    (!candidate.key_ops || candidate.key_ops.includes("verify"))
+    (!candidate.key_ops || (Array.isArray(candidate.key_ops) && candidate.key_ops.includes("verify")))
   );
-  if (!key) throw new Error("No matching identity-provider signing key was published for the ID token.");
+  if (matchingKeys.length !== 1) {
+    throw new Error("The identity provider returned an invalid or ambiguous signing-key set.");
+  }
+  const key = matchingKeys[0];
+  let modulus;
+  try {
+    modulus = decodeBase64Url(key.n);
+  } catch {
+    throw new Error("The identity provider returned an invalid signing key.");
+  }
+  const privateParameters = ["d", "p", "q", "dp", "dq", "qi", "oth"];
+  if (modulus.byteLength < 256 || key.e !== "AQAB" ||
+      privateParameters.some(parameter => Object.hasOwn(key, parameter))) {
+    throw new Error("The identity provider returned an invalid signing key.");
+  }
   const publicKey = await cryptoApi.subtle.importKey(
     "jwk", key, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
   );
@@ -73,7 +89,9 @@ export async function verifyIdToken(idToken, provider, expected, fetcher = fetch
       claims.iat <= 0 || claims.iat > now + 60 ||
       (claims.nbf !== undefined && (typeof claims.nbf !== "number" ||
         !Number.isFinite(claims.nbf) || claims.nbf > now)) ||
-      claims.nonce !== expected.nonce) {
+      typeof claims.sub !== "string" || claims.sub.length === 0 ||
+      typeof expected?.issuer !== "string" || typeof expected?.clientId !== "string" ||
+      typeof expected?.nonce !== "string" || claims.nonce !== expected.nonce) {
     throw new Error("The ID token failed signature, issuer, audience, time or nonce validation.");
   }
 }
