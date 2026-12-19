@@ -89,7 +89,12 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       if (!isInbox(result)) throw new Error("The next notification page failed response validation.");
       setItems(current => {
         const known = new Set(current.map(item => item.notificationId));
-        return [...current, ...result.items.filter(item => !known.has(item.notificationId))];
+        const additions = result.items.filter(item => {
+          if (known.has(item.notificationId)) return false;
+          known.add(item.notificationId);
+          return true;
+        });
+        return [...current, ...additions];
       });
       setUnreadCount(result.unreadCount);
       setNextCursor(result.nextCursor);
