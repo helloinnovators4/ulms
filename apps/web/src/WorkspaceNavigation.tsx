@@ -29,9 +29,9 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
   ]},
   { label: 'Academic journey', items: [
     { id: 'admissions', label: 'Admissions & applicants', code: 'DOC-051', status: 'FOUNDATION ONLY', description: 'Tenant-scoped intake configuration, applicant self-service, application review, decisions and admissions-to-student handoff; full lifecycle acceptance remains in progress.' },
-    { id: 'student-records', label: 'Student records & enrolment', code: 'DOC-052', status: 'FOUNDATION ONLY', description: 'Student identity, records, enrolment lifecycle and academic support.' },
-    { id: 'academic-structure', label: 'Academic structure & curriculum', code: 'DOC-053', status: 'NOT STARTED', description: 'Faculties, schools, departments, programmes, terms, curricula and course catalogues.' },
-    { id: 'courses', label: 'Courses & learning', code: 'DOC-054', status: 'NOT STARTED', description: 'Course offerings, teaching spaces, learning activities and course delivery.' },
+    { id: 'student-records', label: 'Student records & enrolment', code: 'DOC-052', status: 'FOUNDATION ONLY', description: 'Student identity and records, registrar enrolment and learner self-registration; complete API lifecycle and live acceptance remain in progress.' },
+    { id: 'academic-structure', label: 'Academic structure & curriculum', code: 'DOC-053', status: 'FOUNDATION ONLY', description: 'Tenant-scoped organization resources, calendar policies, programme/curriculum and term dependency views; full calendar lifecycle and live acceptance remain in progress.' },
+    { id: 'courses', label: 'Courses & learning', code: 'DOC-054', status: 'FOUNDATION ONLY', description: 'Course catalogue and course-offering workspace with calendar and organizational references; backend parity and live acceptance remain in progress.' },
     { id: 'learning-content', label: 'Learning content & resources', code: 'DOC-055', status: 'NOT STARTED', description: 'Learning materials, digital resources, content organization and access.' },
     { id: 'assessments', label: 'Assessment & examinations', code: 'DOC-056', status: 'FOUNDATION ONLY', description: 'Assessment setup, examination operations, moderation and publication.' },
     { id: 'gradebook', label: 'Grades & results workspace', code: 'DOC-057', status: 'FOUNDATION ONLY', description: 'Grade entry, moderation, weighted results, release governance and academic history.' },

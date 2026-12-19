@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
@@ -6,13 +6,17 @@ import { MacPlatformGrantInventory } from './MacPlatformGrantInventory';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { GradebookWorkspace } from './GradebookWorkspace';
-import AdmissionsWorkspace from './AdmissionsWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
 import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
 import { WorkspaceTabs } from './WorkspaceTabs';
+
+const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
+const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
+const CourseOfferingWorkspace = lazy(() => import('./CourseOfferingWorkspace'));
+const StudentRecordsWorkspace = lazy(() => import('./StudentRecordsWorkspace'));
 
 function workspaceFromLocation(): WorkspaceId {
   const requested = new URLSearchParams(window.location.search).get('workspace');
@@ -36,7 +40,8 @@ function AuthenticatedApp() {
       cache: 'no-store',
       redirect: 'error',
     });
-    if (!response.ok) throw new Error(`Admissions API request failed (${response.status}).`);
+    if (response.status === 401 || response.status === 403) throw new Error('AUTH');
+    if (!response.ok) throw new Error('API');
     return response.json() as Promise<T>;
   }, [session.accessToken]);
   const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
@@ -83,6 +88,9 @@ function AuthenticatedApp() {
     case 'tenant': activeWorkspace = <TenantDemoFixtureConsumer accessToken={session.accessToken} />; break;
     case 'mad': activeWorkspace = <MadOperationsOverview accessToken={session.accessToken} />; break;
     case 'admissions': activeWorkspace = <AdmissionsWorkspace request={request} />; break;
+    case 'academic-structure': activeWorkspace = <AcademicStructureWorkspace request={request} />; break;
+    case 'courses': activeWorkspace = <CourseOfferingWorkspace request={request} />; break;
+    case 'student-records': activeWorkspace = <StudentRecordsWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
@@ -118,7 +126,9 @@ function AuthenticatedApp() {
         <div className="app-main" id="workspace-main" tabIndex={-1}>
           <WorkspaceTabs openTabs={openTabs} active={workspace} onSelect={selectWorkspace} onClose={closeWorkspace} />
           <div id="workspace-tabpanel" role="tabpanel" aria-labelledby={'workspace-tab-' + workspace} tabIndex={-1}>
-            {activeWorkspace}
+            <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
+              {activeWorkspace}
+            </Suspense>
           </div>
         </div>
       </div>
