@@ -206,3 +206,11 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Development commits: `9133722e46fde77d836d244b6ee484f49a1d8331` (frontend) and `c3c872135d11eeb594a3775a4a8d887656196d1b` (regression test).
 - The original repository does not yet contain the Phase 233 notification API/workspace slice. This is a known repository parity gap, not a claim that the two repositories have equivalent communications functionality. Porting must include the complete controller/service/module/migration, tenant/permission checks, outbox, tests and frontend; copying only the component would be unsafe.
 - External email/SMS/push delivery and full communications lifecycle remain unimplemented; Workstream 13 is not complete.
+
+ 
+## Workstream 13 notification composer UI correction — 2026-12-19
+
+- Development notification sender now validates the POST response before displaying success and isolates inbox feedback from composer feedback. Previously, a fulfilled but malformed create response could be reported as saved, and the same shared message state could display the sender result in both panels.
+- Development commits: `9133722e46fde77d836d244b6ee484f49a1d8331` (create response validation), `c3c872135d11eeb594a3775a4a8d887656196d1b` (validation regression), `c73c43e01100e22eb8919787b3120c18a73ade76` (separate feedback state), `949b51e5dd5ad77f01e0d95f5305e3c7f3c00a9d` (feedback regression).
+- The original repository does not yet contain this notification API/workspace slice. This remains a known parity gap; safe parity requires porting the full API, migration, tenant/permission checks, outbox, tests and frontend as one integrated feature.
+- CI on the latest changes is pending. External delivery and the complete communications lifecycle remain open.
