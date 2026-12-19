@@ -97,3 +97,20 @@ This initial parity record is committed to both default branches. A full tree-le
 - The original mainline CI run 50460986397 had install, docs check, lint, typecheck, unit tests and build steps complete successfully; the three-member MongoDB transaction integration job was still running at the latest poll. Development mainline CI run 50460989736 had provisioned its three-member replica set and authenticated MongoDB test service and was in typecheck; CodeQL run 50460989755 was in analysis; governance run 50460989789 succeeded.
 - PR #671 branch comparison against current development `main` is diverged: four commits ahead and 17 behind. It remains unmergeable and must be reconciled before its changes can be accepted. No merge is claimed.
 - Workstream 02 remains IN PROGRESS. The regression coverage addition does not complete MFA, account recovery, identity provisioning, full session/token revocation, provider lifecycle, backend authorization enforcement, or live authenticated acceptance.
+
+
+## Workstream 02 — OIDC verifier hardening and test parity — 2026-12-19
+
+The OIDC ID-token verifier has now received a targeted security-hardening pass in both repositories. These are source-code and test changes, not documentation-only changes.
+
+- Original verifier: `apps/web/src/oidc-id-token.mjs`, commit chain ending `82d36741de9a4c5a5ac22b204dffd89a0ccb2923`.
+- Development verifier: same path, commit chain ending `546657fe99f8e991c2c158dd79a024c98f7ce871`.
+- Original regression tests: `apps/web/src/oidc-id-token.test.mjs`, commit `5357431be3c55722480d41b6875cc8d02b3a2aef`.
+- Development regression tests: same path, commit `2ab6a90c203737e1f5c2a971aca6022638768fb5`.
+- Both implementations reject unsupported JOSE critical extensions and unencoded-payload mode, reject ambiguous duplicate signing key IDs, require a 2048-bit-or-stronger RSA modulus with exponent 65537, reject private key material in public JWKS entries, require a non-empty subject, and fail closed on missing/empty issuer, client ID or nonce expectations. Existing RS256 signature, issuer, audience, authorized-party, time and nonce checks remain.
+- Regression suites cover those cases in each repository's native runner (Vitest in original; Node test runner in development) alongside the prior OIDC acceptance/rejection cases.
+- CI for original commit `5357431` was queued/pending at latest poll: ULMS CI run 50461257647, CodeQL 50461257651, dependency audit 50461257668, governance 50461257725. No green result is claimed yet.
+- Development mainline CI/security runs were visible on preceding verifier commit `546657f` (CI 50461249356, CodeQL 50461249339, governance 50461249344); the final test-only commit `2ab6a90` had no workflow result returned at latest poll. The latest exact-head test run therefore remains unverified.
+- PR #671 remains open and unmergeable (head `c3ad350`, base predates current main). Its branch must be reconciled and exact-head checks must pass before any merge.
+
+Workstream 02 remains IN PROGRESS. This verifier hardening does not complete identity-provider lifecycle integration, MFA, account recovery, user provisioning/deprovisioning, refresh-token rotation/revocation, privileged session controls, backend RBAC/ABAC, or live authenticated acceptance.
