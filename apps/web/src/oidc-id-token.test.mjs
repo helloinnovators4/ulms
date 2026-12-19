@@ -92,13 +92,13 @@ describe("OIDC ID-token verification", () => {
     await expect(verifyIdToken(sign({}, { alg: "none" }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/unsupported signing algorithm/i);
     const unavailableKeys = async () => ({ ok: true, json: async () => ({ keys: [] }) });
-    await expect(verifyIdToken(sign(), provider, expected, unavailableKeys, webcrypto))
+    await expect(verifyIdToken(sign(), provider, expected, unavailableKeys, testCrypto))
       .rejects.toThrow(/invalid signing-key set/i);
   });
 
   it("fails closed when the JWKS endpoint is unavailable", async () => {
     const unavailable = async () => ({ ok: false, json: async () => ({}) });
-    await expect(verifyIdToken(sign(), provider, expected, unavailable, webcrypto)).rejects.toThrow(/Unable to retrieve/i);
+    await expect(verifyIdToken(sign(), provider, expected, unavailable, testCrypto)).rejects.toThrow(/Unable to retrieve/i);
   });
 });
 
@@ -139,13 +139,13 @@ describe("OIDC signing-key and header hardening", () => {
 
 describe("OIDC verifier configuration validation", () => {
   it("fails closed when issuer, client ID or nonce expectations are missing", async () => {
-    await expect(verifyIdToken(sign(), provider, undefined, fetcher, webcrypto))
+    await expect(verifyIdToken(sign(), provider, undefined, fetcher, testCrypto))
       .rejects.toThrow(/malformed ID token/i);
-    await expect(verifyIdToken(sign(), provider, { ...expected, issuer: "" }, fetcher, webcrypto))
+    await expect(verifyIdToken(sign(), provider, { ...expected, issuer: "" }, fetcher, testCrypto))
       .rejects.toThrow(/malformed ID token/i);
-    await expect(verifyIdToken(sign(), provider, { ...expected, clientId: "" }, fetcher, webcrypto))
+    await expect(verifyIdToken(sign(), provider, { ...expected, clientId: "" }, fetcher, testCrypto))
       .rejects.toThrow(/malformed ID token/i);
-    await expect(verifyIdToken(sign(), provider, { ...expected, nonce: "" }, fetcher, webcrypto))
+    await expect(verifyIdToken(sign(), provider, { ...expected, nonce: "" }, fetcher, testCrypto))
       .rejects.toThrow(/malformed ID token/i);
   });
 });
