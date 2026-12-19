@@ -398,9 +398,17 @@ export class AdmissionsService {
       }, { session });
       if (!program) throw new ConflictException("The accepted application's academic programme is no longer active.");
 
+      if (application.provisionedStudentResourceId !== undefined &&
+          (typeof application.provisionedStudentResourceId !== "string" || !application.provisionedStudentResourceId.trim() ||
+           !(application.studentProvisionedAt instanceof Date) || !Number.isFinite(application.studentProvisionedAt.getTime()))) {
+        throw new ServiceUnavailableException("The persisted student hand-off marker failed integrity validation.");
+      }
       const existingLinks = await this.studentIdentityLinks.find({
         actorId: application.applicantSubjectId, status: "ACTIVE"
       }, { session }).limit(2).toArray();
+      if (application.provisionedStudentResourceId && existingLinks.length === 0) {
+        throw new ServiceUnavailableException("The application records a student hand-off but no active identity link exists; manual reconciliation is required.");
+      }
       if (existingLinks.length > 1) throw new ServiceUnavailableException("The applicant has multiple active student identity links; manual identity reconciliation is required.");
       if (existingLinks.length === 1) {
         const link = existingLinks[0];
