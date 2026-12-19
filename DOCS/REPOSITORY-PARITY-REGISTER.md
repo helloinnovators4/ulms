@@ -144,3 +144,11 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Development CI workflow change: `c1284627fcb1d6e54d324c7b1c64ce19c3fa08a2` (includes earlier false setting at `ff3285f`).
 - The workflow changes have triggered new CI/security runs. Their final results are not yet verified; do not treat configuration commits as evidence of passing CodeQL or full CI.
 - Historical CodeQL cancellations remain recorded as cancelled, not passed. The new commit-scoped runs must complete successfully on the latest heads.
+
+ 
+## Stale Workstream 02 PR disposition — 2026-12-19
+
+- Development PR #671 was closed without merging after comparing its branch to current main.
+- Its branch was 4 commits ahead and 32 behind main. The PR's three changed files were inspected: the current main branch already contains the OIDC regression cases plus additional verifier hardening tests, the Workstream 02 execution record, and the documentation index entry.
+- Closing the stale PR avoids an unsafe merge and does not discard unique required implementation. The main-branch source/tests/docs remain the authoritative implementation.
+- PR URL: https://github.com/developulms/ulms/pull/671 (closed, not merged).
