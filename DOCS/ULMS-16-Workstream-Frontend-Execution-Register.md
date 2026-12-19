@@ -232,3 +232,10 @@ The paths intentionally differ because the repositories retain different documen
 - Added `apps/web/src/WorkspaceNavigation.test.tsx` to validate all 39 workspace destinations, uniqueness of destination identifiers, resolvable `findWorkspace` entries, and required label/code/description/status metadata.
 - This is a regression guard for the complete navigation catalogue; it does not mark any destination's business workflows as implemented. `FOUNDATION ONLY` and `NOT STARTED` remain explicit availability states.
 - Commit: `afd5d122d7760aab043d16221d58582d7b2543eb`. The original repository CI must pass on this exact head before the test is accepted as verified.
+
+
+### Paired CI regression correction — 2026-12-19
+
+- The paired development repository's API runtime hardening CI found a double-escaped digit-class expression in the new port parser: typecheck and workspace build passed, while 647 of 648 API tests passed and the valid explicit port test failed.
+- The development repository corrected the parser in commit `6e314e21fb9669573a221dbbbb9c3a794e35c1b3`; its fresh exact-head CI run `50526818203` is pending. The failed run `50526606741` is explicitly retained as evidence and must not be reported as a pass.
+- The original repository's 39-destination workspace navigation guard was added in commit `afd5d122d7760aab043d16221d58582d7b2543eb`; follow-up documentation commits triggered a fresh CI run on the newer head.
