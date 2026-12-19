@@ -22,7 +22,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function boundedLimit(value: unknown): number {
   if (value === undefined) return 25;
-  if (typeof value !== "string" || !/^(0|[1-9]\\d{0,2})$/.test(value)) throw new BadRequestException("Notification page size is invalid.");
+  if (typeof value !== "string" || !/^(0|[1-9]\d{0,2})$/.test(value)) throw new BadRequestException("Notification page size is invalid.");
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > 50) throw new BadRequestException("Notification page size must be between 1 and 50.");
   return parsed;
@@ -121,7 +121,7 @@ export class NotificationsService {
 
     return this.mongo.withTenantTransaction(async session => {
       const memberships = this.mongo.tenantCollection<ActiveMembership>("tenant_memberships", this.tenant);
-      const recipients = await memberships.find({ actorId: input.recipientActorId, status: "ACTIVE" }).limit(2).toArray();
+      const recipients = await memberships.find({ actorId: input.recipientActorId, status: "ACTIVE" }, { session }).limit(2).toArray();
       if (recipients.length !== 1 || recipients[0].tenantId !== tenantId) {
         throw new NotFoundException("A single active recipient membership was not found in this institution.");
       }
