@@ -24,6 +24,8 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   const [showCreate, setShowCreate] = useState(false);
   const [showRevisions, setShowRevisions] = useState(false);
   const [restoreReason, setRestoreReason] = useState('');
+  const [cancelTermCode, setCancelTermCode] = useState('');
+  const [cancelReason, setCancelReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -130,15 +132,16 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/${action}`, method, payload, {});
   };
 
-  const termLifecycle = async (termCode: string, action: 'activate' | 'complete' | 'cancel') => {
+  const termLifecycle = async (termCode: string, action: 'activate' | 'complete' | 'cancel', reason = '') => {
     if (!selected) return;
     const payload: Record<string, string> = { expectedUpdatedAt: selected.updatedAt };
     if (action === 'cancel') {
-      const reason = window.prompt('Reason for cancelling this scheduled term (5–500 characters):')?.trim() ?? '';
-      if (reason.length < 5 || reason.length > 500) { setError('A cancellation reason of 5–500 characters is required.'); return; }
-      payload.reason = reason;
+      const boundedReason = reason.trim();
+      if (boundedReason.length < 5 || boundedReason.length > 500) { setError('A cancellation reason of 5–500 characters is required.'); return; }
+      payload.reason = boundedReason;
     }
-    await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/terms/${encodeURIComponent(termCode)}/${action}`, 'PATCH', payload, {});
+    const success = await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/terms/${encodeURIComponent(termCode)}/${action}`, 'PATCH', payload, {});
+    if (success && action === 'cancel') { setCancelTermCode(''); setCancelReason(''); }
   };
 
   const loadRevisions = async () => {
@@ -252,7 +255,16 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
                   <div className="academic-calendar-actions">
                     {term.status === 'scheduled' && <button type="button" className="academic-secondary-button" onClick={() => void termLifecycle(term.code, 'activate')} disabled={busy}>Activate</button>}
                     {term.status === 'active' && <button type="button" className="academic-secondary-button" onClick={() => void termLifecycle(term.code, 'complete')} disabled={busy}>Complete</button>}
-                    {term.status === 'scheduled' && <button type="button" className="academic-secondary-button" onClick={() => void termLifecycle(term.code, 'cancel')} disabled={busy}>Cancel term</button>}
+                    {term.status === 'scheduled' && <button type="button" className="academic-secondary-button" onClick={() => { setCancelTermCode(term.code); setCancelReason(''); }} disabled={busy}>Cancel term</button>}
+                  </div>
+                )}
+                {cancelTermCode === term.code && (
+                  <div className="academic-term-cancel-form">
+                    <label>Cancellation reason (5–500 characters)<textarea value={cancelReason} onChange={event => setCancelReason(event.target.value)} rows={2} /></label>
+                    <div className="academic-calendar-actions">
+                      <button type="button" className="academic-primary-button" onClick={() => void termLifecycle(term.code, 'cancel', cancelReason)} disabled={busy}>Confirm cancellation</button>
+                      <button type="button" className="academic-secondary-button" onClick={() => { setCancelTermCode(''); setCancelReason(''); }}>Keep term</button>
+                    </div>
                   </div>
                 )}
               </div>
