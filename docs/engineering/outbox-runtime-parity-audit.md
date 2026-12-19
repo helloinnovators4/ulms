@@ -1,0 +1,45 @@
+# Outbox runtime parity audit
+
+**Audit date:** 2026-12-19  
+**Scope:** Compare the transactional notification outbox writer in `helloinnovators4/ulms` with the privileged standalone outbox worker runtime in `developulms/ulms`.  
+**Status:** Gap recorded; implementation parity is not yet established.
+
+## Verified repository evidence
+
+### Original repository: `helloinnovators4/ulms`
+
+- `apps/api/src/communications/notifications-outbox-writer.ts` writes `communications.notification.*` events to the tenant-scoped `tenant_outbox_events` collection inside the caller's MongoDB transaction.
+- The writer requires an established tenant request context and a supplied MongoDB session.
+- It appends the notification audit event in the same transaction.
+- `apps/api/src/app.module.ts` registers the notification writer and service.
+- The 91-module catalogue records the transactional outbox writer and retry/lease/dead-letter dispatcher as in progress, while production transport and worker scheduling remain pending.
+
+### Development repository: `developulms/ulms`
+
+- `services/api/src/events/outbox-worker.service.ts` requires a verified system-worker credential, checks `outbox.dispatch`, `audit.write`, and `agent.execute`, and audits batch start, failure, and success.
+- `services/api/src/events/outbox.dispatcher.ts` claims events under an owner lease, publishes through an injected transport, retries or dead-letters publish failures, and leaves failed acknowledgements to lease expiry for redelivery.
+- `services/api/src/system-workers/outbox-worker.main.ts` validates the injected worker credential, separate agent and system-worker MongoDB URIs, issuer/audience/JWKS configuration, and bounded batch size before starting a standalone Nest application context.
+- `services/api/src/system-workers/outbox-runtime.module.ts` creates a standalone dependency graph and deliberately avoids the HTTP application module and tenant request guards.
+
+## Parity conclusion
+
+The original repository's tenant-scoped transactional writer and the development repository's privileged dispatch runtime serve different security boundaries. Copying the development worker directly into the original application would be unsafe without adapting its database access, worker identity verification, audit implementation, event schema, transport contract, and dependency-injection graph.
+
+The repositories are therefore **not yet functionally equivalent** for production outbox dispatch. The development worker's presence does not prove that the original writer's event schema is consumable by that worker.
+
+## Required closure work
+
+1. Define and document one versioned outbox event contract, including tenant identity, event ID, event type, schema version, aggregate identity, payload validation, timestamps, status, attempts, and availability/lease fields.
+2. Implement a privileged worker runtime in the original repository using its own verified worker identity and least-privilege MongoDB credentials; do not reuse an end-user or tenant request identity.
+3. Ensure worker access is tenant-safe while still allowing bounded cross-tenant dispatch. Every claimed event must retain its tenant identifier and be validated before publication.
+4. Implement owner-token lease claiming, lease expiry/recovery, bounded retries, exponential backoff, dead-letter handling, and idempotent publication/consumer semantics.
+5. Keep transport publication separate from acknowledgement. If acknowledgement fails after publication, allow lease-based redelivery and require idempotent consumers.
+6. Audit worker start, success, failure, retry, dead-letter, and privileged actions. An audit failure must be surfaced rather than silently treated as success.
+7. Add tests for invalid credentials, missing permissions, cross-tenant access, concurrent claims, lease expiry, retry limits, dead-letter transitions, transport failure, acknowledgement failure, audit failure, shutdown, and malformed events.
+8. Add replica-set integration tests that exercise the real transaction and worker lifecycle, not only mocked repositories.
+9. Wire a separately deployable worker process and document secret injection, URI roles, health/observability, scheduling, and rollback.
+10. Update the 91-module catalogue and both repository workstream registers only after implementation, CI, security checks, and acceptance evidence exist.
+
+## Verification boundary
+
+This document records repository file evidence only. It does not claim that a production worker is deployed, that a live transport is configured, that all tenant-isolation scenarios pass, or that the complete ULMS ecosystem lifecycle is accepted. No module should be marked complete based on this audit alone.
