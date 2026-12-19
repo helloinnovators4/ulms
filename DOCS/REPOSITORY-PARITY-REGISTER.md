@@ -430,3 +430,14 @@ Continue the whole-frontend reconciliation by matching the remaining authenticat
 - Development repository: PR [#677](https://github.com/developulms/ulms/pull/677) adds an expiry timer to the OIDC auth client, clears it when a session is cleared/replaced, and broadcasts a credential-free invalidation marker plus the existing application expiry event when the accepted token expires. It also adds regression assertions for expiry and timer cleanup.
 - At this register update, PR #677 head is `2a8a8fd2dd8b156b517f80939dbfd9526b3379fb`; CodeQL, dependency review, JavaScript/TypeScript analysis and governance checks passed. The full CI workflow was still running its three-member MongoDB replica-set startup/integration stage. The PR is intentionally not merged until that required workflow completes successfully.
 - Parity remains pending for this specific idle-session-expiry behavior until PR #677 is merged and its resulting main-branch checks are verified. No live authenticated deployment acceptance is implied.
+
+
+## Correction — proactive session-expiry PR merged — 2026-12-19
+
+This entry supersedes the earlier pending-PR statements above.
+
+- Development PR [#677](https://github.com/developulms/ulms/pull/677) was merged by squash as `7da30cb13b7abf6a8b4249420a87f32a21d8214e`.
+- The PR-head required checks all passed before merge: workspace install/typecheck/build including the three-member MongoDB replica-set workflow, TypeScript/JavaScript analysis, CodeQL, dependency review and required governance.
+- Post-merge validation on exact main commit `7da30cb13b7abf6a8b4249420a87f32a21d8214e`: repository governance passed; CodeQL and ULMS continuous integration were still running at the last poll. Do not describe those post-merge runs as passed until rechecked.
+- The two repositories now contain complementary, architecture-appropriate proactive expiry handling and cross-tab invalidation. The original implementation is in the OIDC session provider; the development implementation is in its auth client and app-level session event flow.
+- Outstanding acceptance remains browser-level multi-tab idle expiry, tenant-context clearing, authenticated route re-entry, and live deployment smoke tests. CI passing does not establish those deployed behaviours.
