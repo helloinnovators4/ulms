@@ -84,7 +84,7 @@ describe('ULMS application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
     expect(screen.getByRole('heading', { name: 'Institution inbox' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Send an in-app notification' })).toBeTruthy();
-    await waitFor(() => expect(screen.getByText(/authenticated session and active institution/i)).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/authenticated session and active institution/i));
     expect(screen.getByRole('button', { name: 'Send notification' })).toBeTruthy();
   });
 
