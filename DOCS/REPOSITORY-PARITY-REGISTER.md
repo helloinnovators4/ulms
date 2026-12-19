@@ -745,3 +745,12 @@ This recheck used GitHub repository metadata, recursive default-branch trees, pa
 4. Compare frontend route/workspace journeys against authoritative API capabilities; keep unsupported workflows visibly unavailable rather than simulating success.
 5. Reconcile MAC/MAD, integrations, PWA/offline/device, finance, library, transcripts and reporting.
 6. Run each repository's native CI, security and MongoDB replica-set acceptance gates; update both registers only with exact-head evidence.
+
+
+### 2026-12-19 notification validation parity increment
+
+- `apps/web/src/AuthenticatedNotificationsWorkspace.tsx` now requires a canonical UUID-shaped notification identifier in create responses; the previous permissive 36-character hex/hyphen pattern accepted malformed identifiers.
+- Inbox refresh clears the prior unread count while the new authoritative page is loading, preventing stale count display.
+- Component regression coverage added in `apps/web/src/AuthenticatedNotificationsWorkspace.test.tsx` for malformed identifiers returned by the create endpoint.
+- Source commit: `c2255c636a34bbfa9b8ea05b24bf6bf60b567620`; regression test commit: `631ac940bb588b608328ca79e8e5169fbcab8f12`.
+- Exact-head ULMS CI, CodeQL, dependency audit and repository governance were queued/in progress at the time of this register update; no passing result is claimed.
