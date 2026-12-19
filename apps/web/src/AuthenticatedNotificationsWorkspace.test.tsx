@@ -83,6 +83,21 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     expect(screen.queryByText("Your inbox is empty.")).toBeNull();
   });
 
+  it("rejects non-canonical read timestamps and preserves the unread state", async () => {
+    const request = vi.fn(async (path: string, init?: RequestInit): Promise<unknown> => {
+      if (path === "/notifications/me?limit=25") return inbox;
+      if (path.includes("/read") && init?.method === "PATCH") return {
+        notificationId: inbox.items[0].notificationId, readAt: "December 19, 2026", alreadyRead: false,
+      };
+      throw new Error("Unexpected request");
+    }) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    expect(await screen.findByText("Exam timetable")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mark read" }));
+    expect(await screen.findByText("The read-state response failed validation.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Mark read" })).toBeTruthy();
+  });
+
   it("rejects duplicate notification identifiers within one server page", async () => {
     const request = vi.fn(async (): Promise<unknown> => ({
       ...inbox,
