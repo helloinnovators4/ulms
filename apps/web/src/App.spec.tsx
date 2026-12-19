@@ -82,7 +82,7 @@ describe('ULMS application shell', () => {
   it('routes notifications to the authenticated inbox and keeps unavailable API state explicit', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
-    expect(screen.getByRole('heading', { name: 'Institution inbox' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Institution inbox' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Send an in-app notification' })).toBeTruthy();
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/authenticated session and active institution/i));
     expect(screen.getByRole('button', { name: 'Send notification' })).toBeTruthy();
