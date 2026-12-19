@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { isCalendarList, isCalendarMutationResult, type CalendarRecord } from './academic-admin-contract.mjs';
 import { buildCalendarDraftPayload, buildCalendarMetadataPayload, buildCalendarTermsPayload, type CalendarTermDraft } from './calendar-input.mjs';
 
@@ -29,24 +29,32 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const requestSequence = useRef(0);
 
   const selected = useMemo(() => calendars.find(item => item._id === selectedId) ?? null, [calendars, selectedId]);
 
   const load = useCallback(async () => {
+    const sequence = ++requestSequence.current;
+    setBusy(false);
     setError('');
     try {
       const result = await request<unknown>('/academic/calendars?limit=100');
+      if (sequence !== requestSequence.current) return;
       if (!isCalendarList(result)) throw new Error('API');
       setCalendars(result);
       setSelectedId(current => result.some(item => item._id === current) ? current : result[0]?._id ?? '');
     } catch (cause) {
+      if (sequence !== requestSequence.current) return;
       setError(apiMessage(cause));
       setCalendars([]);
       setSelectedId('');
     }
   }, [request]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    return () => { requestSequence.current += 1; };
+  }, [load]);
 
   useEffect(() => {
     setCancelTermCode('');
@@ -71,6 +79,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   }, [selected]);
 
   const mutate = async (path: string, method: string, payload?: unknown, expected?: object) => {
+    const sequence = ++requestSequence.current;
     setBusy(true);
     setError('');
     setNotice('');
@@ -79,6 +88,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
         method,
         ...(payload === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       });
+      if (sequence !== requestSequence.current) return false;
       if (expected && !isCalendarMutationResult(result, expected)) throw new Error('API');
       if (result && typeof result === 'object' && !Array.isArray(result) && isCalendarMutationResult(result, {})) {
         const calendar = result as CalendarRecord;
@@ -90,10 +100,10 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
       setNotice('Academic calendar change saved.');
       return true;
     } catch (cause) {
-      setError(apiMessage(cause));
+      if (sequence === requestSequence.current) setError(apiMessage(cause));
       return false;
     } finally {
-      setBusy(false);
+      if (sequence === requestSequence.current) setBusy(false);
     }
   };
 
@@ -152,17 +162,19 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
 
   const loadRevisions = async () => {
     if (!selected) return;
+    const sequence = ++requestSequence.current;
     setBusy(true);
     setError('');
     try {
       const result = await request<unknown>(`/academic/calendars/${encodeURIComponent(selected._id)}/revisions?limit=50`);
+      if (sequence !== requestSequence.current) return;
       if (!Array.isArray(result) || !result.every(item => item && typeof item === 'object' &&
           typeof item._id === 'string' && typeof item.action === 'string' &&
           typeof item.recordedAt === 'string' && typeof item.recordedBy === 'string')) throw new Error('API');
       setRevisions(result as RevisionRecord[]);
       setShowRevisions(true);
-    } catch (cause) { setError(apiMessage(cause)); }
-    finally { setBusy(false); }
+    } catch (cause) { if (sequence === requestSequence.current) setError(apiMessage(cause)); }
+    finally { if (sequence === requestSequence.current) setBusy(false); }
   };
 
   const restoreRevision = async (revisionId: string) => {
