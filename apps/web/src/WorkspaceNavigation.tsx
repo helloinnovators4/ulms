@@ -49,7 +49,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
     { id: 'quality', label: 'Quality & accreditation', code: 'DOC-065', status: 'NOT STARTED', description: 'Quality assurance, programme review, accreditation evidence and improvement plans.' },
     { id: 'facilities', label: 'Facilities & assets', code: 'DOC-066', status: 'NOT STARTED', description: 'Facilities, rooms, assets, maintenance and resource allocation.' },
     { id: 'reporting', label: 'Analytics & reporting', code: 'DOC-067', status: 'NOT STARTED', description: 'Institutional, academic, operational and management reporting.' },
-    { id: 'notifications', label: 'Notifications & messaging', code: 'DOC-068', status: 'NOT STARTED', description: 'Notification preferences, delivery channels, templates and message orchestration.' },
+    { id: 'notifications', label: 'Notifications & messaging', code: 'DOC-068', status: 'FOUNDATION ONLY', description: 'Authenticated tenant-scoped in-app inbox, read state and persisted notification creation; external delivery channels and preferences remain unimplemented.' },
     { id: 'search', label: 'Search & discovery', code: 'DOC-069', status: 'NOT STARTED', description: 'Cross-workspace search, discovery, filtering and relevance.' },
     { id: 'records-management', label: 'Records management', code: 'Cross-cutting', status: 'NOT STARTED', description: 'Institutional records, document lifecycle, retention, legal hold and controlled export.' },
   ]},
