@@ -413,3 +413,12 @@ Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching 
 
 ### Follow-on
 Continue the whole-frontend reconciliation by matching the remaining authenticated lifecycle contracts, tenant switching and abort behavior, role/permission-gated workspace actions, API error handling, and end-to-end acceptance. A green repository workflow is not proof of a live authenticated deployment or complete ecosystem lifecycle.
+
+
+## Proactive OIDC token-expiry parity follow-up — 2026-12-19
+
+- Original repository already schedules a token-expiry timer in `apps/web/src/auth/OidcSessionProvider.tsx`; merged cross-tab invalidation now broadcasts when that timer fires. Post-merge CI, CodeQL, dependency audit and repository governance all passed on commit `01c0c8319327f1bfcb05baa1e99db29f045cd027`.
+- Development repository previously cleared an expired token only when `getAccessToken()` or an authenticated API path was next invoked. PR #677 adds a proactive expiry timer after validated OIDC sign-in, cancels it on session cleanup/replacement, and uses the existing cross-tab invalidation plus application session-expired event.
+- Development PR #677 head at this check: `2a8a8fd2dd8b156b517f80939dbfd9526b3379fb`. CodeQL, dependency review and governance passed; the CI workflow was still running its three-member MongoDB replica-set setup before install, typecheck, build and test steps. Do not merge until the exact current PR head's required checks complete successfully and mergeability remains clean.
+- The timer callback uses a token-expiry identity guard so a superseded timer cannot clear a newer session. `getAccessToken()` returns null for an expired token while leaving cleanup/broadcast to the scheduled expiry callback; clearing a session cancels the scheduled timer.
+- Remaining acceptance: verify browser-level idle expiry, multiple-tab invalidation, tenant-context clearing and authenticated route re-entry in a deployed environment. GitHub CI does not establish live deployment acceptance.
