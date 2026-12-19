@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
+import { MacPlatformGrantInventory } from './MacPlatformGrantInventory';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { GradebookWorkspace } from './GradebookWorkspace';
@@ -61,6 +62,7 @@ function AuthenticatedApp() {
     case 'mac': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} />; break;
     case 'policies': activeWorkspace = <MacAuthorizationPolicyConsole accessToken={session.accessToken} />; break;
     case 'audit': activeWorkspace = <MacPlatformAuditConsole accessToken={session.accessToken} />; break;
+    case 'grants': activeWorkspace = <MacPlatformGrantInventory accessToken={session.accessToken} />; break;
     case 'tenant': activeWorkspace = <TenantDemoFixtureConsumer accessToken={session.accessToken} />; break;
     case 'mad': activeWorkspace = <MadOperationsOverview accessToken={session.accessToken} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
