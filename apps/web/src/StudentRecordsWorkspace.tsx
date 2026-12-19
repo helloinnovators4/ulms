@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import EnrollmentWorkspace from './EnrollmentWorkspace';
 import StudentEnrollmentWorkspace from './StudentEnrollmentWorkspace';
 
@@ -7,6 +7,7 @@ type Tab = 'registrar' | 'student';
 
 export default function StudentRecordsWorkspace({ request }: { request: ApiRequest }) {
   const [active, setActive] = useState<Tab>('registrar');
+  useEffect(() => { setActive('registrar'); }, [request]);
   return (
     <section className="academic-workspace">
       <header className="academic-workspace-header">
