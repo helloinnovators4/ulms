@@ -138,6 +138,19 @@ describe('provider-neutral deployment readiness workspace', () => {
     expect(screen.getByText(/does not create an offline data cache/i)).toBeTruthy();
   });
 
+  it('keeps device diagnostics usable when display-mode detection is unsupported', () => {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
+    try {
+      window.history.replaceState({}, '', '/?workspace=devices');
+      render(<App />);
+      expect(screen.getByRole('heading', { name: 'Device readiness' })).toBeTruthy();
+      expect(screen.getByText(/Browser mode/i)).toBeTruthy();
+    } finally {
+      Object.defineProperty(window, 'matchMedia', { configurable: true, value: originalMatchMedia });
+    }
+  });
+
   it('uses the browser-native install prompt from the device readiness workspace', async () => {
     window.history.replaceState({}, '', '/?workspace=devices');
     render(<App />);
