@@ -50,6 +50,7 @@ describe('MadOperationsOverview', () => {
     expect(screen.getByRole('article', { name: 'Failure platform-admin actions' }).textContent).toContain('2');
     expect(fetchMock).toHaveBeenCalledWith('/api/platform/mad/overview', expect.objectContaining({
       headers: expect.objectContaining({ Authorization: 'Bearer verified-session-token' }),
+      credentials: 'omit', cache: 'no-store', redirect: 'error',
     }));
     expect(document.body.textContent).not.toContain('grantReference');
     expect(document.body.textContent).not.toContain('actorId');
