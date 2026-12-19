@@ -25,28 +25,28 @@ function sign(claimOverrides = {}, headerOverrides = {}) {
 
 describe('strict OIDC ID-token verification', () => {
   it('accepts a signed token with matching issuer, audience, time and nonce', async () => {
-    await expect(verifyIdToken(sign(), provider, expected, fetcher, webcrypto)).resolves.toBeUndefined();
+    await expect(verifyIdToken(sign(), provider, expected, fetcher, webcrypto as unknown as Crypto)).resolves.toBeUndefined();
   });
 
   it('rejects tampered signatures and wrong issuer, audience, nonce or expiry', async () => {
     const token = sign();
     const parts = token.split('.');
     const changed = (parts[2][0] === 'A' ? 'B' : 'A') + parts[2].slice(1);
-    await expect(verifyIdToken([...parts.slice(0, 2), changed].join('.'), provider, expected, fetcher, webcrypto)).rejects.toThrow(/signature|validation/i);
+    await expect(verifyIdToken([...parts.slice(0, 2), changed].join('.'), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/signature|validation/i);
     for (const claims of [{ iss: 'https://attacker.example' }, { aud: 'another-client' }, { nonce: 'another' }, { exp: now - 1 }]) {
-      await expect(verifyIdToken(sign(claims), provider, expected, fetcher, webcrypto)).rejects.toThrow(/validation/i);
+      await expect(verifyIdToken(sign(claims), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/validation/i);
     }
   });
 
   it('requires matching authorized party for multiple audiences and whenever azp is present', async () => {
-    await expect(verifyIdToken(sign({ aud: [clientId, 'another-client'] }), provider, expected, fetcher, webcrypto)).rejects.toThrow(/validation/i);
-    await expect(verifyIdToken(sign({ aud: clientId, azp: 'another-client' }), provider, expected, fetcher, webcrypto)).rejects.toThrow(/validation/i);
-    await expect(verifyIdToken(sign({ aud: [clientId, 'another-client'], azp: clientId }), provider, expected, fetcher, webcrypto)).resolves.toBeUndefined();
+    await expect(verifyIdToken(sign({ aud: [clientId, 'another-client'] }), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/validation/i);
+    await expect(verifyIdToken(sign({ aud: clientId, azp: 'another-client' }), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/validation/i);
+    await expect(verifyIdToken(sign({ aud: [clientId, 'another-client'], azp: clientId }), provider, expected, fetcher, webcrypto as unknown as Crypto)).resolves.toBeUndefined();
   });
 
   it('rejects unsupported algorithms, unknown or invalid key sets, and unavailable JWKS', async () => {
-    await expect(verifyIdToken(sign({}, { alg: 'none' }), provider, expected, fetcher, webcrypto)).rejects.toThrow(/unsupported signing algorithm/i);
-    await expect(verifyIdToken(sign(), provider, expected, async () => ({ ok: true, json: async () => ({ keys: [] }) }), webcrypto)).rejects.toThrow(/invalid signing-key set/i);
-    await expect(verifyIdToken(sign(), provider, expected, async () => ({ ok: false, json: async () => ({}) }), webcrypto)).rejects.toThrow(/Unable to retrieve/i);
+    await expect(verifyIdToken(sign({}, { alg: 'none' }), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/unsupported signing algorithm/i);
+    await expect(verifyIdToken(sign(), provider, expected, async () => ({ ok: true, json: async () => ({ keys: [] }) }), webcrypto as unknown as Crypto)).rejects.toThrow(/invalid signing-key set/i);
+    await expect(verifyIdToken(sign(), provider, expected, async () => ({ ok: false, json: async () => ({}) }), webcrypto as unknown as Crypto)).rejects.toThrow(/Unable to retrieve/i);
   });
 });
