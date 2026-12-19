@@ -133,7 +133,9 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     try {
       const payload = buildCalendarDraftPayload({ ...form, terms });
       const success = await mutate('/academic/calendars', 'POST', payload, {
-        academicYearCode: payload.academicYearCode, name: payload.name, timezone: payload.timezone
+        academicYearCode: payload.academicYearCode, name: payload.name, timezone: payload.timezone,
+        startDate: payload.startDate, endDate: payload.endDate, status: 'draft',
+        ...(payload.policyId ? { policyId: payload.policyId } : {})
       });
       if (success) { setShowCreate(false); setForm(initialForm); setTerms([emptyTerm()]); }
     } catch (cause) {
