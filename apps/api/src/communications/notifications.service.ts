@@ -17,7 +17,7 @@ interface ActiveMembership extends TenantDocument {
 }
 type NotificationCursor = { createdAt: Date; notificationId: string };
 const CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service", "system"]);
-const isValidActorId = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0 && value.trim().length <= 256 && !/[\\u0000-\\u001f\\u007f]/.test(value);
+const isValidActorId = (value: unknown): value is string => typeof value === "string" && value === value.trim() && value.length > 0 && value.length <= 256 && !Array.from(value).some(character => { const code = character.charCodeAt(0); return code <= 0x1f || code === 0x7f; });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function boundedLimit(value: unknown): number {
