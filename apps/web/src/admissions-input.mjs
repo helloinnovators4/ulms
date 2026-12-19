@@ -1,6 +1,6 @@
 const ID = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 const QUALIFICATION = value => /^[A-Z0-9][A-Z0-9._-]{1,31}$/.test(value);
-const EMAIL = value => /^[^\s@]{1,128}@[^\\s@]{1,190}\.[^\s@]{2,63}$/.test(value);
+const EMAIL = value => /^[^\s@]{1,128}@[^\s@]{1,190}\.[^\s@]{2,63}$/.test(value);
 
 function parseDateTime(value) {
   if (typeof value !== "string") return NaN;
