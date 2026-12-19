@@ -133,3 +133,13 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 3. MAC and MAD must share platform services, authorization and audit infrastructure.
 4. Demo-data lifecycle controls must never enable automatic production seeding.
 5. Update this catalog and roadmap in the same change as approved scope or implementation-status changes.
+
+
+## Cross-repository catalogue authority and synchronization
+
+- Source repository/path: `developulms/ulms/docs/modules/catalog.md`.
+- Exact mirror repository/path: `helloinnovators4/ulms/DOCS/ULMS-91-Module-Catalog.md`.
+- The original repository's live-acceptance evidence ledger is `DOCS/ULMS-91-Module-Live-Acceptance-Register.md`.
+- Preserve all 91 atomic IDs, dependencies, workstream labels, acceptance criteria and status semantics when updating this catalogue. Do not silently renumber, merge or delete modules.
+- For each approved catalogue change, update the source and mirror in the same delivery batch, then fetch both files and verify identical content/blob SHA and the complete ordered list of unique module IDs.
+- Keep implementation commits, CI results and live acceptance evidence repository-specific. A synchronized catalogue is not proof of implementation parity or module completion.
