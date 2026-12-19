@@ -21,7 +21,7 @@ export default function AcademicStructureWorkspace({ request }: { request: ApiRe
   const [calendarId, setCalendarId] = useState('');
   const [termCode, setTermCode] = useState('');
   const [termName, setTermName] = useState('');
-  const [termStatus, setTermStatus] = useState('active');
+  const [termStatus, setTermStatus] = useState('scheduled');
   const [openDependencies, setOpenDependencies] = useState(false);
 
   return (
@@ -51,7 +51,7 @@ export default function AcademicStructureWorkspace({ request }: { request: ApiRe
               <label>Calendar ID<input value={calendarId} onChange={event => setCalendarId(event.target.value)} required /></label>
               <label>Term code<input value={termCode} onChange={event => setTermCode(event.target.value)} required /></label>
               <label>Term name<input value={termName} onChange={event => setTermName(event.target.value)} required /></label>
-              <label>Term status<select value={termStatus} onChange={event => setTermStatus(event.target.value)}><option value="active">Active</option><option value="draft">Draft</option><option value="closed">Closed</option><option value="cancelled">Cancelled</option></select></label>
+              <label>Term status<select value={termStatus} onChange={event => setTermStatus(event.target.value)}><option value="scheduled">Scheduled</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
               <button type="submit" className="academic-primary-button">Open term dependencies</button>
             </form>
           ) : (
