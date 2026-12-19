@@ -198,3 +198,11 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Original declaration commit: `d074901c36948a6e1a0086fc93227768a018d4d9`; final component commit: `d450c4fca6054ef0d4c7db97aeb371f7841545c4`.
 - Development declaration commit: `bfcdbebc7da4ab8bbac996f2483e3af46c0081c1`; final component commit: `aeb5e393ca7de622551f3f3aeb249a4a05b4c2c1`.
 - Earlier CI failures are retained as failures, not relabelled as passes. Exact-head validation on the corrected latest commits is queued/in progress and must pass before this increment is accepted.
+
+ 
+## Workstream 13 notification creation response integrity — 2026-12-19
+
+- Development repository follow-up: the authenticated notification sender previously treated any fulfilled POST request as success. The form now validates the persisted notification UUID, creation timestamp and `in-app-persisted` delivery state before clearing input or reporting success; submitted recipient/title/body values are trimmed.
+- Development commits: `9133722e46fde77d836d244b6ee484f49a1d8331` (frontend) and `c3c872135d11eeb594a3775a4a8d887656196d1b` (regression test).
+- The original repository does not yet contain the Phase 233 notification API/workspace slice. This is a known repository parity gap, not a claim that the two repositories have equivalent communications functionality. Porting must include the complete controller/service/module/migration, tenant/permission checks, outbox, tests and frontend; copying only the component would be unsafe.
+- External email/SMS/push delivery and full communications lifecycle remain unimplemented; Workstream 13 is not complete.
