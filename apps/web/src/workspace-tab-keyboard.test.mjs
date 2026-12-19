@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getWorkspaceTabKeyboardTarget } from "./workspace-tab-keyboard.mjs";
+import { getWorkspaceTabKeyboardTarget, getWorkspaceTabCloseFocusTarget } from "./workspace-tab-keyboard.mjs";
 
 describe("workspace tab keyboard navigation", () => {
   const tabs = ["overview", "mac", "mad"];
@@ -16,4 +16,17 @@ describe("workspace tab keyboard navigation", () => {
     expect(getWorkspaceTabKeyboardTarget(tabs, "missing", "ArrowRight")).toBeUndefined();
     expect(getWorkspaceTabKeyboardTarget([], "mac", "Home")).toBeUndefined();
   });
+});
+
+describe("workspace tab close focus", () => {
+  it("moves focus to the adjacent tab when the active tab closes", () => {
+  const tabs = ["overview", "mac", "mad"];
+  expect(getWorkspaceTabCloseFocusTarget(tabs, "mac", "mac")).toBe("mad");
+  expect(getWorkspaceTabCloseFocusTarget(tabs, "mad", "mad")).toBe("mac");
+  expect(getWorkspaceTabCloseFocusTarget(tabs, "mad", "mac")).toBe("mad");
+  expect(getWorkspaceTabCloseFocusTarget(tabs, "mac", "missing")).toBeUndefined();
+  expect(getWorkspaceTabCloseFocusTarget(["mac"], "mac", "mac")).toBeUndefined();
+  expect(getWorkspaceTabCloseFocusTarget([], "mac", "mac")).toBeUndefined();
+    });
+   });
 });
