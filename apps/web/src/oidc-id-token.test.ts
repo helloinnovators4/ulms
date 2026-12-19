@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { createSign, generateKeyPairSync, webcrypto } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { verifyIdToken } from './oidc-id-token.mjs';
