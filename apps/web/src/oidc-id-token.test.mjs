@@ -94,3 +94,37 @@ describe("OIDC ID-token verification", () => {
     await expect(verifyIdToken(sign(), provider, expected, unavailable, webcrypto)).rejects.toThrow(/Unable to retrieve/i);
   });
 });
+
+
+describe("OIDC signing-key and header hardening", () => {
+  it("rejects unsupported critical JOSE extensions", async () => {
+    await expect(verifyIdToken(sign({}, { crit: ["example"] }), provider, expected, fetcher, webcrypto))
+      .rejects.toThrow(/unsupported signing algorithm/i);
+    await expect(verifyIdToken(sign({}, { b64: false }), provider, expected, fetcher, webcrypto))
+      .rejects.toThrow(/unsupported signing algorithm/i);
+  });
+
+  it("rejects ambiguous duplicate key IDs", async () => {
+    const duplicateKeys = async () => ({ ok: true, json: async () => ({ keys: [jwk, jwk] }) });
+    await expect(verifyIdToken(sign(), provider, expected, duplicateKeys, webcrypto))
+      .rejects.toThrow(/ambiguous signing-key set/i);
+  });
+
+  it("rejects RSA keys below 2048 bits and public JWKS entries containing private parameters", async () => {
+    const { publicKey: weakPublicKey } = generateKeyPairSync("rsa", {
+      modulusLength: 1024, publicExponent: 65537
+    });
+    const weakJwk = { ...weakPublicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig", key_ops: ["verify"] };
+    const weakFetcher = async () => ({ ok: true, json: async () => ({ keys: [weakJwk] }) });
+    await expect(verifyIdToken(sign(), provider, expected, weakFetcher, webcrypto))
+      .rejects.toThrow(/invalid signing key/i);
+    const privateJwkFetcher = async () => ({ ok: true, json: async () => ({ keys: [{ ...jwk, d: "private-material" }] }) });
+    await expect(verifyIdToken(sign(), provider, expected, privateJwkFetcher, webcrypto))
+      .rejects.toThrow(/invalid signing key/i);
+  });
+
+  it("requires a non-empty subject claim", async () => {
+    await expect(verifyIdToken(sign({ sub: "" }), provider, expected, fetcher, webcrypto))
+      .rejects.toThrow(/validation/i);
+  });
+});
