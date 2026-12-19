@@ -43,7 +43,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
   const [state, setState] = useState<"loading" | "ready" | "unavailable">("loading");
   const [inboxMessage, setInboxMessage] = useState("");
   const [sendMessage, setSendMessage] = useState("");
-  const [recipientActorId, setRecipientSubjectId] = useState("");
+  const [recipientActorId, setRecipientActorId] = useState("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [category, setCategory] = useState<NotificationItem["category"]>("academic");
@@ -107,7 +107,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setItems([]);
       setUnreadCount(0);
       setNextCursor(null);
-      setRecipientSubjectId("");
+      setRecipientActorId("");
       setTitle("");
       setBody("");
       setSendMessage("");
@@ -118,7 +118,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setLoadingMore(false);
       setSending(false);
       setMarkingIds(new Set());
-      setRecipientSubjectId("");
+      setRecipientActorId("");
       setTitle("");
       setBody("");
       setSendMessage("");
@@ -183,7 +183,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       if (!isCreatedNotification(result)) {
         throw new Error("The notification creation response failed validation.");
       }
-      setRecipientSubjectId("");
+      setRecipientActorId("");
       setTitle("");
       setBody("");
       setSendMessage("Notification saved to the recipient's in-app inbox. External delivery is not implied.");
@@ -221,7 +221,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
     <section className="panel">
       <div className="panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
       <form className="form-panel" onSubmit={send}>
-        <label>Recipient actor ID<input value={recipientActorId} onChange={event => setRecipientSubjectId(event.target.value)} required maxLength={128} autoComplete="off"/></label>
+        <label>Recipient actor ID<input value={recipientActorId} onChange={event => setRecipientActorId(event.target.value)} required maxLength={128} autoComplete="off"/></label>
         <label>Title<input value={title} onChange={event => setTitle(event.target.value)} required maxLength={160}/></label>
         <label>Message<textarea value={body} onChange={event => setBody(event.target.value)} required maxLength={4000} rows={4}/></label>
         <label>Category<select value={category} onChange={event => setCategory(event.target.value as NotificationItem["category"])}><option value="academic">Academic</option><option value="finance">Finance</option><option value="service">Service</option><option value="system">System</option></select></label>
