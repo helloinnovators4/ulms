@@ -195,40 +195,40 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
     }
   };
 
-  return <div className="workspace-stack">
-    <section className="panel">
-      <div className="panel-head">
+  return <div className="notifications-workspace">
+    <section className="notifications-panel">
+      <div className="notifications-panel-head">
         <div><h2>Institution inbox</h2><p>Private notifications addressed to your account in the active institution.</p></div>
         <div><strong>{unreadCount}</strong><span> unread</span></div>
       </div>
       {state === "loading" && <p role="status">Loading notifications…</p>}
-      {state === "unavailable" && <div className="alert" role="alert">{inboxMessage} This inbox requires an authenticated session and active institution.</div>}
-      {state === "ready" && items.length === 0 && <p className="empty-state">Your inbox is empty.</p>}
-      {state === "ready" && <ol className="activity-list">
+      {state === "unavailable" && <div className="notifications-alert" role="alert">{inboxMessage} This inbox requires an authenticated session and active institution.</div>}
+      {state === "ready" && items.length === 0 && <p className="notifications-empty">Your inbox is empty.</p>}
+      {state === "ready" && <ol className="notifications-activity-list">
         {items.map(item => <li key={item.notificationId}>
           <div><strong>{item.title}</strong><p>{item.body}</p><small>{item.category} · {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}</small></div>
           <div>{item.readAt === null
-            ? <button type="button" className="btn secondary" onClick={() => void markRead(item)} disabled={markingIds.has(item.notificationId)}>{markingIds.has(item.notificationId) ? "Marking…" : "Mark read"}</button>
-            : <span className="pill">Read</span>}</div>
+            ? <button type="button" className="notifications-button secondary" onClick={() => void markRead(item)} disabled={markingIds.has(item.notificationId)}>{markingIds.has(item.notificationId) ? "Marking…" : "Mark read"}</button>
+            : <span className="notifications-pill">Read</span>}</div>
         </li>)}
       </ol>}
-      <div className="panel-actions">
-        <button type="button" className="btn secondary" onClick={() => void refresh()} disabled={state === "loading" || loadingMore}>Refresh inbox</button>
-        {nextCursor && <button type="button" className="btn secondary" onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading…" : "Load more"}</button>}
+      <div className="notifications-panel-actions">
+        <button type="button" className="notifications-button secondary" onClick={() => void refresh()} disabled={state === "loading" || loadingMore}>Refresh inbox</button>
+        {nextCursor && <button type="button" className="notifications-button secondary" onClick={() => void loadMore()} disabled={loadingMore}>{loadingMore ? "Loading…" : "Load more"}</button>}
       </div>
-      {inboxMessage && <p className="alert" role="status">{inboxMessage}</p>}
+      {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
-    <section className="panel">
-      <div className="panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
-      <form className="form-panel" onSubmit={send}>
-        <label>Recipient actor ID<input value={recipientActorId} onChange={event => setRecipientActorId(event.target.value)} required maxLength={128} autoComplete="off"/></label>
+    <section className="notifications-panel">
+      <div className="notifications-panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
+      <form className="notifications-form" onSubmit={send}>
+        <label>Recipient actor ID<input value={recipientActorId} onChange={event => setRecipientActorId(event.target.value)} required maxLength={256} autoComplete="off"/></label>
         <label>Title<input value={title} onChange={event => setTitle(event.target.value)} required maxLength={160}/></label>
         <label>Message<textarea value={body} onChange={event => setBody(event.target.value)} required maxLength={4000} rows={4}/></label>
         <label>Category<select value={category} onChange={event => setCategory(event.target.value as NotificationItem["category"])}><option value="academic">Academic</option><option value="finance">Finance</option><option value="service">Service</option><option value="system">System</option></select></label>
-        <div className="panel-actions"><button className="btn primary" type="submit" disabled={sending}>{sending ? "Saving…" : "Send notification"}</button></div>
+        <div className="notifications-panel-actions"><button className="notifications-button primary" type="submit" disabled={sending}>{sending ? "Saving…" : "Send notification"}</button></div>
       </form>
-      {sendMessage && <p className="alert" role="status">{sendMessage}</p>}
-      <p className="muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, user preferences, receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
+      {sendMessage && <p className="notifications-alert" role="status">{sendMessage}</p>}
+      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, user preferences, receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
     </section>
   </div>;
 }
