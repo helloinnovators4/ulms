@@ -1,0 +1,74 @@
+# Whole-project frontend parity and acceptance audit
+
+**Audit date:** 2026-12-19  
+**Scope:** Static inspection of the current default-branch frontend application shells in both ULMS repositories.  
+**Status:** Findings recorded; no claim of frontend completion or live-deployment acceptance.
+
+## Repository observations
+
+### `helloinnovators4/ulms`
+
+Inspected:
+- `apps/web/src/App.tsx`
+- `apps/web/src/App.spec.tsx`
+- `apps/web/src/WorkspaceNavigation.tsx` and workspace catalog references (where present)
+
+The application shell provides:
+- OIDC session provider and authenticated API request helper.
+- Workspace navigation, multi-tab switching, shareable workspace query parameter, browser-history restoration, and close-tab behavior.
+- MAC demo-data, authorization-policy, platform-audit, platform-grant and tenant-fixture consoles.
+- MAD operations overview.
+- Direct workspace routes for admissions, academic structure, course offerings, student records, notifications, gradebook, released student results, and device readiness.
+- A planned-workspace fallback for capabilities not yet implemented as live workflows.
+- PWA installation/update affordances.
+
+The app-shell tests cover navigation, multi-tab behavior, browser history, a subset of authenticated workspaces, explicit planned-workspace messaging, and device readiness. The test asserts a 39-workspace navigation catalog. A workspace appearing in navigation is not evidence that its business workflow is implemented.
+
+### `developulms/ulms`
+
+Inspected:
+- `apps/web/src/App.tsx`
+- `apps/web/src/module-catalog-data.ts`
+- Related route imports and view definitions.
+
+The application shell defines a broader 55-value view type and navigation groups across academic administration, teaching and learning, people and records, university services, platform operations, and platform governance. It imports direct workspace components for academic calendars and policies, organization hierarchy, institutional resources, course offerings, curriculum, enrolment, learning, admissions, gradebook, student results, faculty, roles, activity, notifications, chat agents, MAC, MAD, hosting, devices, and preferences.
+
+The source also contains an explicit atomic module catalog and readiness/contract helpers. The presence of a component import or route name does not prove complete API integration, authorization enforcement, responsive accessibility, or live acceptance.
+
+## Material parity gap
+
+The two frontends are not currently demonstrably equivalent:
+- Their application shells use different routing/navigation models and different view identifiers.
+- Their route catalogs have different declared breadth (39-workspace test assertion in the original repository versus 55 view identifiers in the development repository).
+- The development repository has additional direct workspace integrations visible in its application shell; the original repository intentionally renders planned-workspace placeholders for many capabilities.
+- The repositories therefore require an explicit route-to-module reconciliation before any workspace can be described as complete in both.
+
+Do not force-copy one application shell into the other. Reconcile module identifiers, route contracts, API paths, auth/session providers, role/tenant context, and UX behavior while preserving each repo's existing architecture and the approved modular, multi-card, multi-tab interface direction.
+
+## Required frontend closure criteria
+
+For every atomic module and every user-facing workspace, record:
+1. Canonical module ID(s), workspace ID, role(s), tenant scope, and dependency modules.
+2. Actual frontend component and route; no dead navigation entries or placeholder presented as an operational workflow.
+3. Authenticated API contract, request/response validation, loading/empty/error/unauthorized states, and cancellation behavior.
+4. Server-side authorization and tenant enforcement for every read and mutation; hiding a UI control is not authorization.
+5. Create/read/update/archive or other complete lifecycle actions required by the module, including optimistic concurrency and audit where applicable.
+6. Accessible keyboard navigation, focus handling, semantic labels, responsive layouts, and mobile/PWA behavior.
+7. Unit/component tests, API integration tests, cross-tenant negative tests, and replica-set acceptance tests where persistence is involved.
+8. End-to-end tests for role-specific journeys and the full institution lifecycle, from platform provisioning through tenant administration, academic operations, learner/staff services, reporting, billing/integrations, and retirement.
+9. Operational telemetry, safe retries/idempotency, and user-visible failure recovery for asynchronous operations.
+10. Evidence links to commits, CI runs, test reports, and live deployment acceptance before status changes.
+
+## Immediate reconciliation sequence
+
+1. Produce a canonical mapping between the 91 atomic modules, all workspace IDs, and both frontend route catalogs.
+2. Identify modules with no route, route-only placeholders, frontend-only mock behavior, missing APIs, missing server authorization, and incomplete lifecycle actions.
+3. Prioritize shared foundations (authentication/session lifecycle, tenant context, permissions, audit, API client/error handling, navigation contracts) before expanding dependent workspaces.
+4. Operationalize the whole project frontend in dependency order while preserving each repository's current architecture.
+5. Mirror each accepted increment into both repositories and compare the resulting route/module mapping.
+6. Run frontend tests, API tests, security/tenant tests, build checks, and deployment smoke tests in both repositories.
+7. Mark a module complete only when its module-specific acceptance criteria and live authenticated journey are verified.
+
+## Verification boundary
+
+This audit is based on static source inspection. It does not assert that every route was rendered, every API endpoint was called, either app was built in this execution, or a live authenticated deployment was tested. It does not mark any atomic module complete.
