@@ -38,7 +38,9 @@ export async function applyCommunicationsNotificationsMigration(db: Db): Promise
   }
 
   const outbox = await db.listCollections({ name: "tenant_outbox_events" }, { nameOnly: false }).next();
-  if (!outbox?.options?.validator) throw new Error("Communications migration requires the tenant outbox schema migration first.");
+  if (!outbox?.options?.validator || outbox.options.validationLevel !== "strict" || outbox.options.validationAction !== "error") {
+    throw new Error("Communications migration requires the strict tenant outbox schema migration first.");
+  }
   const notifications = db.collection("tenant_notifications");
   await notifications.createIndex(
     { tenantId: 1, recipientActorId: 1, createdAt: -1, _id: -1 },
