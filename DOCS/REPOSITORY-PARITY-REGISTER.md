@@ -422,3 +422,11 @@ Continue the whole-frontend reconciliation by matching the remaining authenticat
 - Development PR #677 head at this check: `2a8a8fd2dd8b156b517f80939dbfd9526b3379fb`. CodeQL, dependency review and governance passed; the CI workflow was still running its three-member MongoDB replica-set setup before install, typecheck, build and test steps. Do not merge until the exact current PR head's required checks complete successfully and mergeability remains clean.
 - The timer callback uses a token-expiry identity guard so a superseded timer cannot clear a newer session. `getAccessToken()` returns null for an expired token while leaving cleanup/broadcast to the scheduled expiry callback; clearing a session cancels the scheduled timer.
 - Remaining acceptance: verify browser-level idle expiry, multiple-tab invalidation, tenant-context clearing and authenticated route re-entry in a deployed environment. GitHub CI does not establish live deployment acceptance.
+
+
+## Proactive OIDC token-expiry parity — 2026-12-19
+
+- Original repository: the merged OIDC session-provider implementation already schedules expiry cleanup and broadcasts invalidation to peer tabs. Its post-merge CI, CodeQL, dependency audit and governance checks passed on `01c0c8319327f1bfcb05baa1e99db29f045cd027`.
+- Development repository: PR [#677](https://github.com/developulms/ulms/pull/677) adds an expiry timer to the OIDC auth client, clears it when a session is cleared/replaced, and broadcasts a credential-free invalidation marker plus the existing application expiry event when the accepted token expires. It also adds regression assertions for expiry and timer cleanup.
+- At this register update, PR #677 head is `2a8a8fd2dd8b156b517f80939dbfd9526b3379fb`; CodeQL, dependency review, JavaScript/TypeScript analysis and governance checks passed. The full CI workflow was still running its three-member MongoDB replica-set startup/integration stage. The PR is intentionally not merged until that required workflow completes successfully.
+- Parity remains pending for this specific idle-session-expiry behavior until PR #677 is merged and its resulting main-branch checks are verified. No live authenticated deployment acceptance is implied.
