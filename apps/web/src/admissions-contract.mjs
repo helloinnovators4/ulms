@@ -25,7 +25,7 @@ export function isAdmissionsIntakeList(value) {
 
 export function isAdmissionApplication(value) {
   return !!value && typeof value === "object" && !Array.isArray(value) &&
-    Object.keys(value).every(key => ["_id", "intakeId", "programId", "applicantName", "contactEmail", "qualificationCode", "qualificationScore", "eligibilityStatus", "eligibilityReasons", "status", "submittedAt", "updatedAt", "reviewStartedAt", "decidedAt", "decisionReason", "withdrawalReason"].includes(key)) &&
+    Object.keys(value).every(key => ["_id", "intakeId", "programId", "applicantName", "contactEmail", "qualificationCode", "qualificationScore", "eligibilityStatus", "eligibilityReasons", "status", "submittedAt", "updatedAt", "reviewStartedAt", "decidedAt", "decisionReason", "withdrawalReason", "studentProvisioned"].includes(key)) &&
     ID(value._id) && ID(value.intakeId) && ID(value.programId) &&
     typeof value.applicantName === "string" && value.applicantName.length >= 2 && value.applicantName.length <= 120 &&
     EMAIL(value.contactEmail) && QUALIFICATION(value.qualificationCode) &&
@@ -33,6 +33,7 @@ export function isAdmissionApplication(value) {
     ["eligible", "ineligible"].includes(value.eligibilityStatus) &&
     Array.isArray(value.eligibilityReasons) && value.eligibilityReasons.length <= 5 && value.eligibilityReasons.every(reason => typeof reason === "string" && reason.length > 0 && reason.length <= 200) &&
     APPLICATION_STATUSES.has(value.status) && ISO(value.submittedAt) && ISO(value.updatedAt) &&
+    (value.studentProvisioned === undefined || typeof value.studentProvisioned === "boolean") &&
     (value.reviewStartedAt === undefined || ISO(value.reviewStartedAt)) &&
     (value.decidedAt === undefined || ISO(value.decidedAt)) &&
     (value.decisionReason === undefined || (typeof value.decisionReason === "string" && value.decisionReason.trim().length >= 5 && value.decisionReason.length <= 500)) &&
