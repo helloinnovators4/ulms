@@ -14,6 +14,35 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/Sign-in integration required/i)).toBeTruthy();
   });
 
+
+  it('opens multiple workspaces as tabs and switches between them', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByRole('tab', { name: 'Master Admin Dashboard' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Master Admin Console' }));
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
+    expect(new URLSearchParams(window.location.search).get('workspace')).toBe('mac');
+  });
+
+  it('closes an inactive workspace tab without changing the active workspace', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Console' }));
+    expect(screen.queryByRole('tab', { name: 'Master Admin Console' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Master Admin Dashboard' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
+  });
+
+  it('closes the active tab to its adjacent workspace and preserves one open tab', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Dashboard' }));
+    expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('button', { name: 'Close Master Admin Console' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
+  });
+
   it('navigates between MAC, tenant fixtures and the read-only MAD overview', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /tenant test workspace/i }));
