@@ -74,7 +74,7 @@ export function WorkspaceNavigation({ active, onSelect }: { active: WorkspaceId;
   const [query, setQuery] = useState('');
   const filtered = useMemo(() => workspaceGroups.map(group => ({
     ...group,
-    items: group.items.filter(item => (item.label + ' ' + item.code + ' ' + item.description + ' ' + item.status).toLowerCase().includes(query.trim().toLowerCase())),
+    items: group.items.filter(item => (item.id + ' ' + item.label + ' ' + item.code + ' ' + item.description + ' ' + item.status).toLowerCase().includes(query.trim().toLowerCase())),
   })).filter(group => group.items.length > 0), [query]);
 
   return (
