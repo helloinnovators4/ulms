@@ -44,7 +44,8 @@ export interface CreateInstitutionalResourceInput {
 }
 
 interface TenantStudentIdentityLink extends TenantOwnedDocument {
-  subjectId: string;
+  actorId: string;
+  membershipId: string;
   studentResourceId: string;
   status: "ACTIVE" | "REVOKED";
   linkedAt: Date;
@@ -52,10 +53,10 @@ interface TenantStudentIdentityLink extends TenantOwnedDocument {
 }
 
 interface TenantStudentMembership extends TenantOwnedDocument {
-  subjectId: string;
-  status: "active" | "suspended" | "revoked";
-  roles: string[];
-  permissions: string[];
+  actorId: string;
+  membershipId: string;
+  status: "ACTIVE" | "SUSPENDED" | "REVOKED";
+  roleIds: string[];
 }
 
 export interface CreateSelfEnrollmentInput {
@@ -67,7 +68,7 @@ export interface WithdrawSelfEnrollmentInput {
   reason: string;
 }
 
-const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PARENT_TYPES: Readonly<Record<InstitutionalResourceType, readonly InstitutionalResourceType[]>> = {
   student: ["academic_program", "organization", "faculty"],
   enrollment: ["course_offering"],
@@ -332,18 +333,18 @@ export class InstitutionalResourceService {
   private async resolveAuthenticatedStudent(session: ClientSession): Promise<InstitutionalResourceDocument> {
     const context = this.tenantContext.require();
     const membership = await this.tenantMemberships.findOne({
-      subjectId: context.subjectId, status: "active"
+      actorId: context.actorId, membershipId: context.membershipId, status: "ACTIVE"
     }, session);
     if (!membership || membership.tenantId !== context.tenantId ||
-        !Array.isArray(membership.roles) || !membership.roles.includes("student")) {
+        !Array.isArray(membership.roleIds) || !membership.roleIds.includes("student")) {
       throw new ForbiddenException("An active student tenant membership is required for self-service enrolment.");
     }
     const links = await this.studentIdentityLinks.find({
-      subjectId: context.subjectId, status: "ACTIVE"
+      actorId: context.actorId, membershipId: context.membershipId, status: "ACTIVE"
     }, session).limit(2).toArray();
     if (links.length === 0) throw new NotFoundException("No active student record is linked to this tenant account.");
     if (links.length !== 1 || links[0].tenantId !== context.tenantId ||
-        links[0].subjectId !== context.subjectId || !IDENTIFIER.test(links[0].studentResourceId) ||
+        links[0].actorId !== context.actorId || links[0].membershipId !== context.membershipId || !IDENTIFIER.test(links[0].studentResourceId) ||
         !(links[0].linkedAt instanceof Date) || !Number.isFinite(links[0].linkedAt.getTime()) ||
         !IDENTIFIER.test(links[0].linkedBy)) {
       throw new ServiceUnavailableException("The active student identity link is ambiguous or invalid.");
