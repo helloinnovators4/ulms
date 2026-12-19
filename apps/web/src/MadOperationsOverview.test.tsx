@@ -56,6 +56,13 @@ describe('MadOperationsOverview', () => {
     expect(document.body.textContent).not.toContain('actorId');
   });
 
+  it('reports an unavailable backend route instead of showing invented metrics', async () => {
+    fetchMock.mockImplementation(() => response({}, 404));
+    render(<MadOperationsOverview accessToken="verified-session-token" />);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/API is not registered/i);
+    expect(screen.queryByRole('article', { name: 'Active platform grants' })).toBeNull();
+  });
+
   it('fails closed in the UI when the API denies access', async () => {
     fetchMock.mockImplementation(() => response({}, 403));
     render(<MadOperationsOverview accessToken="verified-session-token" />);
