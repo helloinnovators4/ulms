@@ -3,9 +3,18 @@ import { createSign, generateKeyPairSync, webcrypto } from 'node:crypto';
 
 const testCrypto = {
   subtle: {
-    importKey: (...args: any[]) => (webcrypto.subtle.importKey as (...values: any[]) => Promise<CryptoKey>)(...args),
-    verify: (algorithm: AlgorithmIdentifier, key: CryptoKey, signature: BufferSource, data: BufferSource) =>
-      webcrypto.subtle.verify(algorithm, key, Buffer.from(new Uint8Array(signature as ArrayBuffer)), Buffer.from(data as Uint8Array))
+    importKey: (
+      format: KeyFormat,
+      keyData: JsonWebKey | BufferSource,
+      algorithm: AlgorithmIdentifier | RsaHashedImportParams | EcKeyImportParams | HmacImportParams | AesKeyAlgorithm,
+      extractable: boolean,
+      keyUsages: KeyUsage[]
+    ) => {
+      if (format !== 'jwk') throw new Error('OIDC test adapter only imports JWK keys');
+      return webcrypto.subtle.importKey('jwk', keyData as JsonWebKey, algorithm, extractable, keyUsages);
+    },
+    verify: (algorithm: AlgorithmIdentifier | RsaPssParams | EcdsaParams, key: CryptoKey, signature: BufferSource, data: BufferSource) =>
+      webcrypto.subtle.verify(algorithm, key, Buffer.from(new Uint8Array(signature as ArrayBuffer)), Buffer.from(new Uint8Array(data as Uint8Array)))
   }
 } as unknown as Crypto;
 import { describe, expect, it } from 'vitest';
