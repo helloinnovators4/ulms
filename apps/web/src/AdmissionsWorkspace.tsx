@@ -293,9 +293,13 @@ export default function AdmissionsWorkspace({ request }: { request: ApiRequest }
       if (mutation !== mutationSequence.current) return;
       const provisioned = result as { studentResourceId: string; alreadyProvisioned: boolean };
       setProvisionedStudentRecords(current => ({ ...current, [item._id]: provisioned.studentResourceId }));
-      setMessage(provisioned.alreadyProvisioned
-        ? `This applicant is already linked to active student record ${provisioned.studentResourceId} in the selected programme.`
-        : `Student record ${provisioned.studentResourceId} and authenticated student identity link were created transactionally. Course enrolment remains a separate student-controlled workflow.`);
+      const refreshed = await load();
+      if (mutation !== mutationSequence.current) return;
+      setMessage(!refreshed.applications
+        ? "Student provisioning was accepted, but the refreshed reviewer queue could not be verified. Refresh before retrying."
+        : provisioned.alreadyProvisioned
+          ? "This applicant is already linked to an active student record in the selected programme; the verified hand-off status is now retained with the application."
+          : "Student record and authenticated student identity link were created transactionally. The hand-off status is retained with the application. Course enrolment remains a separate student-controlled workflow.");
     } catch (error) {
       if (mutation !== mutationSequence.current) return;
       setMessage(error instanceof Error && error.message === "AUTH" ? "Provisioning requires a valid authenticated session, admissions.application.provision permission and the applicant’s active student tenant membership." : error instanceof Error ? error.message : "The accepted applicant could not be provisioned as a student.");
@@ -401,7 +405,7 @@ export default function AdmissionsWorkspace({ request }: { request: ApiRequest }
           <td><span className={"pill " + (item.eligibilityStatus === "eligible" ? "green" : "amber")}>{item.eligibilityStatus.toUpperCase()}</span>{item.eligibilityReasons.map(reason => <small key={reason}>{reason}</small>)}</td>
           <td>{item.status.toUpperCase()}</td><td>{new Date(item.submittedAt).toLocaleString()}</td>
           <td>{item.status === "submitted" ? <button type="button" className="text-button" disabled={saving} onClick={() => void startReview(item)}>Start review</button> :
-            item.status === "under_review" ? <button type="button" className="text-button" disabled={saving} onClick={() => {setSelected(item);setDecision("accepted");setDecisionReason("");}}>Record decision</button> : item.status === "accepted" ? (provisionedStudentRecords[item._id] ? <span className="muted">Student record {provisionedStudentRecords[item._id]} confirmed in this session</span> : <button type="button" className="text-button" disabled={saving} onClick={() => void provisionStudent(item)}>Provision student record</button>) : <span className="muted">Final</span>}</td></tr>)}
+            item.status === "under_review" ? <button type="button" className="text-button" disabled={saving} onClick={() => {setSelected(item);setDecision("accepted");setDecisionReason("");}}>Record decision</button> : item.status === "accepted" ? (item.studentProvisioned === true ? <span className="muted">Student record and identity link provisioned</span> : provisionedStudentRecords[item._id] ? <span className="muted">Student record provisioned; verifying persisted status…</span> : <button type="button" className="text-button" disabled={saving} onClick={() => void provisionStudent(item)}>Provision student record</button>) : <span className="muted">Final</span>}</td></tr>)}
           {visibleApplications.length === 0 && <tr><td colSpan={7}>{availability.applications ? "No applications are available in the reviewer queue." : "Reviewer queue records are unavailable or could not be verified."}</td></tr>}</tbody></table></div>
     </section>
     {selected && <form className="form-panel" onSubmit={submitDecision}>
