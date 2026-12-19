@@ -132,3 +132,15 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Development exact-head run `50461333342` completed successfully: authenticated MongoDB test service and three-member replica-set startup, frozen install, typecheck, workspace build and tests all concluded `success`.
 - CodeQL analysis jobs on the corresponding runs were cancelled while the overall workflow was still cleaning up; no CodeQL success is asserted. A rerun request was rejected because GitHub still considered the workflow run active. Recheck and rerun after the run fully closes.
 - Repository governance / dependency review must still be confirmed on the latest exact heads. These CI results do not constitute production deployment, end-to-end live authentication, or full ecosystem acceptance.
+
+ 
+## CI execution reliability hardening — 2026-12-19
+
+- Identified a workflow concurrency configuration that cancelled CodeQL runs on repeated pushes to the same branch. The development CI workflow also used a shared branch-level concurrency group, causing validation runs to be cancelled or superseded during rapid repository updates.
+- Updated both repositories' CodeQL workflows to use commit-specific concurrency groups (`workflow-ref-sha`) and `cancel-in-progress: false`, so each pushed commit receives an independent security-analysis run.
+- Updated the development repository's ULMS CI workflow to use commit-specific concurrency groups and `cancel-in-progress: false`, preserving exact-head validation instead of cancelling it on subsequent pushes.
+- Original CodeQL workflow change: `8a888f7d0ea0ff5f29c4d07dde75417337c46aa9` (includes earlier false setting at `6d9b8b3`).
+- Development CodeQL workflow change: `eb0084bbfe087871d3b4826dc7128e4c44f736d7` (includes earlier false setting at `8e76233`).
+- Development CI workflow change: `c1284627fcb1d6e54d324c7b1c64ce19c3fa08a2` (includes earlier false setting at `ff3285f`).
+- The workflow changes have triggered new CI/security runs. Their final results are not yet verified; do not treat configuration commits as evidence of passing CodeQL or full CI.
+- Historical CodeQL cancellations remain recorded as cancelled, not passed. The new commit-scoped runs must complete successfully on the latest heads.
