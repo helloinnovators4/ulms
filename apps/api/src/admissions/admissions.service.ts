@@ -18,23 +18,22 @@ import {
 } from "./admissions.validation";
 
 interface ProgramResource extends TenantDocument {
-  _id: string;
-  resourceType: string;
+  resourceType: 'program';
   resourceId: string;
-  displayName: string;
-  status: string;
-  updatedAt: Date;
+  status: 'ACTIVE' | 'ARCHIVED';
+  attributes: { code?: string; displayName?: string; revision?: number };
 }
 
-interface StudentRegistryResource extends ProgramResource {
-  parentResourceType?: string;
-  parentResourceId?: string;
-  createdBy?: string;
-  createdAt?: Date;
+interface StudentRegistryResource extends TenantDocument {
+  resourceType: 'student';
+  resourceId: string;
+  status: 'ACTIVE' | 'ARCHIVED';
+  attributes: { displayName: string; parentResourceId: string; revision: number };
 }
 
 interface TenantStudentIdentityLink extends TenantDocument {
-  subjectId: string;
+  actorId: string;
+  membershipId: string;
   studentResourceId: string;
   status: "ACTIVE" | "REVOKED";
   linkedAt: Date;
@@ -42,11 +41,11 @@ interface TenantStudentIdentityLink extends TenantDocument {
 }
 
 interface TenantStudentMembership extends TenantDocument {
-  subjectId: string;
-  status: "active" | "suspended" | "revoked";
-  roles: string[];
-  permissions: string[];
-  updatedAt: Date;
+  actorId: string;
+  membershipId: string;
+  status: "ACTIVE" | "SUSPENDED" | "REVOKED";
+  roleIds: string[];
+  updatedAt?: Date;
 }
 
 @Injectable()
@@ -90,6 +89,27 @@ export class AdmissionsService {
   private get context(): { tenantId: string; subjectId: string } {
     if (!this.tenantContext.isEstablished) throw new ForbiddenException('Verified tenant context is required');
     return { tenantId: this.tenantContext.tenantId, subjectId: this.tenantContext.actorId };
+  }
+
+  async listPrograms(limit = 100) {
+    const context = this.context;
+    await this.authorize('admissions-program-list', context.tenantId, 'admissions.intake.read');
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new BadRequestException('Programme limit must be from 1 to 100.');
+    const rows = await this.programs.find({ resourceType: 'program', status: 'ACTIVE' })
+      .sort({ resourceId: 1 }).limit(limit).toArray();
+    return {
+      items: rows.map(program => ({
+        resourceType: 'academic_program',
+        resourceId: program.resourceId,
+        displayName: typeof program.attributes.displayName === 'string' && program.attributes.displayName.trim()
+          ? program.attributes.displayName.trim()
+          : typeof program.attributes.code === 'string' && program.attributes.code.trim()
+            ? program.attributes.code.trim()
+            : program.resourceId,
+        status: 'active',
+      })),
+      limit,
+    };
   }
 
   private async authorize(type: string, id: string, permission: string): Promise<void> {
@@ -138,7 +158,7 @@ export class AdmissionsService {
     const context = this.context;
     await this.authorize("admissions-intake", input.programId, "admissions.intake.create");
     return this.mongo.withTenantTransaction(async session => {
-      const program = await this.programs.findOne({ resourceType: "academic_program", resourceId: input.programId, status: "active" }, { session });
+      const program = await this.programs.findOne({ resourceType: "program", resourceId: input.programId, status: "ACTIVE" }, { session });
       if (!program) throw new NotFoundException("An active academic programme was not found in this tenant.");
       const duplicate = await this.intakes.findOne({ programId: input.programId, code: input.code }, { session });
       if (duplicate) throw new ConflictException("This intake code already exists for the selected programme.");
@@ -217,7 +237,7 @@ export class AdmissionsService {
       if (!intake) throw new ConflictException("Applications can be submitted only to an open intake.");
       const now = new Date();
       if (now < intake.opensAt || now >= intake.closesAt) throw new ConflictException("The configured application window is not currently open.");
-      const program = await this.programs.findOne({ resourceType: "academic_program", resourceId: intake.programId, status: "active" }, { session });
+      const program = await this.programs.findOne({ resourceType: "program", resourceId: intake.programId, status: "ACTIVE" }, { session });
       if (!program) throw new ConflictException("The academic programme is no longer active.");
       const existing = await this.applications.findOne({ intakeId: intake._id, applicantSubjectId: context.subjectId }, { session });
       if (existing) throw new ConflictException("An application already exists for this account and intake.");
@@ -359,107 +379,86 @@ export class AdmissionsService {
     return this.mongo.withTenantTransaction(async session => {
       const application = await this.applications.findOne({ _id: applicationId }, { session });
       if (!application) throw new NotFoundException("Admission application was not found.");
-      if (application.status !== "accepted") {
-        throw new ConflictException("Only an accepted admission application can be provisioned as a student.");
-      }
-      if (application.updatedAt.toISOString() !== input.expectedUpdatedAt) {
-        throw new ConflictException("The accepted application changed; refresh before provisioning.");
-      }
+      if (application.status !== "accepted") throw new ConflictException("Only an accepted admission application can be provisioned as a student.");
+      if (application.updatedAt.toISOString() !== input.expectedUpdatedAt) throw new ConflictException("The accepted application changed; refresh before provisioning.");
 
-      const membership = await this.tenantMemberships.findOne({
-        subjectId: application.applicantSubjectId,
-        status: "active"
-      }, { session });
-      if (!membership || membership.tenantId !== context.tenantId ||
-          !Array.isArray(membership.roles) || !membership.roles.includes("student")) {
-        throw new ForbiddenException(
-          "An active student role membership in this tenant must be provisioned through the identity and access workflow before creating the student link."
-        );
+      const memberships = await this.tenantMemberships.find({
+        actorId: application.applicantSubjectId, status: "ACTIVE"
+      }, { session }).limit(2).toArray();
+      if (memberships.length !== 1 || memberships[0].tenantId !== context.tenantId ||
+          memberships[0].actorId !== application.applicantSubjectId ||
+          !memberships[0].membershipId || !Array.isArray(memberships[0].roleIds) ||
+          !memberships[0].roleIds.includes("student")) {
+        throw new ForbiddenException("An active student role membership in this tenant must be provisioned through the identity and access workflow before creating the student link.");
       }
+      const membership = memberships[0];
 
       const program = await this.programs.findOne({
-        resourceType: "academic_program",
-        resourceId: application.programId,
-        status: "active"
+        resourceType: "program", resourceId: application.programId, status: "ACTIVE"
       }, { session });
       if (!program) throw new ConflictException("The accepted application's academic programme is no longer active.");
 
       const existingLinks = await this.studentIdentityLinks.find({
-        subjectId: application.applicantSubjectId,
-        status: "ACTIVE"
-      }, session).limit(2).toArray();
-      if (existingLinks.length > 1) {
-        throw new ServiceUnavailableException("The applicant has multiple active student identity links; manual identity reconciliation is required.");
-      }
+        actorId: application.applicantSubjectId, status: "ACTIVE"
+      }, { session }).limit(2).toArray();
+      if (existingLinks.length > 1) throw new ServiceUnavailableException("The applicant has multiple active student identity links; manual identity reconciliation is required.");
       if (existingLinks.length === 1) {
         const link = existingLinks[0];
-        if (link.tenantId !== context.tenantId || link.subjectId !== application.applicantSubjectId ||
-            typeof link.studentResourceId !== "string" || !link.studentResourceId ||
-            !(link.linkedAt instanceof Date) || !Number.isFinite(link.linkedAt.getTime()) ||
-            typeof link.linkedBy !== "string" || !link.linkedBy) {
+        if (link.tenantId !== context.tenantId || link.actorId !== application.applicantSubjectId ||
+            link.membershipId !== membership.membershipId || typeof link.studentResourceId !== "string" ||
+            !link.studentResourceId || !(link.linkedAt instanceof Date) ||
+            !Number.isFinite(link.linkedAt.getTime()) || typeof link.linkedBy !== "string" || !link.linkedBy) {
           throw new ServiceUnavailableException("The existing student identity link failed integrity validation.");
         }
         const student = await this.studentResources.findOne({
-          resourceType: "student",
-          resourceId: link.studentResourceId,
-          status: "active"
+          resourceType: "student", resourceId: link.studentResourceId, status: "ACTIVE"
         }, { session });
         if (!student) throw new ServiceUnavailableException("The existing student identity link has no active student record.");
-        if (student.parentResourceType !== "academic_program" || student.parentResourceId !== application.programId) {
+        if (student.attributes.parentResourceId !== application.programId) {
           throw new ConflictException("The applicant is already linked to a student record in a different academic programme; reconcile the record before provisioning.");
         }
         return {
-          applicationId: application._id,
-          programId: application.programId,
-          studentResourceId: student.resourceId,
-          studentDisplayName: student.displayName,
-          provisioned: true,
-          alreadyProvisioned: true
+          applicationId: application._id, programId: application.programId,
+          studentResourceId: student.resourceId, studentDisplayName: student.attributes.displayName,
+          provisioned: true, alreadyProvisioned: true
         };
       }
 
       const now = new Date();
-      if (!(membership.updatedAt instanceof Date) || !Number.isFinite(membership.updatedAt.getTime())) {
-        throw new ServiceUnavailableException("The applicant's student membership has no valid concurrency version.");
-      }
-      const membershipUpdatedAt = new Date(Math.max(now.getTime(), membership.updatedAt.getTime() + 1));
+      const membershipUpdatedAt = new Date(Math.max(now.getTime(), membership.updatedAt instanceof Date ? membership.updatedAt.getTime() + 1 : now.getTime()));
+      const membershipFilter = {
+        actorId: membership.actorId, membershipId: membership.membershipId, status: "ACTIVE",
+        ...(membership.updatedAt instanceof Date ? { updatedAt: membership.updatedAt } : { updatedAt: { $exists: false } })
+      };
       const membershipTouch = await this.tenantMemberships.updateOne(
-        { _id: membership._id, subjectId: application.applicantSubjectId, status: "active", updatedAt: membership.updatedAt },
+        membershipFilter,
         { $set: { updatedAt: membershipUpdatedAt } },
-        session
+        { session }
       );
-      if (membershipTouch.modifiedCount !== 1) {
-        throw new ConflictException("The applicant's student membership changed; refresh and retry provisioning.");
-      }
-      if (!(program.updatedAt instanceof Date) || !Number.isFinite(program.updatedAt.getTime())) {
-        throw new ServiceUnavailableException("The academic programme has no valid concurrency version.");
-      }
-      const programUpdatedAt = new Date(Math.max(now.getTime(), program.updatedAt.getTime() + 1));
-      const programTouch = await this.programs.updateOne(
-        { _id: program._id, status: "active", updatedAt: program.updatedAt },
-        { $set: { updatedAt: programUpdatedAt } },
-        session
-      );
-      if (programTouch.modifiedCount !== 1) {
-        throw new ConflictException("The academic programme changed; refresh and retry provisioning.");
-      }
+      if (membershipTouch.modifiedCount !== 1) throw new ConflictException("The applicant's student membership changed; refresh and retry provisioning.");
+
+      const programRevision = Number.isInteger(program.attributes.revision) ? program.attributes.revision as number : 0;
+      const programTouch = await this.programs.updateOne({
+        resourceType: "program", resourceId: application.programId, status: "ACTIVE",
+        $or: [
+          { "attributes.revision": programRevision },
+          { "attributes.revision": { $exists: false } }
+        ]
+      }, { $set: { "attributes.revision": programRevision + 1 } }, { session });
+      if (programTouch.modifiedCount !== 1) throw new ConflictException("The academic programme changed; refresh and retry provisioning.");
+
       const student: StudentRegistryResource = {
-        _id: randomUUID(),
         tenantId: context.tenantId,
         resourceType: "student",
         resourceId: randomUUID(),
-        displayName: application.applicantName,
-        parentResourceType: "academic_program",
-        parentResourceId: application.programId,
-        status: "active",
-        createdBy: context.subjectId,
-        createdAt: now,
-        updatedAt: now
+        status: "ACTIVE",
+        attributes: { displayName: application.applicantName, parentResourceId: application.programId, revision: 0 }
       };
       await this.studentResources.insertOne(student, { session });
       await this.studentIdentityLinks.insertOne({
         tenantId: context.tenantId,
-        subjectId: application.applicantSubjectId,
+        actorId: application.applicantSubjectId,
+        membershipId: membership.membershipId,
         studentResourceId: student.resourceId,
         status: "ACTIVE",
         linkedAt: now,
@@ -471,27 +470,19 @@ export class AdmissionsService {
         aggregateType: "admission-application",
         aggregateId: application._id,
         payload: {
-          programId: application.programId,
-          studentResourceId: student.resourceId,
-          actorSubjectId: context.subjectId,
-          applicantSubjectId: application.applicantSubjectId
+          programId: application.programId, studentResourceId: student.resourceId,
+          actorSubjectId: context.subjectId, applicantSubjectId: application.applicantSubjectId
         }
       }, session);
 
       return {
-        applicationId: application._id,
-        programId: application.programId,
-        studentResourceId: student.resourceId,
-        studentDisplayName: student.displayName,
-        provisioned: true,
-        alreadyProvisioned: false
+        applicationId: application._id, programId: application.programId,
+        studentResourceId: student.resourceId, studentDisplayName: student.attributes.displayName,
+        provisioned: true, alreadyProvisioned: false
       };
     }).catch(error => {
-      const code = error && typeof error === "object" && "code" in error
-        ? (error as { code?: unknown }).code : undefined;
-      if (code === 11000) {
-        throw new ConflictException("The applicant's student identity link was created concurrently; refresh and retry to verify the existing link.");
-      }
+      const code = error && typeof error === "object" && "code" in error ? (error as { code?: unknown }).code : undefined;
+      if (code === 11000) throw new ConflictException("The applicant's student identity link was created concurrently; refresh and retry to verify the existing link.");
       throw error;
     });
   }
