@@ -161,3 +161,11 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Original implementation commits: helper `1ae6e972e9ed62e8affbd05a5f5af2029d678aaf`, helper tests `a319c87458e4613525c6d0315713df1bc48abae3`, component `e3a95103fa7bf464806d412b8838dab735801902`, component interaction tests `ce45487c8f1ac5001b0bd3a2f9a1be72ee05887e`.
 - Development implementation commits: helper `a1805c4c53b505ce9c481a6bbdf53219e7d5b6c1`, helper tests `57a79669be00314f20303bcb977b38131fe5c415`, component `610a07feb8dca0cb84c48928e0b77319af98cbc6`.
 - This is an application-shell accessibility increment, not a declaration that Workstream 01 or any catalogue module is complete. Screen-reader/browser accessibility audit and live authenticated acceptance remain outstanding.
+
+ 
+## Workstream 01 tab-panel association correction — 2026-12-19
+
+- The development repository's workspace tab buttons previously referenced a generic `workspace-tabpanel` ID that did not match the actual application panel ID. Added a configurable panel ID to the tab component and bound it to `ulms-app-panel-workspace` at the application call site.
+- The original repository already used the matching `workspace-tabpanel` ID and remains unchanged for this correction.
+- Development commits: `16c8421b21bfd732981edb87c5ea2ec84682723c` (component) and `f3530b2382ccbc2be8206201a5c59cc7b0f18e34` (application binding).
+- This corrects the ARIA relationship; full browser/screen-reader accessibility acceptance remains pending.
