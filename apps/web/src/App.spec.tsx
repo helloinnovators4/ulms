@@ -130,6 +130,14 @@ describe('shareable ULMS workspace routes', () => {
 
 
 describe('provider-neutral deployment readiness workspace', () => {
+  it('routes device readiness to live browser capability diagnostics without claiming offline sync', () => {
+    window.history.replaceState({}, '', '/?workspace=devices');
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Device readiness' })).toBeTruthy();
+    expect(screen.getByText(/Backend integration pending/i)).toBeTruthy();
+    expect(screen.getByText(/does not create an offline data cache/i)).toBeTruthy();
+  });
+
   it('routes hosting planning into the MAC control plane and keeps it behind platform-admin sign-in', () => {
     window.history.replaceState({}, '', '/?workspace=hosting');
     render(<App />);
