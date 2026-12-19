@@ -33,7 +33,7 @@ describe('strict OIDC ID-token verification', () => {
     const parts = token.split('.');
     const changed = (parts[2][0] === 'A' ? 'B' : 'A') + parts[2].slice(1);
     await expect(verifyIdToken([...parts.slice(0, 2), changed].join('.'), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/signature|validation/i);
-    for (const claims of [{ iss: 'https://attacker.example' }, { aud: 'another-client' }, { nonce: 'another' }, { exp: now - 1 }]) {
+    for (const claims of [{ iss: 'https://attacker.example' }, { aud: 'another-client' }, { nonce: 'another' }, { exp: now - 1 }, { iat: now + 300 }, { iat: 0 }, { nbf: 'not-a-number' }, { nbf: now + 300 }]) {
       await expect(verifyIdToken(sign(claims), provider, expected, fetcher, webcrypto as unknown as Crypto)).rejects.toThrow(/validation/i);
     }
   });
