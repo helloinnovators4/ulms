@@ -230,7 +230,7 @@ describe('workspace navigation catalogue integrity', () => {
 });
 
 
-test('workspace groups expose only valid readiness states and have stable group labels', async () => {
+it('workspace groups expose only valid readiness states and have stable group labels', async () => {
   const { workspaceGroups } = await import('./WorkspaceNavigation');
   const labels = workspaceGroups.map(group => group.label);
   expect(new Set(labels).size).toBe(labels.length);
