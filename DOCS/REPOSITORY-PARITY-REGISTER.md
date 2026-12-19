@@ -152,3 +152,12 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Its branch was 4 commits ahead and 32 behind main. The PR's three changed files were inspected: the current main branch already contains the OIDC regression cases plus additional verifier hardening tests, the Workstream 02 execution record, and the documentation index entry.
 - Closing the stale PR avoids an unsafe merge and does not discard unique required implementation. The main-branch source/tests/docs remain the authoritative implementation.
 - PR URL: https://github.com/developulms/ulms/pull/671 (closed, not merged).
+
+ 
+## Workstream 01 accessibility increment — 2026-12-19
+
+- Added WAI-ARIA tab keyboard navigation to the workspace tab strip in both repositories: ArrowLeft/ArrowRight move between tabs with wraparound; Home/End move to the first/last tab. The selected workspace callback is invoked and keyboard focus follows the destination tab.
+- Added a shared pure keyboard-target helper and regression coverage for arrow wraparound, Home/End, unsupported keys, empty tab lists and unknown active tabs in both repositories.
+- Original implementation commits: helper `1ae6e972e9ed62e8affbd05a5f5af2029d678aaf`, helper tests `a319c87458e4613525c6d0315713df1bc48abae3`, component `e3a95103fa7bf464806d412b8838dab735801902`, component interaction tests `ce45487c8f1ac5001b0bd3a2f9a1be72ee05887e`.
+- Development implementation commits: helper `a1805c4c53b505ce9c481a6bbdf53219e7d5b6c1`, helper tests `57a79669be00314f20303bcb977b38131fe5c415`, component `610a07feb8dca0cb84c48928e0b77319af98cbc6`.
+- This is an application-shell accessibility increment, not a declaration that Workstream 01 or any catalogue module is complete. Screen-reader/browser accessibility audit and live authenticated acceptance remain outstanding.
