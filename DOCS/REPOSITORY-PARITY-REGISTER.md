@@ -569,3 +569,20 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - The matrix was generated from the development repository's structured catalogue and 16-entry workstream route map, then the original repository's canonical 91-module catalogue was checked for the same 91 module IDs before mirroring.
 - All 91 acceptance states remain Not verified. The matrix explicitly distinguishes route presence from domain API integration, server authorization, tenant isolation, persistence, audit, end-to-end testing and deployed lifecycle acceptance.
 - The matrix is a traceability improvement, not a claim that generic workspace placeholders are operational or that either repository is production-ready.
+
+
+## Execution update — 2026-12-19 16:00 UTC
+
+### Verified development-repository frontend correction
+
+- Development repository PR [#681](https://github.com/developulms/ulms/pull/681) merged to `main` at `0091b2af5a8e73dad7b2bc9d81683409dafe0bfd`.
+- The generic domain workspace now labels its static category list as intended record scope and explicitly states that live records are not loaded in that workspace. Regression coverage checks the rendered disclosure.
+- Exact-head checks passed: CodeQL, TypeScript/JavaScript analysis, dependency review, required governance documents, and workspace install/typecheck/build.
+- This is a truthful frontend-scope correction. It does not implement pending domain APIs, persistence or transactions, and it does not establish production acceptance.
+
+### Current completion boundary
+
+- The 91-module frontend traceability and live-acceptance registers remain the governing inventory. The latest verified register state remains 12 modules marked In progress, 79 Planned, and 0 live-acceptance verified; these are roadmap statuses, not completed-module counts.
+- The admissions slice includes tenant-scoped intake/application workflows and a bounded accepted-applicant student-record/identity-link provisioning operation. It still does not provision/link an identity-provider account, grant tenant membership/student roles, or complete course enrolment.
+- Both repositories remain intentionally distinct implementations. This update mirrors the execution evidence, not source code, where the original repository has no equivalent generic `DomainWorkspace` implementation.
+- Live authenticated deployment acceptance and full ecosystem lifecycle verification remain outstanding.
