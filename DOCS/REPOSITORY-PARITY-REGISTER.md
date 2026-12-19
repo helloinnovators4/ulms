@@ -507,3 +507,12 @@ A fresh source-level comparison confirms that the two outbox implementations are
 ### Overall completion boundary
 
 These merged changes strengthen session lifecycle and catalog integrity. They do not complete the 91 modules, 16 workstreams, all 39 navigation destinations, the remaining frontend/API vertical slices, or the live authenticated ecosystem lifecycle. Keep all unaccepted modules/workstreams marked in progress or planned until their full UI/API/authorization/persistence/audit/test/live-acceptance gates pass.
+
+
+## Frontend navigation and catalog integrity follow-up — 2026-12-19 13:35 UTC
+
+- Original PR [#279](https://github.com/helloinnovators4/ulms/pull/279) is merged. It adds a dependency-graph traversal to the canonical Markdown catalog integrity test; the check rejects cycles, detects unknown dependency IDs, and verifies that all catalog rows are visited. The 91-row catalog was statically checked: all 91 nodes are reachable and no dependency cycle was detected.
+- Original PR [#280](https://github.com/helloinnovators4/ulms/pull/280) is merged as `f4eef4c4cdecf34606514c18de63b6907cfcee8f`. Workspace search now indexes the stable workspace ID as well as label, code, description and status. A regression test searches for `student-results` and verifies the released-results workspace is found.
+- Development already had stable-ID workspace search and an equivalent regression test; no duplicate implementation was added there. The same parity register update is mirrored in both repositories.
+- The PR #280 head's observed checks all completed successfully: ULMS verify, MongoDB replica-set, canonical-register verification, CodeQL, and locked-dependency audit. The merge was performed only after the PR was reported mergeable and those checks had succeeded.
+- This is a focused frontend parity and catalog-quality improvement, not evidence that all workspace destinations or the complete frontend are operational. The 91 modules, 16 workstreams and live authenticated lifecycle remain subject to their complete UI/API/authorization/tenant/persistence/audit/test/acceptance gates.
