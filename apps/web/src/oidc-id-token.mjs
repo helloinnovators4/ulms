@@ -13,7 +13,9 @@ function decodeBase64Url(value) {
 /** Verify an OIDC ID token before accepting its paired access token. */
 export async function verifyIdToken(idToken, provider, expected, fetcher = fetch, cryptoApi = crypto) {
   if (typeof idToken !== "string" || idToken.length > MAX_TOKEN_LENGTH ||
-      typeof provider?.jwks_uri !== "string" || !provider.jwks_uri) {
+      typeof provider?.jwks_uri !== "string" || !provider.jwks_uri ||
+      typeof expected?.issuer !== "string" || typeof expected?.clientId !== "string" ||
+      typeof expected?.nonce !== "string") {
     throw new Error("The identity provider returned a malformed ID token.");
   }
   const parts = idToken.split(".");
@@ -90,8 +92,7 @@ export async function verifyIdToken(idToken, provider, expected, fetcher = fetch
       (claims.nbf !== undefined && (typeof claims.nbf !== "number" ||
         !Number.isFinite(claims.nbf) || claims.nbf > now)) ||
       typeof claims.sub !== "string" || claims.sub.length === 0 ||
-      typeof expected?.issuer !== "string" || typeof expected?.clientId !== "string" ||
-      typeof expected?.nonce !== "string" || claims.nonce !== expected.nonce) {
+      claims.nonce !== expected.nonce) {
     throw new Error("The ID token failed signature, issuer, audience, time or nonce validation.");
   }
 }
