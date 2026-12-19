@@ -481,3 +481,29 @@ This entry supersedes the earlier pending-PR statements above.
 - The catalog header now accurately declares the Markdown register as the cross-repository canonical inventory and distinguishes the original repository's direct Markdown validation from the development repository's structured mirror CI validation.
 - Post-merge validation for development commit `656767f850305e25be50bb805a4d89f26c3f4f76` had just been queued at this poll; recheck exact-main CI, analysis and governance before recording post-merge checks as passed.
 - These are catalog integrity and evidence-parity improvements, not module implementation completion. Full workspace-to-API operationalisation and live authenticated ecosystem acceptance remain outstanding.
+
+
+## Verified mainline status and outbox schema boundary — 2026-12-19
+
+### Catalog integrity PRs — final status
+
+- Original PR [#279](https://github.com/helloinnovators4/ulms/pull/279) is merged as `0e7980c84e00a1d584950a2b391125ca17bf2f73`. Its final PR-head required checks completed successfully: ULMS CI, MongoDB replica-set, TypeScript/JavaScript analysis, CodeQL, dependency audit and governance.
+- Development PR [#678](https://github.com/developulms/ulms/pull/678) is merged as `656767f850305e25be50bb805a4d89f26c3f4f76`. Its final PR head completed workspace install/typecheck/build/tests, TypeScript/JavaScript analysis, CodeQL, dependency review and governance successfully.
+- The canonical 91-module Markdown catalog in both repositories is byte-identical (blob `890434f96eae48331581176d09ce1ee95d66d858`). The development structured catalog matches all 91 Markdown rows across ID, workstream, name, dependencies, status and acceptance text; the automated parity test is merged.
+- Original exact-main commit `ea3d73eb9d08a2901f7215f22ee03c19d8676838`: ULMS CI, MongoDB replica-set, CodeQL, dependency vulnerability audit and repository governance all passed.
+- Development exact-main commit `55e5f209296093351215dd093764ec379fe98d23`: ULMS CI, CodeQL and repository governance all passed.
+- Earlier entries in this register that describe PR #279 or PR #678 as pending are superseded by this verified final status.
+
+### Notification outbox runtime — implementation gap confirmed, not ported
+
+A fresh source-level comparison confirms that the two outbox implementations are not wire-compatible and that copying the development worker into the original API would be unsafe:
+
+- Original notification writer: collection `tenant_outbox_events`; status `PENDING`; attempt field `attemptCount`; creation timestamp `createdAt`; tenant request context plus caller-supplied MongoDB transaction; notification audit appended in that transaction.
+- Development generic writer/worker: collection `outbox_events`; statuses `pending | processing | retry | published | dead-letter`; attempt field `attempts`; timestamps `occurredAt`, `availableAt`, `updatedAt`; separate least-privilege system-worker MongoDB client, verified short-lived worker credential, permission checks, owner-token leases, retry/backoff and dead-letter transitions.
+- The event field names, collection names, status casing, worker identity, audit implementation and dependency-injection graph differ. The original repository has no corresponding privileged dispatcher/standalone worker. Its notification events are transactionally durable but are not yet dispatched.
+- Do not claim email, SMS, web-push, webhook delivery or notification delivery completion. The next safe implementation sequence is: approve a versioned cross-repository event contract; add a migration/compatibility reader without weakening tenant isolation; implement a dedicated verified worker identity and least-privilege database role in the original repository; add lease/retry/dead-letter and idempotent transport semantics; add replica-set and failure-mode acceptance; only then enable deployment scheduling and provider delivery.
+- No worker code was copied or deployed in this update because the current event schemas and privilege boundaries are incompatible. This is a deliberate security boundary, not a completed fix.
+
+### Overall completion boundary
+
+These merged changes strengthen session lifecycle and catalog integrity. They do not complete the 91 modules, 16 workstreams, all 39 navigation destinations, the remaining frontend/API vertical slices, or the live authenticated ecosystem lifecycle. Keep all unaccepted modules/workstreams marked in progress or planned until their full UI/API/authorization/persistence/audit/test/live-acceptance gates pass.
