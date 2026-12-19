@@ -246,6 +246,19 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
                 <label>Start date<input type="date" value={form.startDate} onChange={event => setForm(current => ({ ...current, startDate: event.target.value }))} /></label>
                 <label>End date<input type="date" value={form.endDate} onChange={event => setForm(current => ({ ...current, endDate: event.target.value }))} /></label>
               </div>
+              <h4>Draft terms</h4>
+              {terms.map((term, index) => (
+                <div className="academic-term-row" key={index}>
+                  <label>Term code<input value={term.code} onChange={event => updateTerm(index, 'code', event.target.value)} /></label>
+                  <label>Term name<input value={term.name} onChange={event => updateTerm(index, 'name', event.target.value)} /></label>
+                  <label>Start<input type="date" value={term.startDate} onChange={event => updateTerm(index, 'startDate', event.target.value)} /></label>
+                  <label>End<input type="date" value={term.endDate} onChange={event => updateTerm(index, 'endDate', event.target.value)} /></label>
+                  <button type="button" className="academic-secondary-button" onClick={() => setTerms(current => current.filter((_, position) => position !== index))} disabled={terms.length <= 1}>Remove term</button>
+                </div>
+              ))}
+              <div className="academic-calendar-actions">
+                <button type="button" className="academic-secondary-button" onClick={() => setTerms(current => [...current, emptyTerm()])}>Add term</button>
+              </div>
               <div className="academic-calendar-actions">
                 <button type="button" className="academic-primary-button" onClick={() => void updateMetadata()} disabled={busy}>Save metadata</button>
                 <button type="button" className="academic-secondary-button" onClick={() => void updateTerms()} disabled={busy}>Save terms</button>
