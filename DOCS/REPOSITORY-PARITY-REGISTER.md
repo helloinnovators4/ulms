@@ -397,3 +397,19 @@ Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching 
 2. Complete a path-level diff and reconcile unique implementation in controlled, tested batches, keeping the repositories equally updated without destructive tree replacement.
 3. Prioritize whole-project frontend parity and authenticated API lifecycle wiring, then run each repository's own full test/build/security gates.
 4. Verify live tenant provisioning through academic, learner/staff, finance, library, communications, reporting, integrations and retirement journeys before claiming ecosystem acceptance.
+
+
+## Authenticated browser session parity — 2026-12-19
+
+### Cross-tab sign-out and expiry
+- Original repository: merged PR #277, squash commit `01c0c8319327f1bfcb05baa1e99db29f045cd027`. The OIDC session provider now broadcasts a credential-free invalidation marker on explicit sign-out and local token expiry; other tabs clear in-memory access tokens and return to the ready/sign-in state. The helper tolerates blocked browser storage. Focused Vitest coverage was added.
+- Development repository: existing `apps/web/src/session-invalidation.mjs` is already wired into `apps/web/src/App.tsx`. Explicit sign-out and both authenticated request paths broadcast invalidation; the app subscribes and clears session plus active-tenant context in receiving tabs. Existing Node tests cover the marker, event filtering, listener cleanup and storage failure.
+- Parity assessment: capability is present in both frontends. Implementation is intentionally framework-appropriate (OIDC context provider in original; app-level auth client in development); do not duplicate or overwrite either architecture.
+
+### Verification status
+- Original PR head `c6a39d17c2de5d9c35198f9eb767ca839eb3226a`: ULMS CI and MongoDB three-member replica-set integration jobs passed; CodeQL, dependency audit and repository governance passed. PR #277 was clean and merged.
+- Original post-merge head `01c0c8319327f1bfcb05baa1e99db29f045cd027`: governance passed; CI, CodeQL and dependency audit were still running at the last poll. Recheck exact-head results before treating post-merge validation as complete.
+- Development default branch remained at `853efb5768507266e227ef53e649a6d40a249229`; its latest CI, CodeQL and governance runs passed. No open PRs were reported in either repository at this check.
+
+### Follow-on
+Continue the whole-frontend reconciliation by matching the remaining authenticated lifecycle contracts, tenant switching and abort behavior, role/permission-gated workspace actions, API error handling, and end-to-end acceptance. A green repository workflow is not proof of a live authenticated deployment or complete ecosystem lifecycle.
