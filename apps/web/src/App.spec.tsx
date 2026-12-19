@@ -99,6 +99,16 @@ describe('ULMS application shell', () => {
     expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
   });
 
+
+  it('finds workspaces by their stable workspace identifier', () => {
+    render(<App />);
+    const search = screen.getByRole('searchbox', { name: /filter workspaces/i });
+    fireEvent.change(search, { target: { value: 'student-results' } });
+    expect(screen.getByRole('button', { name: /my released results/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
+    expect(screen.getByText(/1 of 39 workspaces/)).toBeTruthy();
+  });
+
   it('filters workspace navigation and restores the full catalogue', () => {
     render(<App />);
     fireEvent.change(screen.getByRole('searchbox', { name: /filter workspaces/i }), { target: { value: 'finance' } });
