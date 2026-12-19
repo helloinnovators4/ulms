@@ -94,3 +94,12 @@ Branch: `workstream/04-master-admin-dashboard`
 - Development commits: helper `a1805c4c53b505ce9c481a6bbdf53219e7d5b6c1`, helper tests `57a79669be00314f20303bcb977b38131fe5c415`, component `610a07feb8dca0cb84c48928e0b77319af98cbc6`, configurable tab-panel association `16c8421b21bfd732981edb87c5ea2ec84682723c`, application panel binding `f3530b2382ccbc2be8206201a5c59cc7b0f18e34`.
 - The original tab strip already points to its actual tabpanel. The development tab strip now points to `ulms-app-panel-workspace` instead of a nonexistent generic ID.
 - Exact-head CI/security runs for the latest synchronized updates are in progress. Do not treat this increment as verified until both repositories' full checks complete. Screen-reader/browser accessibility audit and live authenticated lifecycle acceptance remain outstanding; Workstream 01 remains IN PROGRESS.
+
+ 
+## Workstream 01 keyboard focus lifecycle hardening — 2026-12-19
+
+- Completed the workspace-tab keyboard interaction increment in both repositories: ArrowLeft/ArrowRight navigation with wraparound; Home/End navigation; focus follows the selected tab; closing the active tab moves focus to the adjacent surviving tab, and closing an inactive tab returns focus to the active tab.
+- The development repository's tab controls reference the actual workspace tabpanel ID (`ulms-app-panel-workspace`); the original repository's existing `workspace-tabpanel` association is retained.
+- Original final implementation/test commits: keyboard helper `9095ce9bbbd33c867652a220a9d7623a092642f8`, tab component `d450c4fca6054ef0d4c7db97aeb371f7841545c4`, helper regression tests `70b410d5af567192db32d5e182dfe69ba6d7e247`, component interaction tests `61e028d1685c3db6bb6643437ca0f75ef0a1a4b7`.
+- Development final implementation/test commits: keyboard helper `4daf6be288d77d7c27826e6983093150f5c3f036`, tab component `aeb5e393ca7de622551f3f3aeb249a4a05b4c2c1`, helper regression tests `9a46c9bb0677a0c26d3b76146fb494d7a0cfb353`, application tabpanel binding `f3530b2382ccbc2be8206201a5c59cc7b0f18e34`.
+- Exact-head CI, CodeQL and repository checks must complete on the resulting latest commits before this increment is marked verified. Full screen-reader/browser accessibility audit and live authenticated lifecycle acceptance remain outstanding; Workstream 01 remains IN PROGRESS.
