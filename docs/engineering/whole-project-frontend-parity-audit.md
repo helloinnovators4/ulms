@@ -72,3 +72,12 @@ For every atomic module and every user-facing workspace, record:
 ## Verification boundary
 
 This audit is based on static source inspection. It does not assert that every route was rendered, every API endpoint was called, either app was built in this execution, or a live authenticated deployment was tested. It does not mark any atomic module complete.
+
+
+## CI follow-up — 2026-12-19
+
+The original repository's workspace-integrity spec used the global `test()` symbol in a Vitest test file. The declaration was corrected to the repository's imported `it()` API in commit [a6a40aae2b81e29056fa3b8a428ac9a7dc097420](https://github.com/helloinnovators4/ulms/commit/a6a40aae2b81e29056fa3b8a428ac9a7dc097420). The changed file was fetched after commit and the corrected declaration verified. The exact-head ULMS CI run [50468454085](https://github.com/helloinnovators4/ulms/actions/runs/50468454085), repository governance run [50468454084](https://github.com/helloinnovators4/ulms/actions/runs/50468454084), and dependency audit run [50468454137](https://github.com/helloinnovators4/ulms/actions/runs/50468454137) completed successfully. CodeQL run [50468454135](https://github.com/helloinnovators4/ulms/actions/runs/50468454135) was still in progress at the last status check and is not represented as passed.
+
+The development repository's exact-head CI [50467060570](https://github.com/developulms/ulms/actions/runs/50467060570), CodeQL [50467060650](https://github.com/developulms/ulms/actions/runs/50467060650), and repository governance [50467060601](https://github.com/developulms/ulms/actions/runs/50467060601) completed successfully for commit [1c71c156f4a40ef3ac7ba052a209a7e625db91bf](https://github.com/developulms/ulms/commit/1c71c156f4a40ef3ac7ba052a209a7e625db91bf).
+
+These are regression and repository-verification results only. They do not prove complete admissions or other business workflows, live authenticated deployment acceptance, or completion of any atomic module. The static audit scope and acceptance gates above remain in force.
