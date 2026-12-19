@@ -65,7 +65,7 @@ describe('OIDC web session provider', () => {
   it('rejects future-dated OIDC authorization transactions', async () => {
     vi.stubEnv('VITE_OIDC_ISSUER', 'https://identity.example.test');
     vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
-    setPendingAuthorization(Date.now() + 1);
+    setPendingAuthorization(Date.now() + 60_000);
     window.history.replaceState({}, document.title, `/?error=access_denied&state=${state}`);
     render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'OIDC state validation failed. Start sign-in again.');
