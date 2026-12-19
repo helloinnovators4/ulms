@@ -51,7 +51,7 @@ function AuthenticatedApp() {
   const [openTabs, setOpenTabs] = useState<WorkspaceId[]>(() => [workspaceFromLocation()]);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installing, setInstalling] = useState(false);
-  const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
+  const [installed, setInstalled] = useState(() => (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
   const [installStatus, setInstallStatus] = useState<'idle' | 'accepted' | 'dismissed' | 'unavailable'>('idle');
 
   useEffect(() => {
