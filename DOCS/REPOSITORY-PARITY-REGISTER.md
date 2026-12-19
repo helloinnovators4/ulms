@@ -319,3 +319,11 @@ Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching 
 - Original dependency audit run `50464023014` was cancelled before executing its audit step; do not record it as a pass.
 - A concrete workstream 13 source-parity gap was confirmed: development has `services/api/src/notifications` and `apps/web/src/AuthenticatedNotificationsWorkspace.tsx`; original has neither corresponding API domain under `apps/api/src` nor the authenticated workspace. Original app-shell notice states notification delivery is not connected.
 - This is intentionally not resolved by copying the UI alone. The backend, tenant membership checks, send permission, read-state mutation, pagination/response contracts, persistence and event/outbox semantics must be ported and tested together. The workstream register records this as open.
+
+
+## Device status accessibility hardening — 2026-12-19
+
+- Both repositories now expose browser online/offline transitions through a polite, atomic `role="status"` announcement in the Device Readiness workspace. The component source remains exactly identical in both repositories (blob SHA `4bd8a777f50ba0c201ef0d5bfd76e513ce7df8e2`).
+- Original repository adds a regression test that dispatches offline and online browser events and verifies accessible status announcements (source test commit `71f916b5e71edea6e70a0adf425a37195de02d61`). A further regression test ensures the original Communications/Notifications workspace remains explicitly marked unimplemented and exposes no false send action (test commit `7994beea55730560606c00ae61c6c3880a31adb6`).
+- Development repository retains its Node-based test harness; the matching React component change is covered by its TypeScript/build CI rather than a new browser-component unit-test harness.
+- Validation snapshot: original dependency audit rerun `50464401557` passed. Original full CI and CodeQL were still running when recorded; development CI and CodeQL were also still running. Do not mark the new source/test commits fully accepted until their corresponding workflows finish successfully.
