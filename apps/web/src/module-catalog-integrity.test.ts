@@ -62,4 +62,28 @@ describe("canonical 91-module catalog integrity", () => {
     expect(visited.size).toBe(rows.length);
   });
 
+  it("keeps the frontend traceability matrix synchronized with all 91 canonical modules", () => {
+    const matrix = readFileSync("../../DOCS/91-Module-Frontend-Traceability-Matrix.md", "utf8");
+    const table = matrix.split("## Module-to-route matrix")[1]?.split("## Evidence rules")[0] ?? "";
+    const matrixRows = table.split("\n")
+      .filter(line => /^\|\s*[A-Z]{3}-\d{3}\s*\|/.test(line))
+      .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
+    expect(matrixRows).toHaveLength(91);
+    expect(new Set(matrixRows.map(row => row[0])).size).toBe(91);
+    const canonicalById = new Map(rows.map(row => [row[0], row]));
+    for (const [id, name, workstream, status, route, dependencies, acceptance] of matrixRows) {
+      const canonical = canonicalById.get(id);
+      expect(canonical, "Unknown matrix module " + id).toBeDefined();
+      expect(name).toBe(canonical?.[2]);
+      expect(workstream).toBe(canonical?.[1]);
+      expect(status).toBe(canonical?.[4]);
+      expect(route.replace(/\x60/g, "").length).toBeGreaterThan(0);
+      expect(dependencies).toBe(canonical?.[3]);
+      expect(acceptance).toBe("Not verified");
+    }
+    expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(12);
+    expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(79);
+  });
+
+
 });
