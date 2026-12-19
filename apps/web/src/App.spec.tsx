@@ -79,13 +79,13 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
   });
 
-  it('keeps notifications visibly unimplemented until authenticated delivery is integrated', () => {
+  it('routes notifications to the authenticated inbox and keeps unavailable API state explicit', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
-    expect(screen.getByRole('heading', { name: 'Notifications & messaging' })).toBeTruthy();
-    expect(screen.getByText(/not yet accepted as complete/i)).toBeTruthy();
-    expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /send notification/i })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Institution inbox' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Send an in-app notification' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(/authenticated session and active institution/i)).toBeTruthy());
+    expect(screen.getByRole('button', { name: 'Send notification' })).toBeTruthy();
   });
 
   it('finds workspaces by capability description and clears search with Escape', () => {
