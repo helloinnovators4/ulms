@@ -534,3 +534,12 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - Exact PR-head checks all passed before merge: ULMS verification, three-member MongoDB replica-set, canonical-register verification, CodeQL, locked-dependency audit and repository governance. GitHub reported the PR mergeable; merge completed successfully.
 - The development repository already exposes the same optional `panelId` contract in `apps/web/src/WorkspaceTabs.tsx`; no duplicate implementation was needed there. Its component API is generic and includes a `labelFor` callback, so preserve that repository-specific interface rather than replacing it with the original repository's narrower component.
 - This is a narrow accessibility/contract parity fix. It does not complete the whole-project frontend, all 91 modules, all 16 workstreams, or live authenticated ecosystem acceptance. Keep those statuses evidence-based.
+
+
+## Catalogue totals and workstream-route regression guard — 2026-12-19
+
+- Original repository PR [#283](https://github.com/helloinnovators4/ulms/pull/283) merged successfully. It corrects the canonical 91-module Markdown summary to **12 In progress / 79 Planned**; no module was promoted to implemented or verified.
+- Development repository PR [#679](https://github.com/developulms/ulms/pull/679) merged as `794fcb261af53c34961615abdb67ab63acb41db8`. Final PR head `1eef81168929c4fc7f88cb51e562cf12177922bb` passed workspace install, typecheck, build and tests; TypeScript/JavaScript analysis; CodeQL; dependency review; and required governance documents.
+- The development regression suite now checks that all 16 canonical workstreams resolve to known application views, navigation entries and page metadata. It validates MAC and MAD against their dedicated authenticated console/dashboard renderers, rather than incorrectly requiring those specialised routes to use generic domain-workspace configuration.
+- Development issue #641 and related stale catalogue references in #517 and #133 were updated to the verified 12 / 79 split. Roadmap labels are not completion evidence; the catalog still records 0 fully implemented and verified modules.
+- This closes the catalogue-count mismatch and adds route-coverage regression protection. It does not operationalise the remaining domain workflows or establish live authenticated lifecycle acceptance.
