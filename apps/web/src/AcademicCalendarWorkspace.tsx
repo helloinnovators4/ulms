@@ -6,7 +6,7 @@ type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 type RevisionRecord = { _id: string; action: string; recordedAt: string; recordedBy: string; reason?: string };
 
 const emptyTerm = (): CalendarTermDraft => ({ code: '', name: '', startDate: '', endDate: '' });
-const initialForm = { academicYearCode: '', name: '', timezone: 'UTC', startDate: '', endDate: '' };
+const initialForm = { academicYearCode: '', name: '', timezone: 'UTC', startDate: '', endDate: '', policyId: '' };
 
 function apiMessage(error: unknown): string {
   const code = error instanceof Error ? error.message : '';
@@ -87,7 +87,8 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
       name: selected.name,
       timezone: selected.timezone,
       startDate: selected.startDate.slice(0, 10),
-      endDate: selected.endDate.slice(0, 10)
+      endDate: selected.endDate.slice(0, 10),
+      policyId: selected.policyRef?.policyId ?? ''
     });
     setTerms(selected.terms.map(term => ({
       code: term.code, name: term.name, startDate: term.startDate.slice(0, 10), endDate: term.endDate.slice(0, 10),
@@ -230,6 +231,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
             <label>Timezone<input required value={form.timezone} onChange={event => setForm(current => ({ ...current, timezone: event.target.value }))} /></label>
             <label>Start date<input type="date" required value={form.startDate} onChange={event => setForm(current => ({ ...current, startDate: event.target.value }))} /></label>
             <label>End date<input type="date" required value={form.endDate} onChange={event => setForm(current => ({ ...current, endDate: event.target.value }))} /></label>
+            <label>Calendar policy ID (optional)<input value={form.policyId} onChange={event => setForm(current => ({ ...current, policyId: event.target.value }))} /></label>
           </div>
           <h4>Initial terms</h4>
           {terms.map((term, index) => (
@@ -260,7 +262,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
       {selected && (
         <div className="academic-calendar-detail">
           <div className="academic-calendar-toolbar">
-            <div><h4>{selected.name}</h4><p>{selected.academicYearCode} · {selected.timezone} · {selected.status} · Revision timestamp {selected.updatedAt}</p></div>
+            <div><h4>{selected.name}</h4><p>{selected.academicYearCode} · {selected.timezone} · {selected.status} · {selected.policyRef ? `Policy ${selected.policyRef.policyCode} v${selected.policyRef.version}` : 'No policy pinned'} · Revision timestamp {selected.updatedAt}</p></div>
             <div className="academic-calendar-actions">
               {selected.status === 'draft' && <button type="button" className="academic-primary-button" onClick={() => void lifecycle('publish')} disabled={busy}>Publish</button>}
               {selected.status === 'published' && <button type="button" className="academic-secondary-button" onClick={() => void lifecycle('archive')} disabled={busy}>Archive</button>}
