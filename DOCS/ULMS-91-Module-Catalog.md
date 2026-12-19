@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-12):** 91 atomic modules; 11 In progress, 80 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-19):** 91 atomic modules; 12 In progress, 79 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -70,7 +70,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | LIB-005 | Library services | Library fines and charges | LIB-003, FIN-002 | Planned | Overdue charges follow policy and reconcile to financial accounts. |
 | COM-001 | Communication and notices | Notice and announcement publishing | IAM-003 | Planned | Authorized publishers create, schedule, update and withdraw notices. |
 | COM-002 | Communication and notices | Audience targeting and segmentation | PLT-001, IAM-004 | Planned | Messages reach only intended tenants, roles, cohorts and users. |
-| COM-003 | Communication and notices | Notification delivery orchestration | COM-001, INT-001 | Planned | Delivery is retry-safe, observable and supports configured channels. |
+| COM-003 | Communication and notices | Notification delivery orchestration | COM-001, INT-001 | In progress | Tenant-scoped in-app inbox, authorization, read state, pagination and transactional outbox persistence are implemented; external channel delivery, retries/receipts and user preferences remain open. |
 | COM-004 | Communication and notices | Communication templates | COM-001 | Planned | Approved templates support localization, variables and version history. |
 | COM-005 | Communication and notices | User communication preferences | IAM-001 | Planned | Users can manage permitted channels and notification categories. |
 | MAC-001 | Master Admin Console | Tenant administration console | PLT-002, IAM-005 | Planned | Privileged operators provision and manage tenants with auditable controls. |
