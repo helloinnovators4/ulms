@@ -1,4 +1,3 @@
-import type { CalendarPolicy } from "./calendar-policy-contract.mjs";
 export type CalendarTermRecord = {
   code: string; name: string; startDate: string; endDate: string;
   status: "scheduled" | "active" | "completed" | "cancelled";
