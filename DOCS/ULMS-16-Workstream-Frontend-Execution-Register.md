@@ -5,7 +5,7 @@
 **Additional source repository:** `developulms/ulms`  
 **Scope:** Whole-project frontend and operational lifecycle across the 16 agreed workstreams.
 
-This register coordinates delivery; it does not replace the atomic module catalogue. The reconciled programme baseline is 91 atomic module IDs across 16 workstreams. The latest source acceptance snapshot (2026-12-19) records 11 roadmap labels as In progress, 80 Planned, and **0 modules verified by live acceptance**. Roadmap labels are not completion evidence. The 91-module register in the additional source repository must be reconciled into the canonical legacy DOC register through an explicit ID crosswalk; do not silently substitute the older 32-entry register or claim that the two catalogues are identical.
+This register coordinates delivery; it does not replace the atomic module catalogue. The reconciled programme baseline is 91 atomic module IDs across 16 workstreams. The latest canonical module snapshot (2026-12-19) records 12 modules In progress, 79 Planned, and **0 modules verified by live acceptance**. The module catalog is mirrored from `developulms/ulms/docs/modules/catalog.md`; counts are not completion claims. Roadmap labels are not completion evidence. The 91-module register in the additional source repository must be reconciled into the canonical legacy DOC register through an explicit ID crosswalk; do not silently substitute the older 32-entry register or claim that the two catalogues are identical.
 
 ## Execution order and operational scope
 
