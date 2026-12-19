@@ -426,7 +426,7 @@ export class AdmissionsService {
 
       const now = new Date();
       const membershipUpdatedAt = new Date(Math.max(now.getTime(), membership.updatedAt instanceof Date ? membership.updatedAt.getTime() + 1 : now.getTime()));
-      const membershipFilter = {
+      const membershipFilter: Filter<TenantStudentMembership> = {
         actorId: membership.actorId, membershipId: membership.membershipId, status: "ACTIVE",
         ...(membership.updatedAt instanceof Date ? { updatedAt: membership.updatedAt } : { updatedAt: { $exists: false } })
       };
