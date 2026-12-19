@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { isCalendarList, isCalendarMutationResult, type CalendarRecord } from './academic-admin-contract.mjs';
 import { buildCalendarDraftPayload, buildCalendarMetadataPayload, buildCalendarTermsPayload, type CalendarTermDraft } from './calendar-input.mjs';
 
@@ -62,7 +62,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
       ...(term.examinationStartDate ? { examinationStartDate: term.examinationStartDate.slice(0, 10) } : {}),
       ...(term.examinationEndDate ? { examinationEndDate: term.examinationEndDate.slice(0, 10) } : {})
     })));
-  }, [selected?._id, selected?.updatedAt]);
+  }, [selected]);
 
   const mutate = async (path: string, method: string, payload?: unknown, expected?: object) => {
     setBusy(true);
@@ -91,7 +91,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     }
   };
 
-  const createCalendar = async (event: React.FormEvent) => {
+  const createCalendar = async (event: FormEvent) => {
     event.preventDefault();
     try {
       const payload = buildCalendarDraftPayload({ ...form, terms });
@@ -160,10 +160,9 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     if (!selected) return;
     const reason = restoreReason.trim();
     if (reason.length < 5 || reason.length > 500) { setError('A restore reason of 5–500 characters is required.'); return; }
-    await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/revisions/restore`, 'POST',
+    const success = await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/revisions/restore`, 'POST',
       { sourceRevisionId: revisionId, expectedUpdatedAt: selected.updatedAt, reason }, {});
-    setShowRevisions(false);
-    setRestoreReason('');
+    if (success) { setShowRevisions(false); setRestoreReason(''); }
   };
 
   const updateTerm = (index: number, field: keyof CalendarTermDraft, value: string) => {
