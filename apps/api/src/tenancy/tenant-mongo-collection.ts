@@ -1,9 +1,7 @@
 import type {
   ClientSession, DeleteResult, Filter, InsertOneResult, OptionalUnlessRequiredId, UpdateFilter, UpdateResult
 } from 'mongodb';
-import {
-  TenantDocument, TenantScopedCollection, TenantScopedFindCursor
-} from '../database/tenant-scoped-collection';
+import { TenantScopedCollection, TenantScopedFindCursor, type TenantDocument } from '../database/tenant-scoped-collection';
 
 export type TenantOwnedDocument = TenantDocument;
 
