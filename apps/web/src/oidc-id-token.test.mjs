@@ -10,6 +10,13 @@ const { privateKey, publicKey } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
   publicExponent: 65537
 });
+const testCrypto = {
+  subtle: {
+    importKey: (...args) => webcrypto.subtle.importKey(...args),
+    verify: (algorithm, key, signature, data) =>
+      webcrypto.subtle.verify(algorithm, key, Buffer.from(signature), Buffer.from(data))
+  }
+};
 const jwk = { ...publicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig", key_ops: ["verify"] };
 const fetcher = async () => ({ ok: true, json: async () => ({ keys: [jwk] }) });
 const provider = { jwks_uri: "https://identity.example.test/.well-known/jwks.json" };
@@ -34,14 +41,14 @@ function sign(claimOverrides = {}, headerOverrides = {}) {
 
 describe("OIDC ID-token verification", () => {
   it("accepts a correctly signed token with matching issuer, audience, time and nonce", async () => {
-    await verifyIdToken(sign(), provider, expected, fetcher, webcrypto);
+    await verifyIdToken(sign(), provider, expected, fetcher, testCrypto);
   });
 
   it("rejects a tampered ID-token signature", async () => {
     const parts = sign().split(".");
     const signature = parts[2];
     const tamperedSignature = (signature[0] === "A" ? "B" : "A") + signature.slice(1);
-    await expect(verifyIdToken([...parts.slice(0, 2), tamperedSignature].join("."), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken([...parts.slice(0, 2), tamperedSignature].join("."), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/signature|validation/i);
   });
 
@@ -52,20 +59,20 @@ describe("OIDC ID-token verification", () => {
       { nonce: "another-transaction" },
       { exp: now - 1 }
     ]) {
-      await expect(verifyIdToken(sign(claims), provider, expected, fetcher, webcrypto)).rejects.toThrow(/validation/i);
+      await expect(verifyIdToken(sign(claims), provider, expected, fetcher, testCrypto)).rejects.toThrow(/validation/i);
     }
   });
 
   it("requires authorized party for multiple audiences and rejects mismatches", async () => {
-    await expect(verifyIdToken(sign({ aud: [clientId, "another-client"] }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({ aud: [clientId, "another-client"] }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/validation/i);
-    await expect(verifyIdToken(sign({ aud: [clientId, "another-client"], azp: "another-client" }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({ aud: [clientId, "another-client"], azp: "another-client" }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/validation/i);
-    await verifyIdToken(sign({ aud: [clientId, "another-client"], azp: clientId }), provider, expected, fetcher, webcrypto);
+    await verifyIdToken(sign({ aud: [clientId, "another-client"], azp: clientId }), provider, expected, fetcher, testCrypto);
   });
 
   it("rejects a mismatched authorized party even with a single audience", async () => {
-    await expect(verifyIdToken(sign({ azp: "another-client" }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({ azp: "another-client" }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/validation/i);
   });
 
@@ -77,12 +84,12 @@ describe("OIDC ID-token verification", () => {
       { nbf: "not-a-number" },
       { nbf: now + 300 }
     ]) {
-      await expect(verifyIdToken(sign(claims), provider, expected, fetcher, webcrypto)).rejects.toThrow(/validation/i);
+      await expect(verifyIdToken(sign(claims), provider, expected, fetcher, testCrypto)).rejects.toThrow(/validation/i);
     }
   });
 
   it("rejects unsupported algorithms and unknown signing keys", async () => {
-    await expect(verifyIdToken(sign({}, { alg: "none" }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({}, { alg: "none" }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/unsupported signing algorithm/i);
     const unavailableKeys = async () => ({ ok: true, json: async () => ({ keys: [] }) });
     await expect(verifyIdToken(sign(), provider, expected, unavailableKeys, webcrypto))
@@ -98,15 +105,15 @@ describe("OIDC ID-token verification", () => {
 
 describe("OIDC signing-key and header hardening", () => {
   it("rejects unsupported critical JOSE extensions", async () => {
-    await expect(verifyIdToken(sign({}, { crit: ["example"] }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({}, { crit: ["example"] }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/unsupported signing algorithm/i);
-    await expect(verifyIdToken(sign({}, { b64: false }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({}, { b64: false }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/unsupported signing algorithm/i);
   });
 
   it("rejects ambiguous duplicate key IDs", async () => {
     const duplicateKeys = async () => ({ ok: true, json: async () => ({ keys: [jwk, jwk] }) });
-    await expect(verifyIdToken(sign(), provider, expected, duplicateKeys, webcrypto))
+    await expect(verifyIdToken(sign(), provider, expected, duplicateKeys, testCrypto))
       .rejects.toThrow(/ambiguous signing-key set/i);
   });
 
@@ -116,15 +123,15 @@ describe("OIDC signing-key and header hardening", () => {
     });
     const weakJwk = { ...weakPublicKey.export({ format: "jwk" }), kid: "test-key", alg: "RS256", use: "sig", key_ops: ["verify"] };
     const weakFetcher = async () => ({ ok: true, json: async () => ({ keys: [weakJwk] }) });
-    await expect(verifyIdToken(sign(), provider, expected, weakFetcher, webcrypto))
+    await expect(verifyIdToken(sign(), provider, expected, weakFetcher, testCrypto))
       .rejects.toThrow(/invalid signing key/i);
     const privateJwkFetcher = async () => ({ ok: true, json: async () => ({ keys: [{ ...jwk, d: "private-material" }] }) });
-    await expect(verifyIdToken(sign(), provider, expected, privateJwkFetcher, webcrypto))
+    await expect(verifyIdToken(sign(), provider, expected, privateJwkFetcher, testCrypto))
       .rejects.toThrow(/invalid signing key/i);
   });
 
   it("requires a non-empty subject claim", async () => {
-    await expect(verifyIdToken(sign({ sub: "" }), provider, expected, fetcher, webcrypto))
+    await expect(verifyIdToken(sign({ sub: "" }), provider, expected, fetcher, testCrypto))
       .rejects.toThrow(/validation/i);
   });
 });
