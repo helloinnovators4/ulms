@@ -451,3 +451,13 @@ This entry supersedes the earlier pending-PR statements above.
 - The development repository already has a structured module-catalog integrity test; the new original-repository test supplies equivalent guardrails for its Markdown source-of-truth rather than copying the development implementation.
 - Post-merge workflows on original main commit `8035e0a06dd59e562c5c37c8fcc4b1b26582ed05` were queued at the last poll; recheck those exact-head results before recording post-merge validation as complete.
 - Still outstanding: connect every catalog module to its actual frontend workspace, backend API, authorization/tenant enforcement, automated integration and live acceptance evidence. Catalog validation alone does not operationalise any module.
+
+
+## Follow-up verification and dependency-graph guard — 2026-12-19 12:13 UTC
+
+- Correction to the previous catalog-guard note: original PR #278's final amended head `3cbeeae52a77e825e9af3a23a2d470292e88e3d3` passed the full ULMS CI workflow before merge; the merge commit `8035e0a06dd59e562c5c37c8fcc4b1b26582ed05` also has successful CI, MongoDB replica-set, CodeQL, dependency audit and repository governance checks. An earlier superseded PR-head run failed while the test used a jsdom-incompatible `import.meta.url`; the workspace-relative path correction is present in the merged source.
+- Original PR [#279](https://github.com/helloinnovators4/ulms/pull/279) adds dependency-cycle detection to the Markdown-backed catalog test. It traverses all 91 modules, rejects cycles and confirms full graph coverage. A direct static check of the current catalog found 91 rows, all 91 reachable in the graph traversal, and no cycles.
+- PR #279 head is `e06ba988eccdab29635bcf4a7b29c64c9ad54afe`; verify, MongoDB replica-set, CodeQL, dependency audit and governance workflows were queued at the last poll. Do not merge until required checks finish successfully.
+- The development repository already tests that its structured 91-module dependency graph is acyclic; PR #279 brings the original Markdown catalog's test coverage closer to that existing guardrail without copying the other repository's catalog representation.
+- Exact original main `8035e0a06dd59e562c5c37c8fcc4b1b26582ed05` post-merge checks: ULMS CI, MongoDB replica-set, CodeQL, dependency audit and governance all passed. Newer original main workflows for the parity-register synchronization commit were still in progress at the last poll.
+- Development main `a45c27e0108d91e6afa2cadd93ab463cc6f05e3a`: ULMS continuous integration, CodeQL and repository governance passed.
