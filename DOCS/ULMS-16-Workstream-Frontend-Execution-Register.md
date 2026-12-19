@@ -11,7 +11,7 @@ This register coordinates delivery; it does not replace the atomic module catalo
 
 | Order | Workstream | Required operational scope | Execution status |
 |---:|---|---|---|
-| 01 | Application Shell | Responsive approved multi-card/multi-tab shell; role- and tenant-aware navigation; deep links/history; accessible loading, empty, error and unavailable states; consistent session/tenant isolation; module-to-workspace traceability. | IN PROGRESS — tab strip implemented on branch; verification pending |
+| 01 | Application Shell | Responsive approved multi-card/multi-tab shell; role- and tenant-aware navigation; deep links/history; accessible loading, empty, error and unavailable states; consistent session/tenant isolation; module-to-workspace traceability. | IN PROGRESS — tab strip implemented; exact-head CI, CodeQL, dependency audit and repository governance passed; live acceptance pending |
 | 02 | Authentication and Identity | OIDC sign-in/callback, issuer/audience validation, session discovery, tenant membership selection, logout/revocation, expiry and cross-tab invalidation, MFA/step-up, recovery and identity provisioning; fail closed without trusted identity/tenant context. | PLANNED — assess and operationalize |
 | 03 | Master Admin Console (MAC) | Privileged tenant/platform configuration, environment control, policy/grant administration, demo-data governance, integrations and deployment controls; fresh privileged authorization, separation of duties and immutable audit evidence. | PARTIAL — multiple privileged slices exist; full lifecycle incomplete |
 | 04 | Master Admin Dashboard (MAD) | Authenticated read-only platform overview, tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; authoritative authorized metrics only, never client estimates or fixtures. | PARTIAL — bounded read-only overview exists |
@@ -54,7 +54,7 @@ Branch: `workstream/01-application-shell`
 - Added accessible tab/tablist/tabpanel semantics, selected-state announcements, focus-visible styling and narrow-screen horizontal scrolling.
 - Added component tests and application-shell lifecycle tests.
 
-**Verification status:** NOT YET VERIFIED. GitHub source edits are committed to the workstream branch, but this environment has not executed pnpm install, TypeScript, Vitest, production/PWA build, browser accessibility or end-to-end checks. Do not merge or claim the workstream complete until exact-head CI and applicable acceptance pass.
+**Verification status:** EXACT-HEAD CI PASSED for commit `745870b3fea2fd8825c7f29c8b8e6fae0588999d`: ULMS CI (including verify and MongoDB replica-set jobs), CodeQL, dependency vulnerability audit and repository governance all succeeded. Browser accessibility and live authenticated lifecycle acceptance remain outstanding; therefore Workstream 01 remains IN PROGRESS, not complete.
 
 ## Execution policy
 
