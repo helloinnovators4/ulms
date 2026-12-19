@@ -543,3 +543,11 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - The development regression suite now checks that all 16 canonical workstreams resolve to known application views, navigation entries and page metadata. It validates MAC and MAD against their dedicated authenticated console/dashboard renderers, rather than incorrectly requiring those specialised routes to use generic domain-workspace configuration.
 - Development issue #641 and related stale catalogue references in #517 and #133 were updated to the verified 12 / 79 split. Roadmap labels are not completion evidence; the catalog still records 0 fully implemented and verified modules.
 - This closes the catalogue-count mismatch and adds route-coverage regression protection. It does not operationalise the remaining domain workflows or establish live authenticated lifecycle acceptance.
+
+
+## Live-acceptance register baseline synchronization — 2026-12-19
+
+- Updated `docs/frontend/91-module-live-acceptance-register.md` in the development repository (commit `0e40df2872e01035487b79981976f63ad97a3627`) and `DOCS/ULMS-91-Module-Live-Acceptance-Register.md` in the original repository (commit `86bcf0dd0625848b0bd1c1fdda18cfa60353f6be`). Both now state the verified 91-module roadmap split of **12 In progress / 79 Planned / 0 verified**, and identify COM-003 as In progress rather than Planned.
+- The 12/79 count was recomputed from all 91 structured catalogue records and checked against the canonical Markdown catalog. The two live-acceptance registers retain repository-specific route/evidence columns; their implementation evidence is not asserted equivalent by this status correction.
+- Exact-head CI/security/governance workflows have been triggered on both register commits. They were queued at the time of this entry; final results must be rechecked before reporting those commits as fully verified.
+- This fixes a stale acceptance-ledger baseline and row-level status mismatch. It does not mark COM-003 or any other module live-accepted; all 91 live-acceptance states remain Not verified.
