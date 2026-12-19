@@ -16,7 +16,7 @@ function isCreatedNotification(value: unknown): value is CreateNotificationRespo
   const record = value as Record<string, unknown>;
   return typeof record.notificationId === "string" &&
     /^[0-9a-f-]{36}$/i.test(record.notificationId) &&
-    typeof record.createdAt === "string" && Number.isFinite(Date.parse(record.createdAt)) &&
+    typeof record.createdAt === "string" && isIsoTimestamp(record.createdAt) &&
     record.deliveryState === "in-app-persisted";
 }
 
@@ -168,7 +168,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       );
       if (epoch !== requestEpoch.current) return;
       if (result.notificationId !== item.notificationId || typeof result.readAt !== "string" ||
-          !Number.isFinite(Date.parse(result.readAt)) || typeof result.alreadyRead !== "boolean") {
+          !isIsoTimestamp(result.readAt) || typeof result.alreadyRead !== "boolean") {
         throw new Error("The read-state response failed validation.");
       }
       setItems(current => current.map(row => row.notificationId === item.notificationId
