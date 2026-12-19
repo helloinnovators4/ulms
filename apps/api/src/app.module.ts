@@ -36,6 +36,25 @@ import { GradebookService } from './academic/gradebook.service';
 import { AdmissionsController } from './admissions/admissions.controller';
 import { AdmissionsService } from './admissions/admissions.service';
 import { AdmissionsOutboxWriter } from './admissions/admissions-outbox-writer';
+import { MongoService } from './database/mongo.service';
+import { TenantContextService } from './tenancy/tenant-context.service';
+import { TenantMongoCollectionFactory } from './tenancy/tenant-mongo-collection.factory';
+import { OutboxWriter } from './events/outbox-writer';
+import { AuthorizationService as AcademicAuthorizationService } from './authorization/authorization.service';
+import { AcademicCalendarController } from './academic/academic-calendar.controller';
+import { AcademicCalendarService } from './academic/academic-calendar.service';
+import { AcademicOrganizationController } from './academic/academic-organization.controller';
+import { AcademicOrganizationService } from './academic/academic-organization.service';
+import { AcademicTermDependencyService } from './academic/academic-term-dependency.service';
+import { CurriculumController } from './academic/curriculum.controller';
+import { AcademicCurriculumService } from './academic/curriculum.service';
+import { CourseOfferingController } from './academic/course-offering.controller';
+import { CourseOfferingService } from './academic/course-offering.service';
+import { InstitutionalResourceController } from './academic/institutional-resource.controller';
+import { InstitutionalResourceService } from './academic/institutional-resource.service';
+import { StudentEnrollmentController } from './academic/student-enrollment.controller';
+import { AcademicCalendarPolicyController } from './academic/policies/academic-calendar-policy.controller';
+import { AcademicCalendarPolicyService } from './academic/policies/academic-calendar-policy.service';
 
 @Controller('health')
 export class HealthController {
@@ -56,7 +75,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController, AdmissionsController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController, AdmissionsController, AcademicCalendarController, AcademicOrganizationController, CurriculumController, CourseOfferingController, InstitutionalResourceController, StudentEnrollmentController, AcademicCalendarPolicyController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -80,6 +99,18 @@ export class HealthController {
     GradebookService,
     AdmissionsService,
     AdmissionsOutboxWriter,
+    MongoService,
+    TenantContextService,
+    TenantMongoCollectionFactory,
+    OutboxWriter,
+    AcademicAuthorizationService,
+    AcademicCalendarService,
+    AcademicOrganizationService,
+    AcademicTermDependencyService,
+    AcademicCurriculumService,
+    CourseOfferingService,
+    InstitutionalResourceService,
+    AcademicCalendarPolicyService,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
