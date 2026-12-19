@@ -687,3 +687,31 @@ The whole-project frontend and backend lifecycle remains incomplete. The 91-modu
 - The current frontend inventory contains numerous implemented workspaces and regression tests in both repositories, but visible routes and workspace scaffolds must not be counted as completed business workflows without live API integration and acceptance evidence.
 - The governing product scope remains 91 atomic modules across 16 workstreams. The latest recorded status is 12 In progress, 79 Planned and 0 live-acceptance verified; this remains a roadmap snapshot pending a fresh module-by-module acceptance review.
 - Next engineering batches must prioritize authenticated tenant/session boundaries, API-backed workflows for each workspace, server-side RBAC/ABAC, MongoDB transactional persistence and outbox delivery, authoritative MAC/MAD data, external integrations, and live deployment acceptance. Preserve distinct repository architecture and mirror each compatible change with repository-specific tests.
+
+
+## Paired repository recheck — 2026-12-19 21:53 UTC+03:00
+
+### Current GitHub snapshot
+
+| Repository | Observed main SHA | Repository size | Open pull requests | CI/security result |
+|---|---|---:|---:|---|
+| `developulms/ulms` | `21a7b53faa90e055001b2bbd995f5b821151fdc7` | 10,451 KB | 0 | ULMS continuous integration, CodeQL and repository governance all completed successfully on this observed head. |
+| `helloinnovators4/ulms` | `4c8fc30fb799b6b3146169f43aca9da79adf3bd7` | 6,736 KB | 0 | ULMS CI, CodeQL, dependency vulnerability audit and repository governance all completed successfully on this observed head. |
+
+### Confirmed structural divergence
+
+- Both repositories contain a React/Vite frontend at `apps/web` and a NestJS/Fastify API, but the development repository places its API at `services/api` while the original repository places it at `apps/api`.
+- The development repository uses the lowercase `docs/` documentation tree, pnpm 10.17.1 and Node 22 in CI. The original repository retains the uppercase `DOCS/` historical delivery register alongside `docs/`, pnpm 9.15.0 and Node 20.19.0 in CI.
+- These are intentional compatibility and history boundaries until a migration is planned and validated. Do not copy root manifests, lockfiles, CI workflows, API paths or documentation trees wholesale between repositories.
+- The development repository's API manifest currently exposes Nest build/start/typecheck/test/migrate/worker scripts; the original API has a separate Jest/Vitest-based test and database verification workflow. Keep each repository's native test and migration conventions intact during targeted parity ports.
+
+### Scope and acceptance boundary
+
+- Both repositories are writable and their `main` branches were readable at this recheck. Neither repository had an open pull request in the observed snapshot.
+- The observed GitHub Actions results are green for the listed latest main heads. This verifies those configured CI/security workflows only; it does not prove a live authenticated deployment, production MongoDB topology, all 91 modules, all 16 workstreams, or the complete institutional lifecycle are production-accepted.
+- Preserve the 91-module catalogue and the 16-workstream programme as the unified product scope. Continue to report per-repository implementation and acceptance separately; do not infer parity from matching filenames or green CI.
+- The next engineering batch remains targeted source-level parity: compare corresponding auth/session/tenant boundaries, MAC/MAD contracts, academic lifecycle APIs and frontend workspace capabilities; port only changes whose destination architecture and tests have been inspected. Maintain the existing responsive modular frontend direction and explicit pending/unavailable states.
+
+### Verification limitations
+
+This recheck used GitHub repository metadata, recursive default-branch trees, package manifests, CI workflow definitions, recent workflow runs and open-PR listings. It did not execute a new local build, run a live deployment, access production secrets, or exercise the live Atlas deployment. Those remain separate acceptance gates.
