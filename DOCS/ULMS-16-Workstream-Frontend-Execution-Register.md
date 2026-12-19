@@ -84,3 +84,13 @@ Branch: `workstream/04-master-admin-dashboard`
 - Companion repository PR [#675](https://github.com/developulms/ulms/pull/675) merged as `d809093591903d041d0debf45367e7dad4f8c6e5`; exact PR head `5a71464172bb7f0be271bd07119caf0b061bfd75` passed workspace install/typecheck/build, tests, CodeQL, dependency review and governance checks.
 
 **Remaining acceptance gates:** authoritative tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; tenant/platform authorization and audit provenance for each metric; accessibility; operational freshness; and live authenticated deployment acceptance. Workstream 04 remains **IN PROGRESS**.
+
+ 
+### Workstream 01 accessibility increment — 2026-12-19
+
+- Implemented ArrowLeft/ArrowRight navigation with wraparound and Home/End navigation for the open-workspace tab strip in both default branches. Keyboard focus moves to the destination tab and the application receives the corresponding workspace-selection callback.
+- Added a shared keyboard-target helper and tests for wraparound, Home/End, unsupported keys, empty tab lists and unknown active tabs. The original repository also adds component interaction coverage for selection and focus movement.
+- Original commits: helper `1ae6e972e9ed62e8affbd05a5f5af2029d678aaf`, helper tests `a319c87458e4613525c6d0315713df1bc48abae3`, component `e3a95103fa7bf464806d412b8838dab735801902`, component interaction tests `ce45487c8f1ac5001b0bd3a2f9a1be72ee05887e`.
+- Development commits: helper `a1805c4c53b505ce9c481a6bbdf53219e7d5b6c1`, helper tests `57a79669be00314f20303bcb977b38131fe5c415`, component `610a07feb8dca0cb84c48928e0b77319af98cbc6`, configurable tab-panel association `16c8421b21bfd732981edb87c5ea2ec84682723c`, application panel binding `f3530b2382ccbc2be8206201a5c59cc7b0f18e34`.
+- The original tab strip already points to its actual tabpanel. The development tab strip now points to `ulms-app-panel-workspace` instead of a nonexistent generic ID.
+- Exact-head CI/security runs for the latest synchronized updates are in progress. Do not treat this increment as verified until both repositories' full checks complete. Screen-reader/browser accessibility audit and live authenticated lifecycle acceptance remain outstanding; Workstream 01 remains IN PROGRESS.
