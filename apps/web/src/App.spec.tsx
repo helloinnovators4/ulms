@@ -50,7 +50,7 @@ describe('ULMS application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
     expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
     expect(screen.getByText(/active grant and recent MFA/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /master admin console/i }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Master Admin Console' }));
     expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
   });
 
