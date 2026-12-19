@@ -1,7 +1,6 @@
 - [ULMS Workstream 02 — Authentication and Identity execution record](ULMS-Workstream-02-Authentication-Identity-Execution-Record.md) — OIDC discovery, PKCE, strict ID-token validation and remaining identity lifecycle gates.
 - [ULMS 16-workstream frontend execution register](ULMS-16-Workstream-Frontend-Execution-Register.md) — ordered whole-project workstreams, delivery gates and repository parity contract.
 - [ULMS 91-module live acceptance register](ULMS-91-Module-Live-Acceptance-Register.md) — synchronized atomic module IDs, dependencies, roadmap labels and live-acceptance evidence.
-- [ULMS 16-workstream frontend execution register](ULMS-16-Workstream-Frontend-Execution-Register.md) — ordered whole-project frontend workstreams, operational scope, shared completion gates and evidence-based execution status.
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
 - [Deployment Phase 109 — MAC Production Start Manifest](Deployment-Phase-109-MAC-Production-Start-Manifest.md) — aligns the MAC planning manifest with the verified API production start command and adds regression coverage; no live deployment is claimed.
