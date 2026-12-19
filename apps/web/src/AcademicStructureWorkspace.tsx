@@ -29,7 +29,7 @@ export default function AcademicStructureWorkspace({ request }: { request: ApiRe
       <header className="academic-workspace-header">
         <p className="eyebrow">Academic administration</p>
         <h2>Academic structure & curriculum</h2>
-        <p>Manage institutional resources, academic calendar policies, programme curricula and term dependencies. Each panel reads from authenticated tenant APIs; unavailable services are shown explicitly.</p>
+        <p>Manage institutional resources, academic calendars and terms, calendar policies, programme curricula and term dependencies. Each panel reads from authenticated tenant APIs; unavailable services are shown explicitly.</p>
       </header>
       <div className="workspace-tabs" role="tablist" aria-label="Academic administration sections">
         {tabs.map(tab => (
