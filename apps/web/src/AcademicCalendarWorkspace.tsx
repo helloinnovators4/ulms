@@ -30,6 +30,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const requestSequence = useRef(0);
+  const lastRequest = useRef(request);
 
   const selected = useMemo(() => calendars.find(item => item._id === selectedId) ?? null, [calendars, selectedId]);
 
@@ -52,18 +53,33 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   }, [request]);
 
   useEffect(() => {
+    if (lastRequest.current !== request) {
+      requestSequence.current += 1;
+      lastRequest.current = request;
+      setCalendars([]);
+      setSelectedId('');
+      setForm(initialForm);
+      setTerms([emptyTerm()]);
+      setRevisions([]);
+      setShowCreate(false);
+      setShowRevisions(false);
+      setCancelTermCode('');
+      setCancelReason('');
+      setError('');
+      setNotice('');
+    }
     void load();
     return () => { requestSequence.current += 1; };
-  }, [load]);
+  }, [load, request]);
 
   useEffect(() => {
-    requestSequence.current += 1;
-    setBusy(false);
     setCancelTermCode('');
     setCancelReason('');
     setShowRevisions(false);
     setRevisions([]);
     if (!selected) return;
+    requestSequence.current += 1;
+    setBusy(false);
     setForm({
       academicYearCode: selected.academicYearCode,
       name: selected.name,
