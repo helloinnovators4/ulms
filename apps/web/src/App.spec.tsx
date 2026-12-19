@@ -138,6 +138,15 @@ describe('provider-neutral deployment readiness workspace', () => {
     expect(screen.getByText(/does not create an offline data cache/i)).toBeTruthy();
   });
 
+  it('announces live network transitions to assistive technology', async () => {
+    window.history.replaceState({}, '', '/?workspace=devices');
+    render(<App />);
+    fireEvent(window, new Event('offline'));
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Offline' })).toBeTruthy());
+    fireEvent(window, new Event('online'));
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Online' })).toBeTruthy());
+  });
+
   it('keeps device diagnostics usable when display-mode detection is unsupported', () => {
     const originalMatchMedia = window.matchMedia;
     Object.defineProperty(window, 'matchMedia', { configurable: true, value: undefined });
