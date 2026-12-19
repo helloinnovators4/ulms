@@ -109,3 +109,22 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     expect(screen.queryByText("Exam timetable")).toBeNull();
   });
 });
+
+
+  it("rejects malformed notification identifiers instead of reporting a successful send", async () => {
+    const request = vi.fn(async (path: string, init?: RequestInit): Promise<unknown> => {
+      if (path === "/notifications/me?limit=25") return { items: [], unreadCount: 0, limit: 25, nextCursor: null };
+      if (path === "/notifications" && init?.method === "POST") return {
+        notificationId: "not-a-uuid", createdAt: "2026-12-19T10:00:00.000Z", deliveryState: "in-app-persisted",
+      };
+      throw new Error("Unexpected request");
+    }) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    await screen.findByText("Your inbox is empty.");
+    fireEvent.change(screen.getByLabelText("Recipient actor ID"), { target: { value: "recipient-1" } });
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Exam timetable" } });
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "The timetable is available." } });
+    fireEvent.click(screen.getByRole("button", { name: "Send notification" }));
+    expect(await screen.findByText("The notification creation response failed validation.")).toBeTruthy();
+    expect(screen.queryByText(/saved to the recipient/)).toBeNull();
+  });
