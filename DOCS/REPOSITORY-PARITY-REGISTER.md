@@ -461,3 +461,12 @@ This entry supersedes the earlier pending-PR statements above.
 - The development repository already tests that its structured 91-module dependency graph is acyclic; PR #279 brings the original Markdown catalog's test coverage closer to that existing guardrail without copying the other repository's catalog representation.
 - Exact original main `8035e0a06dd59e562c5c37c8fcc4b1b26582ed05` post-merge checks: ULMS CI, MongoDB replica-set, CodeQL, dependency audit and governance all passed. Newer original main workflows for the parity-register synchronization commit were still in progress at the last poll.
 - Development main `a45c27e0108d91e6afa2cadd93ab463cc6f05e3a`: ULMS continuous integration, CodeQL and repository governance passed.
+
+
+## Catalog dependency DAG and cross-repository evidence parity — 2026-12-19 12:15 UTC
+
+- Original PR [#279](https://github.com/helloinnovators4/ulms/pull/279) merged as `0e7980c84e00a1d584950a2b391125ca17bf2f73`. It adds full graph traversal to the canonical Markdown catalog integrity test, rejecting dependency cycles and asserting all 91 modules are visited. The PR-head verify, MongoDB replica-set, CodeQL, dependency audit, governance and register checks all passed before merge.
+- A semantic comparison of the two repositories' 91-module catalogs found all 91 IDs, workstreams, names, dependency lists and statuses already matched, but seven acceptance-evidence descriptions had drifted (PLT-005, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006 and LRN-005).
+- Development PR [#678](https://github.com/developulms/ulms/pull/678) addresses that drift: it copies the original canonical Markdown catalog into `docs/ULMS-91-Module-Catalog.md`, aligns those seven structured acceptance fields, and adds a test comparing all six catalog fields for every module. The Markdown copies were verified byte-for-byte identical before PR submission. PR #678 head is `b156015f8fdb901a2eec21a144cfc1fc65dd0090`; workspace install/typecheck/build, JavaScript/TypeScript analysis, dependency review and governance were queued at the last poll. Do not merge until required checks pass.
+- The development repository already has a dependency-cycle test; the original PR #279 adds equivalent cycle protection to the Markdown-backed catalog.
+- These changes improve catalog integrity and evidence parity only. They do not operationalise the remaining modules or establish live authenticated acceptance.
