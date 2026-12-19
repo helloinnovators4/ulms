@@ -1,6 +1,7 @@
 import { TenantRequestContext } from '../security/tenant-request-context';
 import {
   Collection,
+  CountDocumentsOptions,
   DeleteOptions,
   DeleteResult,
   Document,
@@ -120,8 +121,8 @@ export class TenantScopedCollection<T extends TenantDocument> {
     return this.#collection.findOne(this.scope(filter), options);
   }
 
-  countDocuments(filter: Filter<T> = {} as Filter<T>): Promise<number> {
-    return this.#collection.countDocuments(this.scope(filter));
+  countDocuments(filter: Filter<T> = {} as Filter<T>, options?: CountDocumentsOptions): Promise<number> {
+    return this.#collection.countDocuments(this.scope(filter), options);
   }
 
   async insertOne(document: OptionalUnlessRequiredId<T>, options?: InsertOneOptions): Promise<InsertOneResult<T>> {
