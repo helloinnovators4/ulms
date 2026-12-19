@@ -561,3 +561,11 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - Development live-acceptance baseline commit `0e40df2872e01035487b79981976f63ad97a3627`: workspace install, typecheck, build and tests; TypeScript/JavaScript analysis; and required governance documents all completed successfully.
 - Original live-acceptance baseline commit `86bcf0dd0625848b0bd1c1fdda18cfa60353f6be`: verify, MongoDB replica-set, canonical-register verification, TypeScript/JavaScript analysis and locked-dependency audit all completed successfully.
 - These are exact-commit CI/security/governance results only. They do not prove browser-level live deployment acceptance or complete any module lifecycle; the acceptance register remains 0 verified.
+
+
+## Whole-project frontend traceability baseline — 2026-12-19
+
+- Added the 91-module frontend traceability matrix at `DOCS/91-Module-Frontend-Traceability-Matrix.md` (commit `94a4d7405c4f3781cbd3338b1bb7e8dadd266c5d`). The matrix maps every catalogue module to its workstream, explicit frontend route, roadmap label and declared dependencies.
+- The matrix was generated from the development repository's structured catalogue and 16-entry workstream route map, then the original repository's canonical 91-module catalogue was checked for the same 91 module IDs before mirroring.
+- All 91 acceptance states remain Not verified. The matrix explicitly distinguishes route presence from domain API integration, server authorization, tenant isolation, persistence, audit, end-to-end testing and deployed lifecycle acceptance.
+- The matrix is a traceability improvement, not a claim that generic workspace placeholders are operational or that either repository is production-ready.
