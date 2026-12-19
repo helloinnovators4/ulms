@@ -151,3 +151,18 @@ The paths intentionally differ because the repositories retain different documen
 - The workspace reports browser network state, service-worker registration, origin storage estimates, persistent-storage confirmation and the native PWA install prompt. It explicitly does not claim trusted-device enrollment, encrypted academic-data caching, durable offline mutation queues, conflict resolution or device revocation; those remain backend/security integration work.
 - Exact-head validation is still running on the latest synchronized updates. Original ULMS CI run `50463893133`: docs check, lint, typecheck and test steps succeeded; build and MongoDB replica-set job were still running at last inspection. Original CodeQL run `50463893139` was still running. Development CI run `50463889438`: typecheck succeeded; workspace build was still running and tests had not started. Development CodeQL run `50463889427` was still running. Repository governance succeeded on the latest parity-register updates in both repositories.
 - Do not mark the device workstream complete: live authenticated deployment acceptance and the governed offline-data/device lifecycle remain outstanding.
+
+
+## Verification refresh and communications parity gap — 2026-12-19
+
+### Device/PWA CI acceptance evidence
+- Original repository CI run `50464022961` completed successfully: frozen dependency install, docs check, lint, typecheck, tests, build, three-member MongoDB replica-set initiation/verification, and transactional audit rollback verification all passed.
+- Development repository CI run `50464026746` completed successfully: three-member MongoDB replica-set startup, authenticated MongoDB worker-role setup, frozen dependency install, typecheck, workspace build, and tests all passed.
+- Original dependency-audit run `50464023014` was cancelled before the audit step executed. Dependency audit is therefore not accepted by that run and must be rerun independently.
+- These are CI/code and ephemeral test-database results, not proof of a live authenticated production deployment or real institutional tenant acceptance.
+
+### Workstream 13 — communications / notifications parity finding
+- The development repository contains `services/api/src/notifications` and the authenticated `apps/web/src/AuthenticatedNotificationsWorkspace.tsx` with inbox, read-state and in-app notification creation flows.
+- The original repository's `apps/api/src` tree does not currently contain a notifications domain, and its web app does not contain the corresponding authenticated notifications workspace. Its app-shell notification notice explicitly says delivery is not connected.
+- Do not copy the development UI alone into the original repository: its API depends on authenticated tenant membership, server-side permission `communications.notification.send`, validated response contracts, pagination, read-state mutation and notification persistence. Porting the screen without the matching API/security/event/outbox implementation would create a false operational control.
+- Workstream 13 remains open in the original repository pending a contract-compatible, tenant-isolated notifications backend, authorization/audit/event integration, delivery semantics and end-to-end authenticated tests. Development implementation also requires live tenant acceptance and delivery-channel validation before completion.
