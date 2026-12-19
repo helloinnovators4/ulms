@@ -633,3 +633,12 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 ### Remaining ecosystem scope
 
 The whole-project frontend and backend lifecycle remains incomplete. The 91-module catalogue remains 12 In progress / 79 Planned / 0 live-acceptance verified across 16 workstreams. Domain API integrations, server-side RBAC/ABAC and tenant-isolation acceptance, transactional event dispatch and external provider delivery, MAC/MAD authoritative operational integrations, production deployment and end-to-end authenticated university lifecycle acceptance remain open.
+
+## Admissions input contract hardening — 2026-12-19
+
+- Mirrored a strict date-time and numeric-input validation correction in both repositories' `apps/web/src/admissions-input.mjs`.
+- Intake opening/closing values must now use an ISO date-time shape (including the browser's local `datetime-local` format or an explicit timezone offset), with calendar/time components validated before parsing. Loose date strings, date-only values, impossible calendar dates, invalid clock values and unsupported timezone offsets are rejected.
+- Qualification scores now accept only finite numbers or non-empty numeric strings. Empty strings, whitespace, null and booleans no longer pass through JavaScript coercion as valid numeric values. Existing 0–100 bounds remain.
+- Development regression coverage was added in `apps/web/src/admissions-input.test.mjs`; original-repository Vitest coverage was added in `apps/web/src/admissions-input.test.ts`. Both cover loose/impossible date values, timezone-offset normalization, coercion edge cases and numeric input compatibility.
+- Source and tests are committed on both main branches. Exact-head CI, MongoDB replica-set, CodeQL, dependency audit and governance checks were still running at the time this entry was written. Do not treat this increment as verified until those exact-head checks conclude successfully.
+- This is client-side input validation. Server-side validation remains authoritative; this change does not complete the admissions lifecycle or any module's live acceptance.
