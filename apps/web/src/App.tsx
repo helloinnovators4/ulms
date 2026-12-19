@@ -32,7 +32,7 @@ function workspaceFromLocation(): WorkspaceId {
 function AuthenticatedApp() {
   const session = useOidcSession();
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
-    if (!session.accessToken) throw new Error('A verified authenticated session is required for admissions data.');
+    if (!session.accessToken) throw new Error('A verified authenticated session is required to access ULMS data.');
     const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '/api';
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${session.accessToken}`);
