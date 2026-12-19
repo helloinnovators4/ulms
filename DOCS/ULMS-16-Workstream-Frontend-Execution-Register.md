@@ -252,3 +252,13 @@ The paths intentionally differ because the repositories retain different documen
 
 - Development repository CI exposed a failure in the newly added runtime PORT parser test (647/648 API tests passed). The parser was revised to use an explicit ASCII decimal grammar and reject whitespace-only, signed, hexadecimal, exponent and padded inputs; port range/default behavior remains guarded.
 - Development fix commits: `2bde116555764e6c5cc70c418e842a1761fa6abb` and `519e7e5f2a36d0bcf40f59527e20351e58ebe705`. The original repository already has its own runtime configuration implementation and was not overwritten. Development exact-head CI is pending.
+
+
+## Workstream 02 OIDC callback transaction-expiry parity — 2026-12-19
+
+- The development repository already validates pending OIDC authorization transactions through `validatePendingAuthorization`, including a ten-minute maximum age, rejection of future timestamps, issuer binding, PKCE verifier/nonce shape, state equality and single-use cleanup.
+- The original repository's React OIDC provider previously checked state equality, PKCE/nonce presence and issuer binding but did not timestamp the pending authorization transaction. A callback left open beyond the intended transaction lifetime could therefore still reach token exchange if its state remained in session storage.
+- Added `ulms.oidc.created-at` at sign-in; the callback now consumes it once and rejects missing, malformed, future-dated or older-than-ten-minute transactions. Verifier, nonce and state lengths are bounded consistently with the existing OIDC validation contract. Sign-out also clears the timestamp.
+- Added component tests for expired and future-dated callback transactions and for one-time state cleanup. Development code/test already covered these semantics; no duplicate implementation was copied.
+- Original source commit: `d94e37f5ffc468cfd968f890b469cafb20fe201a`; original test commit: `b60c8be7eaee36aa486a2f7b3c443b60aea0f581`.
+- Workstream 02 remains **IN PROGRESS**. OIDC provider callback hardening is one identity slice; membership lifecycle, MFA/step-up, recovery, revocation, backend token/session acceptance, cross-tenant negative tests and live identity-provider acceptance remain outstanding. Exact-head CI is required before this increment is accepted as verified.
