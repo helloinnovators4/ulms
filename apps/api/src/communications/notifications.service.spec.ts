@@ -56,6 +56,15 @@ describe("NotificationsService", () => {
     expect(collection.find).not.toHaveBeenCalled();
   });
 
+  it("rejects malformed OIDC actor identifiers before authorization or persistence", async () => {
+    await expect(service.create({ recipientActorId: " recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" }))
+      .rejects.toThrow(BadRequestException);
+    await expect(service.create({ recipientActorId: "recipient-\\u0000", title: "Exam timetable", body: "The timetable is available.", category: "academic" }))
+      .rejects.toThrow(BadRequestException);
+    expect(authorization.evaluate).not.toHaveBeenCalled();
+    expect(collection.insertOne).not.toHaveBeenCalled();
+  });
+
   it("persists an in-app notification and its outbox event in one tenant transaction", async () => {
     await expect(service.create({ recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" }))
       .resolves.toMatchObject({ deliveryState: "in-app-persisted" });
