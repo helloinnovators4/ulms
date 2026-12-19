@@ -148,12 +148,25 @@ describe('provider-neutral deployment readiness workspace', () => {
   });
 
   it('announces live network transitions to assistive technology', async () => {
-    window.history.replaceState({}, '', '/?workspace=devices');
-    render(<App />);
-    fireEvent(window, new Event('offline'));
-    await waitFor(() => expect(screen.getByRole('status', { name: 'Offline' })).toBeTruthy());
-    fireEvent(window, new Event('online'));
-    await waitFor(() => expect(screen.getByRole('status', { name: 'Online' })).toBeTruthy());
+    const originalOnLine = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    try {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+      window.history.replaceState({}, '', '/?workspace=devices');
+      render(<App />);
+      fireEvent(window, new Event('offline'));
+      await waitFor(() => {
+        const status = screen.getByText('Offline').closest('[role="status"]');
+        expect(status?.getAttribute('aria-live')).toBe('polite');
+      });
+      Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
+      fireEvent(window, new Event('online'));
+      await waitFor(() => {
+        const status = screen.getByText('Online').closest('[role="status"]');
+        expect(status?.getAttribute('aria-live')).toBe('polite');
+      });
+    } finally {
+      if (originalOnLine) Object.defineProperty(navigator, 'onLine', originalOnLine);
+    }
   });
 
   it('keeps device diagnostics usable when display-mode detection is unsupported', () => {
