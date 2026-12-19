@@ -317,3 +317,21 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .academic-calendar-form textarea, .academic-term-cancel-form textarea { resize: vertical; }
 @media (max-width: 760px) { .academic-term-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .academic-calendar-toolbar { align-items: flex-start; } }
 @media (max-width: 520px) { .academic-term-row { grid-template-columns: minmax(0, 1fr); } .academic-calendar-term { align-items: flex-start; } }
+
+
+/* Device readiness workspace: browser capability diagnostics only. */
+.device-readiness-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.device-readiness-card { display: grid; gap: .35rem; min-width: 0; padding: .9rem; border: 1px solid #dfe6ef; border-radius: 10px; background: #f8fafc; }
+.device-readiness-card > span { color: #63728a; font-size: .7rem; font-weight: 750; letter-spacing: .07em; }
+.device-readiness-card strong { color: #172b45; font-size: 1rem; }
+.device-readiness-card small { color: #63728a; font-size: .8rem; line-height: 1.5; }
+.device-storage-meter { height: .65rem; overflow: hidden; border-radius: 999px; background: #e5eaf1; }
+.device-storage-meter > span { display: block; height: 100%; border-radius: inherit; background: #315f91; }
+.inline-note { margin-top: .9rem; padding: .8rem .9rem; border: 1px solid #ead9ad; border-radius: 9px; background: #fffaf0; color: #73551d; font-size: .84rem; line-height: 1.55; }
+.workflow-steps { display: grid; gap: .8rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.workflow-steps li { display: flex; align-items: flex-start; gap: .75rem; }
+.workflow-steps li > span { display: grid; flex: 0 0 1.8rem; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: #eaf0f7; color: #244b78; font-size: .8rem; font-weight: 750; }
+.workflow-steps li > div { display: grid; gap: .2rem; min-width: 0; }
+.workflow-steps li b { color: #23364e; font-size: .88rem; }
+.workflow-steps li small { color: #63728a; font-size: .82rem; line-height: 1.5; }
+@media (max-width: 640px) { .device-readiness-grid { grid-template-columns: minmax(0, 1fr); } }
