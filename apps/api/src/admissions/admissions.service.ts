@@ -380,7 +380,14 @@ export class AdmissionsService {
       const application = await this.applications.findOne({ _id: applicationId }, { session });
       if (!application) throw new NotFoundException("Admission application was not found.");
       if (application.status !== "accepted") throw new ConflictException("Only an accepted admission application can be provisioned as a student.");
-      if (application.updatedAt.toISOString() !== input.expectedUpdatedAt) throw new ConflictException("The accepted application changed; refresh before provisioning.");
+      // Replayed provisioning requests may carry the version used for the
+      // original acceptance action. Permit that version only after a durable
+      // hand-off marker exists; the identity-link reconciliation below still
+      // verifies the active link and student record before returning success.
+      if (application.updatedAt.toISOString() !== input.expectedUpdatedAt &&
+          !application.provisionedStudentResourceId) {
+        throw new ConflictException("The accepted application changed; refresh before provisioning.");
+      }
 
       const memberships = await this.tenantMemberships.find({
         actorId: application.applicantSubjectId, status: "ACTIVE"
