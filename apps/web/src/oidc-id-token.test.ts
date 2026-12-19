@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { createSign, generateKeyPairSync, webcrypto } from 'node:crypto';
 
+import { describe, expect, it } from 'vitest';
+import { verifyIdToken } from './oidc-id-token.mjs';
+
 const testCrypto = {
   subtle: {
     importKey: (
@@ -17,8 +20,6 @@ const testCrypto = {
       webcrypto.subtle.verify(algorithm, key, Buffer.from(new Uint8Array(signature as ArrayBuffer)), Buffer.from(new Uint8Array(data as Uint8Array)))
   }
 } as unknown as Crypto;
-import { describe, expect, it } from 'vitest';
-import { verifyIdToken } from './oidc-id-token.mjs';
 
 const issuer = 'https://identity.example.test';
 const clientId = 'ulms-web';
