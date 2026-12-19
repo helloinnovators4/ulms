@@ -10,7 +10,7 @@
 - Added separate registrar enrolment and student self-registration tabs.
 - Activated the existing `academic-structure`, `courses` and `student-records` navigation destinations; the existing tab/navigation design is preserved.
 - Reused the session-bound authenticated API request helper: bearer authorization, omitted browser credentials, no-store caching and redirect rejection.
-- Added frontend tests for workspace tab separation and the explicit calendar/term identifier requirement before opening dependency views.
+- Added frontend tests for workspace tab separation, calendar/term input validation and the explicit calendar/term identifier requirement before opening dependency views.
 
 ## Explicit non-completion boundaries
 
