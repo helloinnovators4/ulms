@@ -112,7 +112,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
       const payload = buildCalendarMetadataPayload(form, terms);
       await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}`, 'PATCH',
         { ...payload, expectedUpdatedAt: selected.updatedAt },
-        { academicYearCode: payload.academicYearCode, name: payload.name, timezone: payload.timezone });
+        { academicYearCode: payload.academicYearCode, name: payload.name, timezone: payload.timezone, startDate: payload.startDate, endDate: payload.endDate, status: 'draft' });
     } catch (cause) { setError(apiMessage(cause)); }
   };
 
@@ -121,7 +121,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     try {
       const payload = buildCalendarTermsPayload(terms, selected);
       await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/terms`, 'PATCH',
-        { terms: payload, expectedUpdatedAt: selected.updatedAt }, {});
+        { terms: payload, expectedUpdatedAt: selected.updatedAt }, { terms: payload });
     } catch (cause) { setError(apiMessage(cause)); }
   };
 
@@ -129,7 +129,8 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     if (!selected) return;
     const method = action === 'publish' ? 'POST' : 'PATCH';
     const payload = action === 'publish' ? undefined : { expectedUpdatedAt: selected.updatedAt };
-    await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/${action}`, method, payload, {});
+    const expectedStatus = action === 'archive' ? 'archived' : 'published';
+    await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/${action}`, method, payload, { status: expectedStatus });
   };
 
   const termLifecycle = async (termCode: string, action: 'activate' | 'complete' | 'cancel', reason = '') => {
@@ -140,7 +141,8 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
       if (boundedReason.length < 5 || boundedReason.length > 500) { setError('A cancellation reason of 5–500 characters is required.'); return; }
       payload.reason = boundedReason;
     }
-    const success = await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/terms/${encodeURIComponent(termCode)}/${action}`, 'PATCH', payload, {});
+    const expectedTermStatus = action === 'activate' ? 'active' : action === 'complete' ? 'completed' : 'cancelled';
+    const success = await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/terms/${encodeURIComponent(termCode)}/${action}`, 'PATCH', payload, { termCode, termStatus: expectedTermStatus });
     if (success && action === 'cancel') { setCancelTermCode(''); setCancelReason(''); }
   };
 
@@ -164,7 +166,7 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     const reason = restoreReason.trim();
     if (reason.length < 5 || reason.length > 500) { setError('A restore reason of 5–500 characters is required.'); return; }
     const success = await mutate(`/academic/calendars/${encodeURIComponent(selected._id)}/revisions/restore`, 'POST',
-      { sourceRevisionId: revisionId, expectedUpdatedAt: selected.updatedAt, reason }, {});
+      { sourceRevisionId: revisionId, expectedUpdatedAt: selected.updatedAt, reason }, { status: 'draft' });
     if (success) { setShowRevisions(false); setRestoreReason(''); }
   };
 
