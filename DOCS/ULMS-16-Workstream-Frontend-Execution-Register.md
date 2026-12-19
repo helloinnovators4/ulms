@@ -183,3 +183,12 @@ The paths intentionally differ because the repositories retain different documen
 - The source component remains byte-identical across repositories at blob SHA `4bd8a777f50ba0c201ef0d5bfd76e513ce7df8e2`. Original test suite before the fixture fix: 134 passed / 1 failed; after the fix, acceptance is pending the new CI run and must not be inferred from typecheck/lint alone.
 - The earlier original dependency audit `50464401557` passed. The previous original CI failure `50464401545` had a successful MongoDB replica-set and transactional audit rollback job; only the web test job failed and consequently skipped build.
 - The development repository CI `50464355565` remained in progress at the last inspection (typecheck passed, workspace build in progress, tests pending); CodeQL `50464355589` passed and governance `50464355596` passed.
+
+
+## Offline availability truthfulness and regression recovery — 2026-12-19
+
+- Both repositories now avoid implying that the offline application shell is always cached. When the browser is offline, the workspace reports that previously cached resources may load only when a service worker is active; otherwise offline shell availability is explicitly unconfirmed.
+- Identical component blob SHA after this change: `fdddff807d8f0ed7e055ef9d2431115675afa78e`.
+- Source commits: development `774d1d85f82505612a186d8ead39eb19f39db428`; original `c87ff53e263828cb715f57a91e9d05faedf44f3c`.
+- The original CI run `50464613914` has now passed docs check, lint, typecheck and all tests (including the repaired online/offline test). At the latest check, the production build and MongoDB transactional audit rollback step were still running. CodeQL run `50464613845` was still in progress. This CI run predates the offline-copy change, so the latest source commits still require their own CI.
+- The development repository CI run `50464355565` remained in progress at last inspection. Its prior typecheck had passed; build/test acceptance was not yet confirmed.
