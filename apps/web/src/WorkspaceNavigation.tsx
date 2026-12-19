@@ -28,7 +28,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
     { id: 'mad', label: 'Master Admin Dashboard', code: 'DOC-071', status: 'FOUNDATION ONLY', description: 'Read-only operational visibility into platform grants, approvals, memberships and demo-data governance.' },
   ]},
   { label: 'Academic journey', items: [
-    { id: 'admissions', label: 'Admissions & applicants', code: 'DOC-051', status: 'NOT STARTED', description: 'Applicant intake, application review, decisions and admissions lifecycle.' },
+    { id: 'admissions', label: 'Admissions & applicants', code: 'DOC-051', status: 'FOUNDATION ONLY', description: 'Tenant-scoped intake configuration, applicant self-service, application review, decisions and admissions-to-student handoff; full lifecycle acceptance remains in progress.' },
     { id: 'student-records', label: 'Student records & enrolment', code: 'DOC-052', status: 'FOUNDATION ONLY', description: 'Student identity, records, enrolment lifecycle and academic support.' },
     { id: 'academic-structure', label: 'Academic structure & curriculum', code: 'DOC-053', status: 'NOT STARTED', description: 'Faculties, schools, departments, programmes, terms, curricula and course catalogues.' },
     { id: 'courses', label: 'Courses & learning', code: 'DOC-054', status: 'NOT STARTED', description: 'Course offerings, teaching spaces, learning activities and course delivery.' },
