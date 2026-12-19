@@ -88,11 +88,11 @@ describe('admissions input contracts', () => {
       expect(() => normalizeAdmissionsIntakeInput({
         programId: 'program-123', code: '2027-A', name: 'September intake',
         opensAt: '2026-12-01T00:00:00.000Z', closesAt: '2027-01-01T00:00:00.000Z',
-        minimumQualificationScore: score, acceptedQualificationCodes: 'DIPLOMA'
+        minimumQualificationScore: score as unknown as string | number, acceptedQualificationCodes: 'DIPLOMA'
       })).toThrow(/score/i);
       expect(() => normalizeAdmissionsApplicationInput({
         intakeId: 'intake-123', applicantName: 'Ada Applicant', contactEmail: 'ada@example.edu',
-        qualificationCode: 'DIPLOMA', qualificationScore: score
+        qualificationCode: 'DIPLOMA', qualificationScore: score as unknown as string | number
       })).toThrow(/score/i);
     }
     expect(normalizeAdmissionsApplicationInput({
