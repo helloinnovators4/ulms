@@ -128,3 +128,16 @@ Branch: `workstream/04-master-admin-dashboard`
 - The original repository's dependency vulnerability audit succeeded on subsequent main commit `d2588102bf36b29c0afe3df85791c248770e4392`; the audit run attached specifically to `d074901` was cancelled by subsequent pushes and is not reported as a pass.
 - The development repository's configured exact-head CI, CodeQL and repository governance checks all succeeded. No separate development dependency-audit result is asserted here.
 - The workspace-tab implementation is now verified by CI and CodeQL in both repositories. Live authenticated deployment acceptance and full screen-reader/browser accessibility audit remain outstanding.
+
+
+## Cross-repository register identity and synchronization — 2026-12-19
+
+This execution register is mirrored across the two ULMS repositories. The canonical path in each repository is:
+
+- Development repository: `docs/roadmap/16-workstream-frontend-execution-register-2026-12-19.md`
+- Original repository: `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md`
+
+The paths intentionally differ because the repositories retain different documentation conventions. Their contents must be reconciled and synchronized by meaning and evidence, not by assuming path equivalence. The companion parity register is `docs/REPOSITORY-PARITY-REGISTER.md` in the development repository and `DOCS/REPOSITORY-PARITY-REGISTER.md` in the original repository.
+
+**Governance:** Keep both paths updated in the same delivery batch. Record repository-specific commit IDs and exact-head verification independently. Do not mark a workstream complete until its atomic module crosswalk, UI/API/persistence/security integration, automated tests, browser acceptance, operational readiness and live authenticated lifecycle evidence are all present. A mirrored document is not evidence that the underlying source code is mirrored.
+
