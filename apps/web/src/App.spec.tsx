@@ -79,6 +79,15 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
   });
 
+  it('keeps notifications visibly unimplemented until authenticated delivery is integrated', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
+    expect(screen.getByRole('heading', { name: 'Notifications & messaging' })).toBeTruthy();
+    expect(screen.getByText(/not yet accepted as complete/i)).toBeTruthy();
+    expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /send notification/i })).toBeNull();
+  });
+
   it('finds workspaces by capability description and clears search with Escape', () => {
     render(<App />);
     const search = screen.getByRole('searchbox', { name: /filter workspaces/i });
