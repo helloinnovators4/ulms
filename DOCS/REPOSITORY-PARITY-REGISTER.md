@@ -551,3 +551,13 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - The 12/79 count was recomputed from all 91 structured catalogue records and checked against the canonical Markdown catalog. The two live-acceptance registers retain repository-specific route/evidence columns; their implementation evidence is not asserted equivalent by this status correction.
 - Exact-head CI/security/governance workflows have been triggered on both register commits. They were queued at the time of this entry; final results must be rechecked before reporting those commits as fully verified.
 - This fixes a stale acceptance-ledger baseline and row-level status mismatch. It does not mark COM-003 or any other module live-accepted; all 91 live-acceptance states remain Not verified.
+
+
+## Exact-head verification completed — 2026-12-19
+
+- Development route/catalogue merge commit `794fcb261af53c34961615abdb67ab63acb41db8`: workspace install, typecheck, build and tests; TypeScript/JavaScript analysis; and required governance documents all completed successfully.
+- Development parity-register commit `b6f01938dd4a03ac23eedb894e10fde81cde9614`: workspace install, typecheck, build and tests; TypeScript/JavaScript analysis; and required governance documents all completed successfully.
+- Original parity-register commit `a5d1b3e85764180d15af03812364fb8dacc870b2`: verify, MongoDB replica-set, canonical-register verification, TypeScript/JavaScript analysis and locked-dependency audit all completed successfully.
+- Development live-acceptance baseline commit `0e40df2872e01035487b79981976f63ad97a3627`: workspace install, typecheck, build and tests; TypeScript/JavaScript analysis; and required governance documents all completed successfully.
+- Original live-acceptance baseline commit `86bcf0dd0625848b0bd1c1fdda18cfa60353f6be`: verify, MongoDB replica-set, canonical-register verification, TypeScript/JavaScript analysis and locked-dependency audit all completed successfully.
+- These are exact-commit CI/security/governance results only. They do not prove browser-level live deployment acceptance or complete any module lifecycle; the acceptance register remains 0 verified.
