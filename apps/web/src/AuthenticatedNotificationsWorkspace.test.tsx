@@ -75,4 +75,22 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.queryByText("Your inbox is empty.")).toBeNull();
   });
+
+  it("rejects impossible inbox metadata instead of presenting it as a valid empty inbox", async () => {
+    const request = vi.fn(async (): Promise<unknown> => ({ ...inbox, items: [], unreadCount: -1 })) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Your inbox is empty.")).toBeNull();
+  });
+
+  it("rejects duplicate notification identifiers within one server page", async () => {
+    const request = vi.fn(async (): Promise<unknown> => ({
+      ...inbox,
+      items: [inbox.items[0], inbox.items[0]],
+      unreadCount: 1,
+    })) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Exam timetable")).toBeNull();
+  });
 });
