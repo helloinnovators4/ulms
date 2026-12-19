@@ -3,6 +3,6 @@ export function verifyIdToken(
   idToken: string,
   provider: { jwks_uri: string },
   expected: OidcIdTokenExpectation,
-  fetcher?: typeof fetch,
+  fetcher?: (input: RequestInfo | URL, init?: RequestInit) => Promise<{ ok: boolean; json: () => Promise<unknown> }>,
   cryptoApi?: Crypto
 ): Promise<void>;
