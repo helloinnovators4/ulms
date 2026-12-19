@@ -77,6 +77,8 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
     setCancelReason('');
     setShowRevisions(false);
     setRevisions([]);
+    setShowCreate(false);
+    setRestoreReason('');
     if (!selected) return;
     requestSequence.current += 1;
     setBusy(false);
