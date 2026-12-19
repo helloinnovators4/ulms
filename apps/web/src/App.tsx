@@ -39,7 +39,8 @@ function AuthenticatedApp() {
       cache: 'no-store',
       redirect: 'error',
     });
-    if (!response.ok) throw new Error(`Admissions API request failed (${response.status}).`);
+    if (response.status === 401 || response.status === 403) throw new Error('AUTH');
+    if (!response.ok) throw new Error('API');
     return response.json() as Promise<T>;
   }, [session.accessToken]);
   const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
