@@ -47,13 +47,26 @@ jobs:
           '
       - name: Initiate and verify three-member MongoDB replica set
         run: |
-          uri='mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=1000'
-          for attempt in $(seq 1 30); do
-            if docker exec ulms-mongodb mongosh "$uri" --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+          ready=1
+          for port in 27017 27018 27019; do
+            member_ready=0
+            member_uri="mongodb://127.0.0.1:${port}/?directConnection=true&serverSelectionTimeoutMS=1000"
+            for attempt in $(seq 1 60); do
+              if docker exec ulms-mongodb mongosh "$member_uri" --quiet --eval 'db.adminCommand({ ping: 1 }).ok' >/dev/null 2>&1; then
+                member_ready=1
+                break
+              fi
+              sleep 1
+            done
+            if [ "$member_ready" -ne 1 ]; then
+              echo "MongoDB replica-set member on port $port did not start."
+              docker exec ulms-mongodb bash -lc 'cat /tmp/mongo1.log /tmp/mongo2.log /tmp/mongo3.log' || true
+              ready=0
               break
             fi
-            sleep 1
           done
+          if [ "$ready" -ne 1 ]; then exit 1; fi
+          uri='mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=1000'
           docker exec ulms-mongodb mongosh "$uri" --quiet --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27017"}, {_id: 1, host: "127.0.0.1:27018"}, {_id: 2, host: "127.0.0.1:27019"}]})'
           ready=0
           for attempt in $(seq 1 60); do
