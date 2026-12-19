@@ -1,10 +1,10 @@
 const ID = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(value);
 const QUALIFICATION = value => /^[A-Z0-9][A-Z0-9._-]{1,31}$/.test(value);
-const EMAIL = value => /^[^\\s@]{1,128}@[^\\s@]{1,190}\\.[^\\s@]{2,63}$/.test(value);
+const EMAIL = value => /^[^\s@]{1,128}@[^\\s@]{1,190}\.[^\s@]{2,63}$/.test(value);
 
 function parseDateTime(value) {
   if (typeof value !== "string") return NaN;
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.(\\d{1,3}))?)?(Z|[+-]\\d{2}:\\d{2})?$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})?$/.exec(value);
   if (!match) return NaN;
   const [, yearText, monthText, dayText, hourText, minuteText, secondText = "0", , zone] = match;
   const year = Number(yearText), month = Number(monthText), day = Number(dayText);
