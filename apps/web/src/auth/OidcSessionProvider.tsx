@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { verifyIdToken } from '../oidc-id-token.mjs';
+import { announceSessionInvalidation, subscribeToSessionInvalidation } from '../session-invalidation.mjs';
 
 type SessionStatus = 'unconfigured' | 'ready' | 'signing-in' | 'authenticated' | 'error';
 type OidcContextValue = {
@@ -145,10 +146,18 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => subscribeToSessionInvalidation(() => {
+    setAccessToken(undefined);
+    setAccessTokenExpiresAt(undefined);
+    setError('Your ULMS session was signed out in another tab. Sign in again.');
+    setStatus('ready');
+  }), []);
+
   useEffect(() => {
     if (!accessTokenExpiresAt) return;
     const remaining = accessTokenExpiresAt - Date.now();
     if (remaining <= 0) {
+      announceSessionInvalidation();
       setAccessToken(undefined);
       setAccessTokenExpiresAt(undefined);
       setStatus('ready');
@@ -156,6 +165,7 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       return;
     }
     const timer = window.setTimeout(() => {
+      announceSessionInvalidation();
       setAccessToken(undefined);
       setAccessTokenExpiresAt(undefined);
       setStatus('ready');
@@ -195,6 +205,7 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(() => {
+    announceSessionInvalidation();
     setAccessToken(undefined);
     setAccessTokenExpiresAt(undefined);
     setError(undefined);
