@@ -70,3 +70,12 @@ This initial parity record is committed to both default branches. A full tree-le
 - The development repository does not expose the original repository's `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md` at the tested conventional `docs/` paths. Its canonical workstream register location must be discovered and cross-linked; do not assume path parity.
 - A complete tree-level comparison and source-level parity audit are still outstanding. Recent mirrored workstream commits and this register do not prove whole-repository synchronization.
 - No live authenticated deployment acceptance was performed in this update. Do not claim production readiness.
+
+
+## Correction and execution update — 2026-12-19 07:40 UTC
+
+- Development repository PR #667, tenant-context event de-duplication, was successfully merged to `main` using squash merge at `675045aadb82a0e322bb80cdbd2d4eea497b6ff4`. Its exact PR head had successful CodeQL, ULMS CI, dependency review and repository governance checks before merge. The earlier note saying it was still unmergeable is superseded by this verified merge.
+- Post-merge CI on `675045a` has been triggered: repository governance and CodeQL were queued; ULMS continuous integration was pending at the latest observation. The merge is complete; post-merge workflow success is not yet verified.
+- PR #671 (OIDC regression tests and Workstream 02 record) remains open and unmergeable on its current head `c3ad35036eb7072d3e6154234ec45721121d5fc0`. Its base SHA predates recent main changes, and no exact-head pull-request workflow runs were returned. Do not merge until the branch is reconciled, exact-head CI/security checks pass, and mergeability is true.
+- The tenant-context PR #667 changed `apps/web/src/App.tsx` and two frontend regression tests in the development repository. The original repository's `apps/web/src/App.tsx` is a materially different, much smaller application entry point; a wholesale file copy would destroy original-specific implementation. Source-level parity requires a targeted adaptation after locating the original auth/tenant context implementation and tests. No such port is claimed in this update.
+- The original repository's mainline has a distinct React app structure and toolchain. The two repository roots, workspace layouts and lockfiles remain divergent; no blanket mirror or unsafe overwrite has been performed.
