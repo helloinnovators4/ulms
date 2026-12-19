@@ -101,5 +101,9 @@ describe("NotificationsService", () => {
       expect.objectContaining({ _id: "9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10", recipientActorId: "sender-1", readAt: null }),
       expect.objectContaining({ $set: { readAt: expect.any(Date) } }), { session },
     );
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.read",
+      resource: expect.objectContaining({ id: "9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10" }),
+    }));
   });
 });
