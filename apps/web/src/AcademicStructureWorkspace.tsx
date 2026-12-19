@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AcademicCalendarPolicyWorkspace from './AcademicCalendarPolicyWorkspace';
 import AcademicCalendarWorkspace from './AcademicCalendarWorkspace';
 import AcademicTermDependenciesWorkspace from './AcademicTermDependenciesWorkspace';
@@ -23,6 +23,15 @@ export default function AcademicStructureWorkspace({ request }: { request: ApiRe
   const [termName, setTermName] = useState('');
   const [termStatus, setTermStatus] = useState('scheduled');
   const [openDependencies, setOpenDependencies] = useState(false);
+
+  useEffect(() => {
+    setActive('resources');
+    setCalendarId('');
+    setTermCode('');
+    setTermName('');
+    setTermStatus('scheduled');
+    setOpenDependencies(false);
+  }, [request]);
 
   return (
     <section className="academic-workspace">
