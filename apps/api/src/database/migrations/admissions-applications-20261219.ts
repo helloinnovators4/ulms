@@ -132,15 +132,22 @@ async function extendResourceRegistry(db: Db): Promise<void> {
   const extendedAttributeProperties = extendedAttributes.properties as Document;
   const expectedDisplayName = { bsonType: 'string', minLength: 1, maxLength: 160 };
   const expectedRevision = { bsonType: ['int','long'], minimum: 0 };
-  if (extendedAttributeProperties.displayName && !isDeepStrictEqual(extendedAttributeProperties.displayName, expectedDisplayName)) {
+  const existingDisplayName = extendedAttributeProperties.displayName as Document | undefined;
+  if (existingDisplayName && (existingDisplayName.bsonType !== 'string' ||
+      existingDisplayName.minLength !== 1 || existingDisplayName.maxLength !== 160)) {
     throw new Error('Admissions migration blocked: resource displayName validator conflicts with the expected contract.');
   }
-  if (extendedAttributeProperties.revision && !isDeepStrictEqual(extendedAttributeProperties.revision, expectedRevision)) {
+  const existingRevision = extendedAttributeProperties.revision as Document | undefined;
+  const revisionTypes = Array.isArray(existingRevision?.bsonType)
+    ? existingRevision.bsonType as string[]
+    : existingRevision?.bsonType ? [existingRevision.bsonType as string] : [];
+  if (existingRevision && (!revisionTypes.includes('int') && !revisionTypes.includes('long') ||
+      existingRevision.minimum !== 0)) {
     throw new Error('Admissions migration blocked: resource revision validator conflicts with the expected contract.');
   }
   if (!extendedResourceType.enum.includes('student')) extendedResourceType.enum = [...extendedResourceType.enum, 'student'];
-  extendedAttributeProperties.displayName = expectedDisplayName;
-  extendedAttributeProperties.revision = expectedRevision;
+  if (!existingDisplayName) extendedAttributeProperties.displayName = expectedDisplayName;
+  if (!existingRevision) extendedAttributeProperties.revision = expectedRevision;
   if (!isDeepStrictEqual(current, extended)) {
     await db.command({ collMod: 'tenant_resource_registry', validator: extended, validationLevel: 'strict', validationAction: 'error' });
   }
