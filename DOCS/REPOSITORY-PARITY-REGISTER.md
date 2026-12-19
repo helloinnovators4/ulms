@@ -604,3 +604,18 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - The integrity test validates catalogue/matrix consistency and route traceability; it does not assert that a route is a fully implemented business workflow.
 - Both repositories retain distinct application structures and toolchains. This change intentionally did not copy or overwrite either application tree.
 - Full source-level parity, remaining domain integrations, live authenticated deployment acceptance and complete lifecycle verification remain outstanding.
+
+
+## Execution update — 2026-12-19 16:45 UTC
+
+### Authenticated notifications inbox validation hardened in both repositories
+
+- Development repository PR [#682](https://github.com/developulms/ulms/pull/682) merged to `main` as `64535404e77e05cb202f723826f46aab00188213`.
+- Original repository PR [#285](https://github.com/helloinnovators4/ulms/pull/285) merged to `main` as `3e77917932bf87de2545150c26068a4728851453`.
+- Both changes reject malformed inbox metadata, oversized pages, malformed or duplicate notification IDs, invalid categories/timestamps and invalid cursor values before rendering API data. Regression tests cover invalid response handling. The original repository pagination fixture was corrected after CI exposed that its test data repeated an ID within a single page; the separate duplicate-ID rejection test remains.
+- Exact-head checks passed before merge in both repositories: CI/tests, MongoDB replica-set checks, CodeQL, dependency audit and canonical-register/governance validation.
+- Scope is defensive in-app inbox response validation. It does not activate external email/SMS/push delivery, delivery receipts/retries, or complete the communications workstream.
+
+### Completion boundary
+
+- This is another verified frontend hardening slice, not whole-project completion. The canonical inventory remains 91 modules across 16 workstreams (12 In progress, 79 Planned), with 0 live-acceptance verified. Full domain integration, authenticated tenant lifecycle, external delivery and deployment acceptance remain open.
