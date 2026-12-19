@@ -715,3 +715,33 @@ The whole-project frontend and backend lifecycle remains incomplete. The 91-modu
 ### Verification limitations
 
 This recheck used GitHub repository metadata, recursive default-branch trees, package manifests, CI workflow definitions, recent workflow runs and open-PR listings. It did not execute a new local build, run a live deployment, access production secrets, or exercise the live Atlas deployment. Those remain separate acceptance gates.
+
+
+## Paired repository execution recheck — 2026-12-19 (latest connected snapshot)
+
+### Exact observed main-branch state
+
+| Repository | Main tree entries | Tracked file blobs | New reconciliation commit | Latest workflow state at observation |
+|---|---:|---:|---|---|
+| `developulms/ulms` | 887 | 834 | `88dad50655b3752964309c2a705cf998e22ab333` | Governance passed; CI and CodeQL in progress. |
+| `helloinnovators4/ulms` | 495 | 474 | `1a3a1ad9299e3045f5db446a9b4bb7271fcd9ba2` | Governance and dependency audit passed; CI and CodeQL in progress. |
+
+- Recursive tree comparison at this recheck: 834 development tree entries and 474 original tree entries; 82 shared file paths, 39 shared paths with different blob content, 752 development-only file paths and 392 original-only file paths. These counts use tracked file blobs only (not directory entries) and are a path-level snapshot, not a feature-completion metric.
+- Both repositories contain the newly committed `docs/REPOSITORY-RECONCILIATION-AUDIT-2026-12-19.md` with identical file content; the original repository also retains its uppercase `DOCS/` documentation history.
+- Documentation roots are case-sensitive: development's canonical register is `docs/REPOSITORY-PARITY-REGISTER.md`; original's is `DOCS/REPOSITORY-PARITY-REGISTER.md`. The repositories also retain distinct API locations, workspace layouts, Node/pnpm versions and lockfiles. Do not bulk-copy or force-sync these files.
+
+### Verified scope and remaining boundary
+
+- Development's current frontend execution register describes 16 ordered workstreams and a 91-atomic-module catalogue. Its recorded catalogue snapshot is 12 In progress, 79 Planned, 0 fully implemented and verified; it explicitly treats live acceptance as a separate gate.
+- The original repository has its own uppercase `DOCS/` workstream and module registers and a distinct implementation history. A fresh row-by-row 91-module comparison across both repositories has not yet been completed in this pass; do not infer original-repository status from the development register.
+- The new commits are documented and fetched back successfully. Their CI and CodeQL jobs were still running at the last status poll; only the governance and (for original) dependency-audit workflows had passed on the new commits. Recheck exact-head results before claiming green.
+- No code, API contract, database schema or UI feature was copied in this pass. This was a verified documentation and inventory increment. Whole-project parity, runtime/Atlas acceptance, deployment and full 16-workstream completion remain open.
+
+### Next engineering batch
+
+1. Produce a complete file disposition and feature crosswalk, including the 91 module IDs and all 16 workstreams, with separate evidence for each repository.
+2. Compare auth/OIDC/session/tenant-context boundaries and server-side RBAC/ABAC before porting any UI tenant behavior.
+3. Compare API contracts, MongoDB migrations/indexes/transactions, audit and transactional outbox/inbox implementations.
+4. Compare frontend route/workspace journeys against authoritative API capabilities; keep unsupported workflows visibly unavailable rather than simulating success.
+5. Reconcile MAC/MAD, integrations, PWA/offline/device, finance, library, transcripts and reporting.
+6. Run each repository's native CI, security and MongoDB replica-set acceptance gates; update both registers only with exact-head evidence.
