@@ -12,6 +12,7 @@ import { applyTenantInstitutionalResourceMigration, TENANT_INSTITUTIONAL_RESOURC
 import { applyStudentIdentityLinkMigration, STUDENT_IDENTITY_LINK_MIGRATION_VERSION } from './migrations/student-identity-links-20261130';
 import { applyStudentIdentityLinkRevocationMigration, STUDENT_IDENTITY_LINK_REVOCATION_MIGRATION_VERSION } from './migrations/student-identity-link-revocation-20261130';
 import { applyAdmissionsSchemaMigration, ADMISSIONS_SCHEMA_MIGRATION_VERSION } from './migrations/admissions-applications-20261219';
+import { applyCommunicationsNotificationsMigration, COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION } from './migrations/communications-notifications-20261219';
 import { applyStudentIdentityProjectionMigration, STUDENT_IDENTITY_PROJECTION_MIGRATION_VERSION } from './migrations/student-identity-projection-20261130';
 import { applyTenantAuthorizationPolicyMigration, TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { applyPlatformAdminAuthorizationOutcomeMigration, PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
@@ -148,6 +149,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: ADMISSIONS_SCHEMA_MIGRATION_VERSION,
     apply: () => applyAdmissionsSchemaMigration(db),
+  }, {
+    version: COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION,
+    apply: () => applyCommunicationsNotificationsMigration(db),
   }];
 
   for (const migration of migrations) {
