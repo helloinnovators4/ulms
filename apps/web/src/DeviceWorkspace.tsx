@@ -39,7 +39,7 @@ export default function DeviceWorkspace({ installAvailable, installed, installSt
   useEffect(() => {
     let cancelled = false;
     const updateNetwork = () => setState(current => ({ ...current, online: navigator.onLine }));
-    const installed = window.matchMedia("(display-mode: standalone)").matches ||
+    const installed = (typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches) ||
       Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
     setState(current => ({ ...current, installed }));
 
