@@ -327,3 +327,12 @@ Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching 
 - Original repository adds a regression test that dispatches offline and online browser events and verifies accessible status announcements (source test commit `71f916b5e71edea6e70a0adf425a37195de02d61`). A further regression test ensures the original Communications/Notifications workspace remains explicitly marked unimplemented and exposes no false send action (test commit `7994beea55730560606c00ae61c6c3880a31adb6`).
 - Development repository retains its Node-based test harness; the matching React component change is covered by its TypeScript/build CI rather than a new browser-component unit-test harness.
 - Validation snapshot: original dependency audit rerun `50464401557` passed. Original full CI and CodeQL were still running when recorded; development CI and CodeQL were also still running. Do not mark the new source/test commits fully accepted until their corresponding workflows finish successfully.
+
+
+## CI regression diagnosis and correction — 2026-12-19
+
+- The original repository CI run `50464401545` exposed one failing browser regression test (134 passed, 1 failed): the test dispatched offline/online events but jsdom's read-only `navigator.onLine` value remained true, so the component correctly continued to report Online. This was a test-fixture defect, not evidence of a browser implementation failure.
+- Corrected `apps/web/src/App.spec.tsx` to explicitly control and restore the `navigator.onLine` property, dispatch both transitions, and verify that the visible status is inside a polite live region. Fix commit: `5ccde7fe1feb8cfba82b6037480852a92b4b74db`.
+- The source component remains byte-identical across repositories at blob SHA `4bd8a777f50ba0c201ef0d5bfd76e513ce7df8e2`. Original test suite before the fixture fix: 134 passed / 1 failed; after the fix, acceptance is pending the new CI run and must not be inferred from typecheck/lint alone.
+- The earlier original dependency audit `50464401557` passed. The previous original CI failure `50464401545` had a successful MongoDB replica-set and transactional audit rollback job; only the web test job failed and consequently skipped build.
+- The development repository CI `50464355565` remained in progress at the last inspection (typecheck passed, workspace build in progress, tests pending); CodeQL `50464355589` passed and governance `50464355596` passed.
