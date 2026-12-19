@@ -260,3 +260,17 @@ h1 { margin: 0; color: #12213a; font-size: clamp(2rem, 6vw, 3.5rem); letter-spac
 .mac-section-tabs button { border: 1px solid #cbd5e1; border-radius: 999px; padding: .55rem .9rem; background: #fff; color: #334155; font: inherit; cursor: pointer; }
 .mac-section-tabs button[aria-pressed="true"] { border-color: #244b78; background: #edf4fc; color: #173b64; font-weight: 650; }
 .mac-control-plane > .hosting-workspace { margin-top: 1rem; }
+
+
+/* Workstream 01 — application-level multi-workspace tabs */
+.workspace-tabbar { min-width: 0; margin: 0 0 1rem; border-bottom: 1px solid #dfe6ef; }
+.workspace-tabs { display: flex; align-items: stretch; gap: .35rem; min-width: 0; overflow-x: auto; padding: .2rem .1rem 0; scrollbar-width: thin; }
+.workspace-tab { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .2rem; min-width: 0; border: 1px solid #dfe6ef; border-bottom: 0; border-radius: 9px 9px 0 0; background: #f7f9fc; }
+.workspace-tab > [role="tab"] { max-width: 15rem; overflow: hidden; padding: .7rem .85rem; border: 0; background: transparent; color: #52627a; font: inherit; font-size: .84rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.workspace-tab.is-active { border-color: #b9c9dc; background: #fff; box-shadow: inset 0 3px 0 #315b88; }
+.workspace-tab.is-active > [role="tab"] { color: #18385f; }
+.workspace-tab-close { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-right: .25rem; border: 0; border-radius: 6px; background: transparent; color: #68778c; font: inherit; cursor: pointer; }
+.workspace-tab-close:hover { background: #e9eef5; color: #263d5a; }
+.workspace-tab [role="tab"]:focus-visible, .workspace-tab-close:focus-visible { outline: 2px solid #527eae; outline-offset: -2px; }
+#workspace-tabpanel { min-width: 0; }
+@media (max-width: 640px) { .workspace-tab > [role="tab"] { max-width: 11rem; padding: .65rem .7rem; font-size: .8rem; } }
