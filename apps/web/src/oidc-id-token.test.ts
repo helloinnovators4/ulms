@@ -5,7 +5,7 @@ const testCrypto = {
   subtle: {
     importKey: (...args: Parameters<SubtleCrypto['importKey']>) => webcrypto.subtle.importKey(...args),
     verify: (algorithm: AlgorithmIdentifier, key: CryptoKey, signature: BufferSource, data: BufferSource) =>
-      webcrypto.subtle.verify(algorithm, key, Buffer.from(signature as ArrayBuffer), Buffer.from(data as ArrayBuffer))
+      webcrypto.subtle.verify(algorithm, key, Buffer.from(new Uint8Array(signature as ArrayBuffer)), Buffer.from(data as Uint8Array))
   }
 } as unknown as Crypto;
 import { describe, expect, it } from 'vitest';
