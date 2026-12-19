@@ -166,3 +166,11 @@ The paths intentionally differ because the repositories retain different documen
 - The original repository's `apps/api/src` tree does not currently contain a notifications domain, and its web app does not contain the corresponding authenticated notifications workspace. Its app-shell notification notice explicitly says delivery is not connected.
 - Do not copy the development UI alone into the original repository: its API depends on authenticated tenant membership, server-side permission `communications.notification.send`, validated response contracts, pagination, read-state mutation and notification persistence. Porting the screen without the matching API/security/event/outbox implementation would create a false operational control.
 - Workstream 13 remains open in the original repository pending a contract-compatible, tenant-isolated notifications backend, authorization/audit/event integration, delivery semantics and end-to-end authenticated tests. Development implementation also requires live tenant acceptance and delivery-channel validation before completion.
+
+
+## Device status accessibility hardening — 2026-12-19
+
+- Both repositories now expose browser online/offline transitions through a polite, atomic `role="status"` announcement in the Device Readiness workspace. The component source remains exactly identical in both repositories (blob SHA `4bd8a777f50ba0c201ef0d5bfd76e513ce7df8e2`).
+- Original repository adds a regression test that dispatches offline and online browser events and verifies accessible status announcements (source test commit `71f916b5e71edea6e70a0adf425a37195de02d61`). A further regression test ensures the original Communications/Notifications workspace remains explicitly marked unimplemented and exposes no false send action (test commit `7994beea55730560606c00ae61c6c3880a31adb6`).
+- Development repository retains its Node-based test harness; the matching React component change is covered by its TypeScript/build CI rather than a new browser-component unit-test harness.
+- Validation snapshot: original dependency audit rerun `50464401557` passed. Original full CI and CodeQL were still running when recorded; development CI and CodeQL were also still running. Do not mark the new source/test commits fully accepted until their corresponding workflows finish successfully.
