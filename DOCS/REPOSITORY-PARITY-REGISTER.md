@@ -299,3 +299,8 @@ The following is a fresh default-branch observation, not a claim of full parity 
 ### Device workspace install-flow follow-up
 
 The original repository's device workspace is now connected to the browser's `beforeinstallprompt` and `appinstalled` events. It reports accepted/dismissed/unavailable outcomes, guards display-mode detection where `matchMedia` is unsupported, and passes the actual prompt state into the device workspace. A frontend regression test dispatches a browser install event and verifies the native prompt is invoked. Commits: original App `4d077e0`, compatibility guard `3bfa506`, install-flow test `490d93c`. CI for the latest test commit has not yet been confirmed.
+
+
+### Device display-mode compatibility hardening
+
+Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching the app-shell guard, so browsers/test environments without that API still render diagnostics. The component files were fetched after the updates and have identical blob SHA `716ff5828f7b442d07d7a02ad6b59fa8d62debfa`. Commits: development `e9c1ab0`; original `80f4916`. The original app test suite also covers the unsupported display-mode API (`dbfee93`). Automated CI remains the authority for test/build acceptance.
