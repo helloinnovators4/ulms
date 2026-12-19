@@ -94,6 +94,16 @@ describe("NotificationsService", () => {
     expect(outbox.append).not.toHaveBeenCalled();
   });
 
+  it("denies mark-read before opening a transaction when the actor lacks read permission", async () => {
+    authorization.evaluate.mockResolvedValue({ allowed: false, outcome: "SUCCESS" });
+    await expect(service.markRead("9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10")).rejects.toThrow(/not authorized/i);
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
+    expect(collection.updateOne).not.toHaveBeenCalled();
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.authorization.denied", outcome: "DENIED",
+    }));
+  });
+
   it("marks read only for the authenticated recipient", async () => {
     await expect(service.markRead("9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10"))
       .resolves.toMatchObject({ alreadyRead: false });
