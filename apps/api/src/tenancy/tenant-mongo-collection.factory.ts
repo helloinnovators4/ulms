@@ -1,7 +1,7 @@
 import { Injectable, Scope } from '@nestjs/common';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
-import { TenantMongoCollection, TenantOwnedDocument } from './tenant-mongo-collection';
+import { TenantMongoCollection, type TenantOwnedDocument } from './tenant-mongo-collection';
 
 /** Creates domain collections only from the verified request tenant capability. */
 @Injectable({ scope: Scope.REQUEST })
