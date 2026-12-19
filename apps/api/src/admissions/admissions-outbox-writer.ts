@@ -4,6 +4,7 @@ import type { ClientSession } from 'mongodb';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { TenantDocument } from '../database/tenant-scoped-collection';
 import { TenantRequestContext } from '../security/tenant-request-context';
+import { AuditEventService } from '../security/audit-event.service';
 
 interface TenantOutboxEvent extends TenantDocument {
   eventId: string;
@@ -31,6 +32,7 @@ export class AdmissionsOutboxWriter {
   constructor(
     private readonly database: MongoDatabaseService,
     private readonly tenant: TenantRequestContext,
+    private readonly audit: AuditEventService,
   ) {}
 
   async append(input: AdmissionsOutboxInput, session?: ClientSession): Promise<void> {
@@ -57,5 +59,6 @@ export class AdmissionsOutboxWriter {
     };
     const collection = this.database.tenantCollection<TenantOutboxEvent>('tenant_outbox_events', this.tenant);
     await collection.insertOne(event, session ? { session } : undefined);
+    await this.audit.append({ action: input.eventType, resourceType: input.aggregateType, resourceId: input.aggregateId, outcome: 'SUCCESS' }, session);
   }
 }
