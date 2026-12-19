@@ -48,6 +48,27 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     }));
   });
 
+  it("deduplicates notification IDs repeated across cursor pages", async () => {
+    const second = {
+      notificationId: "2a1c5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c11",
+      title: "Library notice", body: "A new library notice.", category: "service",
+      createdAt: "2026-12-19T10:10:00.000Z", readAt: null,
+    };
+    const request = vi.fn(async (path: string): Promise<unknown> => {
+      if (path === "/notifications/me?limit=25") return { ...inbox, nextCursor: "opaque-page-2" };
+      if (path.includes("cursor=opaque-page-2")) return {
+        items: [inbox.items[0], second], unreadCount: 2, limit: 25, nextCursor: null,
+      };
+      throw new Error("Unexpected request");
+    }) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    expect(await screen.findByText("Exam timetable")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+    expect(await screen.findByText("Library notice")).toBeTruthy();
+    expect(screen.getAllByText("Exam timetable")).toHaveLength(1);
+    expect(screen.getAllByText("Library notice")).toHaveLength(1);
+  });
+
   it("does not present a fabricated inbox when the API is unavailable", async () => {
     const request = vi.fn(async () => { throw new Error("AUTH"); }) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
