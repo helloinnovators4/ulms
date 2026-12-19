@@ -169,3 +169,13 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - The original repository already used the matching `workspace-tabpanel` ID and remains unchanged for this correction.
 - Development commits: `16c8421b21bfd732981edb87c5ea2ec84682723c` (component) and `f3530b2382ccbc2be8206201a5c59cc7b0f18e34` (application binding).
 - This corrects the ARIA relationship; full browser/screen-reader accessibility acceptance remains pending.
+
+ 
+## Workstream 01 keyboard-navigation CI correction — 2026-12-19
+
+- The first CI run of the tab-navigation increment exposed a failing interaction test: the committed original workspace-tab component did not actually bind the keyboard handler. Inspection also found stale close-focus references without their required local refs/helper in both components.
+- Replaced both components with complete implementations that bind ArrowLeft/ArrowRight navigation with wraparound, Home/End navigation, focus transfer, and safe adjacent-tab focus after closing a tab. The original component retains its application panel ID; the development component accepts and uses the actual `ulms-app-panel-workspace` ID.
+- Original component correction: `0380e260fd59b7f5fc74d6221ebca9d80420eaa7`.
+- Development component correction: `c2566de3584607c0af627916c10c6358f9c8cfd2`.
+- The failing test was observed in original CI run `50461947300`; the correction has triggered new exact-head CI and security runs. The new runs are not yet verified as successful.
+- No Workstream 01 completion claim is made. Full browser/screen-reader accessibility and live authenticated acceptance remain open.
