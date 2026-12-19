@@ -22,6 +22,8 @@ const OIDC_STATE_KEY = 'ulms.oidc.state';
 const OIDC_VERIFIER_KEY = 'ulms.oidc.verifier';
 const OIDC_NONCE_KEY = 'ulms.oidc.nonce';
 const OIDC_ISSUER_KEY = 'ulms.oidc.issuer';
+const OIDC_CREATED_AT_KEY = 'ulms.oidc.created-at';
+const MAX_PENDING_AUTHORIZATION_AGE_MS = 10 * 60 * 1000;
 
 const SessionContext = createContext<OidcContextValue | null>(null);
 
@@ -102,13 +104,22 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       const verifier = sessionStorage.getItem(OIDC_VERIFIER_KEY);
       const nonce = sessionStorage.getItem(OIDC_NONCE_KEY);
       const storedIssuer = sessionStorage.getItem(OIDC_ISSUER_KEY);
+      const createdAtRaw = sessionStorage.getItem(OIDC_CREATED_AT_KEY);
+      const createdAt = createdAtRaw === null ? Number.NaN : Number(createdAtRaw);
       sessionStorage.removeItem(OIDC_STATE_KEY);
       sessionStorage.removeItem(OIDC_VERIFIER_KEY);
       sessionStorage.removeItem(OIDC_NONCE_KEY);
       sessionStorage.removeItem(OIDC_ISSUER_KEY);
+      sessionStorage.removeItem(OIDC_CREATED_AT_KEY);
       const config = configuration();
       if (!config) throw new Error('Configure VITE_OIDC_ISSUER and VITE_OIDC_CLIENT_ID before processing an OIDC callback.');
-      if (!returnedState || returnedState !== expectedState || !verifier || !nonce || storedIssuer !== config.issuer) {
+      const pendingAge = Date.now() - createdAt;
+      if (!returnedState || returnedState !== expectedState ||
+          typeof expectedState !== 'string' || expectedState.length < 43 || expectedState.length > 128 ||
+          typeof verifier !== 'string' || verifier.length < 43 || verifier.length > 128 ||
+          typeof nonce !== 'string' || nonce.length < 32 || nonce.length > 128 ||
+          !Number.isSafeInteger(createdAt) || pendingAge < 0 || pendingAge > MAX_PENDING_AUTHORIZATION_AGE_MS ||
+          storedIssuer !== config.issuer) {
         throw new Error('OIDC state validation failed. Start sign-in again.');
       }
       if (providerError) throw new Error(params.get('error_description') || providerError);
@@ -190,6 +201,7 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
       sessionStorage.setItem(OIDC_VERIFIER_KEY, verifier);
       sessionStorage.setItem(OIDC_NONCE_KEY, nonce);
       sessionStorage.setItem(OIDC_ISSUER_KEY, config.issuer);
+      sessionStorage.setItem(OIDC_CREATED_AT_KEY, String(Date.now()));
       const authorization = new URL(metadata.authorization_endpoint);
       authorization.search = new URLSearchParams({
         response_type: 'code', response_mode: 'query', client_id: config.clientId,
@@ -214,6 +226,7 @@ export function OidcSessionProvider({ children }: { children: ReactNode }) {
     sessionStorage.removeItem(OIDC_VERIFIER_KEY);
     sessionStorage.removeItem(OIDC_NONCE_KEY);
     sessionStorage.removeItem(OIDC_ISSUER_KEY);
+    sessionStorage.removeItem(OIDC_CREATED_AT_KEY);
   }, []);
 
   const value = useMemo<OidcContextValue>(() => ({
