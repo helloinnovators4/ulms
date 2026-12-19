@@ -243,3 +243,34 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Development notification-service tests now prove that creation fails closed for a missing active recipient membership and produces neither a tenant notification nor an outbox event. They also cover invalid path-like recipient identifiers and unsupported notification categories with no persistence side effects.
 - Development test commit: `38f92ae9baddc50c57f291eeb4aae79450b5cb55`.
 - The original repository still lacks this integrated notification API/workspace slice. Full architecture-specific port and live acceptance remain open. Exact-head validation for the new tests is pending.
+
+
+## Verified repository inventory — 2026-12-19 11:10 UTC
+
+The following is a fresh default-branch observation, not a claim of full parity or production acceptance.
+
+| Evidence | `developulms/ulms` | `helloinnovators4/ulms` |
+|---|---|---|
+| Default branch | `main` | `main` |
+| Recursive Git tree entries | 879 | 472 |
+| Latest observed commit | `1bc20b5f60025a7a75eafb62d48fee278f510745` | `b396d48ef0d05b3ac82a258efed1dc86d0582b22` |
+| Latest commit subject | docs: track notification recipient eligibility regression tests | docs: track notification recipient eligibility regression tests |
+| Open pull requests returned by connected account | 0 | 0 |
+| Frontend | `apps/web/src` with extensive workspace components and tests | `apps/web` plus legacy application structure |
+| API source root | `services/api/src` | `apps/api/src` |
+
+### Newly confirmed parity gaps
+
+1. The development tree contains a tenant-notifications API, service, controller, module, database migrations, HTTP integration tests, service tests and an authenticated notifications workspace. No corresponding notification implementation paths were present in the original repository's inspected recursive tree. The recent notification recipient-eligibility and read-mutation commits therefore do not establish implementation parity.
+2. The 16-workstream execution register is present in the original repository at `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md`; the development repository's current canonical register is `docs/roadmap/16-workstream-frontend-execution-register-2026-12-19.md`. These must be cross-linked and reconciled, not treated as identical paths.
+3. The repositories use different API roots (`apps/api` versus `services/api`), root package-manager baselines and workspace layouts. The current development root uses pnpm 10.17.1 / Node >=22; the original root uses pnpm 9.15.0 / Node >=20.19.0. No package manifest or lockfile was copied.
+4. The observed tree sizes and inventories are not comparable completion metrics. Neither the 879 nor 472 tree-entry count is a module-completion count.
+
+### Safe next actions
+
+- Keep the notification recipient-eligibility and read-mutation regression fixes in the development repository until a source-level port is designed against the original API's actual notification/domain/event conventions.
+- Add an explicit module/workstream crosswalk between the two register paths and preserve the original's existing evidence.
+- Continue comparing API contracts, tenant/authentication guards, audit/outbox behavior, UI request/session invalidation and test coverage before any implementation port.
+- Run exact-head checks in each repository after each source change. This inventory call did not execute CI, typecheck, builds, tests, security scans or live authenticated acceptance.
+- Do not merge or claim whole-project completion solely because both parity-register files are mirrored.
+
