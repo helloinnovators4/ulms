@@ -1,6 +1,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
+import { findWorkspace, workspaceGroups } from './WorkspaceNavigation';
 import { fireEvent } from '@testing-library/react';
 
 beforeEach(() => window.history.replaceState({}, '', '/'));
@@ -59,6 +60,20 @@ describe('ULMS application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /my released results/i }));
     expect(screen.getByRole('heading', { name: 'My released results' })).toBeTruthy();
     expect(screen.getByText(/sign in with the institution identity provider/i)).toBeTruthy();
+  });
+
+
+  it('keeps every workspace destination uniquely addressable in the navigation catalogue', () => {
+    const items = workspaceGroups.flatMap(group => group.items);
+    const ids = items.map(item => item.id);
+    expect(items).toHaveLength(39);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const item of items) {
+      expect(findWorkspace(item.id)).toBe(item);
+      expect(item.label.trim().length).toBeGreaterThan(0);
+      expect(item.description.trim().length).toBeGreaterThan(0);
+      expect(['FOUNDATION ONLY', 'NOT STARTED']).toContain(item.status);
+    }
   });
 
   it('exposes the canonical academic, operations and ecosystem workspace catalogue', () => {
