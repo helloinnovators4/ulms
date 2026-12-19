@@ -46,6 +46,9 @@ export interface AdmissionApplicationDocument extends TenantDocument {
   decisionReason?: string;
   withdrawnAt?: Date;
   withdrawalReason?: string;
+  /** Persisted hand-off marker; the raw student resource ID is never exposed in application projections. */
+  provisionedStudentResourceId?: string;
+  studentProvisionedAt?: Date;
 }
 
 export interface CreateAdmissionsIntakeInput {
