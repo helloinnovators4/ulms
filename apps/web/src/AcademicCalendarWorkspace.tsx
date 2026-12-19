@@ -49,6 +49,10 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
+    setCancelTermCode('');
+    setCancelReason('');
+    setShowRevisions(false);
+    setRevisions([]);
     if (!selected) return;
     setForm({
       academicYearCode: selected.academicYearCode,
