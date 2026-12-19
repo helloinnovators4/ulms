@@ -2,6 +2,8 @@
 
 **Scope:** Tenant-scoped intake configuration, applicant self-service, application review, eligibility, reasoned decisions, withdrawal and audited admissions-to-student handoff.
 
+**Merge evidence:** PR [#275](https://github.com/helloinnovators4/ulms/pull/275) merged to `main` as `d84f7b91ae51d6e39fc56c3a375ad983e93f19e2`. Exact PR head `0d3c1a413f614fdae56e34ffefc948a58408526f` passed both push and pull-request CI runs, including docs check, lint, typecheck, 464 API tests, production build/PWA verification, three-member MongoDB replica-set transaction acceptance, CodeQL, dependency audit and canonical-register governance.
+
 ## Delivery staged in this increment
 
 - Ported the Admissions workspace into the original repository's React application shell and activated the existing Admissions navigation destination.
