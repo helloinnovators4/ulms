@@ -754,3 +754,11 @@ This recheck used GitHub repository metadata, recursive default-branch trees, pa
 - Component regression coverage added in `apps/web/src/AuthenticatedNotificationsWorkspace.test.tsx` for malformed identifiers returned by the create endpoint.
 - Source commit: `c2255c636a34bbfa9b8ea05b24bf6bf60b567620`; regression test commit: `631ac940bb588b608328ca79e8e5169fbcab8f12`.
 - Exact-head ULMS CI, CodeQL, dependency audit and repository governance were queued/in progress at the time of this register update; no passing result is claimed.
+
+
+### 2026-12-19 Workstream 02 OIDC transaction expiry parity
+
+- Development already enforces a ten-minute pending OIDC authorization lifetime, rejects future-dated state, binds issuer, validates PKCE verifier/nonce shape, and consumes the pending transaction once (`apps/web/src/oidc-callback-validation.mjs` and tests).
+- The original repository has now been brought to equivalent behavior in `apps/web/src/auth/OidcSessionProvider.tsx`: sign-in records `ulms.oidc.created-at`; callback consumes the timestamp and rejects missing/malformed, future-dated or older-than-ten-minute transactions; state/verifier/nonce lengths are bounded; sign-out clears the timestamp.
+- Original source commit `d94e37f5ffc468cfd968f890b469cafb20fe201a`; regression test commit `b60c8be7eaee36aa486a2f7b3c443b60aea0f581`. Development's existing implementation and tests were retained; no redundant code copied.
+- At register update, development exact-head CI and CodeQL were in progress and governance passed; original exact-head CI and CodeQL were in progress, governance/dependency checks queued. No overall CI acceptance is claimed. Workstream 02 remains IN PROGRESS.
