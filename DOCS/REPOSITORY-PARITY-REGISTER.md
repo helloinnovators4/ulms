@@ -294,3 +294,8 @@ The following is a fresh default-branch observation, not a claim of full parity 
 - Original-repository commits: component `5eb9bcb`, route `b11f933`, styles `c579018`, test `7f5ff58`.
 - Development already contains and routes this workspace. The two app shells remain architecturally different; do not copy the development app shell wholesale.
 - **Acceptance boundary:** this increment exposes browser network/service-worker/storage capability diagnostics only. It does not implement trusted-device registration, encrypted academic-data caching, durable synchronization, conflict resolution or device revocation. Original-repository CI for the test commit was queued when recorded; no passing result is claimed here.
+
+
+### Device workspace install-flow follow-up
+
+The original repository's device workspace is now connected to the browser's `beforeinstallprompt` and `appinstalled` events. It reports accepted/dismissed/unavailable outcomes, guards display-mode detection where `matchMedia` is unsupported, and passes the actual prompt state into the device workspace. A frontend regression test dispatches a browser install event and verifies the native prompt is invoked. Commits: original App `4d077e0`, compatibility guard `3bfa506`, install-flow test `490d93c`. CI for the latest test commit has not yet been confirmed.
