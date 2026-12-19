@@ -10,6 +10,7 @@ import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider'
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
 import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
+import { WorkspaceTabs } from './WorkspaceTabs';
 
 function workspaceFromLocation(): WorkspaceId {
   const requested = new URLSearchParams(window.location.search).get('workspace');
@@ -21,9 +22,14 @@ function workspaceFromLocation(): WorkspaceId {
 function AuthenticatedApp() {
   const session = useOidcSession();
   const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
+  const [openTabs, setOpenTabs] = useState<WorkspaceId[]>(() => [workspaceFromLocation()]);
 
   useEffect(() => {
-    const restoreWorkspace = () => setWorkspace(workspaceFromLocation());
+    const restoreWorkspace = () => {
+      const restored = workspaceFromLocation();
+      setWorkspace(restored);
+      setOpenTabs(current => current.includes(restored) ? current : [...current, restored]);
+    };
     window.addEventListener('popstate', restoreWorkspace);
     return () => window.removeEventListener('popstate', restoreWorkspace);
   }, []);
@@ -31,9 +37,23 @@ function AuthenticatedApp() {
   const selectWorkspace = (next: WorkspaceId) => {
     if (next === workspace) return;
     setWorkspace(next);
+    setOpenTabs(current => current.includes(next) ? current : [...current, next]);
     const url = new URL(window.location.href);
     url.searchParams.set('workspace', next);
     window.history.pushState({ workspace: next }, '', url.pathname + url.search + url.hash);
+  };
+
+  const closeWorkspace = (closing: WorkspaceId) => {
+    if (openTabs.length <= 1) return;
+    const remaining = openTabs.filter(id => id !== closing);
+    setOpenTabs(remaining);
+    if (workspace === closing) {
+      const next = remaining[Math.min(openTabs.indexOf(closing), remaining.length - 1)];
+      setWorkspace(next);
+      const url = new URL(window.location.href);
+      url.searchParams.set('workspace', next);
+      window.history.pushState({ workspace: next }, '', url.pathname + url.search + url.hash);
+    }
   };
 
   let activeWorkspace;
@@ -76,7 +96,10 @@ function AuthenticatedApp() {
       <div className="app-layout">
         <WorkspaceNavigation active={workspace} onSelect={selectWorkspace} />
         <div className="app-main" id="workspace-main" tabIndex={-1}>
-          {activeWorkspace}
+          <WorkspaceTabs openTabs={openTabs} active={workspace} onSelect={selectWorkspace} onClose={closeWorkspace} />
+          <div id="workspace-tabpanel" role="tabpanel" aria-labelledby={'workspace-tab-' + workspace} tabIndex={-1}>
+            {activeWorkspace}
+          </div>
         </div>
       </div>
     </>

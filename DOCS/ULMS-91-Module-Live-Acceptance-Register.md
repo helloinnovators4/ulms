@@ -1,0 +1,129 @@
+# 91-module frontend traceability and live-acceptance register
+
+**Synchronized from** `developulms/ulms` module catalog on 2026-12-19. Maintain this 91-ID acceptance register in both repositories; repository-specific implementation evidence must be verified independently.
+
+## Baseline
+
+- Catalogue entries: **91**; unique IDs: **91**.
+- Roadmap labels: **11 In progress**, **80 Planned**.
+- Modules verified by this register: **0**. No module is promoted to verified.
+- A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
+
+## Per-module traceability
+
+| ID | Module | Workstream | Workspace route | Declared dependencies | Roadmap label | Live acceptance |
+|---|---|---|---|---|---|---|
+| PLT-001 | Tenant context and isolation | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | tenant | IAM-006 | Planned | Not verified |
+| PLT-003 | Platform configuration registry | Platform and tenant foundations | tenant | IAM-001 | Planned | Not verified |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | Planned | Not verified |
+| PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | tenant | — | In progress | Not verified |
+| PLT-006 | Localization and regional settings | Platform and tenant foundations | tenant | — | Planned | Not verified |
+| IAM-001 | Authentication and session lifecycle | Identity and access management | identityAccess | — | Planned | Not verified |
+| IAM-002 | Multi-factor authentication | Identity and access management | identityAccess | IAM-001 | Planned | Not verified |
+| IAM-003 | Role-based access control (RBAC) | Identity and access management | identityAccess | IAM-001 | In progress | Not verified |
+| IAM-004 | Attribute-based access control (ABAC) | Identity and access management | identityAccess | IAM-001, PLT-001 | In progress | Not verified |
+| IAM-005 | Privileged access management | Identity and access management | identityAccess | IAM-002, IAM-003, IAM-004 | Planned | Not verified |
+| IAM-006 | User lifecycle and identity provisioning | Identity and access management | identityAccess | IAM-001, PLT-001 | Planned | Not verified |
+| IAM-007 | Security and administrative audit trail | Identity and access management | identityAccess | PLT-001 | Planned | Not verified |
+| IAM-008 | Secret and credential management | Identity and access management | identityAccess | PLT-001 | Planned | Not verified |
+| ACA-001 | Academic calendar and term management | Academic administration | academicAdmin | PLT-005, PLT-006 | In progress | Not verified |
+| ACA-002 | Faculty, school and department management | Academic administration | academicAdmin | PLT-005 | Planned | Not verified |
+| ACA-003 | Program and curriculum management | Academic administration | academicAdmin | ACA-002 | In progress | Not verified |
+| ACA-004 | Course catalog management | Academic administration | academicAdmin | ACA-002, ACA-003 | In progress | Not verified |
+| ACA-005 | Class, cohort and section management | Academic administration | academicAdmin | ACA-004 | In progress | Not verified |
+| ACA-006 | Student admission and enrollment | Academic administration | academicAdmin | IAM-006, ACA-001, ACA-005 | In progress | Not verified |
+| ACA-007 | Academic progression and standing | Academic administration | academicAdmin | ACA-006, REC-004 | Planned | Not verified |
+| ACA-008 | Timetable and room scheduling | Academic administration | academicAdmin | ACA-005, PPL-004 | Planned | Not verified |
+| LRN-001 | Course learning workspace | Learning operations | learning | ACA-005, IAM-003 | Planned | Not verified |
+| LRN-002 | Learning content management | Learning operations | learning | LRN-001 | Planned | Not verified |
+| LRN-003 | Learning activities and resources | Learning operations | learning | LRN-001 | Planned | Not verified |
+| LRN-004 | Assignment creation and submission | Learning operations | learning | LRN-001, LRN-002 | Planned | Not verified |
+| LRN-005 | Assessment and examination management | Learning operations | learning | ACA-005, LRN-001 | In progress | Not verified |
+| LRN-006 | Learning gradebook | Learning operations | learning | LRN-004, LRN-005 | Planned | Not verified |
+| LRN-007 | Class attendance management | Learning operations | learning | ACA-005, PPL-004 | Planned | Not verified |
+| LRN-008 | Course discussions and collaboration | Learning operations | learning | LRN-001, COM-003 | Planned | Not verified |
+| REC-001 | Grade entry | Grades and academic records | records | LRN-006, IAM-003 | Planned | Not verified |
+| REC-002 | Grade review and approval | Grades and academic records | records | REC-001, IAM-004 | Planned | Not verified |
+| REC-003 | Results publication | Grades and academic records | records | REC-002 | Planned | Not verified |
+| REC-004 | Academic record management | Grades and academic records | records | ACA-006, REC-003 | Planned | Not verified |
+| REC-005 | Academic transcript management | Grades and academic records | records | REC-004 | Planned | Not verified |
+| PPL-001 | Student profile management | Student, staff and faculty | students | IAM-006, PLT-001 | Planned | Not verified |
+| PPL-002 | Staff and faculty profiles | Student, staff and faculty | students | IAM-006, PLT-001 | Planned | Not verified |
+| PPL-003 | Academic responsibilities | Student, staff and faculty | students | PPL-002, ACA-002 | Planned | Not verified |
+| PPL-004 | Staff assignments and availability | Student, staff and faculty | students | PPL-002 | Planned | Not verified |
+| PPL-005 | People documents and credentials | Student, staff and faculty | students | PPL-001, PPL-002 | Planned | Not verified |
+| FIN-001 | Fee structure and pricing rules | Finance and payments | finance | ACA-003, PLT-006 | Planned | Not verified |
+| FIN-002 | Student billing and account ledger | Finance and payments | finance | FIN-001, PPL-001 | Planned | Not verified |
+| FIN-003 | Payment processing | Finance and payments | finance | FIN-002, INT-001, INT-004 | Planned | Not verified |
+| FIN-004 | Receipts and payment confirmations | Finance and payments | finance | FIN-003 | Planned | Not verified |
+| FIN-005 | Scholarships, sponsorships and waivers | Finance and payments | finance | FIN-002, IAM-004 | Planned | Not verified |
+| FIN-006 | Refunds and financial adjustments | Finance and payments | finance | FIN-002, FIN-003 | Planned | Not verified |
+| FIN-007 | Finance reconciliation and reporting | Finance and payments | finance | FIN-002, FIN-003, FIN-006 | Planned | Not verified |
+| LIB-001 | Library catalog and holdings | Library services | library | PLT-001 | Planned | Not verified |
+| LIB-002 | Digital library resources | Library services | library | LIB-001, IAM-003 | Planned | Not verified |
+| LIB-003 | Circulation and loan management | Library services | library | LIB-001, PPL-001 | Planned | Not verified |
+| LIB-004 | Reservations and holds | Library services | library | LIB-001, LIB-003 | Planned | Not verified |
+| LIB-005 | Library fines and charges | Library services | library | LIB-003, FIN-002 | Planned | Not verified |
+| COM-001 | Notice and announcement publishing | Communication and notices | communications | IAM-003 | Planned | Not verified |
+| COM-002 | Audience targeting and segmentation | Communication and notices | communications | PLT-001, IAM-004 | Planned | Not verified |
+| COM-003 | Notification delivery orchestration | Communication and notices | communications | COM-001, INT-001 | Planned | Not verified |
+| COM-004 | Communication templates | Communication and notices | communications | COM-001 | Planned | Not verified |
+| COM-005 | User communication preferences | Communication and notices | communications | IAM-001 | Planned | Not verified |
+| MAC-001 | Tenant administration console | Master Admin Console | mac | PLT-002, IAM-005 | Planned | Not verified |
+| MAC-002 | Platform configuration console | Master Admin Console | mac | PLT-003, IAM-005 | Planned | Not verified |
+| MAC-003 | Security policy administration | Master Admin Console | mac | IAM-003, IAM-004, IAM-005 | Planned | Not verified |
+| MAC-004 | Integration and infrastructure administration | Master Admin Console | mac | INT-001, IAM-005 | Planned | Not verified |
+| MAC-005 | Demo-data lifecycle management | Master Admin Console | mac | PLT-001, IAM-005 | Planned | Not verified |
+| MAD-001 | Platform and service health overview | Master Admin Dashboard | mad | OPS-002, OPS-003 | Planned | Not verified |
+| MAD-002 | Tenant activity and onboarding visibility | Master Admin Dashboard | mad | PLT-002, INT-003 | Planned | Not verified |
+| MAD-003 | Service performance and reliability metrics | Master Admin Dashboard | mad | OPS-002 | Planned | Not verified |
+| MAD-004 | Resource utilization and capacity view | Master Admin Dashboard | mad | OPS-002, OPS-003 | Planned | Not verified |
+| MAD-005 | Financial metrics and operational alerts | Master Admin Dashboard | mad | FIN-007, OPS-002 | Planned | Not verified |
+| INT-001 | Provider adapter framework | Integration and orchestration | integrations | PLT-003 | Planned | Not verified |
+| INT-002 | Webhook intake and verification | Integration and orchestration | integrations | INT-001 | Planned | Not verified |
+| INT-003 | Durable event and transactional outbox | Integration and orchestration | integrations | PLT-001 | In progress | Not verified |
+| INT-004 | Payment orchestration | Integration and orchestration | integrations | INT-001, INT-002 | Planned | Not verified |
+| INT-005 | Hosting and infrastructure orchestration | Integration and orchestration | integrations | PLT-003, IAM-005 | Planned | Not verified |
+| DEV-001 | Developer API gateway and contracts | Developer ecosystem | developer | IAM-003, INT-001 | Planned | Not verified |
+| DEV-002 | API credentials, scopes and quotas | Developer ecosystem | developer | IAM-005, DEV-001 | Planned | Not verified |
+| DEV-003 | ULMS SDK distribution and compatibility | Developer ecosystem | developer | DEV-001 | Planned | Not verified |
+| DEV-004 | Extension registry and lifecycle | Developer ecosystem | developer | DEV-001, DEV-003 | Planned | Not verified |
+| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | devices | PLT-003 | Planned | Not verified |
+| OFF-002 | IndexedDB local persistence | Offline and device capabilities | devices | OFF-001, IAM-001 | Planned | Not verified |
+| OFF-003 | Durable offline synchronization engine | Offline and device capabilities | devices | OFF-002, INT-003 | Planned | Not verified |
+| OFF-004 | Synchronization conflict resolution | Offline and device capabilities | devices | OFF-003 | Planned | Not verified |
+| OFF-005 | ULMS Device SDK and device registration | Offline and device capabilities | devices | IAM-005, OFF-001 | Planned | Not verified |
+| OPS-001 | Background worker and job orchestration | Operations and reliability | platformOperations | INT-003 | Planned | Not verified |
+| OPS-002 | Centralized logs, metrics and traces | Operations and reliability | platformOperations | PLT-003 | Planned | Not verified |
+| OPS-003 | Health checks and alert management | Operations and reliability | platformOperations | OPS-002 | Planned | Not verified |
+| OPS-004 | Backup and restore operations | Operations and reliability | platformOperations | PLT-001 | Planned | Not verified |
+| OPS-005 | Deployment and environment configuration | Operations and reliability | platformOperations | PLT-003 | Planned | Not verified |
+| OPS-006 | Incident response and disaster recovery | Operations and reliability | platformOperations | OPS-002, OPS-004 | Planned | Not verified |
+| ANA-001 | Institutional reporting framework | Reporting, search and data insights | reporting | PLT-001, IAM-004 | Planned | Not verified |
+| ANA-002 | Operational and academic analytics | Reporting, search and data insights | reporting | ANA-001, MAD-001 | Planned | Not verified |
+| ANA-003 | Secure export and scheduled report delivery | Reporting, search and data insights | reporting | ANA-001, COM-003 | Planned | Not verified |
+| ANA-004 | Cross-domain search and discovery | Reporting, search and data insights | reporting | IAM-004, PLT-001 | Planned | Not verified |
+
+## Required acceptance evidence for every module
+
+1. Dedicated frontend workflow and route, including loading, empty, validation, conflict, forbidden, unauthorized, offline, retry and server-error states where applicable.
+2. Versioned API/OpenAPI contract and backend owner; real authenticated API calls with no fabricated success or mock production records.
+3. Trusted server-validated tenant context on every read, mutation, async job and offline queue operation; cross-tenant negative tests.
+4. Server-enforced RBAC/ABAC and privileged step-up/MFA controls; UI visibility is not a security boundary.
+5. Persisted state transitions with concurrency protection, audit and transactional outbox/event evidence where required.
+6. Unit/component, API contract, integration and browser E2E tests for the module lifecycle and denial/failure paths.
+7. Exact-head CI/security/governance results and post-merge main verification.
+8. Live deployment evidence for the authenticated persona, tenant, service readiness and durable operation.
+
+## Repository-wide known blockers (do not infer as complete)
+
+- Generic `DomainWorkspace` is an explicit governance/scope shell: it reports unavailable-for-transactions, API-pending records and non-executable workflows. Keep this honest; replace it only with domain-specific workflows connected to real contracts.
+- Existing dedicated workspaces (including admissions, enrolment, learning, calendar governance, gradebook, MAC and MAD slices) must be preserved and assessed against remaining lifecycle gates rather than replaced with the generic shell.
+- Admissions acceptance currently records the decision and provisions a student identity/record, while the UI explicitly states that course enrolment remains a separate student-controlled workflow. Validate the complete handoff across the authenticated student portal.
+- Vercel deployment automation is manual and its smoke test checks the static frontend shell; it is not evidence of live OIDC/API/worker/MongoDB ecosystem readiness.
+- The two source repositories `helloinnovators4/ulms` and `developulms/ulms` have materially different default-branch trees. Reconcile file-by-file before asserting source completeness; do not blindly overwrite either repository.
+
+## Execution rule
+
+Work in dependency-ordered vertical slices: shared authenticated session and tenant context → domain API contracts → complete persona journeys → audit/outbox and negative tests → production-like deployment acceptance. Prefer finishing an integrated lifecycle over adding more placeholder screens. Update this register only from merged, exact-head tested evidence.
