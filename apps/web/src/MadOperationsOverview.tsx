@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '/api';
 import { DashboardGrid, FeedbackPanel, MetricCard, PageHeader, SectionCard, StatusBadge, WorkspaceTabs } from './ui/Primitives';
 
 type DashboardCounts = {
@@ -56,38 +58,60 @@ export function MadOperationsOverview({ accessToken }: MadOperationsOverviewProp
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const requestSequence = useRef(0);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (preserveCurrent = false) => {
+    const sequence = ++requestSequence.current;
     if (!accessToken) {
       setOverview(null);
       setError('Connect a verified platform administrator OIDC session to view operational metrics.');
+      setBusy(false);
       return;
     }
+    if (!preserveCurrent) setOverview(null);
     setBusy(true);
     setError('');
     try {
-      const response = await fetch('/api/platform/mad/overview', {
+      const response = await fetch(API_BASE + '/platform/mad/overview', {
         headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' },
+        credentials: 'omit', cache: 'no-store', redirect: 'error',
       });
+      if (sequence !== requestSequence.current) return;
       if (response.status === 401 || response.status === 403) {
         throw new Error('Access denied. An active platform-admin grant and recent MFA step-up are required.');
+      }
+      if (response.status === 404) {
+        throw new Error('The MAD overview API is not registered in the current backend release. No operational metrics can be displayed until the authenticated platform overview endpoint is deployed.');
       }
       if (response.status === 503) {
         throw new Error('The MAD overview is unavailable because database readiness or audit evidence could not be confirmed.');
       }
       if (!response.ok) throw new Error(`MAD overview request failed (${response.status}).`);
       const result: unknown = await response.json();
+      if (sequence !== requestSequence.current) return;
       if (!isDashboardOverview(result)) throw new Error('MAD overview returned an invalid aggregate response.');
       setOverview(result);
     } catch (cause) {
+      if (sequence !== requestSequence.current) return;
       setOverview(null);
       setError(cause instanceof Error ? cause.message : 'Unable to load the MAD overview.');
     } finally {
-      setBusy(false);
+      if (sequence === requestSequence.current) setBusy(false);
     }
   }, [accessToken]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+    return () => { requestSequence.current += 1; };
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh(true);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [accessToken, refresh]);
 
   if (!accessToken) {
     return (
