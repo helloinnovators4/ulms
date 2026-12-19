@@ -228,3 +228,12 @@ describe('workspace navigation catalogue integrity', () => {
     }
   });
 });
+
+
+test('workspace groups expose only valid readiness states and have stable group labels', async () => {
+  const { workspaceGroups } = await import('./WorkspaceNavigation');
+  const labels = workspaceGroups.map(group => group.label);
+  expect(new Set(labels).size).toBe(labels.length);
+  expect(workspaceGroups.every(group => group.items.length > 0)).toBe(true);
+  expect(workspaceGroups.flatMap(group => group.items).every(item => ['FOUNDATION ONLY', 'NOT STARTED'].includes(item.status))).toBe(true);
+});
