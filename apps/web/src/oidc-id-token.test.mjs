@@ -128,3 +128,17 @@ describe("OIDC signing-key and header hardening", () => {
       .rejects.toThrow(/validation/i);
   });
 });
+
+
+describe("OIDC verifier configuration validation", () => {
+  it("fails closed when issuer, client ID or nonce expectations are missing", async () => {
+    await expect(verifyIdToken(sign(), provider, undefined, fetcher, webcrypto))
+      .rejects.toThrow(/malformed ID token/i);
+    await expect(verifyIdToken(sign(), provider, { ...expected, issuer: "" }, fetcher, webcrypto))
+      .rejects.toThrow(/malformed ID token/i);
+    await expect(verifyIdToken(sign(), provider, { ...expected, clientId: "" }, fetcher, webcrypto))
+      .rejects.toThrow(/malformed ID token/i);
+    await expect(verifyIdToken(sign(), provider, { ...expected, nonce: "" }, fetcher, webcrypto))
+      .rejects.toThrow(/malformed ID token/i);
+  });
+});
