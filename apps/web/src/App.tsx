@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
@@ -6,16 +6,17 @@ import { MacPlatformGrantInventory } from './MacPlatformGrantInventory';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { GradebookWorkspace } from './GradebookWorkspace';
-import AdmissionsWorkspace from './AdmissionsWorkspace';
-import AcademicStructureWorkspace from './AcademicStructureWorkspace';
-import CourseOfferingWorkspace from './CourseOfferingWorkspace';
-import StudentRecordsWorkspace from './StudentRecordsWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
 import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
 import { WorkspaceTabs } from './WorkspaceTabs';
+
+const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
+const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
+const CourseOfferingWorkspace = lazy(() => import('./CourseOfferingWorkspace'));
+const StudentRecordsWorkspace = lazy(() => import('./StudentRecordsWorkspace'));
 
 function workspaceFromLocation(): WorkspaceId {
   const requested = new URLSearchParams(window.location.search).get('workspace');
@@ -125,7 +126,9 @@ function AuthenticatedApp() {
         <div className="app-main" id="workspace-main" tabIndex={-1}>
           <WorkspaceTabs openTabs={openTabs} active={workspace} onSelect={selectWorkspace} onClose={closeWorkspace} />
           <div id="workspace-tabpanel" role="tabpanel" aria-labelledby={'workspace-tab-' + workspace} tabIndex={-1}>
-            {activeWorkspace}
+            <Suspense fallback={<div className="workspace-loading" role="status">Loading workspace…</div>}>
+              {activeWorkspace}
+            </Suspense>
           </div>
         </div>
       </div>
