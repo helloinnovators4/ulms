@@ -141,3 +141,13 @@ The paths intentionally differ because the repositories retain different documen
 
 **Governance:** Keep both paths updated in the same delivery batch. Record repository-specific commit IDs and exact-head verification independently. Do not mark a workstream complete until its atomic module crosswalk, UI/API/persistence/security integration, automated tests, browser acceptance, operational readiness and live authenticated lifecycle evidence are all present. A mirrored document is not evidence that the underlying source code is mirrored.
 
+
+
+## Workstream 16 device readiness and PWA install integration — 2026-12-19
+
+- Added the device-readiness workspace to the original repository and verified exact source parity with the development repository: both `apps/web/src/DeviceWorkspace.tsx` files have blob SHA `716ff5828f7b442d07d7a02ad6b59fa8d62debfa`.
+- Original repository commits: workspace `5eb9bcb32b3b03f596effd4304c7358f6ae44588`, app route `b11f933c865350fe6612939a89602df56d8c3b33`, responsive styles `c579018f9ba31cd25a1a8a080852c3113a2ccc78`, route regression tests `7f5ff58b0b4f0f03831d3f567190755909903335`, native install-prompt lifecycle `4d077e01c0c350e52bcf79eda107b9724c046350`, app display-mode guard `3bfa50665ae48eea59014eb908804f705e1ac2c4`, install-flow test `490d93c9bcaf74c9f32b746005011bc2d071b9b7`, component display-mode guard `80f49163bbbdf2a36dc6bb88862bd293c4fc4d6b`, unsupported-display-mode test `dbfee93a672816821423bcb1aee59d6933a481c6`.
+- Development repository already contained the route and native install-prompt lifecycle; its component compatibility guard is `e9c1ab02ccf3cdffd4937abd570e979353c2ba81`.
+- The workspace reports browser network state, service-worker registration, origin storage estimates, persistent-storage confirmation and the native PWA install prompt. It explicitly does not claim trusted-device enrollment, encrypted academic-data caching, durable offline mutation queues, conflict resolution or device revocation; those remain backend/security integration work.
+- Exact-head validation is still running on the latest synchronized updates. Original ULMS CI run `50463893133`: docs check, lint, typecheck and test steps succeeded; build and MongoDB replica-set job were still running at last inspection. Original CodeQL run `50463893139` was still running. Development CI run `50463889438`: typecheck succeeded; workspace build was still running and tests had not started. Development CodeQL run `50463889427` was still running. Repository governance succeeded on the latest parity-register updates in both repositories.
+- Do not mark the device workstream complete: live authenticated deployment acceptance and the governed offline-data/device lifecycle remain outstanding.
