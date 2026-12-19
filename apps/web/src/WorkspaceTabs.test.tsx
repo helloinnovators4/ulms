@@ -22,6 +22,21 @@ describe('workspace tabs', () => {
     expect(onClose).toHaveBeenCalledWith('mad');
   });
 
+  it('supports arrow, Home and End keyboard navigation and moves focus', () => {
+    const onSelect = vi.fn();
+    render(<WorkspaceTabs openTabs={['mac', 'mad']} active="mac" onSelect={onSelect} onClose={vi.fn()} />);
+    const current = screen.getByRole('tab', { name: 'Master Admin Console' });
+    const next = screen.getByRole('tab', { name: 'Master Admin Dashboard' });
+    current.focus();
+    fireEvent.keyDown(current, { key: 'ArrowRight' });
+    expect(onSelect).toHaveBeenCalledWith('mad');
+    expect(document.activeElement).toBe(next);
+    fireEvent.keyDown(next, { key: 'Home' });
+    expect(onSelect).toHaveBeenLastCalledWith('mac');
+    fireEvent.keyDown(current, { key: 'End' });
+    expect(onSelect).toHaveBeenLastCalledWith('mad');
+  });
+
   it('does not offer closing the final remaining tab', () => {
     render(<WorkspaceTabs openTabs={['mac']} active="mac" onSelect={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Close Master Admin Console' })).toBeNull();
