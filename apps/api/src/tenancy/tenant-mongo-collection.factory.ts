@@ -15,6 +15,6 @@ export class TenantMongoCollectionFactory {
     if (!/^[a-z][a-z0-9_]{1,63}$/.test(name)) {
       throw new Error('A valid tenant collection name is required');
     }
-    return new TenantMongoCollection<T>(this.database.tenantCollection<T>(name, this.tenantContext));
+    return new TenantMongoCollection<T>(this.database.tenantCollection<T>(name, this.tenantContext), name);
   }
 }
