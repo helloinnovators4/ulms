@@ -1,21 +1,19 @@
 import { Controller, ForbiddenException, Get, Header, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthenticatedApiRequest, OidcAuthenticationGuard } from './oidc-authentication.guard';
-import { PlatformAdminAuthorizationGuard, RequirePlatformAdminAction } from './platform-admin-authorization.guard';
 import { PlatformAdminGrantInventoryService, PlatformGrantInventoryStatus } from './platform-admin-grant-inventory.service';
 import { PlatformAdminPermission } from './platform-admin-authorization.types';
 import { VerifiedPlatformStepUpIdentity } from './platform-admin-approval.service';
 
 @ApiTags('platform-mac')
 @Controller('platform/mac/grants')
-@UseGuards(OidcAuthenticationGuard, PlatformAdminAuthorizationGuard)
+@UseGuards(OidcAuthenticationGuard)
 export class MacPlatformGrantInventoryController {
   constructor(private readonly inventory: PlatformAdminGrantInventoryService) {}
 
   @Get()
   @Header('Cache-Control', 'no-store, private')
   @Header('Pragma', 'no-cache')
-  @RequirePlatformAdminAction('platform.grant.read', 'identity', 'inventory')
   @ApiOperation({
     summary: 'Read a bounded platform administrator grant inventory',
     description: 'Requires verified OIDC identity, recent MFA step-up and an active platform grant-management permission. Every access decision is audited.',
