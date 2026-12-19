@@ -2,7 +2,11 @@
 
 **Scope:** Organization hierarchy, calendars/terms/policies, programme/curriculum versions, course catalogue, offerings, cohorts, enrolment, timetable and attendance dependencies.
 
-## Delivery staged in this increment
+## Merged delivery evidence
+
+PR [#276](https://github.com/helloinnovators4/ulms/pull/276) merged to `main` as `de03cd9bbbae3d05ea0862bb64730baaff9dee0b`. Exact PR head `d104d5c602045a523a7b4f01c6adfdbfe4b294e1` passed both push and pull-request verification, including 464 API tests, 111 frontend tests across 18 files, API and web TypeScript builds, production Vite build with lazy-loaded academic workspaces, PWA manifest/service-worker verification, 8/8 MongoDB three-member replica-set transaction tests, dependency audit and canonical-register governance.
+
+## Merged frontend delivery
 
 - Ported the standalone academic administration workspaces from the development repository into the original repository's approved React application shell.
 - Added a multi-tab Academic Structure workspace for institutional resources, calendar policies, programme/curriculum and term-dependency inspection.
