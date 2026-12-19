@@ -114,3 +114,13 @@ The OIDC ID-token verifier has now received a targeted security-hardening pass i
 - PR #671 remains open and unmergeable (head `c3ad350`, base predates current main). Its branch must be reconciled and exact-head checks must pass before any merge.
 
 Workstream 02 remains IN PROGRESS. This verifier hardening does not complete identity-provider lifecycle integration, MFA, account recovery, user provisioning/deprovisioning, refresh-token rotation/revocation, privileged session controls, backend RBAC/ABAC, or live authenticated acceptance.
+
+ 
+## Workstream 02 verification update — 2026-12-19
+
+- Original repository source commit `5fa1b8c1b26f31206ee9240fbbc701d9688fc5e0`: exact-head ULMS CI verification job passed documentation check, lint, typecheck, unit tests (including the repaired OIDC suite), and build. Workflow run `50461374107`, verify job `155701511121` concluded success.
+- The same original workflow's MongoDB replica-set job successfully installed dependencies, started all three members and initialized/verified the replica set. Transactional audit-rollback verification remained in progress at the latest poll; do not treat the full workflow as completed.
+- Original CodeQL run `50461374047` remained in progress.
+- Development repository source/test commit `27ee392e499c20a931c34d998c6d631916524c3b`: frozen install, authenticated MongoDB test service, replica-set startup, typecheck, workspace build and test steps all completed successfully in CI run `50461333342`. Job cleanup was still completing; CodeQL run `50461333329` remained in progress.
+- These results establish successful code verification jobs, not production/live authenticated acceptance or completed WS02 lifecycle.
+- The repositories retain equivalent OIDC verifier source and runner-native regression coverage. Keep the original and development branches independently governed; no direct PR #671 merge is authorized until its stale branch is reconciled and exact-head checks pass.
