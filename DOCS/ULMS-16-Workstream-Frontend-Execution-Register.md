@@ -14,7 +14,7 @@ This register coordinates delivery; it does not replace the atomic module catalo
 | 01 | Application Shell | Responsive approved multi-card/multi-tab shell; role- and tenant-aware navigation; deep links/history; accessible loading, empty, error and unavailable states; consistent session/tenant isolation; module-to-workspace traceability. | IN PROGRESS — tab strip implemented; exact-head CI, CodeQL, dependency audit and repository governance passed; live acceptance pending |
 | 02 | Authentication and Identity | OIDC sign-in/callback, issuer/audience validation, session discovery, tenant membership selection, logout/revocation, expiry and cross-tab invalidation, MFA/step-up, recovery and identity provisioning; fail closed without trusted identity/tenant context. | PLANNED — assess and operationalize |
 | 03 | Master Admin Console (MAC) | Privileged tenant/platform configuration, environment control, policy/grant administration, demo-data governance, integrations and deployment controls; fresh privileged authorization, separation of duties and immutable audit evidence. | IN PROGRESS — audited read-only grant inventory workspace added; full privileged control-plane lifecycle remains open |
-| 04 | Master Admin Dashboard (MAD) | Authenticated read-only platform overview, tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; authoritative authorized metrics only, never client estimates or fixtures. | PARTIAL — bounded read-only overview exists |
+| 04 | Master Admin Dashboard (MAD) | Authenticated read-only platform overview, tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; authoritative authorized metrics only, never client estimates or fixtures. | IN PROGRESS — session-safe authenticated request lifecycle merged in both repositories; authoritative metrics and live acceptance remain open |
 | 05 | Admissions | Intake configuration, applicant self-service, application/document review, eligibility, reviewer decisions, offers and audited/idempotent admissions-to-student/identity/membership handoff. | PARTIAL — source repository has admissions slices; canonical reconciliation required |
 | 06 | Academic Administration | Organization hierarchy, calendars/terms/policies, programme/curriculum versions, course catalogue, offerings, cohorts, enrolment, timetable and attendance dependencies; lifecycle, concurrency and tenant boundaries. | PARTIAL — several API-backed registers/lifecycles exist |
 | 07 | Gradebook and Results | Assessment setup, enrolment roster, grading schemes, score entry, moderation, immutable result snapshots, controlled release/revocation, student result history and transcript/progression integration. | PARTIAL — substantial Gradebook/released-results slices; transcripts/progression remain open |
@@ -70,3 +70,17 @@ Branch: `workstream/03-master-admin-console`
 - The inventory is read-only. It does not create, edit, suspend or revoke grants, and it never displays secret material.
 - The matching source repository already contained the inventory service, endpoint and panel; this increment wires its panel into the main application navigation so the capability is reachable as a workspace.
 - Workstream remains **IN PROGRESS**: full tenant/platform configuration, independent approval lifecycle, environment inventory, secret-manager integration, Vercel synchronization, deployment verification/rollback and complete MAC/MAD acceptance remain open.
+
+
+## Workstream 04 implementation record — MAD authenticated operations overview
+
+Branch: `workstream/04-master-admin-dashboard`
+
+- Hardened MAD aggregate reads with bearer-only authorization, omitted browser credentials, no-store caching and redirect rejection.
+- Sequence-guarded requests so stale responses from an earlier administrator session cannot overwrite current-session metrics; cleared prior-session data and invalidated requests on unmount/session changes.
+- Refreshes only while the dashboard is visible. An unregistered or unavailable backend endpoint is shown as unavailable; no synthetic metrics are substituted.
+- Added regression coverage for unauthenticated access, validated aggregate rendering, safe fetch options, explicit refresh and unavailable endpoint handling.
+- Original repository PR [#273](https://github.com/helloinnovators4/ulms/pull/273) merged as `5dbcbcaae4299d6295346bf33e13e6e465c0adbb`; exact PR head `4b5edf5d511d8bc5d96456f086271a55693d81f5` passed verify, MongoDB replica-set, CodeQL, dependency audit and governance checks.
+- Companion repository PR [#675](https://github.com/developulms/ulms/pull/675) merged as `d809093591903d041d0debf45367e7dad4f8c6e5`; exact PR head `5a71464172bb7f0be271bd07119caf0b061bfd75` passed workspace install/typecheck/build, tests, CodeQL, dependency review and governance checks.
+
+**Remaining acceptance gates:** authoritative tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; tenant/platform authorization and audit provenance for each metric; accessibility; operational freshness; and live authenticated deployment acceptance. Workstream 04 remains **IN PROGRESS**.
