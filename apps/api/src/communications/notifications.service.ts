@@ -86,6 +86,7 @@ export class NotificationsService {
 
   async listMine(limitInput?: unknown, cursorInput?: unknown) {
     const { actorId } = this.context;
+    await this.authorize(actorId, "communications.notification.read");
     const limit = boundedLimit(limitInput);
     const cursor = decodeCursor(cursorInput);
     const filter = {
@@ -139,6 +140,7 @@ export class NotificationsService {
   async markRead(notificationId: string) {
     const { actorId } = this.context;
     if (typeof notificationId !== "string" || !UUID.test(notificationId)) throw new BadRequestException("A valid notification identifier is required.");
+    await this.authorize(notificationId, "communications.notification.read");
     const now = new Date();
     return this.mongo.withTenantTransaction(async session => {
       const changed = await this.notifications.updateOne({ _id: notificationId, recipientActorId: actorId, readAt: null },
