@@ -38,4 +38,28 @@ describe("canonical 91-module catalog integrity", () => {
     expect(rows.filter(row => row[4] === "Planned")).toHaveLength(79);
     expect(rows.some(row => row[4] === "Complete" || row[4] === "Verified")).toBe(false);
   });
+
+  it("keeps the complete module dependency graph acyclic", () => {
+    const dependencies = new Map(rows.map(row => [
+      row[0],
+      row[3] === "—" || !row[3] ? [] : row[3].split(",").map(value => value.trim()),
+    ]));
+    const visiting = new Set<string>();
+    const visited = new Set<string>();
+
+    function visit(id: string, path: string[] = []): void {
+      expect(visiting.has(id), `Dependency cycle detected: ${[...path, id].join(" -> ")}`).toBe(false);
+      if (visited.has(id)) return;
+      const moduleDependencies = dependencies.get(id);
+      expect(moduleDependencies, `Unknown module in dependency graph: ${id}`).toBeDefined();
+      visiting.add(id);
+      for (const dependency of moduleDependencies ?? []) visit(dependency, [...path, id]);
+      visiting.delete(id);
+      visited.add(id);
+    }
+
+    for (const id of dependencies.keys()) visit(id);
+    expect(visited.size).toBe(rows.length);
+  });
+
 });
