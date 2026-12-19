@@ -642,3 +642,26 @@ The whole-project frontend and backend lifecycle remains incomplete. The 91-modu
 - Development regression coverage was added in `apps/web/src/admissions-input.test.mjs`; original-repository Vitest coverage was added in `apps/web/src/admissions-input.test.ts`. Both cover loose/impossible date values, timezone-offset normalization, coercion edge cases and numeric input compatibility.
 - Source and tests are committed on both main branches. Exact-head CI, MongoDB replica-set, CodeQL, dependency audit and governance checks were still running at the time this entry was written. Do not treat this increment as verified until those exact-head checks conclude successfully.
 - This is client-side input validation. Server-side validation remains authoritative; this change does not complete the admissions lifecycle or any module's live acceptance.
+
+
+## Paired repository audit and CI recheck — 2026-12-19 14:49 UTC
+
+### Tree-level inventory (default branch `main`)
+
+- Recursive Git tree comparison: `developulms/ulms` contains 831 tracked files; `helloinnovators4/ulms` contains 472 tracked files.
+- 81 file paths are shared; 39 of those shared paths have different Git blob contents.
+- 750 files are development-repository-only; 391 files are original-repository-only.
+- These are path/content inventory counts, not measures of implementation completeness. The repositories have materially different service, API, frontend, documentation and tooling layouts. A bulk copy or force-sync is unsafe and is not authorized by this audit.
+- In particular, preserve the original `DOCS/` history and its implementation/acceptance records while retaining the development repository's `docs/`, `services/`, broader workspace and 91-module catalogue. Reconcile contracts and capabilities by subsystem with explicit path disposition and tests.
+
+### Latest observed CI and security workflow states
+
+- Development repository head `61f624bb16640491f3ce6e868b2d80ff32a2ae68`: ULMS continuous integration completed successfully, including workspace install, typecheck, build and tests. Repository governance completed successfully. CodeQL remained in progress at the latest check.
+- Original repository head `b43faa10f68e581cf8acc32c90a29ce1794baf08`: ULMS CI completed successfully, including documentation check, lint, typecheck, tests and build. The three-member MongoDB replica-set transactional audit rollback job completed successfully. Dependency vulnerability audit and repository governance completed successfully. CodeQL remained in progress at the latest check.
+- These checks apply to the stated heads only. Recheck CodeQL and subsequent mainline commits before declaring all required checks green.
+
+### Execution boundary
+
+- No live authenticated production deployment or end-to-end university lifecycle acceptance was performed in this audit.
+- No module is promoted to live-accepted based on CI alone. The latest 91-module register remains 12 In progress, 79 Planned and 0 live-acceptance verified across 16 workstreams until its own acceptance evidence is updated.
+- Next reconciliation work must preserve both histories and proceed by subsystem: identity/session/tenant context and authorization; API/domain contracts and MongoDB persistence; frontend workspace-to-API integration; transactional events and external providers; MAC/MAD; deployment and live acceptance. Keep both repository registers synchronized as each batch is actually implemented and verified.
