@@ -274,3 +274,13 @@ The following is a fresh default-branch observation, not a claim of full parity 
 - Run exact-head checks in each repository after each source change. This inventory call did not execute CI, typecheck, builds, tests, security scans or live authenticated acceptance.
 - Do not merge or claim whole-project completion solely because both parity-register files are mirrored.
 
+
+
+## 91-module catalogue parity correction — 2026-12-19
+
+- The development repository's canonical source remains `docs/modules/catalog.md`.
+- The original repository now contains an exact byte-for-byte mirror at `DOCS/ULMS-91-Module-Catalog.md`.
+- Both files were fetched after the write and have identical Git blob SHA `d3ca3cd6e332f4191d2ce8195ae35443fe99d36b`.
+- The mirror contains 91 unique atomic module IDs; the ordered ID list matches the source exactly.
+- The original live-acceptance ledger `DOCS/ULMS-91-Module-Live-Acceptance-Register.md` now links to the mirrored catalogue. The ledger remains the evidence register; the catalogue's historical status totals are not current completion claims.
+- This closes the missing catalogue-file parity gap only. It does not port implementation code or establish module acceptance. Future catalogue changes must be reviewed and mirrored in both repositories in the same delivery batch.
