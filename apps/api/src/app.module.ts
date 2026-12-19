@@ -36,6 +36,9 @@ import { GradebookService } from './academic/gradebook.service';
 import { AdmissionsController } from './admissions/admissions.controller';
 import { AdmissionsService } from './admissions/admissions.service';
 import { AdmissionsOutboxWriter } from './admissions/admissions-outbox-writer';
+import { NotificationsController } from './communications/notifications.controller';
+import { NotificationsService } from './communications/notifications.service';
+import { NotificationsOutboxWriter } from './communications/notifications-outbox-writer';
 
 @Controller('health')
 export class HealthController {
@@ -56,7 +59,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController, AdmissionsController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController, AdmissionsController, NotificationsController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -80,6 +83,8 @@ export class HealthController {
     GradebookService,
     AdmissionsService,
     AdmissionsOutboxWriter,
+    NotificationsService,
+    NotificationsOutboxWriter,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
