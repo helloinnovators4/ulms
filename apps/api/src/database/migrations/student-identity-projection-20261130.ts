@@ -13,7 +13,7 @@ export const STUDENT_IDENTITY_PROJECTION_VALIDATOR:Document={$jsonSchema:{bsonTy
  resourceType:{enum:['institution','campus','faculty','department','program','academic_year','term','course','course_offering','enrollment','student']},status:{enum:['ACTIVE','ARCHIVED']},
  attributes:{bsonType:'object',additionalProperties:false,properties:{
  code:{bsonType:'string',maxLength:64},visibility:{enum:['PUBLIC','INTERNAL','RESTRICTED']},level:{bsonType:'string',maxLength:64},academicYear:{bsonType:'string',maxLength:32},termCode:{bsonType:'string',maxLength:32},deliveryMode:{enum:['IN_PERSON','ONLINE','HYBRID']},published:{bsonType:'bool'},parentResourceId:{bsonType:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'},
- studentResourceId:{bsonType:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'},displayName:{bsonType:'string',minLength:1,maxLength:160},studentNumber:{bsonType:'string',minLength:1,maxLength:64}
+ studentResourceId:{bsonType:'string',pattern:'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'},displayName:{bsonType:'string',minLength:1,maxLength:160},studentNumber:{bsonType:'string',minLength:1,maxLength:64},revision:{bsonType:['int','long'],minimum:0}
  }}
 }}};
 export async function applyStudentIdentityProjectionMigration(db:Db):Promise<void>{
