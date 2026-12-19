@@ -212,3 +212,19 @@ describe('provider-neutral deployment readiness workspace', () => {
     expect(screen.getByText(/verified platform administrator OIDC session/i)).toBeTruthy();
   });
 });
+
+
+describe('workspace navigation catalogue integrity', () => {
+  it('keeps every workspace identifier unique and resolvable', async () => {
+    const { workspaceGroups, findWorkspace } = await import('./WorkspaceNavigation');
+    const items = workspaceGroups.flatMap(group => group.items);
+    const ids = items.map(item => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBe(39);
+    for (const item of items) {
+      expect(findWorkspace(item.id)).toBe(item);
+      expect(item.label.trim().length).toBeGreaterThan(0);
+      expect(item.description.trim().length).toBeGreaterThan(0);
+    }
+  });
+});
