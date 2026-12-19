@@ -29,6 +29,7 @@ import { MasterAdminDashboardService } from './security/master-admin-dashboard.s
 import { PlatformAuthorizationPolicyService } from './security/platform-authorization-policy.service';
 import { MacAuthorizationPolicyController } from './security/mac-authorization-policy.controller';
 import { PlatformAuditReadController } from './security/platform-audit-read.controller';
+import { MacPlatformGrantInventoryController } from './security/mac-platform-grant-inventory.controller';
 import { PlatformAuditReadService } from './security/platform-audit-read.service';
 import { GradebookController } from './academic/gradebook.controller';
 import { GradebookService } from './academic/gradebook.service';
@@ -52,7 +53,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, GradebookController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
