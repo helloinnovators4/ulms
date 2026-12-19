@@ -3,7 +3,7 @@ import { createSign, generateKeyPairSync, webcrypto } from 'node:crypto';
 
 const testCrypto = {
   subtle: {
-    importKey: (...args: Parameters<SubtleCrypto['importKey']>) => webcrypto.subtle.importKey(...args),
+    importKey: (...args: any[]) => (webcrypto.subtle.importKey as (...values: any[]) => Promise<CryptoKey>)(...args),
     verify: (algorithm: AlgorithmIdentifier, key: CryptoKey, signature: BufferSource, data: BufferSource) =>
       webcrypto.subtle.verify(algorithm, key, Buffer.from(new Uint8Array(signature as ArrayBuffer)), Buffer.from(data as Uint8Array))
   }
