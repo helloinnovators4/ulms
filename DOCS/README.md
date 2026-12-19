@@ -1,3 +1,4 @@
+- [ULMS Workstream 02 — Authentication and Identity execution record](ULMS-Workstream-02-Authentication-Identity-Execution-Record.md) — OIDC discovery, PKCE, strict ID-token validation and remaining identity lifecycle gates.
 # ULMS Documentation — Canonical Register and Supplemental Source Packs
 
 - [Deployment Phase 109 — MAC Production Start Manifest](Deployment-Phase-109-MAC-Production-Start-Manifest.md) — aligns the MAC planning manifest with the verified API production start command and adds regression coverage; no live deployment is claimed.
