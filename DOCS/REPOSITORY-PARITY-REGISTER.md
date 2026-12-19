@@ -441,3 +441,13 @@ This entry supersedes the earlier pending-PR statements above.
 - Post-merge validation on exact main commit `7da30cb13b7abf6a8b4249420a87f32a21d8214e`: repository governance passed; CodeQL and ULMS continuous integration were still running at the last poll. Do not describe those post-merge runs as passed until rechecked.
 - The two repositories now contain complementary, architecture-appropriate proactive expiry handling and cross-tab invalidation. The original implementation is in the OIDC session provider; the development implementation is in its auth client and app-level session event flow.
 - Outstanding acceptance remains browser-level multi-tab idle expiry, tenant-context clearing, authenticated route re-entry, and live deployment smoke tests. CI passing does not establish those deployed behaviours.
+
+
+## Canonical 91-module catalog CI guard — 2026-12-19
+
+- Original repository PR [#278](https://github.com/helloinnovators4/ulms/pull/278) merged as `8035e0a06dd59e562c5c37c8fcc4b1b26582ed05`.
+- Added `apps/web/src/module-catalog-integrity.test.ts` to validate the canonical Markdown catalog: exactly 91 unique atomic module IDs, representation of all 16 workstreams, resolvable dependencies, explicit status/evidence fields, and the recorded 12 in-progress / 79 planned split. This is a completeness guard, not a claim that the 91 modules are implemented.
+- The first test attempt failed because the jsdom/Vitest environment supplied a non-file `import.meta.url`; the test was corrected to read the catalog from the workspace-relative path. The corrected PR head `3cbeeae52a77e825e9af3a23a2d470292e88e3d3` passed the full ULMS CI workflow (including the three-member MongoDB replica-set job), CodeQL, dependency audit and governance before merge.
+- The development repository already has a structured module-catalog integrity test; the new original-repository test supplies equivalent guardrails for its Markdown source-of-truth rather than copying the development implementation.
+- Post-merge workflows on original main commit `8035e0a06dd59e562c5c37c8fcc4b1b26582ed05` were queued at the last poll; recheck those exact-head results before recording post-merge validation as complete.
+- Still outstanding: connect every catalog module to its actual frontend workspace, backend API, authorization/tenant enforcement, automated integration and live acceptance evidence. Catalog validation alone does not operationalise any module.
