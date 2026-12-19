@@ -619,3 +619,17 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 ### Completion boundary
 
 - This is another verified frontend hardening slice, not whole-project completion. The canonical inventory remains 91 modules across 16 workstreams (12 In progress, 79 Planned), with 0 live-acceptance verified. Full domain integration, authenticated tenant lifecycle, external delivery and deployment acceptance remain open.
+
+
+## Notification mutation response validation — 2026-12-19
+
+- Follow-on hardening is committed on both default branches. Development source/test head: `21857afce0b60c87d5f84b137c0ce9f55b94366f`; original source/test head: `b1b821687650f45076463c0dca4936dd7a3bc835`.
+- Creation responses now require a canonical UUID notification ID and canonical ISO timestamp. Read-state mutation responses require a canonical ISO timestamp; malformed responses fail closed rather than changing the displayed read state.
+- Regression coverage includes malformed non-canonical read timestamps and create/read timestamp contract guards.
+- Exact-head checks completed successfully on both repositories. Development: required governance documents, workspace install/typecheck/build, and TypeScript/JavaScript analysis. Original: verify, three-member MongoDB replica-set, canonical-register verification, TypeScript/JavaScript analysis and locked-dependency audit.
+- The paired parity-register commits that recorded the preceding inbox hardening also completed their exact-head CI/analysis/governance checks successfully.
+- These checks verify code and workflow quality only. They do not prove external notification delivery, full communications lifecycle, complete module operation, production deployment, or live authenticated acceptance.
+
+### Remaining ecosystem scope
+
+The whole-project frontend and backend lifecycle remains incomplete. The 91-module catalogue remains 12 In progress / 79 Planned / 0 live-acceptance verified across 16 workstreams. Domain API integrations, server-side RBAC/ABAC and tenant-isolation acceptance, transactional event dispatch and external provider delivery, MAC/MAD authoritative operational integrations, production deployment and end-to-end authenticated university lifecycle acceptance remain open.
