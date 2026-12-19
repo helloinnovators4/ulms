@@ -12,7 +12,7 @@ This register coordinates delivery; it does not replace the atomic module catalo
 | Order | Workstream | Required operational scope | Execution status |
 |---:|---|---|---|
 | 01 | Application Shell | Responsive approved multi-card/multi-tab shell; role- and tenant-aware navigation; deep links/history; accessible loading, empty, error and unavailable states; consistent session/tenant isolation; module-to-workspace traceability. | IN PROGRESS — tab strip implemented; exact-head CI, CodeQL, dependency audit and repository governance passed; live acceptance pending |
-| 02 | Authentication and Identity | OIDC sign-in/callback, issuer/audience validation, session discovery, tenant membership selection, logout/revocation, expiry and cross-tab invalidation, MFA/step-up, recovery and identity provisioning; fail closed without trusted identity/tenant context. | PLANNED — assess and operationalize |
+| 02 | Authentication and Identity | OIDC sign-in/callback, issuer/audience validation, session discovery, tenant membership selection, logout/revocation, expiry and cross-tab invalidation, MFA/step-up, recovery and identity provisioning; fail closed without trusted identity/tenant context. | IN PROGRESS — OIDC verification and discovery hardening submitted; full identity lifecycle remains open |
 | 03 | Master Admin Console (MAC) | Privileged tenant/platform configuration, environment control, policy/grant administration, demo-data governance, integrations and deployment controls; fresh privileged authorization, separation of duties and immutable audit evidence. | PARTIAL — multiple privileged slices exist; full lifecycle incomplete |
 | 04 | Master Admin Dashboard (MAD) | Authenticated read-only platform overview, tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; authoritative authorized metrics only, never client estimates or fixtures. | PARTIAL — bounded read-only overview exists |
 | 05 | Admissions | Intake configuration, applicant self-service, application/document review, eligibility, reviewer decisions, offers and audited/idempotent admissions-to-student/identity/membership handoff. | PARTIAL — source repository has admissions slices; canonical reconciliation required |
@@ -59,3 +59,16 @@ Branch: `workstream/01-application-shell`
 ## Execution policy
 
 Work in the order above while implementing prerequisite fixes ahead of dependent journeys. Within each workstream, prioritize dependency blockers and complete vertical slices through UI, API, authorization, persistence, audit, tests and synchronized documentation. Preserve the approved interface and MongoDB-native architecture. Reconcile source-repository additions against canonical code before porting; never overwrite newer work or duplicate a merged slice. Update atomic module statuses only with exact implementation and verification evidence.
+
+
+## Workstream 02 implementation record — authentication and identity
+
+Branch: `workstream/02-authentication-identity`
+
+- Hardened OIDC discovery and authorization-code token exchange with exact issuer matching, strict HTTPS endpoint validation, credential-free requests, cache disabled and redirect rejection.
+- Added bounded RS256/JWKS ID-token signature verification with issuer, audience, authorized-party, expiration, issued-at, not-before and nonce validation.
+- Bounded token/JWKS input and rejected unsupported algorithms, malformed key sets, unknown key IDs and malformed token responses.
+- Added cryptographic regression coverage for signature tampering, issuer/audience/nonce/time/azp and JWKS failures.
+- Workstream remains **IN PROGRESS**: MFA/step-up, recovery, identity provisioning, complete session revocation and cross-client invalidation, tenant-membership lifecycle, browser acceptance and live authenticated deployment remain outstanding.
+
+**Verification rule:** each repository's exact PR head must pass its own typecheck, tests, production/PWA build, MongoDB replica-set integration, CodeQL, dependency review and governance checks. Green checks in the other repository are not substitutes.
