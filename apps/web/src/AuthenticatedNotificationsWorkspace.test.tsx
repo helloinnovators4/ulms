@@ -57,7 +57,7 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     const request = vi.fn(async (path: string): Promise<unknown> => {
       if (path === "/notifications/me?limit=25") return { ...inbox, nextCursor: "opaque-page-2" };
       if (path.includes("cursor=opaque-page-2")) return {
-        items: [inbox.items[0], second], unreadCount: 2, limit: 25, nextCursor: null,
+        items: [inbox.items[0], second, second], unreadCount: 2, limit: 25, nextCursor: null,
       };
       throw new Error("Unexpected request");
     }) as unknown as ApiRequest;
