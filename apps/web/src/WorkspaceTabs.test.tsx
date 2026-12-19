@@ -37,6 +37,18 @@ describe('workspace tabs', () => {
     expect(onSelect).toHaveBeenLastCalledWith('mad');
   });
 
+  it('restores focus to a surviving tab when closing the active workspace', () => {
+    const onClose = vi.fn();
+    render(<WorkspaceTabs openTabs={['mac', 'mad']} active="mac" onSelect={vi.fn()} onClose={onClose} />);
+    const activeTab = screen.getByRole('tab', { name: 'Master Admin Console' });
+    const closeButton = screen.getByRole('button', { name: 'Close Master Admin Console' });
+    const nextTab = screen.getByRole('tab', { name: 'Master Admin Dashboard' });
+    activeTab.focus();
+    fireEvent.click(closeButton);
+    expect(onClose).toHaveBeenCalledWith('mac');
+    expect(document.activeElement).toBe(nextTab);
+  });
+
   it('does not offer closing the final remaining tab', () => {
     render(<WorkspaceTabs openTabs={['mac']} active="mac" onSelect={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Close Master Admin Console' })).toBeNull();
