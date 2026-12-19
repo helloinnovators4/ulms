@@ -36,7 +36,11 @@ export function WorkspaceTabs({
                   className="workspace-tab-close"
                   aria-label={`Close ${item.label}`}
                   title={`Close ${item.label}`}
-                  onClick={() => onClose(id)}
+                  onClick={() => {
+                    const focusTarget = getWorkspaceTabCloseFocusTarget(openTabs, active, id);
+                    onClose(id);
+                    if (focusTarget !== undefined) tabRefs.current.get(focusTarget)?.focus();
+                  }}
                 >
                   <span aria-hidden="true">×</span>
                 </button>
