@@ -304,3 +304,10 @@ The original repository's device workspace is now connected to the browser's `be
 ### Device display-mode compatibility hardening
 
 Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching the app-shell guard, so browsers/test environments without that API still render diagnostics. The component files were fetched after the updates and have identical blob SHA `716ff5828f7b442d07d7a02ad6b59fa8d62debfa`. Commits: development `e9c1ab0`; original `80f4916`. The original app test suite also covers the unsupported display-mode API (`dbfee93`). Automated CI remains the authority for test/build acceptance.
+
+
+## Device readiness delivery and execution-register synchronization — 2026-12-19
+
+- Device workspace source parity is verified: `apps/web/src/DeviceWorkspace.tsx` has identical blob SHA `716ff5828f7b442d07d7a02ad6b59fa8d62debfa` in both repositories. The original repository also received its missing route, responsive styles, native PWA install-prompt integration and regression coverage; the development repository retained its existing route and install lifecycle with the same component compatibility guard.
+- The synchronized 16-workstream execution register now records source commits, the verified component parity hash, explicit offline-device acceptance gaps, and exact-head CI/security status. Register commits: original `46735ac1942e6d30408a9233ed91bf38477ba594`; development `80c4f93d9e5875d953a935ee2fd49b0f95c62d1e`.
+- Validation snapshot at register update: original docs check/lint/typecheck/tests succeeded while build and MongoDB replica-set validation were still running; development typecheck succeeded while build/tests were still running. CodeQL remained in progress in both. Repository governance passed on the preceding parity-register updates. These are interim statuses, not full acceptance.
