@@ -15,7 +15,7 @@ function isCreatedNotification(value: unknown): value is CreateNotificationRespo
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   return typeof record.notificationId === "string" &&
-    /^[0-9a-f-]{36}$/i.test(record.notificationId) &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.notificationId) &&
     typeof record.createdAt === "string" && isIsoTimestamp(record.createdAt) &&
     record.deliveryState === "in-app-persisted";
 }
@@ -75,6 +75,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
     setMarkingIds(new Set());
     setState("loading");
     setItems([]);
+    setUnreadCount(0);
     setNextCursor(null);
     setInboxMessage("");
     try {
