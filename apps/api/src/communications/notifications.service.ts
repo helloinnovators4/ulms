@@ -17,7 +17,7 @@ interface ActiveMembership extends TenantDocument {
 }
 type NotificationCursor = { createdAt: Date; notificationId: string };
 const CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service", "system"]);
-const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const isValidActorId = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0 && value.trim().length <= 256 && !/[\\u0000-\\u001f\\u007f]/.test(value);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function boundedLimit(value: unknown): number {
@@ -112,7 +112,7 @@ export class NotificationsService {
   async create(input: CreateNotificationInput) {
     const { tenantId, actorId } = this.context;
     if (!input || typeof input !== "object" || Array.isArray(input) ||
-      typeof input.recipientActorId !== "string" || !IDENTIFIER.test(input.recipientActorId) ||
+      !isValidActorId(input.recipientActorId) ||
       typeof input.title !== "string" || input.title.trim().length < 1 || input.title.length > 160 ||
       typeof input.body !== "string" || input.body.trim().length < 1 || input.body.length > 4000 ||
       !CATEGORIES.has(input.category)) throw new BadRequestException("Notification recipient, title, body or category is invalid.");
