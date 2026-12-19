@@ -284,3 +284,13 @@ The following is a fresh default-branch observation, not a claim of full parity 
 - The mirror contains 91 unique atomic module IDs; the ordered ID list matches the source exactly.
 - The original live-acceptance ledger `DOCS/ULMS-91-Module-Live-Acceptance-Register.md` now links to the mirrored catalogue. The ledger remains the evidence register; the catalogue's historical status totals are not current completion claims.
 - This closes the missing catalogue-file parity gap only. It does not port implementation code or establish module acceptance. Future catalogue changes must be reviewed and mirrored in both repositories in the same delivery batch.
+
+
+## Frontend source parity increment — device readiness workspace (2026-12-19)
+
+- The original repository now includes `apps/web/src/DeviceWorkspace.tsx`, copied from the existing development implementation. Post-write fetch confirms both files are byte-identical (blob SHA `ff6e36f3fd7096a39d7ee37327e76e2521974ed7`).
+- The original application shell now imports and routes the existing `devices` workspace ID to the diagnostics component; responsive styles were added to `apps/web/src/styles.css`.
+- An application-shell regression test now verifies the route, live browser-readiness panel and explicit boundary that persistent browser storage does not create an offline data cache.
+- Original-repository commits: component `5eb9bcb`, route `b11f933`, styles `c579018`, test `7f5ff58`.
+- Development already contains and routes this workspace. The two app shells remain architecturally different; do not copy the development app shell wholesale.
+- **Acceptance boundary:** this increment exposes browser network/service-worker/storage capability diagnostics only. It does not implement trusted-device registration, encrypted academic-data caching, durable synchronization, conflict resolution or device revocation. Original-repository CI for the test commit was queued when recorded; no passing result is claimed here.
