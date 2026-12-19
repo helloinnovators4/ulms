@@ -117,7 +117,7 @@ export default function DeviceWorkspace({ installAvailable, installed, installSt
   return <div className="workspace-stack">
     <section className="panel">
       <p className="eyebrow">DEVICE & OFFLINE</p>
-      <div className="panel-head"><div><h2>Device readiness</h2><p>Live browser capabilities for this ULMS installation.</p></div><span className={"pill " + (state.online ? "green" : "amber")}><i/>{state.online ? "Online" : "Offline"}</span></div>
+      <div className="panel-head"><div><h2>Device readiness</h2><p>Live browser capabilities for this ULMS installation.</p></div><span className={"pill " + (state.online ? "green" : "amber")} role="status" aria-live="polite" aria-atomic="true"><i/>{state.online ? "Online" : "Offline"}</span></div>
       <div className="device-readiness-grid">
         <article className="device-readiness-card"><span>NETWORK</span><strong>{state.online ? "Connected" : "Disconnected"}</strong><small>{state.online ? "The browser reports network connectivity." : "Only the cached application shell should be treated as available."}</small></article>
         <article className="device-readiness-card"><span>APPLICATION INSTALL</span><strong>{isInstalled ? "Installed" : "Browser mode"}</strong><small>{isInstalled ? "ULMS is running as an installed application." : "Use the browser's install action when available."}</small></article>
