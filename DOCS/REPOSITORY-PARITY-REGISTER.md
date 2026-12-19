@@ -214,3 +214,10 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Development commits: `9133722e46fde77d836d244b6ee484f49a1d8331` (create response validation), `c3c872135d11eeb594a3775a4a8d887656196d1b` (validation regression), `c73c43e01100e22eb8919787b3120c18a73ade76` (separate feedback state), `949b51e5dd5ad77f01e0d95f5305e3c7f3c00a9d` (feedback regression).
 - The original repository does not yet contain this notification API/workspace slice. This remains a known parity gap; safe parity requires porting the full API, migration, tenant/permission checks, outbox, tests and frontend as one integrated feature.
 - CI on the latest changes is pending. External delivery and the complete communications lifecycle remain open.
+
+ 
+## Workstream 01 exact-head CI evidence — 2026-12-19
+
+- Original repository code commit `d074901c36948a6e1a0086fc93227768a018d4d9`: ULMS CI completed successfully. TypeScript checks passed; frontend tests passed (130 tests across 20 files); API tests passed (464; 8 skipped); API/web builds and PWA build verification passed; MongoDB replica-set job passed. Repository governance passed. The CodeQL run remains in progress; the dependency-audit run for this exact commit was cancelled by subsequent pushes, while the subsequent original-main dependency audit completed successfully on commit `d2588102bf36b29c0afe3df85791c248770e4392`.
+- Development repository code commit `bfcdbebc7da4ab8bbac996f2483e3af46c0081c1`: ULMS continuous integration completed successfully. Typecheck and workspace build passed; API tests passed (642) and frontend tests passed (548); repository governance passed. CodeQL remains in progress. The test log includes Vite/esbuild shutdown diagnostics during test discovery, but the job completed successfully with zero test failures.
+- These results verify the workspace-tab implementation on the exact code commits listed above. They do not establish full Workstream 01 completion, live deployment acceptance or screen-reader/browser audit completion.
