@@ -57,6 +57,8 @@ export default function AcademicCalendarWorkspace({ request }: { request: ApiReq
   }, [load]);
 
   useEffect(() => {
+    requestSequence.current += 1;
+    setBusy(false);
     setCancelTermCode('');
     setCancelReason('');
     setShowRevisions(false);
