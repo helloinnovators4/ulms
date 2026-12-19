@@ -229,3 +229,10 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - The original repository's dependency vulnerability audit succeeded on subsequent main commit `d2588102bf36b29c0afe3df85791c248770e4392`; the audit run attached specifically to `d074901` was cancelled by subsequent pushes and is not reported as a pass.
 - The development repository's configured exact-head CI, CodeQL and repository governance checks all succeeded. No separate development dependency-audit result is asserted here.
 - The workspace-tab implementation is now verified by CI and CodeQL in both repositories. Live authenticated deployment acceptance and full screen-reader/browser accessibility audit remain outstanding.
+
+ 
+## Workstream 13 read-state mutation guard — 2026-12-19
+
+- Development notification inbox now enforces a single in-flight Mark read mutation per notification ID, disables the corresponding control, and clears pending state after completion or tenant/session invalidation.
+- Development commits: `0f28d4d9855953d0c57f70c9457866c99a2ba99a` (implementation) and `85c79461a1ffc4fc0e1117a1ce5094177e142342` (regression test).
+- Exact-head CI, CodeQL and governance validation is pending. The original repository still lacks this complete notification feature slice; the existing architecture-specific parity gap remains open.
