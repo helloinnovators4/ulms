@@ -362,3 +362,12 @@ Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching 
 - **Development validation:** CI run `50466127802` passed typecheck, workspace build and tests; repository governance `50466127808` passed. CodeQL `50466128238` was still running. The production API image build `50465684716` passed for the latest backend-code increment.
 - **Outbox parity boundary:** both APIs persist tenant-scoped notification events transactionally. The development repository has a privileged generic outbox worker, dispatcher and HTTPS webhook transport. The original repository currently has tenant outbox writers but no corresponding worker/dispatcher under `apps/api/src`; its events are durable but are not yet dispatched. This is an explicit outstanding parity gap, not completed delivery.
 - **Delivery boundary:** neither repository is to be marked complete for email, SMS or native web-push provider delivery, templates, user channel preferences, delivery receipts or complete provider retry/dead-letter operations. Workstream 13 remains partially operational; live authenticated tenant acceptance remains outstanding.
+
+
+## Admissions provisioning retry correction — 2026-12-19
+
+- Reconciled a real CI regression in the development repository: the accepted-application provisioning operation updated the durable application version, so a client retry using the original acceptance version was rejected before the existing identity link could be verified.
+- Both repository implementations now permit a stale request version only when a durable student-provisioning marker already exists; the existing tenant-scoped identity-link and student-record integrity checks remain mandatory before idempotent success is returned.
+- The development repository's provisioning unit-test harness now models the application's atomic `updateOne` marker write rather than failing with an incomplete mock.
+- Development commits: `bb5d59bea741839d1a5395f3eb58287e16c28789` (service) and `cff3a0c3f929e202dc9fa393c394c79a9d35cfe6` (test harness). Original repository commit: `a16dfb07141c23b4cd9f1fc2656e85c894d0630e`.
+- Verification remains pending until the post-fix GitHub Actions runs complete. This correction does not certify the full admissions lifecycle or live deployment acceptance.
