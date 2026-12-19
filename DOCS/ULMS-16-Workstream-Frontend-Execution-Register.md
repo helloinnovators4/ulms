@@ -246,3 +246,9 @@ The paths intentionally differ because the repositories retain different documen
 - Development repository exact-head CI on `4ebe0f15` found one failure in the newly added valid-port parser test (647/648 API tests passed); typecheck and workspace build passed.
 - The development parser was corrected with explicit ASCII decimal-digit validation in commit `e0aff9a258e75531c41692a095186e7d11999397`. Original API runtime parser retains its existing default port (3000) and is not overwritten.
 - Re-run the paired repository checks against the corrected development head before treating this increment as verified.
+
+
+### Paired API PORT validation correction — 2026-12-19
+
+- Development repository CI exposed a failure in the newly added runtime PORT parser test (647/648 API tests passed). The parser was revised to use an explicit ASCII decimal grammar and reject whitespace-only, signed, hexadecimal, exponent and padded inputs; port range/default behavior remains guarded.
+- Development fix commits: `2bde116555764e6c5cc70c418e842a1761fa6abb` and `519e7e5f2a36d0bcf40f59527e20351e58ebe705`. The original repository already has its own runtime configuration implementation and was not overwritten. Development exact-head CI is pending.
