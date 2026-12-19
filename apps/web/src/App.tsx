@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MacDemoDataConsole } from './MacDemoDataConsole';
 import { MacAuthorizationPolicyConsole } from './MacAuthorizationPolicyConsole';
 import { MacPlatformAuditConsole } from './MacPlatformAuditConsole';
@@ -6,6 +6,7 @@ import { MacPlatformGrantInventory } from './MacPlatformGrantInventory';
 import { TenantDemoFixtureConsumer } from './TenantDemoFixtureConsumer';
 import { MadOperationsOverview } from './MadOperationsOverview';
 import { GradebookWorkspace } from './GradebookWorkspace';
+import AdmissionsWorkspace from './AdmissionsWorkspace';
 import { StudentReleasedResultsWorkspace } from './StudentReleasedResultsWorkspace';
 import { OidcSessionProvider, useOidcSession } from './auth/OidcSessionProvider';
 import { PwaUpdatePrompt } from './PwaUpdatePrompt';
@@ -22,6 +23,22 @@ function workspaceFromLocation(): WorkspaceId {
 
 function AuthenticatedApp() {
   const session = useOidcSession();
+  const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
+    if (!session.accessToken) throw new Error('A verified authenticated session is required for admissions data.');
+    const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '/api';
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', `Bearer ${session.accessToken}`);
+    headers.set('Accept', 'application/json');
+    const response = await fetch(apiBase + path, {
+      ...init,
+      headers,
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+    });
+    if (!response.ok) throw new Error(`Admissions API request failed (${response.status}).`);
+    return response.json() as Promise<T>;
+  }, [session.accessToken]);
   const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
   const [openTabs, setOpenTabs] = useState<WorkspaceId[]>(() => [workspaceFromLocation()]);
 
@@ -65,6 +82,7 @@ function AuthenticatedApp() {
     case 'grants': activeWorkspace = <MacPlatformGrantInventory accessToken={session.accessToken} />; break;
     case 'tenant': activeWorkspace = <TenantDemoFixtureConsumer accessToken={session.accessToken} />; break;
     case 'mad': activeWorkspace = <MadOperationsOverview accessToken={session.accessToken} />; break;
+    case 'admissions': activeWorkspace = <AdmissionsWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;

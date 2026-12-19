@@ -33,6 +33,9 @@ import { MacPlatformGrantInventoryController } from './security/mac-platform-gra
 import { PlatformAuditReadService } from './security/platform-audit-read.service';
 import { GradebookController } from './academic/gradebook.controller';
 import { GradebookService } from './academic/gradebook.service';
+import { AdmissionsController } from './admissions/admissions.controller';
+import { AdmissionsService } from './admissions/admissions.service';
+import { AdmissionsOutboxWriter } from './admissions/admissions-outbox-writer';
 
 @Controller('health')
 export class HealthController {
@@ -53,7 +56,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, GradebookController, AdmissionsController],
   providers: [
     MongoDatabaseService,
     OidcJwtVerificationService,
@@ -75,6 +78,8 @@ export class HealthController {
     PlatformAuthorizationPolicyService,
     PlatformAuditReadService,
     GradebookService,
+    AdmissionsService,
+    AdmissionsOutboxWriter,
     AuthorizationPolicySource,
     AuthorizationService,
     AuthorizationGuard,
