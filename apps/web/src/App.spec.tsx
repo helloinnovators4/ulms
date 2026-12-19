@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { fireEvent } from '@testing-library/react';
 
@@ -136,6 +136,19 @@ describe('provider-neutral deployment readiness workspace', () => {
     expect(screen.getByRole('heading', { name: 'Device readiness' })).toBeTruthy();
     expect(screen.getByText(/Backend integration pending/i)).toBeTruthy();
     expect(screen.getByText(/does not create an offline data cache/i)).toBeTruthy();
+  });
+
+  it('uses the browser-native install prompt from the device readiness workspace', async () => {
+    window.history.replaceState({}, '', '/?workspace=devices');
+    render(<App />);
+    const prompt = vi.fn(async () => undefined);
+    const installEvent = Object.assign(new Event('beforeinstallprompt'), {
+      prompt,
+      userChoice: Promise.resolve({ outcome: 'accepted' as const, platform: 'web' })
+    });
+    window.dispatchEvent(installEvent);
+    fireEvent.click(await screen.findByRole('button', { name: 'Install ULMS app' }));
+    await waitFor(() => expect(prompt).toHaveBeenCalledTimes(1));
   });
 
   it('routes hosting planning into the MAC control plane and keeps it behind platform-admin sign-in', () => {
