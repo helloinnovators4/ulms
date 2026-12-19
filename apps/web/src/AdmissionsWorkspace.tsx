@@ -43,7 +43,7 @@ export default function AdmissionsWorkspace({ request }: { request: ApiRequest }
     const current = ++sequence.current;
     setLoading(true); setMessage("");
     const [programResult, intakeResult, applicationResult, selfResult] = await Promise.allSettled([
-      request<unknown>("/academic/resources?resourceType=academic_program&status=active&limit=100"),
+      request<unknown>("/admissions/programs?limit=100"),
       request<unknown>("/admissions/intakes?limit=100"),
       request<unknown>("/admissions/applications?limit=100"),
       request<unknown>("/admissions/me/applications?limit=100")
