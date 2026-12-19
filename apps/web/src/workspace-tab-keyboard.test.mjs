@@ -29,4 +29,3 @@ describe("workspace tab close focus", () => {
   expect(getWorkspaceTabCloseFocusTarget([], "mac", "mac")).toBeUndefined();
     });
    });
-});
