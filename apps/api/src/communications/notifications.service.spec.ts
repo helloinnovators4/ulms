@@ -60,6 +60,7 @@ describe("NotificationsService", () => {
     await expect(service.create({ recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" }))
       .resolves.toMatchObject({ deliveryState: "in-app-persisted" });
     expect(mongo.withTenantTransaction).toHaveBeenCalledTimes(1);
+    expect(memberships.find).toHaveBeenCalledWith({ actorId: "recipient-1", status: "ACTIVE" }, { session });
     expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({
       tenantId: "tenant-1", recipientActorId: "recipient-1", senderActorId: "sender-1", readAt: null,
     }), { session });
