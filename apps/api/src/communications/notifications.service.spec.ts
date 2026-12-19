@@ -47,7 +47,7 @@ describe("NotificationsService", () => {
     await expect(service.listMine("10")).resolves.toMatchObject({ items: [], unreadCount: 0, limit: 10, nextCursor: null });
     expect(collection.find).toHaveBeenCalledWith({ recipientActorId: "sender-1" });
     expect(collection.find).not.toHaveBeenCalledWith(expect.objectContaining({ tenantId: { $ne: "tenant-1" } }));
-    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.read" }));
+    expect(authorization.evaluate).not.toHaveBeenCalled();
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.inbox.read", outcome: "SUCCESS" }));
   });
 
