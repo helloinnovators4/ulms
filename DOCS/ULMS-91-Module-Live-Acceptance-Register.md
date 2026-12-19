@@ -127,3 +127,10 @@
 ## Execution rule
 
 Work in dependency-ordered vertical slices: shared authenticated session and tenant context → domain API contracts → complete persona journeys → audit/outbox and negative tests → production-like deployment acceptance. Prefer finishing an integrated lifecycle over adding more placeholder screens. Update this register only from merged, exact-head tested evidence.
+
+
+## Canonical 91-module catalogue
+
+The canonical atomic module inventory is mirrored at [ULMS-91-Module-Catalog.md](./ULMS-91-Module-Catalog.md). It is sourced from `developulms/ulms/docs/modules/catalog.md` and preserves all 91 module IDs, workstream assignments, dependencies, statuses and acceptance criteria. This live-acceptance register remains the evidence ledger: update a module to verified only when its required implementation, security, automated and live acceptance evidence is recorded. Do not infer completion from the catalogue's planned/in-progress labels or from frontend route coverage.
+
+**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue currently records its historical status baseline as 11 In progress, 80 Planned, 0 fully implemented and verified (2026-12-12); refresh row-level statuses before presenting a current completion count.
