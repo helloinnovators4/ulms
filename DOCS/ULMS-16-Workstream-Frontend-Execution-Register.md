@@ -225,3 +225,10 @@ The paths intentionally differ because the repositories retain different documen
 - Its `runtime-config.spec.ts` covers defaults, valid explicit values and invalid ports. The development repository has now received the equivalent protections and added Node test-runner coverage while preserving its repository-specific default port (3001) and Swagger setup.
 - Development implementation commits are recorded in `developulms/ulms` execution register; this original API required no code rewrite because its existing protections were already stronger. Do not normalize the two repositories' default ports without an explicit deployment compatibility decision.
 - This is a cross-repository runtime-hardening parity increment, not evidence that the full API lifecycle, live deployment or any workstream is complete.
+
+
+### Workspace navigation integrity guard — 2026-12-19
+
+- Added `apps/web/src/WorkspaceNavigation.test.tsx` to validate all 39 workspace destinations, uniqueness of destination identifiers, resolvable `findWorkspace` entries, and required label/code/description/status metadata.
+- This is a regression guard for the complete navigation catalogue; it does not mark any destination's business workflows as implemented. `FOUNDATION ONLY` and `NOT STARTED` remain explicit availability states.
+- Commit: `afd5d122d7760aab043d16221d58582d7b2543eb`. The original repository CI must pass on this exact head before the test is accepted as verified.
