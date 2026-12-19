@@ -12,6 +12,21 @@ describe('workspace tabs', () => {
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('false');
   });
 
+
+  it('associates tabs with the caller-provided tab panel', () => {
+    render(
+      <WorkspaceTabs
+        openTabs={['mac', 'mad']}
+        active="mad"
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+        panelId="faculty-workspace-panel"
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Master Admin Dashboard' }).getAttribute('aria-controls')).toBe('faculty-workspace-panel');
+    expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-controls')).toBe('faculty-workspace-panel');
+  });
+
   it('selects and closes tabs through explicit actions', () => {
     const onSelect = vi.fn();
     const onClose = vi.fn();
