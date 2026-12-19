@@ -371,3 +371,29 @@ Both repositories now guard the DeviceWorkspace's `matchMedia` access, matching 
 - The development repository's provisioning unit-test harness now models the application's atomic `updateOne` marker write rather than failing with an incomplete mock.
 - Development commits: `bb5d59bea741839d1a5395f3eb58287e16c28789` (service) and `cff3a0c3f929e202dc9fa393c394c79a9d35cfe6` (test harness). Original repository commit: `a16dfb07141c23b4cd9f1fc2656e85c894d0630e`.
 - **Verification:** development provisioning commit `cff3a0c3f929e202dc9fa393c394c79a9d35cfe6` passed ULMS continuous integration, repository governance, CodeQL and API container-image workflows. Original provisioning commit `a16dfb07141c23b4cd9f1fc2656e85c894d0630e` passed ULMS CI and CodeQL; its governance and dependency-audit runs were superseded/cancelled by the subsequent documentation-only head commit, whose governance, dependency audit, CI and CodeQL workflows all passed. This correction does not certify the full admissions lifecycle or live deployment acceptance.
+
+
+## Live repository recheck — 2026-12-19 14:37 UTC
+
+### Default-branch and access verification
+- Both repositories are reachable, on `main`, and the connected accounts report admin, maintain, pull and push permissions.
+- Original head: `8d9a596718978ac012ea812ab9d098dce1b7f319`.
+- Development head: `e0efcdc61db1f283065a67138419c0c822a9b98e`.
+- Both latest commits record the same notification cursor-page regression evidence update, authored within seconds of one another. The commits are distinct; matching commit messages do not establish identical trees.
+
+### Current tree and frontend breadth
+- Recursive Git tree snapshot: original repository 489 paths; development repository 883 paths.
+- Root package manifests remain materially different: original uses pnpm 9.15.0 / Node >=20.19.0 and exposes lint, docs and database verification scripts; development uses pnpm 10.17.1 / Node >=22.0.0 and has a different workspace script/override set.
+- Static frontend source inventory: original has 84 immediate files under `apps/web/src`; development has 254. The original tree preserves `DOCS/` workstream and 91-module registers, while development has a much broader service, package, infra, tests and frontend tree.
+- The frontend parity gap remains material. Do not copy or replace either application shell wholesale; reconcile workspace/module IDs, auth/session contracts, APIs, tenant/role enforcement, lifecycle actions and acceptance tests.
+
+### Latest exact-head CI evidence
+- Original head `8d9a596718978ac012ea812ab9d098dce1b7f319`: ULMS CI, CodeQL, dependency vulnerability audit and repository governance all completed successfully.
+- Development head `e0efcdc61db1f283065a67138419c0c822a9b98e`: ULMS continuous integration, CodeQL and repository governance all completed successfully.
+- These checks verify the latest pushes only. They do not prove live authenticated deployment acceptance, complete frontend/module parity, or production readiness.
+
+### Next execution priorities
+1. Preserve the larger development repository's additional services, packages, infrastructure, tests and frontend work; preserve original-only security, audit, replica-set and workstream evidence.
+2. Complete a path-level diff and reconcile unique implementation in controlled, tested batches, keeping the repositories equally updated without destructive tree replacement.
+3. Prioritize whole-project frontend parity and authenticated API lifecycle wiring, then run each repository's own full test/build/security gates.
+4. Verify live tenant provisioning through academic, learner/staff, finance, library, communications, reporting, integrations and retirement journeys before claiming ecosystem acceptance.
