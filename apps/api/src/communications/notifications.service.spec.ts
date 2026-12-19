@@ -56,8 +56,18 @@ describe("NotificationsService", () => {
   it("lists only the authenticated actor's bounded inbox and records access", async () => {
     await expect(service.listMine("10")).resolves.toMatchObject({ items: [], unreadCount: 0, limit: 10, nextCursor: null });
     expect(collection.find).toHaveBeenCalledWith({ recipientActorId: "sender-1" });
-    expect(authorization.evaluate).not.toHaveBeenCalled();
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.read" }));
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.authorization.allowed", outcome: "SUCCESS" }));
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.inbox.read", outcome: "SUCCESS" }));
+  });
+
+  it("denies inbox reads when the actor lacks the notification read permission", async () => {
+    authorization.evaluate.mockResolvedValue({ allowed: false, outcome: "SUCCESS" });
+    await expect(service.listMine("10")).rejects.toThrow(/not authorized/i);
+    expect(collection.find).not.toHaveBeenCalled();
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.authorization.denied", outcome: "DENIED",
+    }));
   });
 
   it("rejects invalid page sizes before querying", async () => {
