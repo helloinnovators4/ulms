@@ -7,11 +7,13 @@ export function WorkspaceTabs({
   active,
   onSelect,
   onClose,
+  panelId = 'workspace-tabpanel',
 }: {
   openTabs: WorkspaceId[];
   active: WorkspaceId;
   onSelect: (id: WorkspaceId) => void;
   onClose: (id: WorkspaceId) => void;
+  panelId?: string;
 }) {
   const tabRefs = useRef(new Map<WorkspaceId, HTMLButtonElement>());
   return (
@@ -38,7 +40,7 @@ export function WorkspaceTabs({
                 role="tab"
                 id={`workspace-tab-${id}`}
                 aria-selected={selected}
-                aria-controls="workspace-tabpanel"
+                aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
                 onKeyDown={handleKeyDown}
                 onClick={() => onSelect(id)}
