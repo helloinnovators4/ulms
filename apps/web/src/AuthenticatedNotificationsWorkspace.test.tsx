@@ -57,7 +57,7 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     const request = vi.fn(async (path: string): Promise<unknown> => {
       if (path === "/notifications/me?limit=25") return { ...inbox, nextCursor: "opaque-page-2" };
       if (path.includes("cursor=opaque-page-2")) return {
-        items: [inbox.items[0], second, second], unreadCount: 2, limit: 25, nextCursor: null,
+        items: [inbox.items[0], second], unreadCount: 2, limit: 25, nextCursor: null,
       };
       throw new Error("Unexpected request");
     }) as unknown as ApiRequest;
@@ -74,5 +74,23 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     render(<AuthenticatedNotificationsWorkspace request={request} />);
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.queryByText("Your inbox is empty.")).toBeNull();
+  });
+
+  it("rejects impossible inbox metadata instead of presenting it as a valid empty inbox", async () => {
+    const request = vi.fn(async (): Promise<unknown> => ({ ...inbox, items: [], unreadCount: -1 })) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Your inbox is empty.")).toBeNull();
+  });
+
+  it("rejects duplicate notification identifiers within one server page", async () => {
+    const request = vi.fn(async (): Promise<unknown> => ({
+      ...inbox,
+      items: [inbox.items[0], inbox.items[0]],
+      unreadCount: 1,
+    })) as unknown as ApiRequest;
+    render(<AuthenticatedNotificationsWorkspace request={request} />);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByText("Exam timetable")).toBeNull();
   });
 });

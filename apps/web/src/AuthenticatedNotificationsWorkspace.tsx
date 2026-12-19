@@ -20,19 +20,36 @@ function isCreatedNotification(value: unknown): value is CreateNotificationRespo
     record.deliveryState === "in-app-persisted";
 }
 
+function isIsoTimestamp(value: unknown): value is string {
+  return typeof value === "string" && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString() === value;
+}
+
 function isInbox(value: unknown): value is InboxResponse {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
-  return Array.isArray(record.items) && Number.isInteger(record.unreadCount) &&
-    Number.isInteger(record.limit) && (record.nextCursor === null || typeof record.nextCursor === "string") &&
-    record.items.every(item => {
-      if (!item || typeof item !== "object") return false;
-      const row = item as Record<string, unknown>;
-      return typeof row.notificationId === "string" && typeof row.title === "string" &&
-        typeof row.body === "string" && ["academic", "finance", "service", "system"].includes(String(row.category)) &&
-        typeof row.createdAt === "string" && Number.isFinite(Date.parse(row.createdAt)) &&
-        (row.readAt === null || (typeof row.readAt === "string" && Number.isFinite(Date.parse(row.readAt))));
-    });
+  if (!Array.isArray(record.items) ||
+      typeof record.unreadCount !== "number" || !Number.isSafeInteger(record.unreadCount) || record.unreadCount < 0 ||
+      typeof record.limit !== "number" || !Number.isSafeInteger(record.limit) || record.limit < 1 || record.limit > 50 ||
+      record.items.length > record.limit ||
+      !(record.nextCursor === null || (typeof record.nextCursor === "string" &&
+        record.nextCursor.length > 0 && record.nextCursor.length <= 512 &&
+        /^[A-Za-z0-9_-]+$/.test(record.nextCursor)))) return false;
+
+  const seen = new Set<string>();
+  return record.items.every(item => {
+    if (!item || typeof item !== "object") return false;
+    const row = item as Record<string, unknown>;
+    if (typeof row.notificationId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.notificationId) ||
+        seen.has(row.notificationId)) return false;
+    seen.add(row.notificationId);
+    return typeof row.title === "string" && row.title.trim().length > 0 && row.title.length <= 160 &&
+      typeof row.body === "string" && row.body.trim().length > 0 && row.body.length <= 4000 &&
+      ["academic", "finance", "service", "system"].includes(String(row.category)) &&
+      isIsoTimestamp(row.createdAt) &&
+      (row.readAt === null || isIsoTimestamp(row.readAt));
+  });
 }
 
 export default function AuthenticatedNotificationsWorkspace({ request }: { request: ApiRequest }) {
