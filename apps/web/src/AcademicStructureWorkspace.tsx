@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import AcademicCalendarPolicyWorkspace from './AcademicCalendarPolicyWorkspace';
+import AcademicCalendarWorkspace from './AcademicCalendarWorkspace';
 import AcademicTermDependenciesWorkspace from './AcademicTermDependenciesWorkspace';
 import CurriculumWorkspace from './CurriculumWorkspace';
 import InstitutionalResourceWorkspace from './InstitutionalResourceWorkspace';
 
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
-type Tab = 'resources' | 'calendar-policies' | 'curriculum' | 'term-dependencies';
+type Tab = 'resources' | 'calendars' | 'calendar-policies' | 'curriculum' | 'term-dependencies';
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'resources', label: 'Organization & resources' },
+  { id: 'calendars', label: 'Calendars & terms' },
   { id: 'calendar-policies', label: 'Calendar policies' },
   { id: 'curriculum', label: 'Programmes & curriculum' },
   { id: 'term-dependencies', label: 'Term dependencies' }
@@ -38,6 +40,7 @@ export default function AcademicStructureWorkspace({ request }: { request: ApiRe
         ))}
       </div>
       {active === 'resources' && <InstitutionalResourceWorkspace request={request} />}
+      {active === 'calendars' && <AcademicCalendarWorkspace request={request} />}
       {active === 'calendar-policies' && <AcademicCalendarPolicyWorkspace request={request} />}
       {active === 'curriculum' && <CurriculumWorkspace request={request} />}
       {active === 'term-dependencies' && (
