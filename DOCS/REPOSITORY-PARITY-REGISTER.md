@@ -45,3 +45,28 @@ Both repositories are reachable and writable through the connected GitHub accoun
 ## Current execution status
 
 This initial parity record is committed to both default branches. A full tree-level comparison, cross-repository code synchronization, CI execution and live deployment acceptance have **not** yet been verified by this record.
+
+
+## Execution update — 2026-12-19
+
+### Verified workstream delivery now present in the original repository
+
+- Workstream 04 MAD session-safe authenticated dashboard hardening is merged in both repositories. The original repository records commit `5dbcbcaae4299d6295346bf33e13e6e465c0adbb`; the development repository records corresponding implementation/test work in commit `d809093591903d041d0debf45367e7dad4f8c6e5`. Authoritative operational metrics and live acceptance remain open.
+- Workstream 05 Admissions is merged in the original repository as PR #275 / commit `d84f7b91ae51d6e39fc56c3a375ad983e93f19e2`. Its tenant-scoped API/schema and UI slice is not the full admissions lifecycle; ABAC activation, outbox delivery and live acceptance remain open.
+- Workstream 06 Academic Administration UI is merged in the original repository as PR #276 / commit `de03cd9bbbae3d05ea0862bb64730baaff9dee0b`. Exact-head evidence recorded in its execution record: 464 API tests, 111 frontend tests across 18 files, API/web builds, production Vite/PWA checks, 8/8 three-member MongoDB replica-set transaction tests, dependency audit and governance. Backend/schema parity, ABAC, outbox, timetable/attendance and live acceptance remain open.
+- The original repository's 16-workstream register currently reports Workstreams 01–06 in progress or partial; Workstreams 07–16 remain partial or planned as detailed in that register. It records 11 roadmap labels in progress, 80 planned and 0 modules verified by live acceptance. These are roadmap labels, not module-completion counts.
+
+### Latest parity-register commit verification
+
+- The parity register exists on both default branches and both files have the same Git blob SHA: `f526df9138601967ca510f5d747c1f713a5b3256`.
+- Original repository parity-register push: ULMS CI, dependency vulnerability audit and repository governance completed successfully; CodeQL was still in progress at last observation.
+- Development repository parity-register push: repository governance completed successfully; ULMS continuous integration and CodeQL were still in progress at last observation. No separate dependency-review run was returned for that push.
+- These are workflow states at observation time, not final passing results. Recheck before treating the commits as fully verified.
+
+### Outstanding integration blockers and open changes
+
+- Development repository PR #667 (tenant-context event de-duplication) has CodeQL, ULMS CI, dependency review and governance runs recorded as successful on its observed head, but GitHub reported `mergeable=false`; do not merge until the branch conflict/mergeability condition is resolved and current required checks are revalidated.
+- Development repository PR #671 (OIDC verifier regression hardening) had no pull-request workflow runs returned for its observed head and was reported `mergeable=false`; it is not eligible for merge on the available evidence.
+- The development repository does not expose the original repository's `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md` at the tested conventional `docs/` paths. Its canonical workstream register location must be discovered and cross-linked; do not assume path parity.
+- A complete tree-level comparison and source-level parity audit are still outstanding. Recent mirrored workstream commits and this register do not prove whole-repository synchronization.
+- No live authenticated deployment acceptance was performed in this update. Do not claim production readiness.
