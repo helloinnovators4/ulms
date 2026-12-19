@@ -239,3 +239,10 @@ The paths intentionally differ because the repositories retain different documen
 - The paired development repository's API runtime hardening CI found a double-escaped digit-class expression in the new port parser: typecheck and workspace build passed, while 647 of 648 API tests passed and the valid explicit port test failed.
 - The development repository corrected the parser in commit `6e314e21fb9669573a221dbbbb9c3a794e35c1b3`; its fresh exact-head CI run `50526818203` is pending. The failed run `50526606741` is explicitly retained as evidence and must not be reported as a pass.
 - The original repository's 39-destination workspace navigation guard was added in commit `afd5d122d7760aab043d16221d58582d7b2543eb`; follow-up documentation commits triggered a fresh CI run on the newer head.
+
+
+### Paired API port parser CI correction — 2026-12-19
+
+- Development repository exact-head CI on `4ebe0f15` found one failure in the newly added valid-port parser test (647/648 API tests passed); typecheck and workspace build passed.
+- The development parser was corrected with explicit ASCII decimal-digit validation in commit `e0aff9a258e75531c41692a095186e7d11999397`. Original API runtime parser retains its existing default port (3000) and is not overwritten.
+- Re-run the paired repository checks against the corrected development head before treating this increment as verified.
