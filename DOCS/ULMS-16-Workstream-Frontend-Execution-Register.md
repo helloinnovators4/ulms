@@ -13,7 +13,7 @@ This register coordinates delivery; it does not replace the atomic module catalo
 |---:|---|---|---|
 | 01 | Application Shell | Responsive approved multi-card/multi-tab shell; role- and tenant-aware navigation; deep links/history; accessible loading, empty, error and unavailable states; consistent session/tenant isolation; module-to-workspace traceability. | IN PROGRESS — tab strip implemented; exact-head CI, CodeQL, dependency audit and repository governance passed; live acceptance pending |
 | 02 | Authentication and Identity | OIDC sign-in/callback, issuer/audience validation, session discovery, tenant membership selection, logout/revocation, expiry and cross-tab invalidation, MFA/step-up, recovery and identity provisioning; fail closed without trusted identity/tenant context. | PLANNED — assess and operationalize |
-| 03 | Master Admin Console (MAC) | Privileged tenant/platform configuration, environment control, policy/grant administration, demo-data governance, integrations and deployment controls; fresh privileged authorization, separation of duties and immutable audit evidence. | PARTIAL — multiple privileged slices exist; full lifecycle incomplete |
+| 03 | Master Admin Console (MAC) | Privileged tenant/platform configuration, environment control, policy/grant administration, demo-data governance, integrations and deployment controls; fresh privileged authorization, separation of duties and immutable audit evidence. | IN PROGRESS — audited read-only grant inventory workspace added; full privileged control-plane lifecycle remains open |
 | 04 | Master Admin Dashboard (MAD) | Authenticated read-only platform overview, tenant/service health, resource utilization, financial aggregates, operational alerts and drill-down; authoritative authorized metrics only, never client estimates or fixtures. | PARTIAL — bounded read-only overview exists |
 | 05 | Admissions | Intake configuration, applicant self-service, application/document review, eligibility, reviewer decisions, offers and audited/idempotent admissions-to-student/identity/membership handoff. | PARTIAL — source repository has admissions slices; canonical reconciliation required |
 | 06 | Academic Administration | Organization hierarchy, calendars/terms/policies, programme/curriculum versions, course catalogue, offerings, cohorts, enrolment, timetable and attendance dependencies; lifecycle, concurrency and tenant boundaries. | PARTIAL — several API-backed registers/lifecycles exist |
@@ -59,3 +59,14 @@ Branch: `workstream/01-application-shell`
 ## Execution policy
 
 Work in the order above while implementing prerequisite fixes ahead of dependent journeys. Within each workstream, prioritize dependency blockers and complete vertical slices through UI, API, authorization, persistence, audit, tests and synchronized documentation. Preserve the approved interface and MongoDB-native architecture. Reconcile source-repository additions against canonical code before porting; never overwrite newer work or duplicate a merged slice. Update atomic module statuses only with exact implementation and verification evidence.
+
+
+## Workstream 03 implementation record — MAC grant inventory
+
+Branch: `workstream/03-master-admin-console`
+
+- Exposed the existing cursor-based platform administrator grant inventory service through a dedicated MAC API route protected by OIDC authentication, recent-MFA authorization and the `platform.grant.read` permission.
+- Added a dedicated grant-inventory workspace with bounded cursor pagination, validated API responses, current-page search/status filters, explicit unavailable/unauthorized states and session-change cancellation.
+- The inventory is read-only. It does not create, edit, suspend or revoke grants, and it never displays secret material.
+- The matching source repository already contained the inventory service, endpoint and panel; this increment wires its panel into the main application navigation so the capability is reachable as a workspace.
+- Workstream remains **IN PROGRESS**: full tenant/platform configuration, independent approval lifecycle, environment inventory, secret-manager integration, Vercel synchronization, deployment verification/rollback and complete MAC/MAD acceptance remain open.
