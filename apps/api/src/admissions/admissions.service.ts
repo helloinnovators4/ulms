@@ -417,6 +417,18 @@ export class AdmissionsService {
         if (student.attributes.parentResourceId !== application.programId) {
           throw new ConflictException("The applicant is already linked to a student record in a different academic programme; reconcile the record before provisioning.");
         }
+        if (application.provisionedStudentResourceId && application.provisionedStudentResourceId !== student.resourceId) {
+          throw new ServiceUnavailableException("The application hand-off marker conflicts with the active student identity link.");
+        }
+        if (!application.provisionedStudentResourceId) {
+          const provisionedAt = new Date(Math.max(Date.now(), application.updatedAt.getTime() + 1));
+          const recorded = await this.applications.updateOne(
+            { _id: application._id, status: "accepted", updatedAt: application.updatedAt },
+            { $set: { provisionedStudentResourceId: student.resourceId, studentProvisionedAt: provisionedAt, updatedAt: provisionedAt } },
+            { session }
+          );
+          if (recorded.modifiedCount !== 1) throw new ConflictException("The accepted application changed while recording its student hand-off.");
+        }
         return {
           applicationId: application._id, programId: application.programId,
           studentResourceId: student.resourceId, studentDisplayName: student.attributes.displayName,
@@ -475,6 +487,14 @@ export class AdmissionsService {
         }
       }, session);
 
+      const provisionedAt = new Date(Math.max(Date.now(), application.updatedAt.getTime() + 1));
+      const recorded = await this.applications.updateOne(
+        { _id: application._id, status: "accepted", updatedAt: application.updatedAt },
+        { $set: { provisionedStudentResourceId: student.resourceId, studentProvisionedAt: provisionedAt, updatedAt: provisionedAt } },
+        { session }
+      );
+      if (recorded.modifiedCount !== 1) throw new ConflictException("The accepted application changed while recording its student hand-off.");
+
       return {
         applicationId: application._id, programId: application.programId,
         studentResourceId: student.resourceId, studentDisplayName: student.attributes.displayName,
@@ -507,7 +527,8 @@ export class AdmissionsService {
       ...(item.reviewStartedAt ? { reviewStartedAt: item.reviewStartedAt.toISOString() } : {}),
       ...(item.decidedAt ? { decidedAt: item.decidedAt.toISOString() } : {}),
       ...(item.decisionReason ? { decisionReason: item.decisionReason } : {}),
-      ...(item.withdrawalReason ? { withdrawalReason: item.withdrawalReason } : {})
+      ...(item.withdrawalReason ? { withdrawalReason: item.withdrawalReason } : {}),
+      ...(item.provisionedStudentResourceId ? { studentProvisioned: true } : {})
     };
   }
 }
