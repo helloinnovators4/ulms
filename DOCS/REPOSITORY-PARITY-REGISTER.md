@@ -236,3 +236,10 @@ Workstream 02 remains IN PROGRESS. This verifier hardening does not complete ide
 - Development notification inbox now enforces a single in-flight Mark read mutation per notification ID, disables the corresponding control, and clears pending state after completion or tenant/session invalidation.
 - Development commits: `0f28d4d9855953d0c57f70c9457866c99a2ba99a` (implementation) and `85c79461a1ffc4fc0e1117a1ce5094177e142342` (regression test).
 - Exact-head CI, CodeQL and governance validation is pending. The original repository still lacks this complete notification feature slice; the existing architecture-specific parity gap remains open.
+
+ 
+## Workstream 13 recipient eligibility regression tests — 2026-12-19
+
+- Development notification-service tests now prove that creation fails closed for a missing active recipient membership and produces neither a tenant notification nor an outbox event. They also cover invalid path-like recipient identifiers and unsupported notification categories with no persistence side effects.
+- Development test commit: `38f92ae9baddc50c57f291eeb4aae79450b5cb55`.
+- The original repository still lacks this integrated notification API/workspace slice. Full architecture-specific port and live acceptance remain open. Exact-head validation for the new tests is pending.
