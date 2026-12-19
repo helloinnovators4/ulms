@@ -14,8 +14,9 @@ function decodeBase64Url(value) {
 export async function verifyIdToken(idToken, provider, expected, fetcher = fetch, cryptoApi = crypto) {
   if (typeof idToken !== "string" || idToken.length > MAX_TOKEN_LENGTH ||
       typeof provider?.jwks_uri !== "string" || !provider.jwks_uri ||
-      typeof expected?.issuer !== "string" || typeof expected?.clientId !== "string" ||
-      typeof expected?.nonce !== "string") {
+      typeof expected?.issuer !== "string" || !expected.issuer ||
+      typeof expected?.clientId !== "string" || !expected.clientId ||
+      typeof expected?.nonce !== "string" || !expected.nonce) {
     throw new Error("The identity provider returned a malformed ID token.");
   }
   const parts = idToken.split(".");
