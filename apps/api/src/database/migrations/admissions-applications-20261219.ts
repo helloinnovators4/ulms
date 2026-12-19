@@ -86,34 +86,6 @@ const outboxValidator: Document = {
   }
 };
 
-const resourceRegistryBaseline: Document = {
-  $jsonSchema: {
-    bsonType: 'object',
-    required: ['tenantId','resourceId','resourceType','status','attributes'],
-    additionalProperties: false,
-    properties: {
-      _id: { bsonType: 'objectId' },
-      tenantId: { bsonType: 'string', minLength: 1, maxLength: 128 },
-      resourceId: { bsonType: 'string', pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' },
-      resourceType: { enum: ['institution','campus','faculty','department','program','academic_year','term','course','course_offering','enrollment'] },
-      status: { enum: ['ACTIVE','ARCHIVED'] },
-      attributes: {
-        bsonType: 'object',
-        additionalProperties: false,
-        properties: {
-          code: { bsonType: 'string', maxLength: 64 },
-          visibility: { enum: ['PUBLIC','INTERNAL','RESTRICTED'] },
-          level: { bsonType: 'string', maxLength: 64 },
-          academicYear: { bsonType: 'string', maxLength: 32 },
-          termCode: { bsonType: 'string', maxLength: 32 },
-          deliveryMode: { enum: ['IN_PERSON','ONLINE','HYBRID'] },
-          published: { bsonType: 'bool' },
-          parentResourceId: { bsonType: 'string', pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' }
-        }
-      }
-    }
-  }
-};
 
 async function ensureCollection(db: Db, name: string, validator: Document): Promise<void> {
   const existing = await db.listCollections({ name }, { nameOnly: false }).next();
@@ -135,20 +107,41 @@ async function extendResourceRegistry(db: Db): Promise<void> {
   const existing = await db.listCollections({ name: 'tenant_resource_registry' }, { nameOnly: false }).next();
   if (!existing?.options?.validator) throw new Error('Admissions migration requires the tenant resource registry migration first.');
   const current = existing.options.validator as Document;
-  const extended: Document = structuredClone(resourceRegistryBaseline);
-  const extendedSchema = extended.$jsonSchema as Document;
-  const properties = extendedSchema.properties as Document;
-  const resourceType = properties.resourceType as Document;
-  resourceType.enum = [...resourceType.enum as string[], 'student'];
-  const attributes = properties.attributes as Document;
-  const attributeProperties = attributes.properties as Document;
-  attributeProperties.displayName = { bsonType: 'string', minLength: 1, maxLength: 160 };
-  attributeProperties.revision = { bsonType: ['int','long'], minimum: 0 };
-  const alreadyExtended = isDeepStrictEqual(current, extended);
-  if (!alreadyExtended && !isDeepStrictEqual(current, resourceRegistryBaseline)) {
-    throw new Error('Admissions migration blocked: tenant resource registry schema differs from the verified baseline.');
+  const schema = current.$jsonSchema as Document | undefined;
+  const properties = schema?.properties as Document | undefined;
+  const required = Array.isArray(schema?.required) ? schema.required as string[] : [];
+  const resourceType = properties?.resourceType as Document | undefined;
+  const status = properties?.status as Document | undefined;
+  const attributes = properties?.attributes as Document | undefined;
+  const attributeProperties = attributes?.properties as Document | undefined;
+  const resourceTypes = Array.isArray(resourceType?.enum) ? resourceType.enum as string[] : [];
+  const statuses = Array.isArray(status?.enum) ? status.enum as string[] : [];
+  if (schema?.bsonType !== 'object' || schema.additionalProperties !== false ||
+      !['tenantId','resourceId','resourceType','status','attributes'].every(key => required.includes(key)) ||
+      !resourceTypes.includes('program') || !statuses.includes('ACTIVE') ||
+      attributes?.bsonType !== 'object' || attributes.additionalProperties !== false ||
+      !attributeProperties?.code || !attributeProperties?.parentResourceId) {
+    throw new Error('Admissions migration blocked: tenant resource registry does not match the verified tenant-scoped institutional resource contract.');
   }
-  if (!alreadyExtended) {
+
+  const extended: Document = structuredClone(current);
+  const extendedSchema = extended.$jsonSchema as Document;
+  const extendedProperties = extendedSchema.properties as Document;
+  const extendedResourceType = extendedProperties.resourceType as Document;
+  const extendedAttributes = extendedProperties.attributes as Document;
+  const extendedAttributeProperties = extendedAttributes.properties as Document;
+  const expectedDisplayName = { bsonType: 'string', minLength: 1, maxLength: 160 };
+  const expectedRevision = { bsonType: ['int','long'], minimum: 0 };
+  if (extendedAttributeProperties.displayName && !isDeepStrictEqual(extendedAttributeProperties.displayName, expectedDisplayName)) {
+    throw new Error('Admissions migration blocked: resource displayName validator conflicts with the expected contract.');
+  }
+  if (extendedAttributeProperties.revision && !isDeepStrictEqual(extendedAttributeProperties.revision, expectedRevision)) {
+    throw new Error('Admissions migration blocked: resource revision validator conflicts with the expected contract.');
+  }
+  if (!extendedResourceType.enum.includes('student')) extendedResourceType.enum = [...extendedResourceType.enum, 'student'];
+  extendedAttributeProperties.displayName = expectedDisplayName;
+  extendedAttributeProperties.revision = expectedRevision;
+  if (!isDeepStrictEqual(current, extended)) {
     await db.command({ collMod: 'tenant_resource_registry', validator: extended, validationLevel: 'strict', validationAction: 'error' });
   }
 }
