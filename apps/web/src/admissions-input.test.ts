@@ -62,6 +62,8 @@ describe('admissions input contracts', () => {
       submittedAt: now, updatedAt: now
     };
     expect(isAdmissionApplication(application)).toBe(true);
+    expect(isAdmissionApplication({ ...application, studentProvisioned: true })).toBe(true);
+    expect(isAdmissionApplication({ ...application, studentProvisioned: "yes" })).toBe(false);
     expect(isAdmissionApplication({ ...application, applicantSubjectId: 'private-subject' })).toBe(false);
   });
 });
