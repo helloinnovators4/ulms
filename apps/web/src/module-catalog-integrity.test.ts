@@ -64,7 +64,7 @@ describe("canonical 91-module catalog integrity", () => {
 
   it("keeps the frontend traceability matrix synchronized with all 91 canonical modules", () => {
     const matrix = readFileSync("../../DOCS/91-Module-Frontend-Traceability-Matrix.md", "utf8");
-    const matrixRows = matrix.split("\n")
+    const table = matrix.split("## Module-to-route matrix")[1]?.split("## Evidence rules")[0] ?? "";\n    const matrixRows = table.split("\n")
       .filter(line => /^\|\s*[A-Z]{3}-\d{3}\s*\|/.test(line))
       .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
     expect(matrixRows).toHaveLength(91);
