@@ -12,6 +12,23 @@ afterEach(() => {
   sessionStorage.clear();
   window.history.replaceState({}, document.title, '/');
   vi.unstubAllEnvs();
+
+  it('rejects expired OIDC authorization transactions and consumes their one-time state', async () => {
+    vi.stubEnv('VITE_OIDC_ISSUER', 'https://identity.example.test');
+    vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
+    const state = 's'.repeat(43);
+    sessionStorage.setItem('ulms.oidc.state', state);
+    sessionStorage.setItem('ulms.oidc.verifier', 'v'.repeat(64));
+    sessionStorage.setItem('ulms.oidc.nonce', 'n'.repeat(43));
+    sessionStorage.setItem('ulms.oidc.issuer', 'https://identity.example.test');
+    sessionStorage.setItem('ulms.oidc.created-at', String(Date.now() - 10 * 60 * 1000 - 1));
+    window.history.replaceState({}, document.title, `/?error=access_denied&state=${state}`);
+    render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'OIDC state validation failed. Start sign-in again.');
+    expect(sessionStorage.getItem('ulms.oidc.created-at')).toBeNull();
+    expect(sessionStorage.getItem('ulms.oidc.verifier')).toBeNull();
+  });
+
 });
 
 describe('OIDC web session provider', () => {
@@ -32,11 +49,12 @@ describe('OIDC web session provider', () => {
   it('validates state before accepting an authorization error callback', async () => {
     vi.stubEnv('VITE_OIDC_ISSUER', 'https://identity.example.test');
     vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
-    sessionStorage.setItem('ulms.oidc.state', 'expected-state');
-    sessionStorage.setItem('ulms.oidc.verifier', 'pkce-verifier');
-    sessionStorage.setItem('ulms.oidc.nonce', 'expected-nonce');
+    sessionStorage.setItem('ulms.oidc.state', 's'.repeat(43));
+    sessionStorage.setItem('ulms.oidc.verifier', 'v'.repeat(64));
+    sessionStorage.setItem('ulms.oidc.nonce', 'n'.repeat(43));
     sessionStorage.setItem('ulms.oidc.issuer', 'https://identity.example.test');
-    window.history.replaceState({}, document.title, '/?error=access_denied&state=attacker-state');
+    sessionStorage.setItem('ulms.oidc.created-at', String(Date.now()));
+    window.history.replaceState({}, document.title, '/?error=access_denied&state=${'s'.repeat(43)}');
     render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
     expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'OIDC state validation failed. Start sign-in again.');
     expect(screen.getByText('error')).toBeTruthy();
@@ -49,11 +67,11 @@ describe('OIDC web session provider', () => {
   it('clears one-time callback values even when OIDC configuration is invalid', async () => {
     vi.stubEnv('VITE_OIDC_ISSUER', 'not a valid issuer URL');
     vi.stubEnv('VITE_OIDC_CLIENT_ID', 'ulms-web');
-    sessionStorage.setItem('ulms.oidc.state', 'expected-state');
-    sessionStorage.setItem('ulms.oidc.verifier', 'pkce-verifier');
-    sessionStorage.setItem('ulms.oidc.nonce', 'expected-nonce');
+    sessionStorage.setItem('ulms.oidc.state', 's'.repeat(43));
+    sessionStorage.setItem('ulms.oidc.verifier', 'v'.repeat(64));
+    sessionStorage.setItem('ulms.oidc.nonce', 'n'.repeat(43));
     sessionStorage.setItem('ulms.oidc.issuer', 'https://identity.example.test');
-    window.history.replaceState({}, document.title, '/?error=access_denied&state=expected-state');
+    window.history.replaceState({}, document.title, '/?error=access_denied&state=${'s'.repeat(43)}');
     render(<OidcSessionProvider><SessionStatus /></OidcSessionProvider>);
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(sessionStorage.getItem('ulms.oidc.state')).toBeNull();
