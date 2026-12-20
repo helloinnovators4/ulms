@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **12 In progress / 79 Planned**
+- Roadmap labels: **24 In progress / 67 Planned**
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -17,21 +17,21 @@
 | Module ID | Module | Workstream | Roadmap status | Frontend route | Dependencies | Acceptance |
 |---|---|---|---|---|---|---|
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | In progress | `tenant` | IAM-001 | Not verified |
-| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | Planned | `tenant` | IAM-006 | Not verified |
-| PLT-003 | Platform configuration registry | Platform and tenant foundations | Planned | `tenant` | IAM-001 | Not verified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | Planned | `tenant` | IAM-003 | Not verified |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | In progress | `tenant` | IAM-006 | Not verified — provisioning API and audit transaction added; MAC workflow and acceptance remain open |
+| PLT-003 | Platform configuration registry | Platform and tenant foundations | In progress | `macConfig` | IAM-001 | Not verified — dedicated MAC registry workspace and privileged versioned read/publish APIs committed; browser E2E and replica-set HTTP acceptance remain open |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | In progress | `tenant` | IAM-003 | Not verified — MAC management and deterministic preview API added; tenant runtime evaluation, cache invalidation, UI and replica-set acceptance remain open |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | In progress | `tenant` | — | Not verified |
-| PLT-006 | Localization and regional settings | Platform and tenant foundations | Planned | `tenant` | — | Not verified |
-| IAM-001 | Authentication and session lifecycle | Identity and access management | Planned | `identityAccess` | — | Not verified |
+| PLT-006 | Localization and regional settings | Platform and tenant foundations | In progress | `tenant` | — | Not verified — MAC regional settings API added; workspace UI, tenant default propagation and replica-set HTTP acceptance remain open |
+| IAM-001 | Authentication and session lifecycle | Identity and access management | In progress | `identityAccess` | — | Not verified — authenticated session/logout endpoints and live replica-set revocation acceptance added; login/refresh/recovery and browser E2E remain open |
 | IAM-002 | Multi-factor authentication | Identity and access management | Planned | `identityAccess` | IAM-001 | Not verified |
 | IAM-003 | Role-based access control (RBAC) | Identity and access management | In progress | `identityAccess` | IAM-001 | Not verified |
 | IAM-004 | Attribute-based access control (ABAC) | Identity and access management | In progress | `identityAccess` | IAM-001, PLT-001 | Not verified |
 | IAM-005 | Privileged access management | Identity and access management | Planned | `identityAccess` | IAM-002, IAM-003, IAM-004 | Not verified |
 | IAM-006 | User lifecycle and identity provisioning | Identity and access management | Planned | `identityAccess` | IAM-001, PLT-001 | Not verified |
-| IAM-007 | Security and administrative audit trail | Identity and access management | Planned | `identityAccess` | PLT-001 | Not verified |
-| IAM-008 | Secret and credential management | Identity and access management | Planned | `identityAccess` | PLT-001 | Not verified |
+| IAM-007 | Security and administrative audit trail | Identity and access management | In progress | `identityAccess` | PLT-001 | Not verified — privileged audit read/export uses separate grants, recent MFA step-up, bounded query/pagination and transactional access evidence; integrity verification/tamper detection tests added, while authenticated replica-set acceptance and UI filtering remain open |
+| IAM-008 | Secret and credential management | Identity and access management | In progress | `identityAccess` | PLT-001 | Not verified — MAC metadata-only API accepts approved vault references, enforces provider/scheme and rotation bounds, and never returns the secret reference; provider integration, runtime injection, rotation execution and frontend remain open |
 | ACA-001 | Academic calendar and term management | Academic administration | In progress | `academicAdmin` | PLT-005, PLT-006 | Not verified |
-| ACA-002 | Faculty, school and department management | Academic administration | Planned | `academicAdmin` | PLT-005 | Not verified |
+| ACA-002 | Faculty, school and department management | Academic administration | In progress | `academicAdmin` | PLT-005 | Not verified — protected tenant-scoped hierarchy API and academic organization workspace exist; replica-set, cross-tenant and end-to-end acceptance remain open |
 | ACA-003 | Program and curriculum management | Academic administration | In progress | `academicAdmin` | ACA-002 | Not verified |
 | ACA-004 | Course catalog management | Academic administration | In progress | `academicAdmin` | ACA-002, ACA-003 | Not verified |
 | ACA-005 | Class, cohort and section management | Academic administration | In progress | `academicAdmin` | ACA-004 | Not verified |
@@ -41,7 +41,7 @@
 | LRN-001 | Course learning workspace | Learning operations | Planned | `learning` | ACA-005, IAM-003 | Not verified |
 | LRN-002 | Learning content management | Learning operations | Planned | `learning` | LRN-001 | Not verified |
 | LRN-003 | Learning activities and resources | Learning operations | Planned | `learning` | LRN-001 | Not verified |
-| LRN-004 | Assignment creation and submission | Learning operations | Planned | `learning` | LRN-001, LRN-002 | Not verified |
+| LRN-004 | Assignment creation and submission | Learning operations | In progress | `learning` | LRN-001, LRN-002 | Not verified |
 | LRN-005 | Assessment and examination management | Learning operations | In progress | `learning` | ACA-005, LRN-001 | Not verified |
 | LRN-006 | Learning gradebook | Learning operations | Planned | `learning` | LRN-004, LRN-005 | Not verified |
 | LRN-007 | Class attendance management | Learning operations | Planned | `learning` | ACA-005, PPL-004 | Not verified |
@@ -68,12 +68,12 @@
 | LIB-003 | Circulation and loan management | Library services | Planned | `library` | LIB-001, PPL-001 | Not verified |
 | LIB-004 | Reservations and holds | Library services | Planned | `library` | LIB-001, LIB-003 | Not verified |
 | LIB-005 | Library fines and charges | Library services | Planned | `library` | LIB-003, FIN-002 | Not verified |
-| COM-001 | Notice and announcement publishing | Communication and notices | Planned | `communications` | IAM-003 | Not verified |
+| COM-001 | Notice and announcement publishing | Communication and notices | In progress | `communications` | IAM-003 | Not verified — tenant-scoped authoring/lifecycle API, strict schema migration and communications workspace mounted; scheduler, audience delivery and acceptance remain open |
 | COM-002 | Audience targeting and segmentation | Communication and notices | Planned | `communications` | PLT-001, IAM-004 | Not verified |
 | COM-003 | Notification delivery orchestration | Communication and notices | In progress | `communications` | COM-001, INT-001 | Not verified |
 | COM-004 | Communication templates | Communication and notices | Planned | `communications` | COM-001 | Not verified |
-| COM-005 | User communication preferences | Communication and notices | Planned | `communications` | IAM-001 | Not verified |
-| MAC-001 | Tenant administration console | Master Admin Console | Planned | `mac` | PLT-002, IAM-005 | Not verified |
+| COM-005 | User communication preferences | Communication and notices | In progress | `communications` | IAM-001 | Not verified |
+| MAC-001 | Tenant administration console | Master Admin Console | In progress | `mac` | PLT-002, IAM-005 | Not verified — tenant provisioning/lifecycle API increment; workspace and full acceptance remain open |
 | MAC-002 | Platform configuration console | Master Admin Console | Planned | `mac` | PLT-003, IAM-005 | Not verified |
 | MAC-003 | Security policy administration | Master Admin Console | Planned | `mac` | IAM-003, IAM-004, IAM-005 | Not verified |
 | MAC-004 | Integration and infrastructure administration | Master Admin Console | Planned | `mac` | INT-001, IAM-005 | Not verified |
@@ -92,7 +92,7 @@
 | DEV-002 | API credentials, scopes and quotas | Developer ecosystem | Planned | `developer` | IAM-005, DEV-001 | Not verified |
 | DEV-003 | ULMS SDK distribution and compatibility | Developer ecosystem | Planned | `developer` | DEV-001 | Not verified |
 | DEV-004 | Extension registry and lifecycle | Developer ecosystem | Planned | `developer` | DEV-001, DEV-003 | Not verified |
-| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | Planned | `devices` | PLT-003 | Not verified |
+| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | In progress | `devices` | PLT-003 | Not verified — installable manifest/icons, prompt-based install and update flows, app-shell caching and API cache exclusion are implemented; device data sync and offline record policies remain separate modules |
 | OFF-002 | IndexedDB local persistence | Offline and device capabilities | Planned | `devices` | OFF-001, IAM-001 | Not verified |
 | OFF-003 | Durable offline synchronization engine | Offline and device capabilities | Planned | `devices` | OFF-002, INT-003 | Not verified |
 | OFF-004 | Synchronization conflict resolution | Offline and device capabilities | Planned | `devices` | OFF-003 | Not verified |

@@ -49,9 +49,9 @@ export function ModuleCatalogWorkspace() {
         {filtered.length === 0 && <p style={{ padding: 16 }}>No modules match these filters.</p>}
       </div>
       <aside style={panel} aria-label="Selected module details">
-        {selected ? <><p style={{ marginTop: 0, fontWeight: 700 }}>{selected.id} · {selected.status}</p><h2 style={{ marginTop: 0 }}>{selected.name}</h2><p>{selected.workstream}</p><h3>Dependencies</h3>{selected.dependencies.length ? <ul>{selected.dependencies.map(id => <li key={id}>{id}</li>)}</ul> : <p>None recorded.</p>}<h3>Acceptance criteria</h3><p>{selected.acceptance}</p></> : <><h2 style={{ marginTop: 0 }}>Module details</h2><p>Select a module from the catalogue to view its dependencies and acceptance criteria.</p></>}
+        {selected ? <><p style={{ marginTop: 0, fontWeight: 700 }}>{selected.id} · {selected.status}</p><h2 style={{ marginTop: 0 }}>{selected.name}</h2><p>{selected.workstream}</p><h3>Dependencies</h3>{selected.dependencies.length ? <ul>{selected.dependencies.map(dependencyId => <li key={dependencyId}><button type="button" onClick={() => { setQuery(""); setWorkstream("All workstreams"); setStatus("All statuses"); setSelectedId(dependencyId); }} aria-label={`View dependency ${dependencyId}`} style={{ border: 0, padding: 0, background: "transparent", color: "var(--link, #2563eb)", textDecoration: "underline", cursor: "pointer" }}>{dependencyId}</button></li>)}</ul> : <p>None recorded.</p>}<h3>Acceptance criteria</h3><p>{selected.acceptance}</p></> : <><h2 style={{ marginTop: 0 }}>Module details</h2><p>Select a module from the catalogue to view its dependencies and acceptance criteria.</p></>}
       </aside>
     </div>
-    <p style={{ fontSize: 12, opacity: .8 }}>Status snapshot: 12 in progress, 79 planned, 0 verified by live acceptance. Update these statuses only with implementation, test and acceptance evidence.</p>
+    <p style={{ fontSize: 12, opacity: .8 }}>Status snapshot: {inProgress} in progress, {planned} planned, 0 verified by live acceptance. Update these statuses only with implementation, test and acceptance evidence.</p>
   </section>;
 }

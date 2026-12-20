@@ -7,7 +7,7 @@ import { AuthorizationService } from "../security/authorization.service";
 import { AuditEventService } from "../security/audit-event.service";
 import { TenantRequestContext } from "../security/tenant-request-context";
 import { NotificationsOutboxWriter } from "./notifications-outbox-writer";
-import { CreateNotificationInput, NotificationCategory, TenantNotification } from "./notifications.types";
+import { CreateNotificationInput, NotificationCategory, NotificationPreferencesDocument, TenantNotification } from "./notifications.types";
 
 interface ActiveMembership extends TenantDocument {
   actorId: string;
@@ -17,6 +17,7 @@ interface ActiveMembership extends TenantDocument {
 }
 type NotificationCursor = { createdAt: Date; notificationId: string };
 const CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service", "system"]);
+const PREFERENCE_CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service"]);
 const isValidActorId = (value: unknown): value is string => typeof value === "string" && value === value.trim() && value.length > 0 && value.length <= 256 && !Array.from(value).some(character => { const code = character.charCodeAt(0); return code <= 0x1f || code === 0x7f; });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -61,6 +62,9 @@ export class NotificationsService {
   private get notifications(): TenantScopedCollection<TenantNotification> {
     return this.mongo.tenantCollection<TenantNotification>("tenant_notifications", this.tenant);
   }
+  private get preferences(): TenantScopedCollection<NotificationPreferencesDocument> {
+    return this.mongo.tenantCollection<NotificationPreferencesDocument>("tenant_notification_preferences", this.tenant);
+  }
   private get context() {
     if (!this.tenant.isEstablished) throw new ForbiddenException("Verified tenant context is required");
     return { tenantId: this.tenant.tenantId, actorId: this.tenant.actorId };
@@ -89,8 +93,11 @@ export class NotificationsService {
     await this.authorize(actorId, "communications.notification.read");
     const limit = boundedLimit(limitInput);
     const cursor = decodeCursor(cursorInput);
+    const preferences = await this.preferences.findOne({ actorId });
+    const mutedCategories = preferences?.mutedCategories ?? [];
     const filter = {
       recipientActorId: actorId,
+      ...(mutedCategories.length ? { category: { $nin: mutedCategories } } : {}),
       ...(cursor ? { $or: [
         { createdAt: { $lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, _id: { $lt: cursor.notificationId } },
@@ -99,7 +106,7 @@ export class NotificationsService {
     const rows = await this.notifications.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).toArray();
     const hasMore = rows.length > limit;
     const page = rows.slice(0, limit);
-    const unreadCount = await this.notifications.countDocuments({ recipientActorId: actorId, readAt: null });
+    const unreadCount = await this.notifications.countDocuments({ recipientActorId: actorId, readAt: null, ...(mutedCategories.length ? { category: { $nin: mutedCategories } } : {}) });
     await this.audit.append({ action: "communications.notification.inbox.read", resourceType: "tenant_notification_inbox", resourceId: actorId, outcome: "SUCCESS" });
     return {
       items: page.map(item => ({ notificationId: item._id, title: item.title, body: item.body, category: item.category,
@@ -134,6 +141,56 @@ export class NotificationsService {
       await this.outbox.append({ eventType: "communications.notification.created", aggregateId: item._id,
         payload: { recipientActorId: item.recipientActorId, category: item.category } }, session);
       return { notificationId: item._id, createdAt: now.toISOString(), deliveryState: "in-app-persisted" as const };
+    });
+  }
+
+  async getMyPreferences() {
+    const { actorId } = this.context;
+    // Self-service only: actor ID comes from the verified tenant request context.
+    const stored = await this.preferences.findOne({ actorId });
+    const mutedCategories = stored?.mutedCategories ?? [];
+    await this.audit.append({
+      action: "communications.notification.preferences.read",
+      resourceType: "tenant_notification_preferences",
+      resourceId: actorId,
+      outcome: "SUCCESS",
+    });
+    return { mutedCategories, availableCategories: [...PREFERENCE_CATEGORIES].sort(), updatedAt: stored?.updatedAt.toISOString() ?? null };
+  }
+
+  async updateMyPreferences(input: { mutedCategories: string[] }) {
+    const { tenantId, actorId } = this.context;
+    if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).length !== 1 || !Array.isArray(input.mutedCategories) ||
+      input.mutedCategories.length > PREFERENCE_CATEGORIES.size ||
+      input.mutedCategories.some(category => typeof category !== "string" || !PREFERENCE_CATEGORIES.has(category as NotificationCategory)) ||
+      new Set(input.mutedCategories).size !== input.mutedCategories.length) {
+      throw new BadRequestException("Notification preferences must contain a unique list of supported categories.");
+    }
+    // Self-service only: actor ID and tenant partition come from the verified request context.
+    const mutedCategories = [...input.mutedCategories].sort() as NotificationCategory[];
+    const now = new Date();
+    return this.mongo.withTenantTransaction(async session => {
+      const existing = await this.preferences.findOne({ actorId }, { session });
+      if (existing) {
+        await this.preferences.updateOne(
+          { actorId },
+          { $set: { mutedCategories, updatedAt: now } },
+          { session },
+        );
+      } else {
+        await this.preferences.insertOne(
+          { _id: randomUUID(), tenantId, actorId, mutedCategories, updatedAt: now },
+          { session },
+        );
+      }
+      await this.audit.append({
+        action: "communications.notification.preferences.updated",
+        resourceType: "tenant_notification_preferences",
+        resourceId: actorId,
+        outcome: "SUCCESS",
+      }, session);
+      return { mutedCategories, availableCategories: [...PREFERENCE_CATEGORIES].sort(), updatedAt: now.toISOString() };
     });
   }
 

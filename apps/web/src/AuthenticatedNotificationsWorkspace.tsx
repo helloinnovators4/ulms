@@ -10,6 +10,7 @@ type NotificationItem = {
   readAt: string | null;
 };
 type InboxResponse = { items: NotificationItem[]; unreadCount: number; limit: number; nextCursor: string | null };
+type NotificationCategory = NotificationItem["category"];
 type CreateNotificationResponse = { notificationId: string; createdAt: string; deliveryState: "in-app-persisted" };
 function isCreatedNotification(value: unknown): value is CreateNotificationResponse {
   if (!value || typeof value !== "object") return false;
@@ -66,7 +67,62 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
   const [category, setCategory] = useState<NotificationItem["category"]>("academic");
   const [sending, setSending] = useState(false);
   const [markingIds, setMarkingIds] = useState<Set<string>>(() => new Set());
+  const [mutedCategories, setMutedCategories] = useState<NotificationCategory[]>([]);
+  const [preferencesState, setPreferencesState] = useState<"loading" | "ready" | "unavailable">("loading");
+  const [preferencesMessage, setPreferencesMessage] = useState("");
+  const [savingPreferences, setSavingPreferences] = useState(false);
   const requestEpoch = useRef(0);
+
+  const loadPreferences = async () => {
+    const epoch = requestEpoch.current;
+    setPreferencesState("loading");
+    try {
+      const result: unknown = await request("/notifications/me/preferences");
+      if (epoch !== requestEpoch.current) return;
+      if (!result || typeof result !== "object") throw new Error("Notification preferences response is invalid.");
+      const record = result as Record<string, unknown>;
+      const allowed = ["academic", "finance", "service"];
+      if (!Array.isArray(record.mutedCategories) || !Array.isArray(record.availableCategories) ||
+        record.availableCategories.length !== allowed.length || !allowed.every(value => (record.availableCategories as unknown[]).includes(value)) ||
+        record.mutedCategories.some(value => !allowed.includes(String(value))) ||
+        new Set(record.mutedCategories).size !== record.mutedCategories.length ||
+        !(record.updatedAt === null || (typeof record.updatedAt === "string" && isIsoTimestamp(record.updatedAt)))) {
+        throw new Error("Notification preferences response failed validation.");
+      }
+      setMutedCategories(record.mutedCategories as NotificationCategory[]);
+      setPreferencesState("ready");
+      setPreferencesMessage("");
+    } catch (error) {
+      if (epoch !== requestEpoch.current) return;
+      setMutedCategories([]);
+      setPreferencesState("unavailable");
+      setPreferencesMessage(error instanceof Error ? error.message : "Notification preferences are unavailable.");
+    }
+  };
+
+  const savePreferences = async () => {
+    if (savingPreferences || preferencesState !== "ready") return;
+    const epoch = requestEpoch.current;
+    setSavingPreferences(true);
+    setPreferencesMessage("");
+    try {
+      const result: unknown = await request("/notifications/me/preferences", {
+        method: "PATCH", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mutedCategories }),
+      });
+      if (epoch !== requestEpoch.current) return;
+      if (!result || typeof result !== "object" || !Array.isArray((result as Record<string, unknown>).mutedCategories) ||
+        !((result as Record<string, unknown>).mutedCategories as unknown[]).every(value => mutedCategories.includes(value as NotificationCategory))) {
+        throw new Error("Notification preference update response failed validation.");
+      }
+      setPreferencesMessage("Notification preferences saved.");
+    } catch (error) {
+      if (epoch !== requestEpoch.current) return;
+      setPreferencesMessage(error instanceof Error ? error.message : "Notification preferences could not be saved.");
+    } finally {
+      if (epoch === requestEpoch.current) setSavingPreferences(false);
+    }
+  };
 
   const refresh = useCallback(async () => {
     const epoch = ++requestEpoch.current;
@@ -126,6 +182,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
 
   useEffect(() => {
     void refresh();
+    void loadPreferences();
     const tenantChanged = () => {
       setItems([]);
       setUnreadCount(0);
@@ -135,6 +192,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setBody("");
       setSendMessage("");
       void refresh();
+      void loadPreferences();
     };
     const sessionExpired = () => {
       requestEpoch.current += 1;
@@ -148,6 +206,9 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setItems([]);
       setUnreadCount(0);
       setNextCursor(null);
+      setMutedCategories([]);
+      setPreferencesState("unavailable");
+      setPreferencesMessage("Sign in again to manage notification preferences.");
       setInboxMessage("Your session has expired. Sign in again to view notifications.");
       setState("unavailable");
     };
@@ -243,6 +304,20 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
     <section className="notifications-panel">
+      <div className="notifications-panel-head"><div><h2>Communication preferences</h2><p>Mute optional academic, finance or service categories in this account's inbox. System notifications cannot be muted. Preferences change inbox visibility only, not delivery or retention.</p></div></div>
+      {preferencesState === "loading" && <p role="status">Loading preferences…</p>}
+      {preferencesState === "unavailable" && <p className="notifications-alert" role="status">{preferencesMessage}</p>}
+      {preferencesState === "ready" && <fieldset className="notifications-form">
+        <legend>Muted categories</legend>
+        {(["academic", "finance", "service"] as NotificationCategory[]).map(value => <label key={value}>
+          <input type="checkbox" checked={mutedCategories.includes(value)} onChange={event => setMutedCategories(current => event.target.checked ? [...current, value] : current.filter(item => item !== value))}/>
+          Mute {value} notifications
+        </label>)}
+        <div className="notifications-panel-actions"><button type="button" className="notifications-button primary" onClick={() => void savePreferences()} disabled={savingPreferences}>{savingPreferences ? "Saving…" : "Save preferences"}</button></div>
+      </fieldset>}
+      {preferencesMessage && preferencesState === "ready" && <p className="notifications-alert" role="status">{preferencesMessage}</p>}
+    </section>
+    <section className="notifications-panel">
       <div className="notifications-panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
       <form className="notifications-form" onSubmit={send}>
         <label>Recipient actor ID<input value={recipientActorId} onChange={event => setRecipientActorId(event.target.value)} required maxLength={256} autoComplete="off"/></label>
@@ -252,7 +327,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
         <div className="notifications-panel-actions"><button className="notifications-button primary" type="submit" disabled={sending}>{sending ? "Saving…" : "Send notification"}</button></div>
       </form>
       {sendMessage && <p className="notifications-alert" role="status">{sendMessage}</p>}
-      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, user preferences, receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
+      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, receipts, retries and dead-letter recovery remain separate integrations; category preferences control inbox visibility only.</p>
     </section>
   </div>;
 }

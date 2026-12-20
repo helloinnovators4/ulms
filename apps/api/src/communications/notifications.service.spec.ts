@@ -61,6 +61,15 @@ describe("NotificationsService", () => {
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.inbox.read", outcome: "SUCCESS" }));
   });
 
+  it("applies the authenticated actor's muted categories to inbox rows and unread totals", async () => {
+    collection.findOne.mockResolvedValue({ mutedCategories: ["academic"] });
+    await service.listMine("10");
+    expect(collection.find).toHaveBeenCalledWith({ recipientActorId: "sender-1", category: { $nin: ["academic"] } });
+    expect(collection.countDocuments).toHaveBeenCalledWith({
+      recipientActorId: "sender-1", readAt: null, category: { $nin: ["academic"] },
+    });
+  });
+
   it("denies inbox reads when the actor lacks the notification read permission", async () => {
     authorization.evaluate.mockResolvedValue({ allowed: false, outcome: "SUCCESS" });
     await expect(service.listMine("10")).rejects.toThrow(/not authorized/i);
@@ -102,6 +111,37 @@ describe("NotificationsService", () => {
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: "communications.notification.authorization.denied", outcome: "DENIED",
     }));
+  });
+
+  it("returns default notification preferences only for the authenticated actor", async () => {
+    collection.findOne.mockResolvedValue(null);
+    await expect(service.getMyPreferences()).resolves.toMatchObject({
+      mutedCategories: [], availableCategories: ["academic", "finance", "service"], updatedAt: null,
+    });
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.preferences.read", resourceId: "sender-1", outcome: "SUCCESS",
+    }));
+  });
+
+  it("persists unique category preferences with tenant-scoped transaction and audit", async () => {
+    await expect(service.updateMyPreferences({ mutedCategories: ["academic", "service"] })).resolves.toMatchObject({
+      mutedCategories: ["academic", "service"],
+    });
+    expect(mongo.withTenantTransaction).toHaveBeenCalledTimes(1);
+    expect(collection.insertOne).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i), tenantId: "tenant-1", actorId: "sender-1", mutedCategories: ["academic", "service"], updatedAt: expect.any(Date) }),
+      { session },
+    );
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.preferences.updated", resourceId: "sender-1", outcome: "SUCCESS",
+    }), session);
+  });
+
+  it("rejects duplicate or unsupported preference categories before persistence", async () => {
+    await expect(service.updateMyPreferences({ mutedCategories: ["academic", "academic"] })).rejects.toThrow(BadRequestException);
+    await expect(service.updateMyPreferences({ mutedCategories: ["unknown"] })).rejects.toThrow(BadRequestException);
+    await expect(service.updateMyPreferences({ mutedCategories: ["system"] })).rejects.toThrow(BadRequestException);
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
   });
 
   it("marks read only for the authenticated recipient", async () => {

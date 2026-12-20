@@ -32,6 +32,7 @@ import { ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION } from './migra
 import { ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { ADMISSIONS_SCHEMA_MIGRATION_VERSION } from './migrations/admissions-applications-20261219';
 import { COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION } from './migrations/communications-notifications-20261219';
+import { COMMUNICATIONS_NOTIFICATION_PREFERENCES_MIGRATION_VERSION } from './migrations/communications-notification-preferences-20261220';
 import { GRADE_ASSESSMENT_VALIDATOR } from './migrations/academic-gradebook-20261130';
 
 function makeDatabase(options?: {
@@ -64,6 +65,7 @@ function makeDatabase(options?: {
   let admissionApplicationValidator: unknown;
   let tenantOutboxValidator: unknown;
   let tenantNotificationsValidator: unknown;
+  let notificationPreferencesValidator: unknown;
   const db = {
     collection: jest.fn((name: string) => name === 'schema_migrations' ? history : memberships),
     listCollections: jest.fn(({ name }: { name: string }) => ({
@@ -80,6 +82,7 @@ function makeDatabase(options?: {
         if (name === 'admission_applications') return admissionApplicationValidator ? { options: { validator: admissionApplicationValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
         if (name === 'tenant_outbox_events') return tenantOutboxValidator ? { options: { validator: tenantOutboxValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
         if (name === 'tenant_notifications') return tenantNotificationsValidator ? { options: { validator: tenantNotificationsValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
+        if (name === 'tenant_notification_preferences') return notificationPreferencesValidator ? { options: { validator: notificationPreferencesValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
         if (name === 'tenant_grade_assessments') return { options: { validator: GRADE_ASSESSMENT_VALIDATOR, validationLevel: 'strict', validationAction: 'error', name } };
         return {
           options: {
@@ -109,7 +112,7 @@ function makeDatabase(options?: {
         };
       }),
     })),
-    createCollection: jest.fn().mockImplementation(async (name: string, options: { validator?: unknown }) => { if (name === 'tenant_resource_registry') resourceRegistryValidator = options.validator; if (name === 'tenant_course_result_snapshots') snapshotValidator = options.validator; if (name === 'tenant_course_result_release_events') releaseEventValidator = options.validator; if (name === 'tenant_course_result_release_state') releaseStateValidator = options.validator; if (name === 'tenant_student_identity_links') { studentIdentityLinkExists = true; studentIdentityLinkValidator = options.validator; } if (name === 'admissions_intakes') admissionsIntakeValidator = options.validator; if (name === 'admission_applications') admissionApplicationValidator = options.validator; if (name === 'tenant_outbox_events') tenantOutboxValidator = options.validator; if (name === 'tenant_notifications') tenantNotificationsValidator = options.validator; return {}; }),
+    createCollection: jest.fn().mockImplementation(async (name: string, options: { validator?: unknown }) => { if (name === 'tenant_resource_registry') resourceRegistryValidator = options.validator; if (name === 'tenant_course_result_snapshots') snapshotValidator = options.validator; if (name === 'tenant_course_result_release_events') releaseEventValidator = options.validator; if (name === 'tenant_course_result_release_state') releaseStateValidator = options.validator; if (name === 'tenant_student_identity_links') { studentIdentityLinkExists = true; studentIdentityLinkValidator = options.validator; } if (name === 'admissions_intakes') admissionsIntakeValidator = options.validator; if (name === 'admission_applications') admissionApplicationValidator = options.validator; if (name === 'tenant_outbox_events') tenantOutboxValidator = options.validator; if (name === 'tenant_notifications') tenantNotificationsValidator = options.validator; if (name === 'tenant_notification_preferences') notificationPreferencesValidator = options.validator; return {}; }),
     command: jest.fn().mockImplementation(async (command: { collMod?: string; validator?: unknown }) => { if (command.collMod === 'tenant_resource_registry') resourceRegistryValidator = command.validator; if (command.collMod === 'tenant_course_result_snapshots') snapshotValidator = command.validator; if (command.collMod === 'tenant_student_identity_links') studentIdentityLinkValidator = command.validator; return { ok: 1 }; }),
   } as unknown as Db;
   return { db, history, memberships };
@@ -228,6 +231,7 @@ describe('tenant membership schema migration', () => {
       STUDENT_IDENTITY_LINK_REVOCATION_MIGRATION_VERSION,
       ADMISSIONS_SCHEMA_MIGRATION_VERSION,
       COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION,
+      COMMUNICATIONS_NOTIFICATION_PREFERENCES_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,

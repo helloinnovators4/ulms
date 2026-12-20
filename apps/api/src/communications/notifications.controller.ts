@@ -14,6 +14,16 @@ export class NotificationsController {
     return this.notifications.listMine(limit, cursor);
   }
 
+  @Get("me/preferences")
+  getMyPreferences() {
+    return this.notifications.getMyPreferences();
+  }
+
+  @Patch("me/preferences")
+  updateMyPreferences(@Body() input: { mutedCategories: string[] }) {
+    return this.notifications.updateMyPreferences(input);
+  }
+
   @Post()
   create(@Body() input: CreateNotificationInput) {
     return this.notifications.create(input);

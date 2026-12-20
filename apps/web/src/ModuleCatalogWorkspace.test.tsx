@@ -32,4 +32,13 @@ describe('ModuleCatalogWorkspace', () => {
     expect(screen.getByText(/Every tenant request and async task is bound to trusted tenant context/i)).toBeTruthy();
     expect(within(screen.getByLabelText('Selected module details')).getByText('IAM-001')).toBeTruthy();
   });
+  it('opens a dependency even when current filters would otherwise hide it', () => {
+    render(<ModuleCatalogWorkspace />);
+    fireEvent.change(screen.getByRole('searchbox', { name: /search catalogue/i }), { target: { value: 'PLT-001' } });
+    fireEvent.click(screen.getByRole('button', { name: /PLT-001 Tenant context and isolation/i }));
+    fireEvent.click(within(screen.getByLabelText('Selected module details')).getByRole('button', { name: 'View dependency IAM-001' }));
+    expect(screen.getByRole('searchbox', { name: /search catalogue/i })).toHaveProperty('value', '');
+    expect(screen.getByRole('heading', { name: 'Authentication and session lifecycle' })).toBeTruthy();
+  });
+
 });
