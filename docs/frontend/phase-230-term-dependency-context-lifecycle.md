@@ -23,3 +23,15 @@ Status: Implemented on both repository main branches; exact-head CI verification
 - Verify the API preserves immutable audit events and term lifecycle constraints.
 
 This phase does not claim complete academic term governance or production readiness.
+
+
+## Phase 231 — API dependency-writer input boundary
+
+Date: 20 December 2026
+
+- Development repository: added one shared runtime identity validator to the NestJS academic term dependency service and applied it before database access in register, release and release-if-registered.
+- It rejects null/non-object payloads, whitespace-only calendar/dependency identifiers, overlong identifiers, invalid term-code syntax and unsupported dependency types before any collection operation.
+- Added service regression coverage proving all three entry points reject malformed inputs without database reads, guard updates or writes.
+- The original repository has no matching NestJS academic term dependency service path; its backend architecture is distinct. The shared frontend response contract and its regression tests remain mirrored byte-for-byte in both repositories. This backend increment is therefore intentionally development-repository-specific, not copied into an unrelated original-repository module.
+
+Acceptance still pending: exact-head API CI/typecheck/tests, CodeQL, governance and downstream authenticated replica-set acceptance. No production readiness is implied.
