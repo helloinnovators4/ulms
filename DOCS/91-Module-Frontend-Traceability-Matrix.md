@@ -17,7 +17,7 @@
 | Module ID | Module | Workstream | Roadmap status | Frontend route | Dependencies | Acceptance |
 |---|---|---|---|---|---|---|
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | In progress | `tenant` | IAM-001 | Not verified |
-| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | Planned | `tenant` | IAM-006 | Not verified |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | In progress | `tenant` | IAM-006 | Not verified — development-repository provisioning API only; original-repository parity remains open |
 | PLT-003 | Platform configuration registry | Platform and tenant foundations | Planned | `tenant` | IAM-001 | Not verified |
 | PLT-004 | Feature flags and policy controls | Platform and tenant foundations | Planned | `tenant` | IAM-003 | Not verified |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | In progress | `tenant` | — | Not verified |
