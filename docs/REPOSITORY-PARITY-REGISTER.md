@@ -104,3 +104,19 @@ The original repository's open-issue search returned no open issues at this insp
 - The regression test is committed and configured under the API package's `node --test test/*.test.cjs` script.
 - Exact-head GitHub Actions runs were not returned for the test commit at the time of this record. Do not mark the new implementation CI-verified until the workflow is observed and passes.
 - This is a bounded-query hardening increment for MAD, not completion of all MAD metrics, all modules, all workstreams, or live deployment acceptance.
+
+
+## Academic calendar policy response-contract hardening — 2026-12-20
+
+### Development frontend implementation
+
+- Strengthened `apps/web/src/calendar-policy-contract.mjs` so tenant policy list responses are rejected unless effective dates and timestamps are canonical ISO values, academic-year boundaries are real calendar dates, term-count/duration/gap ranges are internally consistent, registration/examination windows are bounded integers, and every holiday record has a valid code, name and ordered date range.
+- Strengthened audit-page validation for non-empty actor/policy identifiers, valid policy codes and versions, canonical occurrence timestamps, supported action names and optional string reasons.
+- Added regression coverage for malformed holiday records, impossible dates, invalid term/window ranges, malformed timestamps and audit actor/timestamp failures.
+- Implementation commit: `74eb170a0385b0eb077967dbd5acaf5c626dbe4b`; regression-test commit: `2343927c1bc97947c9889efeb2a1f3784fe636d4`.
+
+### Original repository parity and verification boundary
+
+- This is a development React frontend response-boundary correction. The original repository has a different frontend/API layout; no equivalent original frontend file was established in this change, so no cross-architecture source copy was made.
+- Both repository parity registers are updated to preserve the same cross-repository delivery record.
+- GitHub Actions for the latest frontend code/test commits must complete successfully before this increment is marked CI-verified. This change does not claim full academic calendar acceptance or completion of all 91 modules / 16 workstreams.
