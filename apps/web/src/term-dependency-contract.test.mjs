@@ -62,7 +62,7 @@ test("dependency workspace input and HTML length match the 128-character API lim
 
 test("manual dependency UI offers only the verified gradebook-assessment adapter", async () => {
   const source = await readFile(resolve(process.cwd(), "src/AcademicTermDependenciesWorkspace.tsx"), "utf8");
-  const options = source.match(/const dependencyTypes:[\\s\\S]*?\\];/);
+  const options = source.match(/const dependencyTypes:[\s\S]*?\];/);
   assert.ok(options, "dependency options are declared");
   assert.match(options[0], /value: "assessment"/);
   assert.doesNotMatch(options[0], /value: "(?:timetable|course-offering|enrolment|attendance|finance)"/);
