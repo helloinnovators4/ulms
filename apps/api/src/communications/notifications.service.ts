@@ -145,7 +145,7 @@ export class NotificationsService {
 
   async getMyPreferences() {
     const { actorId } = this.context;
-    await this.authorize(actorId, "communications.notification.preferences.manage");
+    // Self-service only: actor ID comes from the verified tenant request context.
     const stored = await this.preferences.findOne({ actorId });
     const mutedCategories = stored?.mutedCategories ?? [];
     await this.audit.append({
@@ -166,7 +166,7 @@ export class NotificationsService {
       new Set(input.mutedCategories).size !== input.mutedCategories.length) {
       throw new BadRequestException("Notification preferences must contain a unique list of supported categories.");
     }
-    await this.authorize(actorId, "communications.notification.preferences.manage");
+    // Self-service only: actor ID and tenant partition come from the verified request context.
     const mutedCategories = [...input.mutedCategories].sort() as NotificationCategory[];
     const now = new Date();
     return this.mongo.withTenantTransaction(async session => {
