@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import AuthenticatedNotificationsWorkspace from "./AuthenticatedNotificationsWorkspace";
 
@@ -133,7 +134,7 @@ describe("AuthenticatedNotificationsWorkspace", () => {
 
 describe("notification request lifecycle", () => {
   it("invalidates pending requests when the workspace unmounts", () => {
-    const source = readFileSync(new URL("./AuthenticatedNotificationsWorkspace.tsx", import.meta.url), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "src/AuthenticatedNotificationsWorkspace.tsx"), "utf8");
     expect(source).toMatch(/return \(\) => \{\s*requestEpoch\.current \+= 1;/);
   });
 });
