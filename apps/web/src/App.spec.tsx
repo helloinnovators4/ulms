@@ -121,7 +121,7 @@ describe('ULMS application shell', () => {
     fireEvent.change(search, { target: { value: 'student-results' } });
     expect(screen.getByRole('button', { name: /my released results/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
-    expect(screen.getByText(/1 of 40 workspaces/)).toBeTruthy();
+    expect(screen.getByText(/1 of 41 workspaces/)).toBeTruthy();
   });
 
   it('filters workspace navigation and restores the full catalogue', () => {
