@@ -973,3 +973,10 @@ The development repository has a broader frontend source/test inventory and the 
 5. Re-run exact-head CI/security checks after every code change and record final conclusions, not intermediate workflow states.
 6. Keep live authenticated deployment acceptance separate from static inventory and CI. No production-readiness or 91-module-completion claim is made by this inspection.
 
+
+
+## Student portal route integrity — 2026-12-20
+
+The development repository now centralizes student portal destination resolution in `apps/web/src/student-portal-navigation.mjs`. Workspace targets are checked against the application's declared `View` union; assessment remains deliberately routed to the student Learning workspace rather than the staff Gradebook, and academic records link to the released-results section. The navigation component consumes the resolver instead of embedding route decisions inline. Regression tests cover destination uniqueness, readiness declarations, route registration and the two intentional special cases.
+
+Development commits: resolver `caecb7f77950c443fec9e4ae2cf011a86c21be5d`; component `90e58f4f1a1cfa3288684abe58a8ccdfd6fa225e`; route-integrity tests `f7c34cc8d7d337f24e718a66837d5d1ef4f505a6`. The original repository does not currently contain the same dedicated student-portal navigation component; its student records and enrolment workspaces are separate. Do not mark this feature as cross-repository parity until an equivalent role-workspace navigation surface is implemented and tested in the original application. This is a scoped, architecture-specific increment, not a claim that student services or the complete frontend are finished.
