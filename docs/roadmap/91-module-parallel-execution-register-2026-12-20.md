@@ -2,7 +2,7 @@
 
 **Programme scope:** 91 atomic modules across 16 workstreams.
 **Original kickoff baseline:** 12 In progress / 79 Planned.
-**Current delivery-branch snapshot:** 24 In progress / 67 Planned / 0 fully implemented and verified.
+**Current delivery-branch snapshot:** 25 In progress / 66 Planned / 0 fully implemented and verified.
 **Source of truth:** `docs/ULMS-91-Module-Catalog.md`; this register is a scheduling view only.
 
 ## Parallel execution rules
@@ -46,7 +46,7 @@
 
 Dependencies are copied from the canonical module catalogue. Modules within each wave can proceed in parallel subject to shared-service contracts and code ownership.
 
-### Wave 1 — 9 modules
+### Wave 1 — 8 modules
 
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 | LRN-001 | Learning operations | Course learning workspace | ACA-005, IAM-003 | Authorized learners and instructors access the correct course workspace. |
 | LRN-006 | Learning operations | Learning gradebook | LRN-004, LRN-005 | Assessment outcomes are aggregated using documented grading rules. |
 | LIB-001 | Library services | Library catalog and holdings | PLT-001 | Catalog records and physical/digital holdings are searchable and tenant-owned. |
-| COM-001 | Communication and notices | Notice and announcement publishing | IAM-003 | Authorized publishers create, schedule, update and withdraw notices. |
+
 | COM-002 | Communication and notices | Audience targeting and segmentation | PLT-001, IAM-004 | Messages reach only intended tenants, roles, cohorts and users. |
 | OPS-001 | Operations and reliability | Background worker and job orchestration | INT-003 | Jobs are durable, retry-safe, observable and tenant-context aware. |
 | OPS-004 | Operations and reliability | Backup and restore operations | PLT-001 | Backups are protected and restore procedures are regularly tested. |
