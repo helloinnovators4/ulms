@@ -2,7 +2,7 @@
 
 **Programme scope:** 91 atomic modules across 16 workstreams.
 **Original kickoff baseline:** 12 In progress / 79 Planned.
-**Current delivery-branch snapshot:** 16 In progress / 75 Planned / 0 fully implemented and verified.
+**Current delivery-branch snapshot:** 18 In progress / 73 Planned / 0 fully implemented and verified.
 **Source of truth:** `docs/ULMS-91-Module-Catalog.md`; this register is a scheduling view only.
 
 ## Parallel execution rules
@@ -44,7 +44,6 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
 | PLT-004 | Platform and tenant foundations | Feature flags and policy controls | IAM-003 | Flags are tenant/platform scoped, permission controlled and observable. |
-| PLT-006 | Platform and tenant foundations | Localization and regional settings | None | Locale, timezone, currency and academic calendar settings are applied consistently. |
 | IAM-001 | Identity and access management | Authentication and session lifecycle | None | Secure login, logout, session expiry, revocation and recovery are tested. |
 | IAM-007 | Identity and access management | Security and administrative audit trail | PLT-001 | Security-relevant actions are attributable, searchable and protected from silent alteration. |
 | IAM-008 | Identity and access management | Secret and credential management | PLT-001 | Secrets are injected from approved stores, rotated and excluded from logs/source control. |
