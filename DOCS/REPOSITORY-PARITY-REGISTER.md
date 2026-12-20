@@ -819,3 +819,37 @@ Immediately preceding CI runs had failures, but later main-branch runs completed
 - Green CI/security workflows do not establish production readiness or live authenticated lifecycle acceptance.
 - No production deployment, external identity-provider flow, live Vercel sync, payment transaction or production MongoDB failover was exercised in this audit.
 - Full repository parity is **not achieved**. The confirmed frontend, backend, documentation, workflow and toolchain differences remain open work.
+
+
+## Frontend parity batch — 2026-12-20
+
+### 91-module catalogue workspace brought into the original repository
+
+The original repository now contains the canonical catalogue data and a usable, searchable catalogue workspace ported from the development repository's source of truth:
+
+- `apps/web/src/module-catalog-data.ts` mirrors the development repository's catalogue source at the time of this batch (source blob `b699fb2ec9952dbeda014204e6bd1e577a7aec3f`).
+- `apps/web/src/ModuleCatalogWorkspace.tsx` provides search across module IDs/names/dependencies/acceptance criteria, workstream and status filters, module selection, dependency display and acceptance criteria.
+- `apps/web/src/WorkspaceNavigation.tsx` adds a dedicated 91-module catalogue navigation entry.
+- `apps/web/src/App.tsx` routes that entry to the new workspace.
+- `apps/web/src/ModuleCatalogWorkspace.test.tsx` covers the 91-record count, unique IDs, dependency referential integrity, search and selected-module details.
+
+The catalogue remains an inventory, not evidence that modules are complete. Its current source snapshot states 91 total, 12 in progress, 79 planned and 0 verified by live acceptance. The original repository's 32-module historical delivery inventory and 38 workspace destinations remain distinct and have not been overwritten.
+
+### Original repository commits
+
+- Catalogue data: `e4434f824318be30af46e03b143df410e81b9001`
+- Workspace component: `2f67ef42fb32c0d534c04ce7eb5cd3057bf4620e`
+- App route: `e9ec5443842c5e75255b21cbc65e9a5834e5f9dd`
+- Navigation: `e606e77dafbbf532b0e73558740281f0c71544f9`
+- Regression tests: `abe756277b1ff5d0d97041fc332cf35de584bf86`
+
+### Verification state
+
+CI, typecheck, build, dependency audit, CodeQL and repository governance for the frontend batch must be judged from exact-head workflow runs after the final test commit. Earlier intermediate commits may have superseded/cancelled runs; do not treat an intermediate green run as final acceptance. The new feature has been committed directly to the original repository's `main` branch through the authorized GitHub connection. It has not yet been mirrored as source code into the development repository because that repository already contains the richer catalogue implementation and should retain its existing component and tests.
+
+### Remaining parity work
+
+- Integrate the catalogue data/acceptance model with the 16-workstream execution register and all 91 module IDs.
+- Compare all 255 development frontend source paths against the original's 93 paths by content and dependency graph, then port missing capabilities in dependency-safe batches.
+- Reconcile backend service/API contracts and tenant-security boundaries before porting backend code.
+- Continue mirroring governance changes to both repositories and verify each exact head independently.
