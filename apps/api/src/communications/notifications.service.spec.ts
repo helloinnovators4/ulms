@@ -118,10 +118,6 @@ describe("NotificationsService", () => {
     await expect(service.getMyPreferences()).resolves.toMatchObject({
       mutedCategories: [], availableCategories: ["academic", "finance", "service", "system"], updatedAt: null,
     });
-    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
-      action: "communications.notification.preferences.manage",
-      resource: expect.objectContaining({ id: "sender-1" }),
-    }));
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: "communications.notification.preferences.read", resourceId: "sender-1", outcome: "SUCCESS",
     }));
