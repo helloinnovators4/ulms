@@ -136,3 +136,13 @@ The original repository's open-issue search returned no open issues at this insp
 - Original implementation commit: `2e3609f06de91e4ac39895c21a2e00e210375396`; new original-repository regression tests: `e12a63946771cdeee2548ce6eba31f3d8233d668`.
 - Both codebases now reject unsupported IANA timezone identifiers, duplicate/invalid holiday codes and malformed holiday date ranges, invalid academic boundary dates, inconsistent term ranges, and non-canonical audit timestamps/actors. The development side additionally includes focused tests for the full policy contract.
 - Exact-head CI/CodeQL remains pending; this parity increment is not marked verified until checks finish in both repositories.
+
+
+## Academic-term dependency validation — merged parity checkpoint (2026-12-20)
+
+- Development PR [#685](https://github.com/developulms/ulms/pull/685) merged successfully as `6fc74bd9e09254cce845b219125900ec4f4d7bc9`. Its exact PR-head commit `5bf4129c2f56921f8428b63f8d86a1ae33df3534` completed all five returned checks successfully: ULMS continuous integration, API container image, dependency review, CodeQL and repository governance.
+- The paired original-repository fix was already merged in PR [#290](https://github.com/helloinnovators4/ulms/pull/290) as `6eb0142570ac13b03c77cc9e8b766efd58b58f29`; all four required PR-head checks had passed before merge.
+- The regression tests now exercise a real tenant-scoped assessment linked to a course offering in the selected term, and assert that unsupported manual dependency types are rejected using the service's actual contract wording.
+- The original repository has no equivalent academic-calendar API service, so the backend enforcement is development-specific; the original's paired frontend/domain restriction remains in its own architecture. This is intentional contract-level parity, not wholesale source mirroring.
+- Development post-merge workflows were observed queued immediately after merge: ULMS CI run `50589208766`, API container image `50589208767`, CodeQL `50589208775`, and repository governance `50589208779`. Their final conclusions were not yet available at this checkpoint.
+- No catalogue module or workstream is promoted to live-accepted by this fix. The programme baseline remains 91 atomic modules across 16 workstreams, with 12 In progress / 79 Planned roadmap labels and all live-acceptance states unverified. Full authenticated domain lifecycle and production acceptance remain open under [issue #641](https://github.com/developulms/ulms/issues/641).
