@@ -19,3 +19,15 @@ export interface CreateNotificationInput {
   body: string;
   category: NotificationCategory;
 }
+
+
+export interface NotificationPreferencesDocument extends TenantDocument {
+  _id: string;
+  actorId: string;
+  mutedCategories: NotificationCategory[];
+  updatedAt: Date;
+}
+
+export interface UpdateNotificationPreferencesInput {
+  mutedCategories: NotificationCategory[];
+}
