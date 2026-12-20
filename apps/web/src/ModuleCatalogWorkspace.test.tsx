@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MODULE_CATALOG } from './module-catalog-data';
 import { ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
 
@@ -30,6 +30,6 @@ describe('ModuleCatalogWorkspace', () => {
     fireEvent.click(screen.getByRole('button', { name: /PLT-001 Tenant context and isolation/i }));
     expect(screen.getByRole('heading', { name: 'Tenant context and isolation' })).toBeTruthy();
     expect(screen.getByText(/Every tenant request and async task is bound to trusted tenant context/i)).toBeTruthy();
-    expect(screen.getByText('IAM-001')).toBeTruthy();
+    expect(within(screen.getByLabelText('Selected module details')).getByText('IAM-001')).toBeTruthy();
   });
 });
