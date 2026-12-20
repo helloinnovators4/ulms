@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-19):** 91 atomic modules; 12 In progress, 79 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-20):** 91 atomic modules; 16 In progress, 75 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -17,7 +17,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | Module ID | Workstream | Module | Dependencies | Status | Completion / acceptance evidence |
 |---|---|---|---|---|---|
 | PLT-001 | Platform and tenant foundations | Tenant context and isolation | IAM-001 | In progress | Every tenant request and async task is bound to trusted tenant context; cross-tenant negative tests pass. |
-| PLT-002 | Platform and tenant foundations | Tenant provisioning and lifecycle | IAM-006 | Planned | Tenant creation, activation, suspension and retirement are authorized, audited and repeatable. |
+| PLT-002 | Platform and tenant foundations | Tenant provisioning and lifecycle | IAM-006 | In progress | Privileged tenant creation now inserts tenants in provisioning state and appends integrity-hashed audit evidence atomically under recent MFA step-up and tenant.lifecycle.manage grant; MAC workspace, onboarding orchestration, HTTP/replica-set acceptance and IAM-006 integration remain open. |
 | PLT-003 | Platform and tenant foundations | Platform configuration registry | IAM-001 | Planned | Configuration is versioned, validated, scoped and safely auditable. |
 | PLT-004 | Platform and tenant foundations | Feature flags and policy controls | IAM-003 | Planned | Flags are tenant/platform scoped, permission controlled and observable. |
 | PLT-005 | Platform and tenant foundations | Institutional organization hierarchy | — | In progress | Tenant-scoped campus/faculty/school/department hierarchy supports validated creation, inline name updates with optimistic concurrency, permission-guarded leaf-only soft archival, parent-first restoration and transactional subtree reparenting; active-child/active-parent safeguards, cycle/depth validation, descendant ancestry recalculation, parent-version serialization, optimistic concurrency and transactional outbox events; full lifecycle acceptance remains outstanding. |
@@ -41,7 +41,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | LRN-001 | Learning operations | Course learning workspace | ACA-005, IAM-003 | Planned | Authorized learners and instructors access the correct course workspace. |
 | LRN-002 | Learning operations | Learning content management | LRN-001 | Planned | Versioned learning materials support access rules and lifecycle management. |
 | LRN-003 | Learning operations | Learning activities and resources | LRN-001 | Planned | Activities expose defined instructions, availability and completion states. |
-| LRN-004 | Learning operations | Assignment creation and submission | LRN-001, LRN-002 | Planned | Assignments support deadlines, submissions, resubmissions and feedback. |
+| LRN-004 | Learning operations | Assignment creation and submission | LRN-001, LRN-002 | In progress | Assignments support deadlines, submissions, resubmissions and feedback. |
 | LRN-005 | Learning operations | Assessment and examination management | ACA-005, LRN-001 | In progress | Tenant-scoped Gradebook assessment API: draft creation/listing, 100% weight-budget enforcement, guarded draft-to-open transition, active offering checks, transactional outbox, strict MongoDB validators/indexes and replica-set HTTP tenant-isolation tests (PR #175); initial responsive Gradebook assessment workspace with offering lookup, draft form, weight indicators and lifecycle controls (PR #176). Remaining: full course-offering/term administration, scheduling, roster eligibility, attempts, score entry, submission completeness, moderation, grading schemes, immutable result snapshots, release workflows, student results and full recovered workspace parity. LRN-005 remains in progress. |
 | LRN-006 | Learning operations | Learning gradebook | LRN-004, LRN-005 | Planned | Assessment outcomes are aggregated using documented grading rules. |
 | LRN-007 | Learning operations | Class attendance management | ACA-005, PPL-004 | Planned | Attendance is recorded, corrected and reported with role-based access. |
@@ -72,8 +72,8 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | COM-002 | Communication and notices | Audience targeting and segmentation | PLT-001, IAM-004 | Planned | Messages reach only intended tenants, roles, cohorts and users. |
 | COM-003 | Communication and notices | Notification delivery orchestration | COM-001, INT-001 | In progress | Tenant-scoped in-app inbox, authorization, read state, pagination and transactional outbox persistence are implemented; external channel delivery, retries/receipts and user preferences remain open. |
 | COM-004 | Communication and notices | Communication templates | COM-001 | Planned | Approved templates support localization, variables and version history. |
-| COM-005 | Communication and notices | User communication preferences | IAM-001 | Planned | Users can manage permitted channels and notification categories. |
-| MAC-001 | Master Admin Console | Tenant administration console | PLT-002, IAM-005 | Planned | Privileged operators provision and manage tenants with auditable controls. |
+| COM-005 | Communication and notices | User communication preferences | IAM-001 | In progress | Tenant-scoped category mute preferences have authenticated read/update endpoints, strict MongoDB validation, unique tenant/actor indexing, transactional persistence and outbox evidence; frontend preference controls are integrated. Permitted delivery-channel controls and enforcement by delivery orchestration remain outstanding. |
+| MAC-001 | Master Admin Console | Tenant administration console | PLT-002, IAM-005 | In progress | Privileged lifecycle transition API requires recent signed MFA step-up and active tenant.lifecycle.manage grant, uses optimistic concurrency and transactionally appended integrity-hashed audit evidence; tenant inventory/workspace, full provisioning workflow acceptance and cross-repository parity remain open. |
 | MAC-002 | Master Admin Console | Platform configuration console | PLT-003, IAM-005 | Planned | Platform configuration changes are validated, permissioned, versioned and synchronized to approved Vercel deployment environments with verification and audit. |
 | MAC-003 | Master Admin Console | Security policy administration | IAM-003, IAM-004, IAM-005 | Planned | Privileged security policies can be managed with approval and audit controls. |
 | MAC-004 | Master Admin Console | Integration and infrastructure administration | INT-001, IAM-005 | Planned | Provider and hosting controls are safely managed and observable. |
@@ -111,8 +111,8 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 ## Catalog totals
 - Product-domain groupings: 16 (the separate repository-foundation workstream is tracked in the roadmap and is not a product module).
 - Atomic modules in catalog v0.1.0: 91.
-- In-progress modules: 12 (PLT-001, PLT-005, IAM-003, IAM-004, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006, LRN-005, COM-003, INT-003).
-- Planned modules: 79.
+- In-progress modules: 16 (PLT-001, PLT-002, PLT-005, IAM-003, IAM-004, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006, LRN-004, LRN-005, COM-003, COM-005, MAC-001, INT-003).
+- Planned modules: 75.
 - Implemented modules: 0.
 - Verified modules: 0.
 - Remaining modules not yet implemented/verified: 91.
