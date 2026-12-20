@@ -853,3 +853,18 @@ CI, typecheck, build, dependency audit, CodeQL and repository governance for the
 - Compare all 255 development frontend source paths against the original's 93 paths by content and dependency graph, then port missing capabilities in dependency-safe batches.
 - Reconcile backend service/API contracts and tenant-security boundaries before porting backend code.
 - Continue mirroring governance changes to both repositories and verify each exact head independently.
+
+
+## Frontend catalogue documentation parity batch — 2026-12-20
+
+The original repository was missing the canonical 91-module frontend coverage matrix, Phase 122 coverage/guard record and atomic module catalogue present in the development repository. The exact source contents were copied without alteration into the original repository:
+
+| File | Source repository blob | Original repository commit |
+|---|---|---|
+| `docs/frontend/91-module-frontend-coverage-matrix.md` | `201c8e9161de5cfb1bbc35f8ee6ea15539d8a7f1` | `eb289bfad7768c0675a7ba2ace3e3b87c742b2fd` |
+| `docs/frontend/91-module-coverage-phase-122.md` | `7f50afbbd7943bd0b55f698d49ef4036d00c8c5a` | `531cfd96c8ca9bfa7836f33989a84862670ce3ae` |
+| `docs/modules/catalog.md` | `1bd74c6081b1b579314c227f8027e0d28d9ec1fd` | `c872d8951c9cb2b3f2e79b29d05bae91d5752eb6` |
+
+This restores the explicit 91-module inventory and frontend traceability documentation to the original repository. It does **not** port the corresponding 255-path frontend source tree, does not make the catalog's historical status counts current automatically, and does not constitute implementation or acceptance of all 91 modules. The source documents retain their own dated status snapshots; future catalogue changes must be reconciled by module ID and verified commit evidence.
+
+The next safe code batch remains source-level frontend reconciliation: compare same-path file contents, identify development-only workspaces/contracts/tests, and port each capability only after validating dependencies, API behavior, session/tenant boundaries, authorization and exact-head tests. Keep both repositories' toolchains and lockfiles independent until a tested migration plan exists.
