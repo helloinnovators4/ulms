@@ -13,8 +13,8 @@ const validator: Document = {
       tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
       actorId: { bsonType: "string", minLength: 1, maxLength: 256 },
       mutedCategories: {
-        bsonType: "array", uniqueItems: true, maxItems: 4,
-        items: { enum: ["academic", "finance", "service", "system"] },
+        bsonType: "array", uniqueItems: true, maxItems: 3,
+        items: { enum: ["academic", "finance", "service"] },
       },
       updatedAt: { bsonType: "date" },
     },
