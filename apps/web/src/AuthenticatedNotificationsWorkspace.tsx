@@ -327,7 +327,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
         <div className="notifications-panel-actions"><button className="notifications-button primary" type="submit" disabled={sending}>{sending ? "Saving…" : "Send notification"}</button></div>
       </form>
       {sendMessage && <p className="notifications-alert" role="status">{sendMessage}</p>}
-      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, user preferences, receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
+      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, receipts, retries and dead-letter recovery remain separate integrations; category preferences control inbox visibility only.</p>
     </section>
   </div>;
 }
