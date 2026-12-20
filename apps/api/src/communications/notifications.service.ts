@@ -92,8 +92,11 @@ export class NotificationsService {
     await this.authorize(actorId, "communications.notification.read");
     const limit = boundedLimit(limitInput);
     const cursor = decodeCursor(cursorInput);
+    const preferences = await this.preferences.findOne({ actorId });
+    const mutedCategories = preferences?.mutedCategories ?? [];
     const filter = {
       recipientActorId: actorId,
+      ...(mutedCategories.length ? { category: { $nin: mutedCategories } } : {}),
       ...(cursor ? { $or: [
         { createdAt: { $lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, _id: { $lt: cursor.notificationId } },
@@ -102,7 +105,7 @@ export class NotificationsService {
     const rows = await this.notifications.find(filter).sort({ createdAt: -1, _id: -1 }).limit(limit + 1).toArray();
     const hasMore = rows.length > limit;
     const page = rows.slice(0, limit);
-    const unreadCount = await this.notifications.countDocuments({ recipientActorId: actorId, readAt: null });
+    const unreadCount = await this.notifications.countDocuments({ recipientActorId: actorId, readAt: null, ...(mutedCategories.length ? { category: { $nin: mutedCategories } } : {}) });
     await this.audit.append({ action: "communications.notification.inbox.read", resourceType: "tenant_notification_inbox", resourceId: actorId, outcome: "SUCCESS" });
     return {
       items: page.map(item => ({ notificationId: item._id, title: item.title, body: item.body, category: item.category,
