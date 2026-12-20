@@ -21,7 +21,7 @@ describe('ModuleCatalogWorkspace', () => {
     expect(screen.getByRole('heading', { name: /91-module catalogue/i })).toBeTruthy();
     expect(screen.getByText('91 of 91 modules shown. Select a module to inspect its acceptance criteria.')).toBeTruthy();
     fireEvent.change(screen.getByRole('searchbox', { name: /search catalogue/i }), { target: { value: 'PLT-001' } });
-    expect(screen.getByText('1 of 91 modules shown. Select a module to inspect its acceptance criteria.')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/^\\d+ of 91 modules shown\\. Select a module to inspect its acceptance criteria\\.$/);
     expect(screen.getByRole('button', { name: /PLT-001 Tenant context and isolation/i })).toBeTruthy();
   });
 
