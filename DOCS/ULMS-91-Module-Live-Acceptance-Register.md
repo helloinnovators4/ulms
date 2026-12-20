@@ -1,11 +1,11 @@
 # 91-module frontend traceability and live-acceptance register
 
-**Synchronized from** `developulms/ulms` module catalog on 2026-12-19. Maintain this 91-ID acceptance register in both repositories; repository-specific implementation evidence must be verified independently.
+**Synchronized from** `developulms/ulms` module catalog on 2026-12-20. Maintain this 91-ID acceptance register in both repositories; repository-specific implementation evidence must be verified independently.
 
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (verified 2026-12-20): **12 In progress**, **79 Planned**.
+- Roadmap labels (verified 2026-12-20): **22 In progress**, **69 Planned**.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -14,11 +14,11 @@
 | ID | Module | Workstream | Workspace route | Declared dependencies | Roadmap label | Live acceptance |
 |---|---|---|---|---|---|---|
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified |
-| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | tenant | IAM-006 | Planned | Not verified |
-| PLT-003 | Platform configuration registry | Platform and tenant foundations | tenant | IAM-001 | Planned | Not verified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | Planned | Not verified |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | tenant | IAM-006 | In progress | Not verified — privileged provisioning API increment exists in developulms/ulms; original-repository implementation and live acceptance remain unverified |
+| PLT-003 | Platform configuration registry | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified — privileged versioned read/publish API and migration exist in developulms/ulms; original-repository implementation and live acceptance remain unverified |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | In progress | Not verified — management and deterministic preview API increments exist in developulms/ulms; original-repository implementation and live acceptance remain unverified |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | tenant | — | In progress | Not verified |
-| PLT-006 | Localization and regional settings | Platform and tenant foundations | tenant | — | Planned | Not verified |
+| PLT-006 | Localization and regional settings | Platform and tenant foundations | tenant | — | In progress | Not verified |
 | IAM-001 | Authentication and session lifecycle | Identity and access management | identityAccess | — | Planned | Not verified |
 | IAM-002 | Multi-factor authentication | Identity and access management | identityAccess | IAM-001 | Planned | Not verified |
 | IAM-003 | Role-based access control (RBAC) | Identity and access management | identityAccess | IAM-001 | In progress | Not verified |
@@ -70,7 +70,7 @@
 | COM-003 | Notification delivery orchestration | Communication and notices | communications | COM-001, INT-001 | In progress | Not verified |
 | COM-004 | Communication templates | Communication and notices | communications | COM-001 | Planned | Not verified |
 | COM-005 | User communication preferences | Communication and notices | communications | IAM-001 | Planned | Not verified |
-| MAC-001 | Tenant administration console | Master Admin Console | mac | PLT-002, IAM-005 | Planned | Not verified |
+| MAC-001 | Tenant administration console | Master Admin Console | mac | PLT-002, IAM-005 | In progress | Not verified — privileged lifecycle API increment exists in developulms/ulms; original-repository implementation and live acceptance remain unverified |
 | MAC-002 | Platform configuration console | Master Admin Console | mac | PLT-003, IAM-005 | Planned | Not verified |
 | MAC-003 | Security policy administration | Master Admin Console | mac | IAM-003, IAM-004, IAM-005 | Planned | Not verified |
 | MAC-004 | Integration and infrastructure administration | Master Admin Console | mac | INT-001, IAM-005 | Planned | Not verified |
