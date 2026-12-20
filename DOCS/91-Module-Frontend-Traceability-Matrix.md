@@ -29,7 +29,7 @@
 | IAM-005 | Privileged access management | Identity and access management | Planned | `identityAccess` | IAM-002, IAM-003, IAM-004 | Not verified |
 | IAM-006 | User lifecycle and identity provisioning | Identity and access management | Planned | `identityAccess` | IAM-001, PLT-001 | Not verified |
 | IAM-007 | Security and administrative audit trail | Identity and access management | In progress | `identityAccess` | PLT-001 | Not verified — privileged audit read/export uses separate grants, recent MFA step-up, bounded query/pagination and transactional access evidence; integrity verification/tamper detection tests added, while authenticated replica-set acceptance and UI filtering remain open |
-| IAM-008 | Secret and credential management | Identity and access management | Planned | `identityAccess` | PLT-001 | Not verified |
+| IAM-008 | Secret and credential management | Identity and access management | In progress | `identityAccess` | PLT-001 | Not verified — MAC metadata-only API accepts approved vault references, enforces provider/scheme and rotation bounds, and never returns the secret reference; provider integration, runtime injection, rotation execution and frontend remain open |
 | ACA-001 | Academic calendar and term management | Academic administration | In progress | `academicAdmin` | PLT-005, PLT-006 | Not verified |
 | ACA-002 | Faculty, school and department management | Academic administration | Planned | `academicAdmin` | PLT-005 | Not verified |
 | ACA-003 | Program and curriculum management | Academic administration | In progress | `academicAdmin` | ACA-002 | Not verified |
