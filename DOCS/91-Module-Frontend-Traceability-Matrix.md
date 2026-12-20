@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **22 In progress / 69 Planned**
+- Roadmap labels: **24 In progress / 67 Planned**
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -31,7 +31,7 @@
 | IAM-007 | Security and administrative audit trail | Identity and access management | In progress | `identityAccess` | PLT-001 | Not verified — privileged audit read/export uses separate grants, recent MFA step-up, bounded query/pagination and transactional access evidence; integrity verification/tamper detection tests added, while authenticated replica-set acceptance and UI filtering remain open |
 | IAM-008 | Secret and credential management | Identity and access management | In progress | `identityAccess` | PLT-001 | Not verified — MAC metadata-only API accepts approved vault references, enforces provider/scheme and rotation bounds, and never returns the secret reference; provider integration, runtime injection, rotation execution and frontend remain open |
 | ACA-001 | Academic calendar and term management | Academic administration | In progress | `academicAdmin` | PLT-005, PLT-006 | Not verified |
-| ACA-002 | Faculty, school and department management | Academic administration | Planned | `academicAdmin` | PLT-005 | Not verified |
+| ACA-002 | Faculty, school and department management | Academic administration | In progress | `academicAdmin` | PLT-005 | Not verified — protected tenant-scoped hierarchy API and academic organization workspace exist; replica-set, cross-tenant and end-to-end acceptance remain open |
 | ACA-003 | Program and curriculum management | Academic administration | In progress | `academicAdmin` | ACA-002 | Not verified |
 | ACA-004 | Course catalog management | Academic administration | In progress | `academicAdmin` | ACA-002, ACA-003 | Not verified |
 | ACA-005 | Class, cohort and section management | Academic administration | In progress | `academicAdmin` | ACA-004 | Not verified |
