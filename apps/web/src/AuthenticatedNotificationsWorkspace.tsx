@@ -81,7 +81,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       if (epoch !== requestEpoch.current) return;
       if (!result || typeof result !== "object") throw new Error("Notification preferences response is invalid.");
       const record = result as Record<string, unknown>;
-      const allowed = ["academic", "finance", "service", "system"];
+      const allowed = ["academic", "finance", "service"];
       if (!Array.isArray(record.mutedCategories) || !Array.isArray(record.availableCategories) ||
         record.availableCategories.length !== allowed.length || !allowed.every(value => (record.availableCategories as unknown[]).includes(value)) ||
         record.mutedCategories.some(value => !allowed.includes(String(value))) ||
@@ -304,12 +304,12 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
     <section className="notifications-panel">
-      <div className="notifications-panel-head"><div><h2>Communication preferences</h2><p>Mute notification categories in this account's inbox. This changes inbox visibility only; it does not change delivery, retention or mandatory institutional notices.</p></div></div>
+      <div className="notifications-panel-head"><div><h2>Communication preferences</h2><p>Mute optional academic, finance or service categories in this account's inbox. System notifications cannot be muted. Preferences change inbox visibility only, not delivery or retention.</p></div></div>
       {preferencesState === "loading" && <p role="status">Loading preferences…</p>}
       {preferencesState === "unavailable" && <p className="notifications-alert" role="alert">{preferencesMessage}</p>}
       {preferencesState === "ready" && <fieldset className="notifications-form">
         <legend>Muted categories</legend>
-        {(["academic", "finance", "service", "system"] as NotificationCategory[]).map(value => <label key={value}>
+        {(["academic", "finance", "service"] as NotificationCategory[]).map(value => <label key={value}>
           <input type="checkbox" checked={mutedCategories.includes(value)} onChange={event => setMutedCategories(current => event.target.checked ? [...current, value] : current.filter(item => item !== value))}/>
           Mute {value} notifications
         </label>)}
