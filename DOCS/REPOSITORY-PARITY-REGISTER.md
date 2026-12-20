@@ -908,3 +908,21 @@ Exact-head original CI run `50579754846` is still running at this register updat
 ### Module catalogue CI regression — 2026-12-20
 
 The original repository's exact-head CI run `50579972987` exposed a test-only defect in `apps/web/src/ModuleCatalogWorkspace.test.tsx`: the status matcher escaped regex metacharacters twice, so it expected literal backslashes and failed despite the UI rendering the correct filtered count. The matcher was corrected to use an explicit digit character class and literal punctuation in original commit `46b0063b8888b5b5f3dd00e4541680591acd06c0`. This is a test assertion correction, not a production UI behavior change. CI, CodeQL, dependency audit and governance for the fix commit were queued at the last verification; the fix is not considered accepted until exact-head CI completes. Development's frontend has a distinct test layout; no original test file was copied into it.
+
+
+## Exact-head verification and cross-repository frontend inventory — 2026-12-20
+
+The latest original `main` head is `c4ad83987b2f2787ef096d34f7b3acc6c4cf6007`. All four workflows for this exact SHA have completed successfully:
+
+- ULMS CI: run `50580092823` — success; both `verify` and `mongo-replica-set` jobs passed.
+- CodeQL: run `50580092883` — success.
+- Dependency vulnerability audit: run `50580092825` — success.
+- Repository governance: run `50580092832` — success.
+
+This closes the previously recorded original-head CI regression at the level of the current commit. It does not establish production deployment acceptance or completion of all module workflows.
+
+The current frontend source inventory was rechecked against both recursive Git trees. Original `apps/web/src/` contains 94 tracked files and 40 navigation destinations; development `apps/web/src/` contains 254 tracked files and its `App.tsx` declares a 55-value view type. These are different inventory measures, not directly comparable module-completion counts. Both applications have an `App.tsx`, but their navigation, auth/session, API contracts and component composition differ substantially. Preserve each architecture and reconcile by stable module IDs, user journeys, API contracts and tests; do not bulk-copy frontend files.
+
+The latest development `main` head is `0cc5245e4ad7d969a9042efb2973d73a4617af00`. Its ULMS continuous integration (run `50580131001`) and repository governance (run `50580130983`) have succeeded. CodeQL (run `50580131000`) was still in progress at the time of this update. Development exact-head acceptance therefore remains partially pending.
+
+The shared catalogue source remains 91 modules, classified 12 In progress and 79 Planned. These are roadmap statuses; no claim is made that all 91 have complete, production-accepted workflows. The repositories have no open pull requests at this inspection. This register is an evidence snapshot, not a declaration that all 16 workstreams are complete.
