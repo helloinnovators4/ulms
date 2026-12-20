@@ -599,8 +599,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-001"
     ],
-    "status": "Planned",
-    "acceptance": "Users can manage permitted channels and notification categories."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped category mute preferences have authenticated read/update endpoints, strict MongoDB validation, unique tenant/actor indexing, transactional persistence and outbox/audit evidence; frontend preference controls are integrated. Permitted delivery-channel controls and enforcement of category preferences by delivery orchestration remain outstanding."
   },
   {
     "id": "MAC-001",
