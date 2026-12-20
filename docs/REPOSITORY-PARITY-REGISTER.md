@@ -65,3 +65,20 @@ All seven returned workflow runs completed successfully, and all inspected jobs 
 - Continue all 16 workstreams and record implementation/test/integration/acceptance evidence in both repositories.
 - Keep development dependency-audit coverage visible as a separately tracked verification gap until an equivalent workflow or other approved audit evidence is available.
 - Perform live authenticated deployment and tenant lifecycle acceptance only against explicitly configured environments; CI does not substitute for it.
+
+
+## Open delivery and governance issues — 2026-12-20
+
+The open-PR search returned zero pull requests in either repository; this must not be confused with zero outstanding work. A separate open-issue search found the following active development-repository trackers:
+
+- [#641 — Whole-project frontend: close 91-module live authenticated lifecycle gaps](https://github.com/developulms/ulms/issues/641). This is the current cross-cutting acceptance tracker. It requires real authenticated, tenant-safe domain workflows, full role journeys, MAC/MAD, PWA/device lifecycle, E2E tests and live deployment evidence. Its baseline records 12 In progress / 79 Planned roadmap labels and all 91 live-acceptance states Not verified.
+- [#517 — Operationalise the complete 91-module frontend against authenticated ecosystem services](https://github.com/developulms/ulms/issues/517). It documents the current generic domain workspace as an explicitly non-executable scope shell and sets the API/auth/tenant/domain lifecycle and acceptance requirements. Do not treat route presence or placeholder copy as implementation.
+- [#29 — Repository administration: enable Dependency Graph and protect main](https://github.com/developulms/ulms/issues/29). This includes owner-side branch-protection/ruleset and Dependency Graph verification actions. These settings are not verified by a passing CI run and must not be claimed as configured.
+
+The original repository's open-issue search returned no open issues at this inspection; cross-repository delivery blockers remain tracked in the development repository and mirrored here for visibility. No issue was closed or module status promoted by this documentation update.
+
+### Work performed in this execution
+
+- Updated the parity register in both repositories with exact workflow job-level evidence for the preceding documentation commits.
+- Verified both repositories' new parity-register commits exist on `main`; no workflow runs were returned for those newest commits at the time checked, so do not mark those newest commits CI-verified yet.
+- Reconfirmed the next substantive priority is implementation against #641/#517, not adding further placeholder navigation or documentation-only phase claims.
