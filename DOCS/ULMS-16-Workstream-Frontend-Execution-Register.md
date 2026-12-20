@@ -238,7 +238,7 @@ The paths intentionally differ because the repositories retain different documen
 
 - The paired development repository's API runtime hardening CI found a double-escaped digit-class expression in the new port parser: typecheck and workspace build passed, while 647 of 648 API tests passed and the valid explicit port test failed.
 - The development repository corrected the parser in commit `6e314e21fb9669573a221dbbbb9c3a794e35c1b3`; its fresh exact-head CI run `50526818203` is pending. The failed run `50526606741` is explicitly retained as evidence and must not be reported as a pass.
-- The original repository's 39-destination workspace navigation guard was added in commit `afd5d122d7760aab043d16221d58582d7b2543eb`; follow-up documentation commits triggered a fresh CI run on the newer head.
+- The original repository's 40-destination workspace navigation guard was added in commit `afd5d122d7760aab043d16221d58582d7b2543eb`; follow-up documentation commits triggered a fresh CI run on the newer head.
 
 
 ### Paired API port parser CI correction — 2026-12-19
@@ -269,3 +269,8 @@ The paths intentionally differ because the repositories retain different documen
 The navigation catalogue now contains 40 destinations, including the 91-module catalogue workspace. App-shell regression assertions were updated from 39 to 40, including filtered result totals. The module-catalogue search test now accounts for dependency-aware search returning dependent modules in addition to the exact ID match. The selected-module dependency assertion is scoped to the details panel so duplicate identifiers in the catalogue list do not make the test ambiguous.
 
 Original-repository test commits: `ee44dd0a9b97f31f1d4906b7bf62eba48f3bea57`, `ce9af389922d9acfb9c932a7003b20effb148753`, `e7e146d1fdd964005a1ffbbea9eb6025a53bbad2`, and `6ebc8734531ca04c3febadfcd44d7684fe2b657a`. These corrections do not complete Workstream 01; responsive/accessibility acceptance, live authenticated workflows, and full module-to-workspace acceptance remain outstanding.
+
+
+## Navigation inventory correction — 2026-12-20
+
+The original repository's current `WorkspaceNavigation` catalogue contains 40 destinations. Its current tests assert 40 unique, resolvable destinations and complete metadata. Earlier implementation notes describing 39 destinations are historical snapshots from before the catalogue expansion; they do not describe the current count. The 40 navigation destinations are not 40 completed business workflows and do not alter the 91 atomic module completion count.
