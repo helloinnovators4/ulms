@@ -7,7 +7,7 @@ import { AuthorizationService } from "../security/authorization.service";
 import { AuditEventService } from "../security/audit-event.service";
 import { TenantRequestContext } from "../security/tenant-request-context";
 import { NotificationsOutboxWriter } from "./notifications-outbox-writer";
-import { CreateNotificationInput, NotificationCategory, TenantNotification } from "./notifications.types";
+import { CreateNotificationInput, NotificationCategory, NotificationPreferencesDocument, TenantNotification } from "./notifications.types";
 
 interface ActiveMembership extends TenantDocument {
   actorId: string;
@@ -60,6 +60,9 @@ export class NotificationsService {
 
   private get notifications(): TenantScopedCollection<TenantNotification> {
     return this.mongo.tenantCollection<TenantNotification>("tenant_notifications", this.tenant);
+  }
+  private get preferences(): TenantScopedCollection<NotificationPreferencesDocument> {
+    return this.mongo.tenantCollection<NotificationPreferencesDocument>("tenant_notification_preferences", this.tenant);
   }
   private get context() {
     if (!this.tenant.isEstablished) throw new ForbiddenException("Verified tenant context is required");
@@ -134,6 +137,48 @@ export class NotificationsService {
       await this.outbox.append({ eventType: "communications.notification.created", aggregateId: item._id,
         payload: { recipientActorId: item.recipientActorId, category: item.category } }, session);
       return { notificationId: item._id, createdAt: now.toISOString(), deliveryState: "in-app-persisted" as const };
+    });
+  }
+
+  async getMyPreferences() {
+    const { actorId } = this.context;
+    await this.authorize(actorId, "communications.notification.preferences.manage");
+    const stored = await this.preferences.findOne({ actorId });
+    const mutedCategories = stored?.mutedCategories ?? [];
+    await this.audit.append({
+      action: "communications.notification.preferences.read",
+      resourceType: "tenant_notification_preferences",
+      resourceId: actorId,
+      outcome: "SUCCESS",
+    });
+    return { mutedCategories, availableCategories: [...CATEGORIES].sort(), updatedAt: stored?.updatedAt.toISOString() ?? null };
+  }
+
+  async updateMyPreferences(input: { mutedCategories: string[] }) {
+    const { tenantId, actorId } = this.context;
+    if (!input || typeof input !== "object" || Array.isArray(input) ||
+      Object.keys(input).length !== 1 || !Array.isArray(input.mutedCategories) ||
+      input.mutedCategories.length > CATEGORIES.size ||
+      input.mutedCategories.some(category => typeof category !== "string" || !CATEGORIES.has(category as NotificationCategory)) ||
+      new Set(input.mutedCategories).size !== input.mutedCategories.length) {
+      throw new BadRequestException("Notification preferences must contain a unique list of supported categories.");
+    }
+    await this.authorize(actorId, "communications.notification.preferences.manage");
+    const mutedCategories = [...input.mutedCategories].sort() as NotificationCategory[];
+    const now = new Date();
+    return this.mongo.withTenantTransaction(async session => {
+      await this.preferences.updateOne(
+        { actorId },
+        { $set: { tenantId, actorId, mutedCategories, updatedAt: now } },
+        { upsert: true, session },
+      );
+      await this.audit.append({
+        action: "communications.notification.preferences.updated",
+        resourceType: "tenant_notification_preferences",
+        resourceId: actorId,
+        outcome: "SUCCESS",
+      }, session);
+      return { mutedCategories, availableCategories: [...CATEGORIES].sort(), updatedAt: now.toISOString() };
     });
   }
 
