@@ -2,7 +2,7 @@
 
 **Programme scope:** 91 atomic modules across 16 workstreams.
 **Original kickoff baseline:** 12 In progress / 79 Planned.
-**Current delivery-branch snapshot:** 23 In progress / 68 Planned / 0 fully implemented and verified.
+**Current delivery-branch snapshot:** 24 In progress / 67 Planned / 0 fully implemented and verified.
 **Source of truth:** `docs/ULMS-91-Module-Catalog.md`; this register is a scheduling view only.
 
 ## Parallel execution rules
@@ -53,7 +53,7 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 
 
 
-| ACA-002 | Academic administration | Faculty, school and department management | PLT-005 | Academic organizational units have valid ownership, hierarchy and lifecycle. |
+
 | LRN-001 | Learning operations | Course learning workspace | ACA-005, IAM-003 | Authorized learners and instructors access the correct course workspace. |
 | LRN-006 | Learning operations | Learning gradebook | LRN-004, LRN-005 | Assessment outcomes are aggregated using documented grading rules. |
 | LIB-001 | Library services | Library catalog and holdings | PLT-001 | Catalog records and physical/digital holdings are searchable and tenant-owned. |
