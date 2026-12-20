@@ -58,6 +58,6 @@ test("dependency identifier boundary matches the API's 128-character limit", () 
 
 test("dependency workspace input and HTML length match the 128-character API limit", async () => {
   const source = await readFile(new URL("./AcademicTermDependenciesWorkspace.tsx", import.meta.url), "utf8");
-  expect(source).toMatch(/id\.length > 128\).*1–128 characters/);
-  expect(source).toMatch(/maxLength=\{128\} value=\{dependencyId\}/);
+  assert.match(source, /id\.length > 128\).*1–128 characters/);
+  assert.match(source, /maxLength=\{128\} value=\{dependencyId\}/);
 });
