@@ -83,7 +83,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       const record = result as Record<string, unknown>;
       const allowed = ["academic", "finance", "service", "system"];
       if (!Array.isArray(record.mutedCategories) || !Array.isArray(record.availableCategories) ||
-        record.availableCategories.length !== allowed.length || !allowed.every(value => record.availableCategories.includes(value)) ||
+        record.availableCategories.length !== allowed.length || !allowed.every(value => (record.availableCategories as unknown[]).includes(value)) ||
         record.mutedCategories.some(value => !allowed.includes(String(value))) ||
         new Set(record.mutedCategories).size !== record.mutedCategories.length ||
         !(record.updatedAt === null || (typeof record.updatedAt === "string" && isIsoTimestamp(record.updatedAt)))) {
