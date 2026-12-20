@@ -1047,3 +1047,10 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 - The development repository's default branch also remains at its prior snapshot until PR #772 is accepted.
 - The 19/72 split is the coordinated proposal on these two open branches. It does not change the default branches yet.
 - Both repositories continue to have distinct implementation histories, workflows and evidence. A mirrored catalogue is not code parity, and a passing CI run is not live production acceptance.
+
+
+### Additional parallel workstream synchronization — PPL-001
+- The development repository has an open PPL-001 implementation branch with tenant-scoped student profile API, migration 0053, identity-link-based self-service, optimistic/idempotent updates, transactional outbox, authenticated Student Workspace and a shared tenant-bound response contract.
+- The student-profile runtime/type contract and its tests were consolidated into the API/workspace PR; the overlapping contract-only PR was closed after transfer.
+- PPL-001 is now reflected as In progress in the proposed synchronized catalogue, bringing the coordinated branch split to **20 In progress / 71 Planned / 0 Implemented / 0 Verified**.
+- PPL-001 remains unverified until the four permissions are provisioned, exact-head replica-set HTTP tests and browser journeys pass, and migration 0053 is validated.
