@@ -132,10 +132,9 @@ describe("NotificationsService", () => {
       mutedCategories: ["academic", "service"],
     });
     expect(mongo.withTenantTransaction).toHaveBeenCalledTimes(1);
-    expect(collection.updateOne).toHaveBeenCalledWith(
-      { actorId: "sender-1" },
-      { $set: { tenantId: "tenant-1", actorId: "sender-1", mutedCategories: ["academic", "service"], updatedAt: expect.any(Date) } },
-      { upsert: true, session },
+    expect(collection.insertOne).toHaveBeenCalledWith(
+      expect.objectContaining({ _id: "sender-1", tenantId: "tenant-1", actorId: "sender-1", mutedCategories: ["academic", "service"], updatedAt: expect.any(Date) }),
+      { session },
     );
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: "communications.notification.preferences.updated", resourceId: "sender-1", outcome: "SUCCESS",
