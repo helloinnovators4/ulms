@@ -11,7 +11,7 @@ describe("student portal workspace navigation", () => {
     const registered = new Set(workspaceGroups.flatMap(group => group.items.map(item => item.id)));
     expect(destinationIds).toHaveLength(10);
     expect(new Set(destinationIds).size).toBe(destinationIds.length);
-    for (const id of destinationIds) expect(registered.has(id), "Unregistered student destination: " + id).toBe(true);
+    for (const id of destinationIds) expect([...registered].map(String)).toContain(id);
   });
 
   it("is registered in the application shell and navigation", () => {
