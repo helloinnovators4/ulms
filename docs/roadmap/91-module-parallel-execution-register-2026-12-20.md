@@ -2,7 +2,7 @@
 
 **Programme scope:** 91 atomic modules across 16 workstreams.
 **Original kickoff baseline:** 12 In progress / 79 Planned.
-**Current delivery-branch snapshot:** 19 In progress / 72 Planned / 0 fully implemented and verified.
+**Current delivery-branch snapshot:** 21 In progress / 70 Planned / 0 fully implemented and verified.
 **Source of truth:** `docs/ULMS-91-Module-Catalog.md`; this register is a scheduling view only.
 
 ## Parallel execution rules
@@ -20,6 +20,10 @@
 |---|---|---|---|
 | PLT-001 | Platform and tenant foundations | Tenant context and isolation | In progress |
 | PLT-002 | Platform and tenant foundations | Tenant provisioning and lifecycle | In progress |
+| PLT-003 | Platform and tenant foundations | Platform configuration registry | In progress |
+| PLT-004 | Platform and tenant foundations | Feature flags and policy controls | In progress |
+| PLT-006 | Platform and tenant foundations | Localization and regional settings | In progress |
+| IAM-001 | Identity and access management | Authentication and session lifecycle | In progress |
 | MAC-001 | Master Admin Console | Tenant administration console | In progress |
 | PLT-005 | Platform and tenant foundations | Institutional organization hierarchy | In progress |
 | IAM-003 | Identity and access management | Role-based access control (RBAC) | In progress |
@@ -34,17 +38,18 @@
 | COM-003 | Communication and notices | Notification delivery orchestration | In progress |
 | COM-005 | Communication and notices | User communication preferences | In progress |
 | INT-003 | Integration and orchestration | Durable event and transactional outbox | In progress |
+| IAM-007 | Identity and access management | Security and administrative audit trail | In progress |
 
 ## Planned module dependency waves
 
 Dependencies are copied from the canonical module catalogue. Modules within each wave can proceed in parallel subject to shared-service contracts and code ownership.
 
-### Wave 1 — 15 modules
+### Wave 1 — 12 modules
 
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
-| IAM-001 | Identity and access management | Authentication and session lifecycle | None | Secure login, logout, session expiry, revocation and recovery are tested. |
-| IAM-007 | Identity and access management | Security and administrative audit trail | PLT-001 | Security-relevant actions are attributable, searchable and protected from silent alteration. |
+
+
 | IAM-008 | Identity and access management | Secret and credential management | PLT-001 | Secrets are injected from approved stores, rotated and excluded from logs/source control. |
 | ACA-002 | Academic administration | Faculty, school and department management | PLT-005 | Academic organizational units have valid ownership, hierarchy and lifecycle. |
 | LRN-001 | Learning operations | Course learning workspace | ACA-005, IAM-003 | Authorized learners and instructors access the correct course workspace. |
@@ -57,11 +62,11 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 | ANA-001 | Reporting, search and data insights | Institutional reporting framework | PLT-001, IAM-004 | Reports enforce tenant and role scope and expose documented definitions. |
 | ANA-004 | Reporting, search and data insights | Cross-domain search and discovery | IAM-004, PLT-001 | Search results respect tenant boundaries and record-level permissions. |
 
-### Wave 2 — 11 modules
+### Wave 2 — 10 modules
 
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
-| PLT-003 | Platform and tenant foundations | Platform configuration registry | IAM-001 | Configuration is versioned, validated, scoped and safely auditable. |
+
 | IAM-002 | Identity and access management | Multi-factor authentication | IAM-001 | MFA enrollment, challenge, recovery and privileged-user enforcement work. |
 | IAM-006 | Identity and access management | User lifecycle and identity provisioning | IAM-001, PLT-001 | Invitations, activation, suspension, deactivation and identity linking are controlled. |
 | LRN-002 | Learning operations | Learning content management | LRN-001 | Versioned learning materials support access rules and lifecycle management. |
@@ -161,10 +166,10 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 
 ## Scheduling integrity
 
-- Planned modules in source catalogue: 75.
-- Planned modules scheduled in waves: 75.
+- Planned modules in source catalogue: 70.
+- Planned modules scheduled in waves: 70.
 - Unscheduled planned modules: 0.
-- Active modules retained separately: 14.
+- Active modules retained separately: 21.
 - Fully implemented and verified modules at this snapshot: 0.
 
 All currently planned modules are assigned to a dependency wave.
