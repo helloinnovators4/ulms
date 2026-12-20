@@ -17,6 +17,7 @@ interface ActiveMembership extends TenantDocument {
 }
 type NotificationCursor = { createdAt: Date; notificationId: string };
 const CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service", "system"]);
+const PREFERENCE_CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service"]);
 const isValidActorId = (value: unknown): value is string => typeof value === "string" && value === value.trim() && value.length > 0 && value.length <= 256 && !Array.from(value).some(character => { const code = character.charCodeAt(0); return code <= 0x1f || code === 0x7f; });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -154,15 +155,15 @@ export class NotificationsService {
       resourceId: actorId,
       outcome: "SUCCESS",
     });
-    return { mutedCategories, availableCategories: [...CATEGORIES].sort(), updatedAt: stored?.updatedAt.toISOString() ?? null };
+    return { mutedCategories, availableCategories: [...PREFERENCE_CATEGORIES].sort(), updatedAt: stored?.updatedAt.toISOString() ?? null };
   }
 
   async updateMyPreferences(input: { mutedCategories: string[] }) {
     const { tenantId, actorId } = this.context;
     if (!input || typeof input !== "object" || Array.isArray(input) ||
       Object.keys(input).length !== 1 || !Array.isArray(input.mutedCategories) ||
-      input.mutedCategories.length > CATEGORIES.size ||
-      input.mutedCategories.some(category => typeof category !== "string" || !CATEGORIES.has(category as NotificationCategory)) ||
+      input.mutedCategories.length > PREFERENCE_CATEGORIES.size ||
+      input.mutedCategories.some(category => typeof category !== "string" || !PREFERENCE_CATEGORIES.has(category as NotificationCategory)) ||
       new Set(input.mutedCategories).size !== input.mutedCategories.length) {
       throw new BadRequestException("Notification preferences must contain a unique list of supported categories.");
     }
@@ -189,7 +190,7 @@ export class NotificationsService {
         resourceId: actorId,
         outcome: "SUCCESS",
       }, session);
-      return { mutedCategories, availableCategories: [...CATEGORIES].sort(), updatedAt: now.toISOString() };
+      return { mutedCategories, availableCategories: [...PREFERENCE_CATEGORIES].sort(), updatedAt: now.toISOString() };
     });
   }
 
