@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { MODULE_CATALOG } from './module-catalog-data';
 
-const panel: React.CSSProperties = { border: '1px solid var(--border, #d7dce2)', borderRadius: 12, padding: 16, background: 'var(--surface, #fff)' };
+const panel: CSSProperties = { border: '1px solid var(--border, #d7dce2)', borderRadius: 12, padding: 16, background: 'var(--surface, #fff)' };
 const field: React.CSSProperties = { width: '100%', minWidth: 0, padding: '10px 12px', border: '1px solid var(--border, #cbd5e1)', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit' };
 
 export function ModuleCatalogWorkspace() {
