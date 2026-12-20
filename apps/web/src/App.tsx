@@ -14,6 +14,7 @@ import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId }
 import { PlannedWorkspace } from './PlannedWorkspace';
 import { WorkspaceTabs } from './WorkspaceTabs';
 import { ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
+import { StudentPortalWorkspace } from './StudentPortalWorkspace';
 
 const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
 const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
@@ -131,6 +132,7 @@ function AuthenticatedApp() {
     case 'student-records': activeWorkspace = <StudentRecordsWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
+    case 'student-portal': activeWorkspace = <StudentPortalWorkspace onNavigate={selectWorkspace} />; break;
     case 'notifications': activeWorkspace = <AuthenticatedNotificationsWorkspace request={request} />; break;
     case 'devices': activeWorkspace = <DeviceWorkspace installAvailable={Boolean(installPrompt)} installed={installed} installStatus={installStatus} installing={installing} onInstall={installApp} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
