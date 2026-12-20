@@ -120,3 +120,11 @@ The original repository's open-issue search returned no open issues at this insp
 - This is a development React frontend response-boundary correction. The original repository has a different frontend/API layout; no equivalent original frontend file was established in this change, so no cross-architecture source copy was made.
 - Both repository parity registers are updated to preserve the same cross-repository delivery record.
 - GitHub Actions for the latest frontend code/test commits must complete successfully before this increment is marked CI-verified. This change does not claim full academic calendar acceptance or completion of all 91 modules / 16 workstreams.
+
+
+### Academic calendar policy contract follow-up — 2026-12-20
+
+- Extended the frontend response validator to verify timezone identifiers using the runtime IANA timezone database and reject duplicate holiday codes in server-returned policy documents.
+- Added regression cases for unsupported timezone identifiers, valid IANA zones, duplicate holiday codes and invalid holiday codes.
+- Development commits: `7806aac77b640ca1fb583397664ed0262faac22f` (implementation) and `b96f40acc19c8733925d7570e53befe7ce94af69` (tests).
+- This is a continuation of the academic-calendar response-boundary work above; the original repository remains architecture-distinct and receives this parity record only. Exact-head CI and CodeQL must complete before verification is claimed.
