@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { workspaceGroups } from "./WorkspaceNavigation";
@@ -37,6 +37,6 @@ describe("student portal workspace navigation", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /student portal/i }));
     expect(screen.getByRole("heading", { name: "Student portal" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /my released results/i })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Student portal" })).getByRole("button", { name: /my released results/i })).toBeTruthy();
   });
 });
