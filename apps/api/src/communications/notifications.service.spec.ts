@@ -116,7 +116,7 @@ describe("NotificationsService", () => {
   it("returns default notification preferences only for the authenticated actor", async () => {
     collection.findOne.mockResolvedValue(null);
     await expect(service.getMyPreferences()).resolves.toMatchObject({
-      mutedCategories: [], availableCategories: ["academic", "finance", "service", "system"], updatedAt: null,
+      mutedCategories: [], availableCategories: ["academic", "finance", "service"], updatedAt: null,
     });
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: "communications.notification.preferences.read", resourceId: "sender-1", outcome: "SUCCESS",
@@ -140,6 +140,7 @@ describe("NotificationsService", () => {
   it("rejects duplicate or unsupported preference categories before persistence", async () => {
     await expect(service.updateMyPreferences({ mutedCategories: ["academic", "academic"] })).rejects.toThrow(BadRequestException);
     await expect(service.updateMyPreferences({ mutedCategories: ["unknown"] })).rejects.toThrow(BadRequestException);
+    await expect(service.updateMyPreferences({ mutedCategories: ["system"] })).rejects.toThrow(BadRequestException);
     expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
   });
 
