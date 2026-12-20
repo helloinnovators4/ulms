@@ -6,7 +6,7 @@ export type WorkspaceId =
   | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
   | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
   | 'facilities' | 'reporting' | 'search' | 'records-management' | 'hosting' | 'ai-gateway'
-  | 'agents' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog';
+  | 'agents' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog' | 'student-portal';
 
 export type WorkspaceItem = {
   id: WorkspaceId;
