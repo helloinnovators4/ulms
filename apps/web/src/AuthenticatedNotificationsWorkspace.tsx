@@ -182,6 +182,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
 
   useEffect(() => {
     void refresh();
+    void loadPreferences();
     const tenantChanged = () => {
       setItems([]);
       setUnreadCount(0);
@@ -191,6 +192,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setBody("");
       setSendMessage("");
       void refresh();
+      void loadPreferences();
     };
     const sessionExpired = () => {
       requestEpoch.current += 1;
@@ -204,6 +206,9 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setItems([]);
       setUnreadCount(0);
       setNextCursor(null);
+      setMutedCategories([]);
+      setPreferencesState("unavailable");
+      setPreferencesMessage("Sign in again to manage notification preferences.");
       setInboxMessage("Your session has expired. Sign in again to view notifications.");
       setState("unavailable");
     };
