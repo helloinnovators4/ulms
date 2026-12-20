@@ -2,7 +2,7 @@
 
 **Programme scope:** 91 atomic modules across 16 workstreams.
 **Original kickoff baseline:** 12 In progress / 79 Planned.
-**Current delivery-branch snapshot:** 21 In progress / 70 Planned / 0 fully implemented and verified.
+**Current delivery-branch snapshot:** 22 In progress / 69 Planned / 0 fully implemented and verified.
 **Source of truth:** `docs/ULMS-91-Module-Catalog.md`; this register is a scheduling view only.
 
 ## Parallel execution rules
@@ -39,12 +39,13 @@
 | COM-005 | Communication and notices | User communication preferences | In progress |
 | INT-003 | Integration and orchestration | Durable event and transactional outbox | In progress |
 | IAM-007 | Identity and access management | Security and administrative audit trail | In progress |
+| OFF-001 | Offline and device capabilities | Progressive Web App shell and installability | In progress |
 
 ## Planned module dependency waves
 
 Dependencies are copied from the canonical module catalogue. Modules within each wave can proceed in parallel subject to shared-service contracts and code ownership.
 
-### Wave 1 — 12 modules
+### Wave 1 — 11 modules
 
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
@@ -78,7 +79,7 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 | COM-004 | Communication and notices | Communication templates | COM-001 | Approved templates support localization, variables and version history. |
 | ANA-003 | Reporting, search and data insights | Secure export and scheduled report delivery | ANA-001, COM-003 | Exports are authorized, logged, scoped and securely delivered. |
 
-### Wave 3 — 8 modules
+### Wave 3 — 7 modules
 
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
@@ -88,7 +89,7 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 | PPL-001 | Student, staff and faculty | Student profile management | IAM-006, PLT-001 | Student identity and profile data are validated, tenant-scoped and permissioned. |
 | PPL-002 | Student, staff and faculty | Staff and faculty profiles | IAM-006, PLT-001 | Staff/faculty records, affiliations and status are maintained securely. |
 | INT-001 | Integration and orchestration | Provider adapter framework | PLT-003 | External providers are integrated through versioned, replaceable adapter contracts. |
-| OFF-001 | Offline and device capabilities | Progressive Web App shell and installability | PLT-003 | Application shell supports installable responsive web experience. |
+
 | OPS-002 | Operations and reliability | Centralized logs, metrics and traces | PLT-003 | Services emit correlated, privacy-safe operational telemetry. |
 | OPS-005 | Operations and reliability | Deployment and environment configuration | PLT-003 | Environment configuration is reproducible, secret references are externally managed, and approved versioned changes synchronize to Vercel Development, Preview and Production with deployment verification and rollback. |
 
@@ -166,10 +167,10 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 
 ## Scheduling integrity
 
-- Planned modules in source catalogue: 70.
-- Planned modules scheduled in waves: 70.
+- Planned modules in source catalogue: 69.
+- Planned modules scheduled in waves: 69.
 - Unscheduled planned modules: 0.
-- Active modules retained separately: 21.
+- Active modules retained separately: 22.
 - Fully implemented and verified modules at this snapshot: 0.
 
 All currently planned modules are assigned to a dependency wave.
