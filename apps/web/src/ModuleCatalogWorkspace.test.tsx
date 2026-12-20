@@ -38,7 +38,7 @@ describe('ModuleCatalogWorkspace', () => {
     fireEvent.click(screen.getByRole('button', { name: /PLT-001 Tenant context and isolation/i }));
     fireEvent.click(within(screen.getByLabelText('Selected module details')).getByRole('button', { name: 'View dependency IAM-001' }));
     expect(screen.getByRole('searchbox', { name: /search catalogue/i })).toHaveProperty('value', '');
-    expect(screen.getByRole('heading', { name: 'Identity and access foundation' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Authentication and session lifecycle' })).toBeTruthy();
   });
 
 });
