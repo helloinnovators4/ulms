@@ -1024,3 +1024,26 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 - The development PR was updated after its initial CI run to narrow manual registration to gradebook assessments only. Its latest exact-head checks must be re-run and all required jobs must pass before merge; no successful CI claim is made here.
 - The original repository has no matching academic-calendar API service implementation in its current architecture, so the backend guard is development-repository-specific while the UI and parity record are aligned across both repositories. This is an explicit architecture difference, not a claim that the backend implementation is mirrored.
 - These increments do not complete the academic workstream, establish repository-wide parity, or mark any of the 91 modules / 16 workstreams as live-accepted. Placeholder routes and green CI remain insufficient for module acceptance.
+
+
+## Execution update — 2026-12-21: ecosystem research and catalogue synchronization
+
+### Cross-repository catalogue synchronization batch
+- Created branch `docs/sync-91-module-catalogue-2026-12-21` in the original repository.
+- Updated the original 91-module catalogue, live-acceptance register and frontend traceability matrix to mirror the development audit's proposed **19 In progress / 72 Planned / 0 Implemented / 0 Verified** split.
+- Added partial acceptance notes for PLT-002, PLT-003, PLT-004, PLT-006, ACA-002, REC-004 and MAD-002. The live-acceptance field remains **Not verified** for every module; this is a roadmap synchronization, not proof that the original repository contains identical code or acceptance evidence.
+- The matching development-repository change is being delivered in PR #772. Both sides remain unmerged until their own required checks pass and file/blob parity is verified.
+
+### Global ecosystem research scope added to the development research register
+- LMS/SIS/ERP workflow references: Moodle, Open edX, Sakai, Canvas, Frappe Education and Frappe Learning.
+- Higher-education interoperability: Edu-API, LTI 1.3/Advantage, QTI 3, Caliper Analytics, CASE, Common Cartridge, Open Badges 3.0 and CLR 2.0; OneRoster remains an optional partner adapter.
+- Security and governance: OWASP ASVS 5.0, NIST SP 800-207/207A, privileged MFA, RBAC/ABAC, tenant isolation, audit integrity, privacy and secret handling.
+- Data architecture: MongoDB multi-tenant patterns, replica-set transactions, versioned migrations, indexes, outbox/inbox and idempotent consumers.
+- Frontend and accessibility: WCAG 2.2, PWA, IndexedDB, Service Workers, background sync fallbacks, TanStack Query/Table/Form/Virtual and Open edX frontend-platform patterns.
+- Open-source adoption is gated by exact licence/version review, transitive dependency/security checks, maintenance, peer compatibility, bundle impact, accessibility and tenant/session isolation. Research did not authorize copying upstream code or adding dependencies.
+
+### Important status boundary
+- The original repository's default branch remains at its prior 12/79 catalogue snapshot until the synchronization PR is reviewed and merged.
+- The development repository's default branch also remains at its prior snapshot until PR #772 is accepted.
+- The 19/72 split is the coordinated proposal on these two open branches. It does not change the default branches yet.
+- Both repositories continue to have distinct implementation histories, workflows and evidence. A mirrored catalogue is not code parity, and a passing CI run is not live production acceptance.
