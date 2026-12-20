@@ -304,7 +304,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
     <section className="notifications-panel">
-      <div className="notifications-panel-head"><div><h2>Communication preferences</h2><p>Choose which optional in-app notification categories appear in your inbox. Essential institutional and system communications remain governed by institutional policy.</p></div></div>
+      <div className="notifications-panel-head"><div><h2>Communication preferences</h2><p>Mute notification categories in this account's inbox. This changes inbox visibility only; it does not change delivery, retention or mandatory institutional notices.</p></div></div>
       {preferencesState === "loading" && <p role="status">Loading preferences…</p>}
       {preferencesState === "unavailable" && <p className="notifications-alert" role="alert">{preferencesMessage}</p>}
       {preferencesState === "ready" && <fieldset className="notifications-form">
