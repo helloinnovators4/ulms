@@ -14,7 +14,7 @@ export function isTermDependencyList(value, calendarId, termCode) {
       !isNonBlankString(item._id, 128) || ids.has(item._id) ||
       item.calendarId !== calendarId || item.termCode !== termCode ||
       !TYPES.includes(item.dependencyType) ||
-      !isNonBlankString(item.dependencyId, 160) ||
+      !isNonBlankString(item.dependencyId, 128) ||
       !["active", "released"].includes(item.status) ||
       !isNonBlankString(item.createdBy, 256) ||
       !isCanonicalTimestamp(item.createdAt) ||
