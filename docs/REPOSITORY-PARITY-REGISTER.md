@@ -82,3 +82,25 @@ The original repository's open-issue search returned no open issues at this insp
 - Updated the parity register in both repositories with exact workflow job-level evidence for the preceding documentation commits.
 - Verified both repositories' new parity-register commits exist on `main`; no workflow runs were returned for those newest commits at the time checked, so do not mark those newest commits CI-verified yet.
 - Reconfirmed the next substantive priority is implementation against #641/#517, not adding further placeholder navigation or documentation-only phase claims.
+
+
+## MAD aggregate query parity correction — 2026-12-20
+
+### Development repository implementation
+
+- Hardened `services/api/src/platform-admin/mad-overview.repository.ts` so MAD dashboard aggregate reads no longer use unbounded MongoDB aggregation pipelines for demo-dataset and platform-admin action counts.
+- Replaced those two aggregation pipelines with 10 bounded `countDocuments` queries: seven dataset totals/subtotals and three action outcomes. Every query is capped at 100,001 documents, uses a 5-second server execution limit, and carries the active transaction session.
+- Existing scalar limits remain: platform grants and pending approvals cap at 100,001; tenant memberships cap at 1,000,001. The service fails closed when any result exceeds its accepted ceiling or subtotal integrity checks fail.
+- Added `services/api/test/mad-overview.repository.test.cjs` to assert all 13 query calls are bounded, transaction-bound, correctly filtered, and avoid aggregation.
+- Source commit: `c60a20cb49682080a291f0ca37a8dd4bc5d9b391`; regression-test commit: `b08520a1d9fd08460023f9ef883c1b9383a29766`.
+
+### Original repository parity
+
+- The original repository already implements the equivalent bounded approach in `apps/api/src/database/mongo-database.service.ts#getMasterAdminDashboardCounts`: 13 individual `countDocuments` calls, each with a 5-second limit and result ceilings, followed by integrity validation.
+- No redundant original-repository code change was made; its implementation is the reference behavior now matched by the development service. This preserves the distinct repository architecture rather than copying files across incompatible paths.
+
+### Verification boundary
+
+- The regression test is committed and configured under the API package's `node --test test/*.test.cjs` script.
+- Exact-head GitHub Actions runs were not returned for the test commit at the time of this record. Do not mark the new implementation CI-verified until the workflow is observed and passes.
+- This is a bounded-query hardening increment for MAD, not completion of all MAD metrics, all modules, all workstreams, or live deployment acceptance.
