@@ -395,7 +395,7 @@ The 91 canonical module IDs and their acceptance criteria remain the controlling
 - Course-offering activation now creates the corresponding active institutional resource record so enrolments can reference a real offering. Enrolment creation verifies the actual offering remains active, requires an explicit active student resource, rejects duplicate active student/offering pairs, and is protected by migration 0029's tenant/offering-scoped unique partial index.
 - Withdrawal requires a bounded reason and the current resource timestamp; the state change and actor/reason event are committed through the existing transactional outbox.
 - Frontend response contracts ensure enrolment lists are offering-bound and do not expose student resource identifiers. PR #317 merged as `15d038fa219eda5a3ea713356819a4b2dca72c3b` after exact-head TypeScript, build, frontend/backend tests, replica-set HTTP integration, CodeQL, dependency review and repository governance passed.
-- Registration capacity, waitlists, prerequisites, student self-service course selection, cohort/programme rules, tuition/finance holds, timetable collision checks and full admissions remain incomplete. The canonical module labels now reflect partial delivery: 11 in progress and 80 planned. ACA-003 and ACA-006 are marked in progress; neither is marked complete.
+- Registration capacity, waitlists, prerequisites, student self-service course selection, cohort/programme rules, tuition/finance holds, timetable collision checks and full admissions remain incomplete. The canonical module labels now reflect partial delivery: 12 in progress and 79 planned. ACA-003 and ACA-006 are marked in progress; neither is marked complete.
 
 ## Admissions intake and applicant decision lifecycle — Phase 159 candidate
 
