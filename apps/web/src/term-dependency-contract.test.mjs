@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { isTermDependencyList, isTermDependencyMutationResult, isTermDependencyReleaseResult, hasDuplicateTermDependencyIds } from "./term-dependency-contract.mjs";
@@ -52,4 +53,11 @@ test("released dependency metadata requires canonical timestamps and a nonblank 
 test("dependency identifier boundary matches the API's 128-character limit", () => {
   assert.equal(isTermDependencyList([{ ...item, dependencyId: "x".repeat(128) }], "c1", "T1"), true);
   assert.equal(isTermDependencyList([{ ...item, dependencyId: "x".repeat(129) }], "c1", "T1"), false);
+});
+
+
+test("dependency workspace input and HTML length match the 128-character API limit", async () => {
+  const source = await readFile(new URL("./AcademicTermDependenciesWorkspace.tsx", import.meta.url), "utf8");
+  expect(source).toMatch(/id\.length > 128\).*1–128 characters/);
+  expect(source).toMatch(/maxLength=\{128\} value=\{dependencyId\}/);
 });
