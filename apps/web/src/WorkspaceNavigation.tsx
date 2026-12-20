@@ -6,7 +6,7 @@ export type WorkspaceId =
   | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
   | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
   | 'facilities' | 'reporting' | 'search' | 'records-management' | 'hosting' | 'ai-gateway'
-  | 'agents' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing';
+  | 'agents' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog';
 
 export type WorkspaceItem = {
   id: WorkspaceId;
@@ -18,6 +18,7 @@ export type WorkspaceItem = {
 
 export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> = [
   { label: 'Platform control', items: [
+    { id: 'module-catalog', label: '91-module catalogue', code: 'CATALOG v0.1.0', status: 'FOUNDATION ONLY', description: 'Canonical atomic module inventory, dependencies, workstream ownership, delivery status and acceptance criteria.' },
     { id: 'tenant-management', label: 'Institutional identity & tenants', code: 'DOC-049', status: 'FOUNDATION ONLY', description: 'Institutional identity, tenant registration, verified membership context and tenant lifecycle governance.' },
     { id: 'identity-access', label: 'Identity & access management', code: 'DOC-050', status: 'FOUNDATION ONLY', description: 'Authentication, account and session lifecycle, role-based and attribute-based authorization, MFA and access policy.' },
     { id: 'mac', label: 'Master Admin Console', code: 'DOC-070', status: 'FOUNDATION ONLY', description: 'Privileged platform configuration, tenant governance, security policies, integrations and demo-data controls.' },
