@@ -41,7 +41,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | LRN-001 | Learning operations | Course learning workspace | ACA-005, IAM-003 | Planned | Authorized learners and instructors access the correct course workspace. |
 | LRN-002 | Learning operations | Learning content management | LRN-001 | Planned | Versioned learning materials support access rules and lifecycle management. |
 | LRN-003 | Learning operations | Learning activities and resources | LRN-001 | Planned | Activities expose defined instructions, availability and completion states. |
-| LRN-004 | Learning operations | Assignment creation and submission | LRN-001, LRN-002 | Planned | Assignments support deadlines, submissions, resubmissions and feedback. |
+| LRN-004 | Learning operations | Assignment creation and submission | LRN-001, LRN-002 | In progress | Assignment draft/publication/closure, enrolment-scoped student listing, submission/resubmission and instructor feedback exist with tenant-scoped persistence and outbox; broader grading, rubrics, file handling, moderation and full acceptance remain open. |
 | LRN-005 | Learning operations | Assessment and examination management | ACA-005, LRN-001 | In progress | Tenant-scoped Gradebook assessment API: draft creation/listing, 100% weight-budget enforcement, guarded draft-to-open transition, active offering checks, transactional outbox, strict MongoDB validators/indexes and replica-set HTTP tenant-isolation tests (PR #175); initial responsive Gradebook assessment workspace with offering lookup, draft form, weight indicators and lifecycle controls (PR #176). Remaining: full course-offering/term administration, scheduling, roster eligibility, attempts, score entry, submission completeness, moderation, grading schemes, immutable result snapshots, release workflows, student results and full recovered workspace parity. LRN-005 remains in progress. |
 | LRN-006 | Learning operations | Learning gradebook | LRN-004, LRN-005 | Planned | Assessment outcomes are aggregated using documented grading rules. |
 | LRN-007 | Learning operations | Class attendance management | ACA-005, PPL-004 | Planned | Attendance is recorded, corrected and reported with role-based access. |
@@ -111,8 +111,8 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 ## Catalog totals
 - Product-domain groupings: 16 (the separate repository-foundation workstream is tracked in the roadmap and is not a product module).
 - Atomic modules in catalog v0.1.0: 91.
-- In-progress modules: 12 (PLT-001, PLT-005, IAM-003, IAM-004, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006, LRN-005, COM-003, INT-003).
-- Planned modules: 79.
+- In-progress modules: 14 (PLT-001, PLT-005, IAM-003, IAM-004, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006, LRN-004, LRN-005, COM-003, COM-005, INT-003).
+- Planned modules: 77.
 - Implemented modules: 0.
 - Verified modules: 0.
 - Remaining modules not yet implemented/verified: 91.
