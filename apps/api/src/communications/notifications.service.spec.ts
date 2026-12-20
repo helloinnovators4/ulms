@@ -129,7 +129,7 @@ describe("NotificationsService", () => {
     });
     expect(mongo.withTenantTransaction).toHaveBeenCalledTimes(1);
     expect(collection.insertOne).toHaveBeenCalledWith(
-      expect.objectContaining({ _id: "sender-1", tenantId: "tenant-1", actorId: "sender-1", mutedCategories: ["academic", "service"], updatedAt: expect.any(Date) }),
+      expect.objectContaining({ _id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i), tenantId: "tenant-1", actorId: "sender-1", mutedCategories: ["academic", "service"], updatedAt: expect.any(Date) }),
       { session },
     );
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
