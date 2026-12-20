@@ -306,7 +306,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
     <section className="notifications-panel">
       <div className="notifications-panel-head"><div><h2>Communication preferences</h2><p>Mute optional academic, finance or service categories in this account's inbox. System notifications cannot be muted. Preferences change inbox visibility only, not delivery or retention.</p></div></div>
       {preferencesState === "loading" && <p role="status">Loading preferences…</p>}
-      {preferencesState === "unavailable" && <p className="notifications-alert" role="alert">{preferencesMessage}</p>}
+      {preferencesState === "unavailable" && <p className="notifications-alert" role="status">{preferencesMessage}</p>}
       {preferencesState === "ready" && <fieldset className="notifications-form">
         <legend>Muted categories</legend>
         {(["academic", "finance", "service"] as NotificationCategory[]).map(value => <label key={value}>
