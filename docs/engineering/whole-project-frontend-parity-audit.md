@@ -22,7 +22,7 @@ The application shell provides:
 - A planned-workspace fallback for capabilities not yet implemented as live workflows.
 - PWA installation/update affordances.
 
-The app-shell tests cover navigation, multi-tab behavior, browser history, a subset of authenticated workspaces, explicit planned-workspace messaging, and device readiness. The test asserts a 39-workspace navigation catalog. A workspace appearing in navigation is not evidence that its business workflow is implemented.
+The app-shell tests cover navigation, multi-tab behavior, browser history, a subset of authenticated workspaces, explicit planned-workspace messaging, and device readiness. The current test suite asserts a 40-workspace navigation catalog (updated after adding the canonical 91-module catalogue workspace). A workspace appearing in navigation is not evidence that its business workflow is implemented. A workspace appearing in navigation is not evidence that its business workflow is implemented.
 
 ### `developulms/ulms`
 
@@ -39,7 +39,7 @@ The source also contains an explicit atomic module catalog and readiness/contrac
 
 The two frontends are not currently demonstrably equivalent:
 - Their application shells use different routing/navigation models and different view identifiers.
-- Their route catalogs have different declared breadth (39-workspace test assertion in the original repository versus 55 view identifiers in the development repository).
+- Their route catalogs have different declared breadth (40-workspace test assertion in the original repository versus 55 view identifiers in the development repository).
 - The development repository has additional direct workspace integrations visible in its application shell; the original repository intentionally renders planned-workspace placeholders for many capabilities.
 - The repositories therefore require an explicit route-to-module reconciliation before any workspace can be described as complete in both.
 
@@ -81,3 +81,10 @@ The original repository's workspace-integrity spec used the global `test()` symb
 The development repository's exact-head CI [50467060570](https://github.com/developulms/ulms/actions/runs/50467060570), CodeQL [50467060650](https://github.com/developulms/ulms/actions/runs/50467060650), and repository governance [50467060601](https://github.com/developulms/ulms/actions/runs/50467060601) completed successfully for commit [1c71c156f4a40ef3ac7ba052a209a7e625db91bf](https://github.com/developulms/ulms/commit/1c71c156f4a40ef3ac7ba052a209a7e625db91bf).
 
 These are regression and repository-verification results only. They do not prove complete admissions or other business workflows, live authenticated deployment acceptance, or completion of any atomic module. The static audit scope and acceptance gates above remain in force.
+
+
+## Follow-up verification — 2026-12-20
+
+A fresh CI run on the original repository identified stale frontend test expectations after the navigation catalogue grew to 40 entries. The original app-shell tests were corrected to expect 40 destinations and the corresponding filtered total. The 91-module catalogue search test was corrected to allow multiple matches when the searched module ID is also referenced as a dependency; it still asserts that the exact module is present. The selected-module dependency assertion was scoped to the details panel to avoid duplicate IDs in the navigation list.
+
+The affected test commits are `ee44dd0a9b97f31f1d4906b7bf62eba48f3bea57`, `ce9af389922d9acfb9c932a7003b20effb148753`, `e7e146d1fdd964005a1ffbbea9eb6025a53bbad2`, and `6ebc8734531ca04c3febadfcd44d7684fe2b657a`. The current CI run must pass at the final main-branch head before these corrections are considered accepted. This remains a test maintenance increment, not evidence that the whole frontend or all 91 modules are complete.
