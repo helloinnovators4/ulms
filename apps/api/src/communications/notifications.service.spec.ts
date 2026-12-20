@@ -61,6 +61,15 @@ describe("NotificationsService", () => {
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: "communications.notification.inbox.read", outcome: "SUCCESS" }));
   });
 
+  it("applies the authenticated actor's muted categories to inbox rows and unread totals", async () => {
+    collection.findOne.mockResolvedValue({ mutedCategories: ["academic"] });
+    await service.listMine("10");
+    expect(collection.find).toHaveBeenCalledWith({ recipientActorId: "sender-1", category: { $nin: ["academic"] } });
+    expect(collection.countDocuments).toHaveBeenCalledWith({
+      recipientActorId: "sender-1", readAt: null, category: { $nin: ["academic"] },
+    });
+  });
+
   it("denies inbox reads when the actor lacks the notification read permission", async () => {
     authorization.evaluate.mockResolvedValue({ allowed: false, outcome: "SUCCESS" });
     await expect(service.listMine("10")).rejects.toThrow(/not authorized/i);
