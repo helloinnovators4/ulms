@@ -724,6 +724,8 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
       demoDatasets: { total: 12, enabled: 7, disabled: 5, hidden: 3, visible: 9, test: 8, sandbox: 4 },
       platformAdminActions: { success: 20, denied: 4, failure: 2 },
     });
+    expect(calls).toHaveLength(13);
+    expect(calls.every(call => call.options.maxTimeMS === 5_000)).toBe(true);
     expect(calls).toContainEqual({
       collection: 'platform_admin_grants',
       query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
