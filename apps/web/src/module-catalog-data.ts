@@ -558,7 +558,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003"
     ],
     "status": "In progress",
-    "acceptance": "Tenant-scoped notice authoring API supports draft creation, validated edits, future scheduling metadata, immediate publication and withdrawal with optimistic concurrency and transactional outbox events; strict MongoDB schema/index migration and protected permissioned routes are registered. Scheduled publication worker, audience targeting/delivery, frontend authoring workspace, replica-set and end-to-end acceptance remain open."
+    "acceptance": "Tenant-scoped notice authoring API supports draft creation, validated edits, future scheduling metadata, immediate publication and withdrawal with optimistic concurrency and transactional outbox events; strict MongoDB schema/index migration and protected permissioned routes are registered. Scheduled publication worker, audience targeting/delivery, replica-set and end-to-end acceptance remain open; the communications notice workspace is mounted but still requires browser E2E and real permissioned-session verification."
   },
   {
     "id": "COM-002",
