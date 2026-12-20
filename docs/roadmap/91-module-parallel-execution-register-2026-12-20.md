@@ -2,7 +2,7 @@
 
 **Programme scope:** 91 atomic modules across 16 workstreams.
 **Original kickoff baseline:** 12 In progress / 79 Planned.
-**Current delivery-branch snapshot:** 22 In progress / 69 Planned / 0 fully implemented and verified.
+**Current delivery-branch snapshot:** 23 In progress / 68 Planned / 0 fully implemented and verified.
 **Source of truth:** `docs/ULMS-91-Module-Catalog.md`; this register is a scheduling view only.
 
 ## Parallel execution rules
@@ -40,18 +40,19 @@
 | INT-003 | Integration and orchestration | Durable event and transactional outbox | In progress |
 | IAM-007 | Identity and access management | Security and administrative audit trail | In progress |
 | OFF-001 | Offline and device capabilities | Progressive Web App shell and installability | In progress |
+| IAM-008 | Identity and access management | Secret and credential management | In progress |
 
 ## Planned module dependency waves
 
 Dependencies are copied from the canonical module catalogue. Modules within each wave can proceed in parallel subject to shared-service contracts and code ownership.
 
-### Wave 1 — 11 modules
+### Wave 1 — 10 modules
 
 | Module ID | Workstream | Planned module | Prerequisites | Acceptance gate |
 |---|---|---|---|---|
 
 
-| IAM-008 | Identity and access management | Secret and credential management | PLT-001 | Secrets are injected from approved stores, rotated and excluded from logs/source control. |
+
 | ACA-002 | Academic administration | Faculty, school and department management | PLT-005 | Academic organizational units have valid ownership, hierarchy and lifecycle. |
 | LRN-001 | Learning operations | Course learning workspace | ACA-005, IAM-003 | Authorized learners and instructors access the correct course workspace. |
 | LRN-006 | Learning operations | Learning gradebook | LRN-004, LRN-005 | Assessment outcomes are aggregated using documented grading rules. |
@@ -167,10 +168,10 @@ Dependencies are copied from the canonical module catalogue. Modules within each
 
 ## Scheduling integrity
 
-- Planned modules in source catalogue: 69.
-- Planned modules scheduled in waves: 69.
+- Planned modules in source catalogue: 68.
+- Planned modules scheduled in waves: 68.
 - Unscheduled planned modules: 0.
-- Active modules retained separately: 22.
+- Active modules retained separately: 23.
 - Fully implemented and verified modules at this snapshot: 0.
 
 All currently planned modules are assigned to a dependency wave.
