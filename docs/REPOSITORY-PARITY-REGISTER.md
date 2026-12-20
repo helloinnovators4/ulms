@@ -34,3 +34,34 @@ Both heads contain the student-portal CI regression correction checkpoint and th
 ### Verification boundary
 
 The latest observed workflow runs completed successfully at the inspected heads. GitHub Actions green does not verify external identity-provider configuration, real tenant provisioning, payment/hosting providers, operational metrics, or production authenticated user journeys. No production-readiness claim is made.
+
+
+## Post-update workflow verification — 2026-12-20
+
+The documentation parity commits themselves have now been checked by exact-commit workflow-run lookup and job-level inspection.
+
+### Development repository — `developulms/ulms`
+
+- Commit: `d51159862cf9914d2a39780b67bfeee9a3bc59b5`.
+- ULMS continuous integration run `50584637808`: success; workspace install, typecheck and build job succeeded.
+- CodeQL run `50584637745`: success; TypeScript/JavaScript analysis job succeeded.
+- Repository governance run `50584637752`: success; required governance documents job succeeded.
+- No separate dependency-audit workflow was returned for this commit; do not infer one from CI.
+
+### Original repository — `helloinnovators4/ulms`
+
+- Commit: `7c28f9ef20fa5f9af99d3f89816a27c1d1d47875`.
+- ULMS CI run `50584640859`: success; both `verify` and `mongo-replica-set` jobs succeeded.
+- CodeQL run `50584640810`: success.
+- Repository governance run `50584640796`: success.
+- Dependency vulnerability audit run `50584640793`: success; locked-dependency audit job succeeded.
+
+All seven returned workflow runs completed successfully, and all inspected jobs have successful conclusions with no failed steps. Repository-scoped open-PR searches returned zero open PRs for both repositories. This verifies the documentation commits and the configured checks only; it is not a full source-tree parity audit, production deployment acceptance, or completion of the 16 workstreams / 91 modules.
+
+### Next unresolved engineering work
+
+- Complete source-level path and API-contract parity mapping across the distinct repository architectures.
+- Continue whole-project frontend implementation against the 91 stable module IDs, preserving explicit partial/planned states and role/tenant boundaries.
+- Continue all 16 workstreams and record implementation/test/integration/acceptance evidence in both repositories.
+- Keep development dependency-audit coverage visible as a separately tracked verification gap until an equivalent workflow or other approved audit evidence is available.
+- Perform live authenticated deployment and tenant lifecycle acceptance only against explicitly configured environments; CI does not substitute for it.
