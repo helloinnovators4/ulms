@@ -1,6 +1,6 @@
 import type { WorkspaceId } from "./WorkspaceNavigation";
 
-const destinations: Array<{ id: WorkspaceId; label: string; detail: string; readiness: "partial" | "planned" }> = [
+export const STUDENT_PORTAL_DESTINATIONS: Array<{ id: WorkspaceId; label: string; detail: string; readiness: "partial" | "planned" }> = [
   { id: "student-results", label: "My released results", detail: "Official results released to the signed-in student identity.", readiness: "partial" },
   { id: "student-records", label: "Enrolment & student records", detail: "Student self-registration and identity-bound academic records.", readiness: "partial" },
   { id: "learning-content", label: "My learning", detail: "Learning materials and course learning activities.", readiness: "planned" },
@@ -22,7 +22,7 @@ export function StudentPortalWorkspace({ onNavigate }: { onNavigate: (workspace:
         <p>Access academic records and student services from one learner-facing workspace. Each destination states its current integration readiness.</p>
       </header>
       <div className="workspace-shortcut-grid">
-        {destinations.map(destination => (
+        {STUDENT_PORTAL_DESTINATIONS.map(destination => (
           <button type="button" className="workspace-shortcut" key={destination.id} onClick={() => onNavigate(destination.id)}>
             <span>{destination.label}</span>
             <small>{destination.detail}</small>
