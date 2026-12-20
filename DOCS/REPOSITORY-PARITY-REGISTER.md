@@ -882,3 +882,17 @@ Changes were committed to original `main`:
 - `ce9af389922d9acfb9c932a7003b20effb148753` — correct workspace destination count.
 
 These are test corrections only; no production component behavior was changed. The new exact-head CI must pass before this regression is considered closed. The code change is specific to the original repository's `apps/web` layout and must not be copied into the development repository's different frontend structure. Both repositories retain this shared diagnosis and parity record.
+
+
+## Follow-up CI regression fixes — 2026-12-20
+
+A rerun of original-repository CI after the first two test corrections exposed three additional stale frontend expectations:
+
+- `apps/web/src/App.spec.tsx` contained two more assertions expecting 39 workspaces and two filtered-result assertions expecting a total of 39. Updated the catalogue-size assertions and visible count expectation to 40.
+- `apps/web/src/ModuleCatalogWorkspace.test.tsx` assumed searching `PLT-001` would return exactly one record. The search intentionally indexes dependency references as well as module IDs, so dependent modules may also match. Updated the test to validate the live result-count status format while still asserting that the exact PLT-001 module is present.
+
+Commits on original `main`:
+- `e7e146d1fdd964005a1ffbbea9eb6025a53bbad2` — align app-shell workspace-count assertions with the 40-entry navigation catalogue.
+- `6ebc8734531ca04c3febadfcd44d7684fe2b657a` — make the catalogue search test reflect dependency-aware matching.
+
+These were test expectation corrections only. The underlying workspace navigation and catalogue search behavior were not weakened or changed. The new exact-head CI run is required to establish whether further regressions remain. The development repository has a different frontend tree and should not receive these original-layout test files.
