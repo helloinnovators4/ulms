@@ -938,3 +938,10 @@ The stale claim that no MAD overview controller/route existed has been removed f
 ## MAD aggregate query execution bound — 2026-12-20
 
 The original repository's `MongoDatabaseService.getMasterAdminDashboardCounts` previously issued 13 parallel `countDocuments` operations without an execution-time bound. Each count now supplies MongoDB `maxTimeMS: 5000`, so an overloaded or pathological aggregate query fails closed rather than occupying an API request indefinitely. Its unit test now asserts all 13 operations carry the five-second bound. Original implementation commit `0229e0cef0ce8e151dfff4af02dedbfc6e3506dc`; test commit `547d68fd6cc3e74d7755d5cb70db23eca943d88f`. The development repository already applies `maxTimeMS: 5000` and bounded count limits in `MadOverviewRepository`; no redundant code change was made there. The code change is original-layout-specific, while the verified readiness correction and execution evidence are recorded in both repositories. Exact-head workflows must pass before this hardening is considered CI-verified.
+
+
+## MAD aggregate resource bounds — 2026-12-20
+
+The original repository's MAD MongoDB read model now bounds all 13 aggregate count operations with a 5-second execution timeout and an explicit count limit. Platform grants, pending approvals, demo-dataset and audit-outcome counts cap at 100,000; active tenant memberships cap at 1,000,000. The repository rejects counts at the sentinel limit rather than presenting a silently truncated number. Tests verify all 13 query options and reject over-limit results.
+
+Original implementation commit: `2315b69265aa70a0b67ae4e0dec1a16ccbabdb7d`. Test commit: `58733ebffeb4f48b68392af1fbad37c99a72c33a`. This code change is original-repository-specific because the development backend uses a separate aggregate read-model repository with its own 5-second bounded aggregation/query contracts; no cross-architecture file copy was made. Exact-head CI, CodeQL, dependency audit and governance must be checked after the implementation/test commits. This does not expand MAD's metric scope or complete the full dashboard acceptance requirements.
