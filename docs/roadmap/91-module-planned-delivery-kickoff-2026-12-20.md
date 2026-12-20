@@ -2,12 +2,13 @@
 
 **Kickoff date:** 2026-12-20  
 **Scope:** All 91 canonical modules across 16 workstreams  
-**Baseline:** 12 modules In progress; 79 modules Planned; 0 modules fully implemented and verified  
+**Kickoff baseline:** 12 modules In progress; 79 modules Planned; 0 modules fully implemented and verified  
+**Current cross-repository programme snapshot:** 15 modules In progress; 76 modules Planned; 0 modules fully implemented and verified  
 **Delivery branch:** `execution/91-module-planned-delivery-20261220`
 
 ## Decision and scope
 
-Execution is opened for every module currently labelled Planned in the canonical 91-module catalogue. The 12 modules already In progress remain active and must continue toward their own acceptance gates; they are not paused or reclassified. This kickoff does not change module status or claim implementation completion.
+Execution is opened for every module currently labelled Planned in the canonical 91-module catalogue. The 12 modules already In progress remain active and must continue toward their own acceptance gates; they are not paused or reclassified. LRN-004, COM-005 and MAC-001 have since entered active delivery. MAC-001's current lifecycle API increment is present in the development repository; original-repository implementation parity remains open. This is not a completion claim.
 
 The canonical catalogue remains authoritative for module IDs, names, dependencies and acceptance criteria. No module may be removed, merged, silently renamed or counted complete because a route, card, scaffold, mock, fixture or documentation entry exists.
 
@@ -56,7 +57,7 @@ Every module must be advanced through all applicable layers:
 
 ## Status and evidence rules
 
-The baseline remains **91 total / 12 In progress / 79 Planned / 0 fully implemented and verified** until code and exact-head acceptance evidence justify a change. A module is promoted only when its acceptance criteria, security and tenant tests, persistence/integration behavior, frontend journeys, documentation and required CI checks pass. Record exact repository, branch, commit, test command/results and any remaining blockers.
+The kickoff baseline was **91 total / 12 In progress / 79 Planned / 0 fully implemented and verified**. The current cross-repository programme snapshot is **91 total / 15 In progress / 76 Planned / 0 fully implemented and verified**. A module is promoted only when its acceptance criteria, security and tenant tests, persistence/integration behavior, frontend journeys, documentation and required CI checks pass. Record exact repository, branch, commit, test command/results and any remaining blockers. A module is promoted only when its acceptance criteria, security and tenant tests, persistence/integration behavior, frontend journeys, documentation and required CI checks pass. Record exact repository, branch, commit, test command/results and any remaining blockers.
 
 ## Immediate execution order
 
@@ -68,4 +69,4 @@ The baseline remains **91 total / 12 In progress / 79 Planned / 0 fully implemen
 
 ## Non-claims
 
-This kickoff records the start of planned delivery governance only. It does not claim that all 79 planned modules have already been coded, tested, deployed or completed. No module status is changed by this document.
+This kickoff records the start of planned delivery governance and subsequent evidence-backed status changes. It does not claim that all 79 kickoff-planned modules (or the 76 currently Planned modules) have already been coded, tested, deployed or completed. No module is complete without its full acceptance evidence.
