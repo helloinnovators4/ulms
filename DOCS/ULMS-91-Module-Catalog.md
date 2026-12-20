@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-20):** 91 atomic modules; 19 In progress, 72 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-20):** 91 atomic modules; 20 In progress, 71 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -51,7 +51,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | REC-003 | Grades and academic records | Results publication | REC-002 | Planned | Approved results are released to intended learners with publication audit. |
 | REC-004 | Grades and academic records | Academic record management | ACA-006, REC-003 | In progress | Tenant-scoped immutable result snapshots and release ledger, integrity verification, student identity links, authorized student history and released-results workspace; full cross-domain academic record, corrections, official transcript coordination and registrar acceptance remain outstanding. |
 | REC-005 | Grades and academic records | Academic transcript management | REC-004 | Planned | Official transcripts are generated from verified records with integrity controls. |
-| PPL-001 | Student, staff and faculty | Student profile management | IAM-006, PLT-001 | Planned | Student identity and profile data are validated, tenant-scoped and permissioned. |
+| PPL-001 | Student, staff and faculty | Student profile management | IAM-006, PLT-001 | In progress | Tenant-scoped student profile API resolves self-service identity through active membership and identity links, supports registrar operations, optimistic versions, idempotent writes and transactional outbox; authenticated student workspace uses a shared tenant-bound response contract. Permission catalogue/grant provisioning, exact-head replica-set HTTP and browser acceptance remain outstanding. |
 | PPL-002 | Student, staff and faculty | Staff and faculty profiles | IAM-006, PLT-001 | Planned | Staff/faculty records, affiliations and status are maintained securely. |
 | PPL-003 | Student, staff and faculty | Academic responsibilities | PPL-002, ACA-002 | Planned | Teaching, supervision and academic responsibilities have effective dates and ownership. |
 | PPL-004 | Student, staff and faculty | Staff assignments and availability | PPL-002 | Planned | Work assignments and availability are recorded with conflict validation. |
@@ -111,8 +111,8 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 ## Catalog totals
 - Product-domain groupings: 16 (the separate repository-foundation workstream is tracked in the roadmap and is not a product module).
 - Atomic modules in catalog v0.1.0: 91.
-- In-progress modules: 19 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-003, IAM-004, ACA-001, ACA-002, ACA-003, ACA-004, ACA-005, ACA-006, REC-004, LRN-005, COM-003, MAD-002, INT-003).
-- Planned modules: 72.
+- In-progress modules: 20 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-003, IAM-004, ACA-001, ACA-002, ACA-003, ACA-004, ACA-005, ACA-006, REC-004, PPL-001, LRN-005, COM-003, MAD-002, INT-003).
+- Planned modules: 71.
 - Implemented modules: 0.
 - Verified modules: 0.
 - Remaining modules not yet implemented/verified: 91.
