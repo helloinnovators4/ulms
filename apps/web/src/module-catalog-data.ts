@@ -18,7 +18,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-006"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Tenant creation, activation, suspension and retirement are authorized, audited and repeatable."
   },
   {
@@ -28,7 +28,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-001"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Configuration is versioned, validated, scoped and safely auditable."
   },
   {
@@ -38,8 +38,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-003"
     ],
-    "status": "Planned",
-    "acceptance": "Flags are tenant/platform scoped, permission controlled and observable."
+    "status": "In progress",
+    "acceptance": "MAC feature flag management and deterministic evaluation preview are implemented; tenant runtime evaluation, cache invalidation and full acceptance remain open."
   },
   {
     "id": "PLT-005",
@@ -54,15 +54,15 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "workstream": "Platform and tenant foundations",
     "name": "Localization and regional settings",
     "dependencies": [],
-    "status": "Planned",
-    "acceptance": "Locale, timezone, currency and academic calendar settings are applied consistently."
+    "status": "In progress",
+    "acceptance": "MAC regional settings API validates locale, time zone, currency and academic-year start month; frontend propagation and full acceptance remain open."
   },
   {
     "id": "IAM-001",
     "workstream": "Identity and access management",
     "name": "Authentication and session lifecycle",
     "dependencies": [],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Secure login, logout, session expiry, revocation and recovery are tested."
   },
   {
@@ -126,7 +126,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-001"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Security-relevant actions are attributable, searchable and protected from silent alteration."
   },
   {
@@ -136,8 +136,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Secrets are injected from approved stores, rotated and excluded from logs/source control."
+    "status": "In progress",
+    "acceptance": "MAC can publish versioned platform/tenant vault references, enforce provider/scheme and rotation metadata, and read metadata without disclosing secret references or values. Actual provider-side injection/rotation, Vercel sync, runtime consumption and acceptance remain open."
   },
   {
     "id": "ACA-001",
@@ -157,8 +157,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-005"
     ],
-    "status": "Planned",
-    "acceptance": "Academic organizational units have valid ownership, hierarchy and lifecycle."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped campus/faculty/school/department hierarchy supports validated creation, listing, updates, subtree reparenting, archive/restore, optimistic concurrency and transactional outbox events through protected APIs and the academic organization workspace. Real replica-set acceptance, cross-tenant negative coverage and end-to-end operational verification remain open."
   },
   {
     "id": "ACA-003",
@@ -600,7 +600,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-001"
     ],
     "status": "In progress",
-    "acceptance": "Tenant-scoped category mute preferences have authenticated read/update endpoints, strict MongoDB validation, unique tenant/actor indexing, transactional persistence and outbox/audit evidence; frontend preference controls are integrated. Permitted delivery-channel controls and enforcement of category preferences by delivery orchestration remain outstanding."
+    "acceptance": "Tenant-scoped category mute preferences have authenticated read/update endpoints, strict MongoDB validation, unique tenant/actor indexing, transactional persistence and outbox evidence; frontend preference controls are integrated. Permitted delivery-channel controls and enforcement by delivery orchestration remain outstanding."
   },
   {
     "id": "MAC-001",
@@ -610,7 +610,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-002",
       "IAM-005"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Privileged operators provision and manage tenants with auditable controls."
   },
   {
@@ -814,8 +814,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Application shell supports installable responsive web experience."
+    "status": "In progress",
+    "acceptance": "Responsive application shell is installable with a versioned manifest, app icons, prompt-based service-worker updates and offline shell fallback; API routes and protected data are excluded from caching. Device registration, IndexedDB policy and durable synchronization remain separate modules."
   },
   {
     "id": "OFF-002",
