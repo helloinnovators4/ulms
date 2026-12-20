@@ -46,3 +46,21 @@ Corrected the development suites to use Node's built-in test runner:
 - Term dependency tests: 87a9d67efa7a4a784aa4940e6db58d654b3dd32d
 
 The original repository retains Vitest registration, which passed its frontend test and build stages. This records the intentional runner difference; test coverage and behavior remain aligned without forcing identical tooling. Development exact-head CI is pending.
+
+
+## Dependency identifier boundary alignment — 20 December 2026
+
+The academic API validator accepts dependency identifiers up to 128 characters. The frontend previously allowed 160 characters in its input and response contract, which could let users submit values the API rejects. Aligned the input validation, HTML max length and response contract to 128 characters, and added 128/129-character boundary tests. Both repositories carry the same UI and contract implementation; the development repository additionally has a dedicated workspace source-contract test file, while the original test layout keeps the boundary assertions in the shared contract suite.
+
+Development commits:
+- UI: 152d72f8845ca0a50134ed386518fca4559cbb85
+- Contract: 0ac7c913d4e4aa199ed6a8bc4448c64d2f9c623d
+- Contract tests: db7a5629a70535055996a9c77192718358ff1aeb
+- Workspace test: de97dd9688a2a5b8a997787cbddf5a5031436db7
+
+Original repository commits:
+- UI: e8809690ec778877925964cd47eda64f8e4939f2
+- Contract: f12414943a05a5608fcad43ca30a0da1b4f9d1eb
+- Contract tests: 9e961deec15a312587fd8a0bc224b8120381936d
+
+The API's authoritative 128-character validation remains unchanged. CI must pass on the resulting heads before this correction is considered verified.
