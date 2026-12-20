@@ -765,3 +765,57 @@ This recheck used GitHub repository metadata, recursive default-branch trees, pa
 
 
 - **OIDC regression-test correction:** a follow-up assertion was corrected to exercise a mismatched provider-error callback state (rather than treating a matching state as invalid). Updated test commit: `0781c60896aa4f6eadbd3975dd497f62d5ccc027`; CI remains pending.
+
+
+## Live parity audit — 2026-12-20
+
+This section supersedes earlier time-bound workflow observations where the same run has since completed. It is an inspection snapshot of each repository's current `main` branch, not a declaration of full synchronization.
+
+### Default-branch and CI evidence
+
+| Measure | `helloinnovators4/ulms` | `developulms/ulms` |
+|---|---:|---:|
+| Latest observed main commit | `dde2a00d9aa178277b1395a15475442592e82257` | `d92ff81b6dd52d8ba9a36984326ab8b94b319528` |
+| Latest commit timestamp | 2026-12-19 21:03:52 UTC | 2026-12-19 21:03:50 UTC |
+| Recursive Git tree entries | 496 | 888 |
+| Frontend source paths under `apps/web/src/` | 93 | 255 |
+| Test/spec paths (filename pattern inventory) | 99 | 100 |
+| Documentation paths (`DOCS/` + `docs/`) | 196 | 218 |
+| GitHub Actions workflow files | 4 | 7 |
+| Open pull requests at inspection | 0 | 0 |
+| Latest CI | success | success |
+| Latest repository governance | success | success |
+| Latest CodeQL | success | success |
+| Latest dependency audit/review | success | no separate run in latest observed batch |
+
+The latest observed successful runs were:
+- Original: ULMS CI `50539467120`, repository governance `50539467257`, CodeQL `50539467106`, dependency vulnerability audit `50539467073`.
+- Development: ULMS continuous integration `50539463812`, repository governance `50539463604`, CodeQL `50539463581`.
+
+Immediately preceding CI runs had failures, but later main-branch runs completed successfully. Do not treat the superseded failed runs as the current status; retain them as history. No open PRs were returned by the repository API at this inspection.
+
+### Confirmed source-tree divergence
+
+- The original repository contains `apps/api/` (176 paths), while the development repository uses `services/` (365 paths) and has no `apps/api/` tree. These are different layouts and must be reconciled by domain/API contract, not copied blindly.
+- The development repository has 255 frontend source paths versus 93 in the original. The development tree contains additional frontend workspaces, contract modules and regression tests; these are a priority for file-by-file disposition and safe porting.
+- The original repository retains the uppercase `DOCS/` archive (191 paths) alongside lowercase `docs/`; the development repository uses lowercase `docs/` (218 paths). Case-sensitive path migration must preserve history and avoid duplicate or conflicting documents.
+- Workflow sets differ: original has CI, CodeQL, dependency audit and repository governance; development additionally has API container build, dependency review and two deployment workflows.
+- Root toolchains remain intentionally divergent pending full reconciliation: original uses pnpm 9.15.0 / Node >=20.19.0; development uses pnpm 10.17.1 / Node >=22.0.0. Lockfiles and scripts must be migrated only with a tested workspace/toolchain plan.
+
+### Required next parity batches
+
+1. Build a complete path disposition map across all 496 and 888 tree entries, including content-hash comparisons for same-path files. Classify each as identical, divergent, original-only, development-only, obsolete or unresolved.
+2. Prioritize the 162-path frontend-source count difference: map every workspace, contract, component and test to the 91-module catalogue and 16 workstreams; port only after checking imports, API contracts, authorization, tenant scope and existing original implementations.
+3. Reconcile backend domains between `apps/api/` and `services/`, including MongoDB repositories, migrations, tenant context, ABAC, transactional outbox, worker identity, audit and integration tests.
+4. Reconcile docs by semantic topic and module/workstream ID; preserve original DOC evidence while adopting the canonical lowercase `docs/` organization through an explicit migration plan.
+5. Align security workflows, dependency review/audit coverage, branch protections and deployment workflows without weakening either repository's checks.
+6. Run exact-head frozen-lockfile install, lint, typecheck, unit/component/integration tests, build, PWA verification, CodeQL, dependency checks and governance independently in both repositories. Re-run MongoDB replica-set acceptance and cross-tenant negative tests where credentials/topology permit.
+7. Update both parity registers with commit SHAs and test evidence after each completed batch. A batch is complete only when the same intended change is present and verified in both repositories.
+
+### Explicit limitations of this audit
+
+- Tree counts are path counts, not feature-completion counts.
+- Test/spec counts are filename-pattern counts, not test case totals or pass counts.
+- Green CI/security workflows do not establish production readiness or live authenticated lifecycle acceptance.
+- No production deployment, external identity-provider flow, live Vercel sync, payment transaction or production MongoDB failover was exercised in this audit.
+- Full repository parity is **not achieved**. The confirmed frontend, backend, documentation, workflow and toolchain differences remain open work.
