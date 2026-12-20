@@ -13,6 +13,7 @@ import DeviceWorkspace from './DeviceWorkspace';
 import { findWorkspace, workspaceGroups, WorkspaceNavigation, type WorkspaceId } from './WorkspaceNavigation';
 import { PlannedWorkspace } from './PlannedWorkspace';
 import { WorkspaceTabs } from './WorkspaceTabs';
+import { ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
 
 const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
 const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
@@ -117,6 +118,7 @@ function AuthenticatedApp() {
 
   let activeWorkspace;
   switch (workspace) {
+    case 'module-catalog': activeWorkspace = <ModuleCatalogWorkspace />; break;
     case 'mac': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} />; break;
     case 'policies': activeWorkspace = <MacAuthorizationPolicyConsole accessToken={session.accessToken} />; break;
     case 'audit': activeWorkspace = <MacPlatformAuditConsole accessToken={session.accessToken} />; break;
