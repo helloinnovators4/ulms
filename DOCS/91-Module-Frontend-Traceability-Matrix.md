@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **19 In progress / 72 Planned**
+- Roadmap labels: **20 In progress / 71 Planned**
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -17,12 +17,12 @@
 | Module ID | Module | Workstream | Roadmap status | Frontend route | Dependencies | Acceptance |
 |---|---|---|---|---|---|---|
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | In progress | `tenant` | IAM-001 | Not verified |
-| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | In progress | `tenant` | IAM-006 | Not verified — development-repository provisioning API only; original-repository parity remains open |
-| PLT-003 | Platform configuration registry | Platform and tenant foundations | Planned | `tenant` | IAM-001 | Not verified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | In progress | `tenant` | IAM-003 | Not verified — management and preview API currently only in development repo; porting and acceptance remain open |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | In progress | `tenant` | IAM-006 | Not verified — provisioning API and audit transaction added; MAC workflow and acceptance remain open |
+| PLT-003 | Platform configuration registry | Platform and tenant foundations | In progress | `macConfig` | IAM-001 | Not verified — dedicated MAC registry workspace and privileged versioned read/publish APIs committed; browser E2E and replica-set HTTP acceptance remain open |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | In progress | `tenant` | IAM-003 | Not verified — MAC management and deterministic preview API added; tenant runtime evaluation, cache invalidation, UI and replica-set acceptance remain open |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | In progress | `tenant` | — | Not verified |
-| PLT-006 | Localization and regional settings | Platform and tenant foundations | In progress | `tenant` | — | Not verified — API implementation currently only in development repo; porting and acceptance remain open |
-| IAM-001 | Authentication and session lifecycle | Identity and access management | Planned | `identityAccess` | — | Not verified |
+| PLT-006 | Localization and regional settings | Platform and tenant foundations | In progress | `tenant` | — | Not verified — MAC regional settings API added; workspace UI, tenant default propagation and replica-set HTTP acceptance remain open |
+| IAM-001 | Authentication and session lifecycle | Identity and access management | In progress | `identityAccess` | — | Not verified — authenticated session/logout endpoints and live replica-set revocation acceptance added; login/refresh/recovery and browser E2E remain open |
 | IAM-002 | Multi-factor authentication | Identity and access management | Planned | `identityAccess` | IAM-001 | Not verified |
 | IAM-003 | Role-based access control (RBAC) | Identity and access management | In progress | `identityAccess` | IAM-001 | Not verified |
 | IAM-004 | Attribute-based access control (ABAC) | Identity and access management | In progress | `identityAccess` | IAM-001, PLT-001 | Not verified |
@@ -73,7 +73,7 @@
 | COM-003 | Notification delivery orchestration | Communication and notices | In progress | `communications` | COM-001, INT-001 | Not verified |
 | COM-004 | Communication templates | Communication and notices | Planned | `communications` | COM-001 | Not verified |
 | COM-005 | User communication preferences | Communication and notices | In progress | `communications` | IAM-001 | Not verified |
-| MAC-001 | Tenant administration console | Master Admin Console | In progress | `mac` | PLT-002, IAM-005 | Not verified — development-repository API increment only; original-repository parity and workspace remain open |
+| MAC-001 | Tenant administration console | Master Admin Console | In progress | `mac` | PLT-002, IAM-005 | Not verified — tenant provisioning/lifecycle API increment; workspace and full acceptance remain open |
 | MAC-002 | Platform configuration console | Master Admin Console | Planned | `mac` | PLT-003, IAM-005 | Not verified |
 | MAC-003 | Security policy administration | Master Admin Console | Planned | `mac` | IAM-003, IAM-004, IAM-005 | Not verified |
 | MAC-004 | Integration and infrastructure administration | Master Admin Console | Planned | `mac` | INT-001, IAM-005 | Not verified |
