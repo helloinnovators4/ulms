@@ -104,6 +104,41 @@ describe("NotificationsService", () => {
     }));
   });
 
+  it("returns default notification preferences only for the authenticated actor", async () => {
+    collection.findOne.mockResolvedValue(null);
+    await expect(service.getMyPreferences()).resolves.toMatchObject({
+      mutedCategories: [], availableCategories: ["academic", "finance", "service", "system"], updatedAt: null,
+    });
+    expect(authorization.evaluate).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.preferences.manage",
+      resource: expect.objectContaining({ id: "sender-1" }),
+    }));
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.preferences.read", resourceId: "sender-1", outcome: "SUCCESS",
+    }));
+  });
+
+  it("persists unique category preferences with tenant-scoped transaction and audit", async () => {
+    await expect(service.updateMyPreferences({ mutedCategories: ["academic", "service"] })).resolves.toMatchObject({
+      mutedCategories: ["academic", "service"],
+    });
+    expect(mongo.withTenantTransaction).toHaveBeenCalledTimes(1);
+    expect(collection.updateOne).toHaveBeenCalledWith(
+      { actorId: "sender-1" },
+      { $set: { tenantId: "tenant-1", actorId: "sender-1", mutedCategories: ["academic", "service"], updatedAt: expect.any(Date) } },
+      { upsert: true, session },
+    );
+    expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
+      action: "communications.notification.preferences.updated", resourceId: "sender-1", outcome: "SUCCESS",
+    }), session);
+  });
+
+  it("rejects duplicate or unsupported preference categories before persistence", async () => {
+    await expect(service.updateMyPreferences({ mutedCategories: ["academic", "academic"] })).rejects.toThrow(BadRequestException);
+    await expect(service.updateMyPreferences({ mutedCategories: ["unknown"] })).rejects.toThrow(BadRequestException);
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
+  });
+
   it("marks read only for the authenticated recipient", async () => {
     await expect(service.markRead("9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10"))
       .resolves.toMatchObject({ alreadyRead: false });
