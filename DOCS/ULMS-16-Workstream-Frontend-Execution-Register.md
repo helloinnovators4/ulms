@@ -229,7 +229,7 @@ The paths intentionally differ because the repositories retain different documen
 
 ### Workspace navigation integrity guard — 2026-12-19
 
-- Added `apps/web/src/WorkspaceNavigation.test.tsx` to validate all 39 workspace destinations, uniqueness of destination identifiers, resolvable `findWorkspace` entries, and required label/code/description/status metadata.
+- Added `apps/web/src/WorkspaceNavigation.test.tsx` to validate all 40 workspace destinations, uniqueness of destination identifiers, resolvable `findWorkspace` entries, and required label/code/description/status metadata.
 - This is a regression guard for the complete navigation catalogue; it does not mark any destination's business workflows as implemented. `FOUNDATION ONLY` and `NOT STARTED` remain explicit availability states.
 - Commit: `afd5d122d7760aab043d16221d58582d7b2543eb`. The original repository CI must pass on this exact head before the test is accepted as verified.
 
@@ -262,3 +262,10 @@ The paths intentionally differ because the repositories retain different documen
 - Added component tests for expired and future-dated callback transactions and for one-time state cleanup. Development code/test already covered these semantics; no duplicate implementation was copied.
 - Original source commit: `d94e37f5ffc468cfd968f890b469cafb20fe201a`; original test commit: `0781c60896aa4f6eadbd3975dd497f62d5ccc027`.
 - Workstream 02 remains **IN PROGRESS**. OIDC provider callback hardening is one identity slice; membership lifecycle, MFA/step-up, recovery, revocation, backend token/session acceptance, cross-tenant negative tests and live identity-provider acceptance remain outstanding. Exact-head CI is required before this increment is accepted as verified.
+
+
+## Workstream 01 regression follow-up — 2026-12-20
+
+The navigation catalogue now contains 40 destinations, including the 91-module catalogue workspace. App-shell regression assertions were updated from 39 to 40, including filtered result totals. The module-catalogue search test now accounts for dependency-aware search returning dependent modules in addition to the exact ID match. The selected-module dependency assertion is scoped to the details panel so duplicate identifiers in the catalogue list do not make the test ambiguous.
+
+Original-repository test commits: `ee44dd0a9b97f31f1d4906b7bf62eba48f3bea57`, `ce9af389922d9acfb9c932a7003b20effb148753`, `e7e146d1fdd964005a1ffbbea9eb6025a53bbad2`, and `6ebc8734531ca04c3febadfcd44d7684fe2b657a`. These corrections do not complete Workstream 01; responsive/accessibility acceptance, live authenticated workflows, and full module-to-workspace acceptance remain outstanding.
