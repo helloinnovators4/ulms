@@ -35,3 +35,14 @@ Date: 20 December 2026
 - The original repository has no matching NestJS academic term dependency service path; its backend architecture is distinct. The shared frontend response contract and its regression tests remain mirrored byte-for-byte in both repositories. This backend increment is therefore intentionally development-repository-specific, not copied into an unrelated original-repository module.
 
 Acceptance still pending: exact-head API CI/typecheck/tests, CodeQL, governance and downstream authenticated replica-set acceptance. No production readiness is implied.
+
+
+## Test-runner compatibility correction — 20 December 2026
+
+The repositories use different web test runners. Development `apps/web` runs `node --test src/*.test.mjs`; the original repository's web workspace uses Vitest. A first cross-repository import change incorrectly assumed both used Vitest and caused development web CI to fail with `ERR_MODULE_NOT_FOUND: vitest`.
+
+Corrected the development suites to use Node's built-in test runner:
+- Calendar policy tests: 7a57fe228d7d1a07b8405b7cfc2515de5b334cca
+- Term dependency tests: 87a9d67efa7a4a784aa4940e6db58d654b3dd32d
+
+The original repository retains Vitest registration, which passed its frontend test and build stages. This records the intentional runner difference; test coverage and behavior remain aligned without forcing identical tooling. Development exact-head CI is pending.
