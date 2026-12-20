@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { isTermDependencyList, isTermDependencyMutationResult, isTermDependencyReleaseResult, hasDuplicateTermDependencyIds } from "./term-dependency-contract.mjs";
 const item = {
