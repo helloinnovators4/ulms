@@ -4,10 +4,10 @@ import { findWorkspace, workspaceGroups } from "./WorkspaceNavigation";
 describe("ULMS workspace navigation catalogue", () => {
   const items = workspaceGroups.flatMap((group) => group.items);
 
-  it("exposes all 40 canonical workspace destinations exactly once", () => {
+  it("exposes all registered workspace destinations exactly once", () => {
     const ids = items.map((item) => item.id);
-    expect(items).toHaveLength(40);
-    expect(new Set(ids).size).toBe(40);
+    expect(items).toHaveLength(41);
+    expect(new Set(ids).size).toBe(items.length);
   });
 
   it("keeps every destination resolvable with complete navigation metadata", () => {
