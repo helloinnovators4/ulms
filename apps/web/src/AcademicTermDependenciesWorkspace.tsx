@@ -80,7 +80,7 @@ export default function AcademicTermDependenciesWorkspace({ request, calendarId,
   async function register(event: FormEvent) {
     event.preventDefault();
     const id = dependencyId.trim();
-    if (!id || id.length > 160) { setError("Enter a dependency identifier of 1–160 characters."); return; }
+    if (!id || id.length > 128) { setError("Enter a dependency identifier of 1–128 characters."); return; }
     const mutation = ++mutationSequence.current;
     setBusy(true); setError(""); setNotice("");
     try {
@@ -126,7 +126,7 @@ export default function AcademicTermDependenciesWorkspace({ request, calendarId,
     {notice && <div className="alert" role="status">{notice}</div>}
     {["scheduled", "active"].includes(termStatus) ? <form className="form-grid dependency-register" onSubmit={register}>
       <label>Dependency domain<select value={type} onChange={event => setType(event.target.value as AcademicTermDependencyType)}>{dependencyTypes.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-      <label>Existing domain record ID<input required maxLength={160} value={dependencyId} onChange={event => setDependencyId(event.target.value)} placeholder="Paste an existing record identifier"/></label>
+      <label>Existing domain record ID<input required maxLength={128} value={dependencyId} onChange={event => setDependencyId(event.target.value)} placeholder="Paste an existing record identifier"/></label>
       <div className="form-actions"><button type="submit" className="btn primary" disabled={busy || availability !== "ready" || !dependencyId.trim()}>{busy ? "Working…" : "Register dependency"}</button><button type="button" className="btn secondary" onClick={() => void load()} disabled={busy}>Refresh</button></div>
     </form> : <div className="inline-note">This term is {termStatus}. New dependencies cannot be registered after a term is completed or cancelled; existing links remain visible for controlled release.</div>}
     {loading || availability === "loading" ? <p className="loading" role="status" aria-live="polite" aria-atomic="true">Loading tenant-scoped dependencies…</p> : availability !== "ready" ? <div className="empty"><h3>{availability === "unauthorized" ? "Dependency register access denied" : "Dependency register unavailable"}</h3><p>The dependency API did not return a verified response. Refresh or check tenant permissions; no empty register is assumed.</p><button type="button" className="btn secondary" onClick={() => void load()} disabled={busy}>Retry</button></div> : rows.length === 0 ? <div className="empty"><h3>No dependencies registered</h3><p>This term currently has no linked domain records.</p></div> :
