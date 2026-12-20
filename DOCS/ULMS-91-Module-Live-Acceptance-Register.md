@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (verified 2026-12-20): **19 In progress**, **72 Planned**.
+- Roadmap labels (verified 2026-12-20): **20 In progress**, **71 Planned**.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -48,7 +48,7 @@
 | REC-003 | Results publication | Grades and academic records | records | REC-002 | Planned | Not verified |
 | REC-004 | Academic record management | Grades and academic records | records | ACA-006, REC-003 | In progress | Not verified |
 | REC-005 | Academic transcript management | Grades and academic records | records | REC-004 | Planned | Not verified |
-| PPL-001 | Student profile management | Student, staff and faculty | students | IAM-006, PLT-001 | Planned | Not verified |
+| PPL-001 | Student profile management | Student, staff and faculty | students | IAM-006, PLT-001 | In progress | Not verified |
 | PPL-002 | Staff and faculty profiles | Student, staff and faculty | students | IAM-006, PLT-001 | Planned | Not verified |
 | PPL-003 | Academic responsibilities | Student, staff and faculty | students | PPL-002, ACA-002 | Planned | Not verified |
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | students | PPL-002 | Planned | Not verified |
@@ -133,4 +133,4 @@ Work in dependency-ordered vertical slices: shared authenticated session and ten
 
 The canonical atomic module inventory is mirrored at [ULMS-91-Module-Catalog.md](./ULMS-91-Module-Catalog.md). It is sourced from `developulms/ulms/docs/modules/catalog.md` and preserves all 91 module IDs, workstream assignments, dependencies, statuses and acceptance criteria. This live-acceptance register remains the evidence ledger: update a module to verified only when its required implementation, security, automated and live acceptance evidence is recorded. Do not infer completion from the catalogue's planned/in-progress labels or from frontend route coverage.
 
-**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue records 19 In progress, 72 Planned and 0 fully implemented and verified (2026-12-19). Earlier 11/80 figures are historical snapshots only.
+**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue records 20 In progress, 71 Planned and 0 fully implemented and verified (2026-12-19). Earlier 11/80 figures are historical snapshots only.
