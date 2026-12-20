@@ -128,3 +128,11 @@ The original repository's open-issue search returned no open issues at this insp
 - Added regression cases for unsupported timezone identifiers, valid IANA zones, duplicate holiday codes and invalid holiday codes.
 - Development commits: `7806aac77b640ca1fb583397664ed0262faac22f` (implementation) and `b96f40acc19c8733925d7570e53befe7ce94af69` (tests).
 - This is a continuation of the academic-calendar response-boundary work above; the original repository remains architecture-distinct and receives this parity record only. Exact-head CI and CodeQL must complete before verification is claimed.
+
+
+### Original repository implementation parity correction — 2026-12-20
+
+- Further tree inspection confirmed the original repository also contains `apps/web/src/calendar-policy-contract.mjs`; the same strict response-boundary rules were therefore implemented there rather than leaving this increment documentation-only on the original side.
+- Original implementation commit: `2e3609f06de91e4ac39895c21a2e00e210375396`; new original-repository regression tests: `e12a63946771cdeee2548ce6eba31f3d8233d668`.
+- Both codebases now reject unsupported IANA timezone identifiers, duplicate/invalid holiday codes and malformed holiday date ranges, invalid academic boundary dates, inconsistent term ranges, and non-canonical audit timestamps/actors. The development side additionally includes focused tests for the full policy contract.
+- Exact-head CI/CodeQL remains pending; this parity increment is not marked verified until checks finish in both repositories.
