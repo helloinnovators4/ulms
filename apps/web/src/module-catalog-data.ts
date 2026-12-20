@@ -557,8 +557,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-003"
     ],
-    "status": "Planned",
-    "acceptance": "Authorized publishers create, schedule, update and withdraw notices."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped notice authoring API supports draft creation, validated edits, future scheduling metadata, immediate publication and withdrawal with optimistic concurrency and transactional outbox events; strict MongoDB schema/index migration and protected permissioned routes are registered. Scheduled publication worker, audience targeting/delivery, frontend authoring workspace, replica-set and end-to-end acceptance remain open."
   },
   {
     "id": "COM-002",
