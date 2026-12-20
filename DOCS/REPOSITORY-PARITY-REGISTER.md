@@ -1007,3 +1007,11 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 - Exact PR-head checks passed before merge: original CodeQL, canonical-register verification, dependency audit, TypeScript/JavaScript analysis, application verification and MongoDB replica-set jobs; development CodeQL, dependency review, governance, TypeScript/JavaScript analysis and workspace install/typecheck/build.
 - Post-merge `main` workflows have been triggered on both merge commits and were still queued/in progress at the last inspection. Do not treat the post-merge heads as fully verified until those workflows finish successfully.
 - This closes one test-environment regression and aligns one contract test. It does not close the whole-project frontend issue, establish repository parity, or promote any catalogue module to live-accepted.
+
+
+## Authenticated notification workspace unmount safety — 2026-12-20
+
+- Both frontend implementations now increment the request-generation epoch during effect cleanup. Any pending inbox load, cursor-page request, mark-read mutation or notification-send response is therefore stale after the workspace unmounts and cannot update the departed workspace state.
+- Added regression coverage: original React/Vitest source-contract test and development Node test-harness source-contract test.
+- Implementation and tests are proposed in original PR [#287](https://github.com/helloinnovators4/ulms/pull/287) and development PR [#684](https://github.com/developulms/ulms/pull/684). Exact-head CI is pending; do not mark this increment verified or merge until all required checks pass.
+- This closes a component lifecycle race only. It does not complete external notification delivery, preferences, notification orchestration, the whole communications workstream or the 91-module frontend.

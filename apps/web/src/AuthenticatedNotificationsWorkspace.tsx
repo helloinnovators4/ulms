@@ -154,6 +154,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
     window.addEventListener("ulms:tenant-context-changed", tenantChanged);
     window.addEventListener("ulms:session-expired", sessionExpired);
     return () => {
+      requestEpoch.current += 1;
       window.removeEventListener("ulms:tenant-context-changed", tenantChanged);
       window.removeEventListener("ulms:session-expired", sessionExpired);
     };
