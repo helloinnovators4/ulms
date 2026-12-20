@@ -14,7 +14,7 @@ Both repositories are reachable and writable through the connected GitHub accoun
 
 ## Verified differences requiring reconciliation
 
-1. The original repository README describes a bounded Gradebook/security foundation and explicitly warns that the application is not production-ready. It uses `DOCS/` and records a 32-module delivery register plus 38 workspace destinations.
+1. The original repository README describes a bounded Gradebook/security foundation and explicitly warns that the application is not production-ready. It uses `DOCS/` and records a legacy 32-module delivery register; the current original-frontend navigation catalogue contains 40 destinations.
 2. The development repository README describes the broader 91-module atomic catalogue, 16-workstream execution direction, and frontend coverage through Phase 122. It uses `docs/`.
 3. Root package manifests are not equivalent:
    - Original: pnpm 9.15.0, Node >=20.19.0, scripts include lint, docs:check, db:migrate and db:verify-audit-privileges.
@@ -506,7 +506,7 @@ A fresh source-level comparison confirms that the two outbox implementations are
 
 ### Overall completion boundary
 
-These merged changes strengthen session lifecycle and catalog integrity. They do not complete the 91 modules, 16 workstreams, all 39 navigation destinations, the remaining frontend/API vertical slices, or the live authenticated ecosystem lifecycle. Keep all unaccepted modules/workstreams marked in progress or planned until their full UI/API/authorization/persistence/audit/test/live-acceptance gates pass.
+These merged changes strengthen session lifecycle and catalog integrity. They do not complete the 91 modules, 16 workstreams, all 40 navigation destinations, the remaining frontend/API vertical slices, or the live authenticated ecosystem lifecycle. Keep all unaccepted modules/workstreams marked in progress or planned until their full UI/API/authorization/persistence/audit/test/live-acceptance gates pass.
 
 
 ## Frontend navigation and catalog integrity follow-up — 2026-12-19 13:35 UTC
@@ -896,3 +896,10 @@ Commits on original `main`:
 - `6ebc8734531ca04c3febadfcd44d7684fe2b657a` — make the catalogue search test reflect dependency-aware matching.
 
 These were test expectation corrections only. The underlying workspace navigation and catalogue search behavior were not weakened or changed. The new exact-head CI run is required to establish whether further regressions remain. The development repository has a different frontend tree and should not receive these original-layout test files.
+
+
+### Navigation catalogue correction — 2026-12-20
+
+The original repository's current navigation catalogue contains 40 destinations, not the historical 38/39 values retained in earlier audit snapshots. Current source verification: `apps/web/src/WorkspaceNavigation.test.tsx` asserts 40 entries, unique IDs and resolvable metadata; `apps/web/src/App.spec.tsx` also asserts 40. Historical phase records that accurately describe earlier catalogue sizes are retained as historical evidence and are not rewritten. The development repository's 55-value view type is a different inventory and must be mapped by stable module/workspace identifiers rather than compared as an equivalent count.
+
+Exact-head original CI run `50579754846` is still running at this register update; governance and dependency audit for `110fea689f05666d25285cc70aed9257872ea25e` have succeeded. Do not treat pending typecheck/tests/build, MongoDB replica-set, or CodeQL jobs as passed.
