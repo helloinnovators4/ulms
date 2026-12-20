@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-20):** 91 atomic modules; 27 In progress, 64 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-20):** 91 atomic modules; 28 In progress, 63 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -63,13 +63,13 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | FIN-005 | Finance and payments | Scholarships, sponsorships and waivers | FIN-002, IAM-004 | Planned | Awards and waivers follow eligibility, approval and audit rules. |
 | FIN-006 | Finance and payments | Refunds and financial adjustments | FIN-002, FIN-003 | Planned | Refunds/adjustments require authorization, reason codes and ledger consistency. |
 | FIN-007 | Finance and payments | Finance reconciliation and reporting | FIN-002, FIN-003, FIN-006 | Planned | Institutional totals reconcile against payment-provider and ledger records. |
-| LIB-001 | Library services | Library catalog and holdings | PLT-001 | In progress | Tenant-scoped catalog record create/search APIs, strict MongoDB validator/indexes and transactional catalog-created outbox event. Remaining: physical holdings/copy inventory, replica-set HTTP acceptance, cross-tenant negative tests, frontend workspace and full search/pagination acceptance. |
+| LIB-001 | Library services | Library catalog and holdings | PLT-001 | In progress | Tenant-scoped catalog record create/search APIs, strict MongoDB validator/indexes and transactional catalog-created outbox event; responsive library catalog workspace is mounted in the library navigation with search/material filters and authenticated record creation. Remaining: physical holdings/copy inventory, replica-set HTTP acceptance, cross-tenant negative tests and full search/pagination acceptance. |
 | LIB-002 | Library services | Digital library resources | LIB-001, IAM-003 | Planned | Licensed digital content is discoverable and access-controlled. |
 | LIB-003 | Library services | Circulation and loan management | LIB-001, PPL-001 | Planned | Check-out, return, renewal and loan rules update item availability correctly. |
 | LIB-004 | Library services | Reservations and holds | LIB-001, LIB-003 | Planned | Eligible users can place, queue and cancel holds consistently. |
 | LIB-005 | Library services | Library fines and charges | LIB-003, FIN-002 | Planned | Overdue charges follow policy and reconcile to financial accounts. |
 | COM-001 | Communication and notices | Notice and announcement publishing | IAM-003 | In progress | Tenant-scoped notice authoring API supports draft creation, validated edits, future scheduling metadata, immediate publication and withdrawal with optimistic concurrency and transactional outbox events; strict MongoDB schema/index migration and protected permissioned routes are registered. Scheduled publication worker, audience targeting/delivery, replica-set and end-to-end acceptance remain open; the communications notice workspace is mounted but still requires browser E2E and real permissioned-session verification. |
-| COM-002 | Communication and notices | Audience targeting and segmentation | PLT-001, IAM-004 | Planned | Messages reach only intended tenants, roles, cohorts and users. |
+| COM-002 | Communication and notices | Audience targeting and segmentation | PLT-001, IAM-004 | In progress | Tenant-scoped audience policies can be created/read/replaced on draft notices using explicit role, cohort and user selectors, bounded and duplicate-free identifiers, any/all match mode, optimistic concurrency, strict MongoDB validator/index migration 0057 and transactional outbox events; the communications notice workspace includes a permissioned draft audience editor with any/all selector controls. Remaining: resolve current memberships/roles/enrollments into eligible recipients, enforce the policy at dispatch time and prove cross-tenant delivery isolation with replica-set and browser acceptance. |
 | COM-003 | Communication and notices | Notification delivery orchestration | COM-001, INT-001 | In progress | Tenant-scoped in-app inbox, authorization, read state, pagination and transactional outbox persistence are implemented; external channel delivery, retries/receipts and user preferences remain open. |
 | COM-004 | Communication and notices | Communication templates | COM-001 | Planned | Approved templates support localization, variables and version history. |
 | COM-005 | Communication and notices | User communication preferences | IAM-001 | In progress | Tenant-scoped category mute preferences have authenticated read/update endpoints, strict MongoDB validation, unique tenant/actor indexing, transactional persistence and outbox evidence; frontend preference controls are integrated. Permitted delivery-channel controls and enforcement by delivery orchestration remain outstanding. |
@@ -111,8 +111,8 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 ## Catalog totals
 - Product-domain groupings: 16 (the separate repository-foundation workstream is tracked in the roadmap and is not a product module).
 - Atomic modules in catalog v0.1.0: 91.
-- In-progress modules: 27 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-001, IAM-003, IAM-004, IAM-007, IAM-008, ACA-001, ACA-002, ACA-003, ACA-004, ACA-005, ACA-006, LRN-001, LRN-004, LRN-005, LIB-001, COM-001, COM-003, COM-005, MAC-001, INT-003, OFF-001).
-- Planned modules: 64.
+- In-progress modules: 28 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-001, IAM-003, IAM-004, IAM-007, IAM-008, ACA-001, ACA-002, ACA-003, ACA-004, ACA-005, ACA-006, LRN-001, LRN-004, LRN-005, LIB-001, COM-001, COM-002, COM-003, COM-005, MAC-001, INT-003, OFF-001).
+- Planned modules: 63.
 - Implemented modules: 0.
 - Verified modules: 0.
 - Remaining modules not yet implemented/verified: 91.
