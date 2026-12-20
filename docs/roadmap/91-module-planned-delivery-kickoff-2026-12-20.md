@@ -2,13 +2,13 @@
 
 **Kickoff date:** 2026-12-20  
 **Scope:** All 91 canonical modules across 16 workstreams  
-**Kickoff baseline:** 12 modules In progress; 79 modules Planned; 0 modules fully implemented and verified  
-**Current cross-repository programme snapshot:** 15 modules In progress; 76 modules Planned; 0 modules fully implemented and verified  
+**Original kickoff baseline:** 12 In progress / 79 Planned / 0 fully implemented and verified  
+**Current programme snapshot:** 16 In progress / 75 Planned / 0 fully implemented and verified  
 **Delivery branch:** `execution/91-module-planned-delivery-20261220`
 
 ## Decision and scope
 
-Execution is opened for every module currently labelled Planned in the canonical 91-module catalogue. The 12 modules already In progress remain active and must continue toward their own acceptance gates; they are not paused or reclassified. LRN-004, COM-005 and MAC-001 have since entered active delivery. MAC-001's current lifecycle API increment is present in the development repository; original-repository implementation parity remains open. This is not a completion claim.
+All 79 modules originally labelled Planned entered the execution programme. The original 12 In-progress modules remain active and must continue toward their own acceptance gates; they are not paused or reclassified. Four originally planned modules have since entered active delivery: PLT-002, LRN-004, COM-005 and MAC-001. This is a status transition, not a reduction in the original 79-module scope and not a completion claim.
 
 The canonical catalogue remains authoritative for module IDs, names, dependencies and acceptance criteria. No module may be removed, merged, silently renamed or counted complete because a route, card, scaffold, mock, fixture or documentation entry exists.
 
@@ -54,19 +54,20 @@ Every module must be advanced through all applicable layers:
 - MongoDB Native remains the persistence foundation; do not substitute another database or introduce an ORM-based persistence layer.
 - Preserve the approved multi-card, multi-tab, responsive ULMS experience and the existing modular architecture.
 - Keep both repositories active. Port behavior and evidence deliberately; do not blindly copy divergent trees or overwrite repository-specific implementations.
+- PLT-002 and MAC-001 currently have additional API implementation evidence in `developulms/ulms`; corresponding parity in `helloinnovators4/ulms`, including full frontend journeys, remains outstanding.
 
 ## Status and evidence rules
 
-The kickoff baseline was **91 total / 12 In progress / 79 Planned / 0 fully implemented and verified**. The current cross-repository programme snapshot is **91 total / 15 In progress / 76 Planned / 0 fully implemented and verified**. A module is promoted only when its acceptance criteria, security and tenant tests, persistence/integration behavior, frontend journeys, documentation and required CI checks pass. Record exact repository, branch, commit, test command/results and any remaining blockers. A module is promoted only when its acceptance criteria, security and tenant tests, persistence/integration behavior, frontend journeys, documentation and required CI checks pass. Record exact repository, branch, commit, test command/results and any remaining blockers.
+The original baseline was **91 total / 12 In progress / 79 Planned / 0 fully implemented and verified**. The current programme snapshot is **91 total / 16 In progress / 75 Planned / 0 fully implemented and verified**. A module is promoted only when its acceptance criteria, security and tenant tests, persistence/integration behavior, frontend journeys, documentation and required CI checks pass. Record exact repository, branch, commit, test command/results and any remaining blockers.
 
 ## Immediate execution order
 
-1. Reconcile both repositories' current mainline and feature branches against the 91-module catalogue.
-2. Complete shared tenant/identity/authorization/audit/persistence foundations and close their acceptance gaps.
-3. Deliver the planned modules in dependency-aware vertical slices, prioritizing prerequisites for the academic, learning, records, finance and institutional operations journeys.
-4. Advance MAC, MAD, integration, PWA/device and operations capabilities alongside their prerequisites rather than deferring them to the end.
-5. Synchronize module-level implementation evidence and documentation to both repositories after each verified slice.
+1. Continue all 16 active modules and close shared tenant, identity, authorization, audit and persistence acceptance gaps.
+2. Advance the 75 remaining Planned modules in dependency-aware parallel waves, starting independent modules immediately and reusing stable shared-service contracts.
+3. Continue MAC, MAD, integration, PWA/device and operations capabilities alongside their prerequisites rather than deferring them.
+4. Port implementation and acceptance evidence deliberately between both repositories.
+5. Synchronize module-level implementation evidence, catalogues, traceability and architecture documentation after each verified slice.
 
 ## Non-claims
 
-This kickoff records the start of planned delivery governance and subsequent evidence-backed status changes. It does not claim that all 79 kickoff-planned modules (or the 76 currently Planned modules) have already been coded, tested, deployed or completed. No module is complete without its full acceptance evidence.
+This kickoff does not claim that all 79 originally planned modules (or the 75 currently Planned modules) have already been coded, tested, deployed or completed. No module is complete without its full acceptance evidence.
