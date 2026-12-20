@@ -180,7 +180,7 @@ export class NotificationsService {
         );
       } else {
         await this.preferences.insertOne(
-          { _id: actorId, tenantId, actorId, mutedCategories, updatedAt: now },
+          { _id: randomUUID(), tenantId, actorId, mutedCategories, updatedAt: now },
           { session },
         );
       }
