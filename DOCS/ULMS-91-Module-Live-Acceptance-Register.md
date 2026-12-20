@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (verified 2026-12-20): **12 In progress**, **79 Planned**.
+- Roadmap labels (verified 2026-12-20): **20 In progress**, **71 Planned**.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -14,11 +14,11 @@
 | ID | Module | Workstream | Workspace route | Declared dependencies | Roadmap label | Live acceptance |
 |---|---|---|---|---|---|---|
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified |
-| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | tenant | IAM-006 | Planned | Not verified |
-| PLT-003 | Platform configuration registry | Platform and tenant foundations | tenant | IAM-001 | Planned | Not verified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | Planned | Not verified |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | tenant | IAM-006 | In progress | Not verified |
+| PLT-003 | Platform configuration registry | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | In progress | Not verified |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | tenant | — | In progress | Not verified |
-| PLT-006 | Localization and regional settings | Platform and tenant foundations | tenant | — | Planned | Not verified |
+| PLT-006 | Localization and regional settings | Platform and tenant foundations | tenant | — | In progress | Not verified |
 | IAM-001 | Authentication and session lifecycle | Identity and access management | identityAccess | — | Planned | Not verified |
 | IAM-002 | Multi-factor authentication | Identity and access management | identityAccess | IAM-001 | Planned | Not verified |
 | IAM-003 | Role-based access control (RBAC) | Identity and access management | identityAccess | IAM-001 | In progress | Not verified |
@@ -28,7 +28,7 @@
 | IAM-007 | Security and administrative audit trail | Identity and access management | identityAccess | PLT-001 | Planned | Not verified |
 | IAM-008 | Secret and credential management | Identity and access management | identityAccess | PLT-001 | Planned | Not verified |
 | ACA-001 | Academic calendar and term management | Academic administration | academicAdmin | PLT-005, PLT-006 | In progress | Not verified |
-| ACA-002 | Faculty, school and department management | Academic administration | academicAdmin | PLT-005 | Planned | Not verified |
+| ACA-002 | Faculty, school and department management | Academic administration | academicAdmin | PLT-005 | In progress | Not verified |
 | ACA-003 | Program and curriculum management | Academic administration | academicAdmin | ACA-002 | In progress | Not verified |
 | ACA-004 | Course catalog management | Academic administration | academicAdmin | ACA-002, ACA-003 | In progress | Not verified |
 | ACA-005 | Class, cohort and section management | Academic administration | academicAdmin | ACA-004 | In progress | Not verified |
@@ -46,9 +46,9 @@
 | REC-001 | Grade entry | Grades and academic records | records | LRN-006, IAM-003 | Planned | Not verified |
 | REC-002 | Grade review and approval | Grades and academic records | records | REC-001, IAM-004 | Planned | Not verified |
 | REC-003 | Results publication | Grades and academic records | records | REC-002 | Planned | Not verified |
-| REC-004 | Academic record management | Grades and academic records | records | ACA-006, REC-003 | Planned | Not verified |
+| REC-004 | Academic record management | Grades and academic records | records | ACA-006, REC-003 | In progress | Not verified |
 | REC-005 | Academic transcript management | Grades and academic records | records | REC-004 | Planned | Not verified |
-| PPL-001 | Student profile management | Student, staff and faculty | students | IAM-006, PLT-001 | Planned | Not verified |
+| PPL-001 | Student profile management | Student, staff and faculty | students | IAM-006, PLT-001 | In progress | Not verified |
 | PPL-002 | Staff and faculty profiles | Student, staff and faculty | students | IAM-006, PLT-001 | Planned | Not verified |
 | PPL-003 | Academic responsibilities | Student, staff and faculty | students | PPL-002, ACA-002 | Planned | Not verified |
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | students | PPL-002 | Planned | Not verified |
@@ -76,7 +76,7 @@
 | MAC-004 | Integration and infrastructure administration | Master Admin Console | mac | INT-001, IAM-005 | Planned | Not verified |
 | MAC-005 | Demo-data lifecycle management | Master Admin Console | mac | PLT-001, IAM-005 | Planned | Not verified |
 | MAD-001 | Platform and service health overview | Master Admin Dashboard | mad | OPS-002, OPS-003 | Planned | Not verified |
-| MAD-002 | Tenant activity and onboarding visibility | Master Admin Dashboard | mad | PLT-002, INT-003 | Planned | Not verified |
+| MAD-002 | Tenant activity and onboarding visibility | Master Admin Dashboard | mad | PLT-002, INT-003 | In progress | Not verified |
 | MAD-003 | Service performance and reliability metrics | Master Admin Dashboard | mad | OPS-002 | Planned | Not verified |
 | MAD-004 | Resource utilization and capacity view | Master Admin Dashboard | mad | OPS-002, OPS-003 | Planned | Not verified |
 | MAD-005 | Financial metrics and operational alerts | Master Admin Dashboard | mad | FIN-007, OPS-002 | Planned | Not verified |
@@ -133,4 +133,4 @@ Work in dependency-ordered vertical slices: shared authenticated session and ten
 
 The canonical atomic module inventory is mirrored at [ULMS-91-Module-Catalog.md](./ULMS-91-Module-Catalog.md). It is sourced from `developulms/ulms/docs/modules/catalog.md` and preserves all 91 module IDs, workstream assignments, dependencies, statuses and acceptance criteria. This live-acceptance register remains the evidence ledger: update a module to verified only when its required implementation, security, automated and live acceptance evidence is recorded. Do not infer completion from the catalogue's planned/in-progress labels or from frontend route coverage.
 
-**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue records 12 In progress, 79 Planned and 0 fully implemented and verified (2026-12-19). Earlier 11/80 figures are historical snapshots only.
+**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue records 20 In progress, 71 Planned and 0 fully implemented and verified (2026-12-19). Earlier 11/80 figures are historical snapshots only.

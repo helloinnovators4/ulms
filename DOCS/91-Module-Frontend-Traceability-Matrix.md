@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **12 In progress / 79 Planned**
+- Roadmap labels: **20 In progress / 71 Planned**
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -17,11 +17,11 @@
 | Module ID | Module | Workstream | Roadmap status | Frontend route | Dependencies | Acceptance |
 |---|---|---|---|---|---|---|
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | In progress | `tenant` | IAM-001 | Not verified |
-| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | Planned | `tenant` | IAM-006 | Not verified |
-| PLT-003 | Platform configuration registry | Platform and tenant foundations | Planned | `tenant` | IAM-001 | Not verified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | Planned | `tenant` | IAM-003 | Not verified |
+| PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | In progress | `tenant` | IAM-006 | Not verified |
+| PLT-003 | Platform configuration registry | Platform and tenant foundations | In progress | `tenant` | IAM-001 | Not verified |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | In progress | `tenant` | IAM-003 | Not verified |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | In progress | `tenant` | — | Not verified |
-| PLT-006 | Localization and regional settings | Platform and tenant foundations | Planned | `tenant` | — | Not verified |
+| PLT-006 | Localization and regional settings | Platform and tenant foundations | In progress | `tenant` | — | Not verified |
 | IAM-001 | Authentication and session lifecycle | Identity and access management | Planned | `identityAccess` | — | Not verified |
 | IAM-002 | Multi-factor authentication | Identity and access management | Planned | `identityAccess` | IAM-001 | Not verified |
 | IAM-003 | Role-based access control (RBAC) | Identity and access management | In progress | `identityAccess` | IAM-001 | Not verified |
@@ -31,7 +31,7 @@
 | IAM-007 | Security and administrative audit trail | Identity and access management | Planned | `identityAccess` | PLT-001 | Not verified |
 | IAM-008 | Secret and credential management | Identity and access management | Planned | `identityAccess` | PLT-001 | Not verified |
 | ACA-001 | Academic calendar and term management | Academic administration | In progress | `academicAdmin` | PLT-005, PLT-006 | Not verified |
-| ACA-002 | Faculty, school and department management | Academic administration | Planned | `academicAdmin` | PLT-005 | Not verified |
+| ACA-002 | Faculty, school and department management | Academic administration | In progress | `academicAdmin` | PLT-005 | Not verified |
 | ACA-003 | Program and curriculum management | Academic administration | In progress | `academicAdmin` | ACA-002 | Not verified |
 | ACA-004 | Course catalog management | Academic administration | In progress | `academicAdmin` | ACA-002, ACA-003 | Not verified |
 | ACA-005 | Class, cohort and section management | Academic administration | In progress | `academicAdmin` | ACA-004 | Not verified |
@@ -49,9 +49,9 @@
 | REC-001 | Grade entry | Grades and academic records | Planned | `records` | LRN-006, IAM-003 | Not verified |
 | REC-002 | Grade review and approval | Grades and academic records | Planned | `records` | REC-001, IAM-004 | Not verified |
 | REC-003 | Results publication | Grades and academic records | Planned | `records` | REC-002 | Not verified |
-| REC-004 | Academic record management | Grades and academic records | Planned | `records` | ACA-006, REC-003 | Not verified |
+| REC-004 | Academic record management | Grades and academic records | In progress | `records` | ACA-006, REC-003 | Not verified |
 | REC-005 | Academic transcript management | Grades and academic records | Planned | `records` | REC-004 | Not verified |
-| PPL-001 | Student profile management | Student, staff and faculty | Planned | `students` | IAM-006, PLT-001 | Not verified |
+| PPL-001 | Student profile management | Student, staff and faculty | In progress | `students` | IAM-006, PLT-001 | Not verified |
 | PPL-002 | Staff and faculty profiles | Student, staff and faculty | Planned | `students` | IAM-006, PLT-001 | Not verified |
 | PPL-003 | Academic responsibilities | Student, staff and faculty | Planned | `students` | PPL-002, ACA-002 | Not verified |
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | Planned | `students` | PPL-002 | Not verified |
@@ -79,7 +79,7 @@
 | MAC-004 | Integration and infrastructure administration | Master Admin Console | Planned | `mac` | INT-001, IAM-005 | Not verified |
 | MAC-005 | Demo-data lifecycle management | Master Admin Console | Planned | `mac` | PLT-001, IAM-005 | Not verified |
 | MAD-001 | Platform and service health overview | Master Admin Dashboard | Planned | `mad` | OPS-002, OPS-003 | Not verified |
-| MAD-002 | Tenant activity and onboarding visibility | Master Admin Dashboard | Planned | `mad` | PLT-002, INT-003 | Not verified |
+| MAD-002 | Tenant activity and onboarding visibility | Master Admin Dashboard | In progress | `mad` | PLT-002, INT-003 | Not verified |
 | MAD-003 | Service performance and reliability metrics | Master Admin Dashboard | Planned | `mad` | OPS-002 | Not verified |
 | MAD-004 | Resource utilization and capacity view | Master Admin Dashboard | Planned | `mad` | OPS-002, OPS-003 | Not verified |
 | MAD-005 | Financial metrics and operational alerts | Master Admin Dashboard | Planned | `mad` | FIN-007, OPS-002 | Not verified |
