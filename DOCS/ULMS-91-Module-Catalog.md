@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-20):** 91 atomic modules; 22 In progress, 69 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-20):** 91 atomic modules; 23 In progress, 68 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -29,7 +29,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | IAM-005 | Identity and access management | Privileged access management | IAM-002, IAM-003, IAM-004 | Planned | Sensitive platform actions require elevated authorization, MFA and audit evidence. |
 | IAM-006 | Identity and access management | User lifecycle and identity provisioning | IAM-001, PLT-001 | Planned | Invitations, activation, suspension, deactivation and identity linking are controlled. |
 | IAM-007 | Identity and access management | Security and administrative audit trail | PLT-001 | In progress | Privileged audit read/export endpoints enforce dedicated grants and recent MFA step-up, bounded query windows/pages, transactional access evidence and event-integrity verification; authenticated HTTP/replica-set coverage, richer actor/resource filters, search UX and operational retention controls remain open. |
-| IAM-008 | Identity and access management | Secret and credential management | PLT-001 | Planned | Secrets are injected from approved stores, rotated and excluded from logs/source control. |
+| IAM-008 | Identity and access management | Secret and credential management | PLT-001 | In progress | MAC can publish versioned platform/tenant vault references, enforce provider/scheme and rotation metadata, and read metadata without disclosing secret references or values. Actual provider-side injection/rotation, Vercel sync, runtime consumption and acceptance remain open. |
 | ACA-001 | Academic administration | Academic calendar and term management | PLT-005, PLT-006 | In progress | Tenant-scoped calendar lifecycle, immutable revision history and paginated history UI; guarded draft revision restore (PR #145); reasoned scheduled-term cancellation, tenant-scoped dependency registry and shared transactional term guard (PRs #143, #147); effective-dated institutional policy authoring/editing/publication/retirement, immutable calendar policy pinning, transactional audit/history APIs (PRs #135–#142); policy-enforced registration/examination windows and holiday boundaries (PR #149); policy pinning and term-window frontend (PR #151); retirement HTTP route exposure and malformed-body 400 handling (PRs #153, #156); real replica-set policy lifecycle persistence/audit/outbox/tenant-isolation test (PR #155); and real replica-set retirement-versus-new-pin race test (PR #157). Remaining: actual downstream registration/examination scheduling integration, automatic dependency adapters in timetable/course offering/enrolment/attendance/assessment/finance, cancellation compensation, policy and cancellation/restore frontend administration, live replica-set policy/audit/restore race and rollback acceptance, and production audit-role enforcement. ACA-001 remains in progress; none of these increments completes the module. |
 | ACA-002 | Academic administration | Faculty, school and department management | PLT-005 | Planned | Academic organizational units have valid ownership, hierarchy and lifecycle. |
 | ACA-003 | Academic administration | Program and curriculum management | ACA-002 | In progress | Tenant-scoped programme resources and versioned curricula support draft creation/editing, requirement composition, publication and retirement through authenticated APIs and the dedicated curriculum workspace; admission, progression and full academic-rule integration remain outstanding. |
@@ -111,8 +111,8 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 ## Catalog totals
 - Product-domain groupings: 16 (the separate repository-foundation workstream is tracked in the roadmap and is not a product module).
 - Atomic modules in catalog v0.1.0: 91.
-- In-progress modules: 17 (PLT-001, PLT-002, PLT-003, PLT-005, IAM-003, IAM-004, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006, LRN-004, LRN-005, COM-003, COM-005, MAC-001, INT-003).
-- Planned modules: 74.
+- In-progress modules: 23 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-001, IAM-003, IAM-004, IAM-007, ACA-001, ACA-003, ACA-004, ACA-005, ACA-006, LRN-004, LRN-005, COM-003, COM-005, MAC-001, INT-003, OFF-001).
+- Planned modules: 68.
 - Implemented modules: 0.
 - Verified modules: 0.
 - Remaining modules not yet implemented/verified: 91.
