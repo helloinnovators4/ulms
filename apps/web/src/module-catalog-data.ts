@@ -264,7 +264,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-001",
       "LRN-002"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Assignments support deadlines, submissions, resubmissions and feedback."
   },
   {
