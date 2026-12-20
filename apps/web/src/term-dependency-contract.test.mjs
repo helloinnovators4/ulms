@@ -40,11 +40,16 @@ test("rejects loose timestamps, blank identifiers and invalid audit actors", () 
   assert.equal(isTermDependencyList([{ ...item, createdBy: "  " }], "c1", "T1"), false);
   assert.equal(isTermDependencyList([{ ...item, dependencyId: "  " }], "c1", "T1"), false);
   assert.equal(isTermDependencyList([{ ...item, _id: " " }], "c1", "T1"), false);
-  assert.equal(isTermDependencyList([{ ...item, dependencyId: "x".repeat(161) }], "c1", "T1"), false);
+  assert.equal(isTermDependencyList([{ ...item, dependencyId: "x".repeat(129) }], "c1", "T1"), false);
   assert.equal(isTermDependencyList([{ ...item, _id: "x".repeat(129) }], "c1", "T1"), false);
 });
 test("released dependency metadata requires canonical timestamps and a nonblank actor", () => {
   assert.equal(isTermDependencyList([{ ...item, status: "released", releasedBy: "actor", releasedAt: "2026-01-02T00:00:00.000Z" }], "c1", "T1"), true);
   assert.equal(isTermDependencyList([{ ...item, status: "released", releasedBy: " ", releasedAt: "2026-01-02T00:00:00.000Z" }], "c1", "T1"), false);
   assert.equal(isTermDependencyList([{ ...item, status: "released", releasedBy: "actor", releasedAt: "yesterday" }], "c1", "T1"), false);
+});
+
+test("dependency identifier boundary matches the API's 128-character limit", () => {
+  assert.equal(isTermDependencyList([{ ...item, dependencyId: "x".repeat(128) }], "c1", "T1"), true);
+  assert.equal(isTermDependencyList([{ ...item, dependencyId: "x".repeat(129) }], "c1", "T1"), false);
 });
