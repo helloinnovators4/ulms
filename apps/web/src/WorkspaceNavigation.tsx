@@ -39,6 +39,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
     { id: 'transcripts', label: 'Transcripts', code: 'DOC-057', status: 'FOUNDATION ONLY', description: 'GPA/CGPA, programme credit aggregation, transcript generation, issuance and verification.' },
     { id: 'timetable-attendance', label: 'Timetabling & attendance', code: 'DOC-058', status: 'NOT STARTED', description: 'Academic timetables, room allocation, class sessions and attendance.' },
     { id: 'student-results', label: 'My released results', code: 'DOC-052 / DOC-057', status: 'FOUNDATION ONLY', description: 'Authenticated student self-service for identity-bound, institutionally released results.' },
+    { id: 'student-portal', label: 'Student portal', code: 'ROLE WORKSPACE', status: 'FOUNDATION ONLY', description: 'Learner-facing entry point for released results, enrolment and student services; destinations retain explicit readiness.' },
   ]},
   { label: 'University operations', items: [
     { id: 'communications', label: 'Communication & collaboration', code: 'DOC-059', status: 'NOT STARTED', description: 'Institutional notices, announcements, messaging and collaboration.' },
