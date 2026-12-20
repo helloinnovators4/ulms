@@ -27,7 +27,7 @@ test("rejects malformed regional settings without trusting caller input", () => 
 test("formats date-only academic calendar values without timezone day shifts", () => {
   const settings = { locale: "en-GB", timeZone: "Pacific/Kiritimati", currency: "EUR", academicYearStartMonth: 9 };
   assert.equal(formatRegionalDate("2026-09-01", settings), "1 Sept 2026");
-  assert.equal(formatRegionalDate("not-a-date", settings), "Invalid Date");
+  assert.throws(() => formatRegionalDate("not-a-date", settings), /valid date is required/);
 });
 
 test("formats money with the configured locale and currency", () => {
