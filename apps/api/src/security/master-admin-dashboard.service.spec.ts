@@ -56,6 +56,21 @@ describe('MasterAdminDashboardService', () => {
     }));
   });
 
+  it('fails closed when dashboard dataset subtotals are inconsistent', async () => {
+    const state = makeService();
+    state.database.getMasterAdminDashboardCounts.mockResolvedValue({
+      ...counts,
+      demoDatasets: { ...counts.demoDatasets, enabled: 8 },
+    });
+    await expect(state.service.getOverview('admin-1', now)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(state.audit.recordPlatformAdminAction).toHaveBeenCalledWith(expect.objectContaining({
+      targetId: 'master-admin-dashboard', outcome: 'FAILURE',
+    }));
+    expect(state.audit.recordPlatformAdminAction).not.toHaveBeenCalledWith(expect.objectContaining({
+      targetId: 'master-admin-dashboard', outcome: 'SUCCESS',
+    }));
+  });
+
   it('fails closed when dashboard audit evidence cannot be persisted', async () => {
     const state = makeService();
     state.audit.recordPlatformAdminAction.mockRejectedValue(new Error('audit unavailable'));
