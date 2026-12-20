@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (verified 2026-12-20): **18 In progress**, **73 Planned**.
+- Roadmap labels (verified 2026-12-20): **19 In progress**, **72 Planned**.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -16,7 +16,7 @@
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified |
 | PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | tenant | IAM-006 | In progress | Not verified — privileged provisioning API increment exists in developulms/ulms; original-repository implementation and live acceptance remain unverified |
 | PLT-003 | Platform configuration registry | Platform and tenant foundations | tenant | IAM-001 | In progress | Not verified — privileged versioned read/publish API and migration exist in developulms/ulms; original-repository implementation and live acceptance remain unverified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | Planned | Not verified |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | tenant | IAM-003 | In progress | Not verified — management and deterministic preview API increments exist in developulms/ulms; original-repository implementation and live acceptance remain unverified |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | tenant | — | In progress | Not verified |
 | PLT-006 | Localization and regional settings | Platform and tenant foundations | tenant | — | In progress | Not verified |
 | IAM-001 | Authentication and session lifecycle | Identity and access management | identityAccess | — | Planned | Not verified |
