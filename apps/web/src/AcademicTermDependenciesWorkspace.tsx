@@ -3,9 +3,7 @@ import { isTermDependencyList, isTermDependencyMutationResult, isTermDependencyR
 
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 const dependencyTypes: { value: AcademicTermDependencyType; label: string }[] = [
-  { value: "timetable", label: "Timetable" }, { value: "course-offering", label: "Course offering" },
-  { value: "enrolment", label: "Enrolment" }, { value: "attendance", label: "Attendance" },
-  { value: "assessment", label: "Assessment" }, { value: "finance", label: "Finance" }
+  { value: "assessment", label: "Gradebook assessment" }
 ];
 function errorMessage(error: unknown, fallback: string) {
   if (error instanceof Error && error.message === "AUTH") return "Your account is not authorized to manage academic term dependencies.";
@@ -121,7 +119,7 @@ export default function AcademicTermDependenciesWorkspace({ request, calendarId,
   }
   return <section className="panel calendar-dependencies" aria-labelledby="term-dependencies-title">
     <div className="panel-head"><div><p className="eyebrow">ACADEMIC TERM GOVERNANCE</p><h2 id="term-dependencies-title">Registered dependencies</h2><p>{termName} · {termCode} · calendar {calendarId}</p></div><button type="button" className="btn secondary" onClick={onClose}>Close</button></div>
-    <div className="inline-note">Dependencies protect published academic terms from unsafe cancellation or lifecycle changes. Register only real domain record identifiers. Releasing a dependency requires a reason and is audited.</div>
+    <div className="inline-note">Dependencies protect published academic terms from unsafe academic term lifecycle changes. Course offerings and enrolments are registered automatically by their domain transactions. Only existing gradebook assessments can be manually linked here; timetable, attendance and finance links remain unavailable until their tenant-owned workflows are integrated. Releasing a dependency requires a reason and is audited.</div>
     {error && <div className="alert" role="alert">{error}</div>}
     {notice && <div className="alert" role="status">{notice}</div>}
     {["scheduled", "active"].includes(termStatus) ? <form className="form-grid dependency-register" onSubmit={register}>
