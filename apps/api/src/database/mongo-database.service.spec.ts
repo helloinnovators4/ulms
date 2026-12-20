@@ -684,14 +684,14 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
   const now = new Date('2026-11-29T12:00:00.000Z');
 
   it('returns aggregate counts only and binds active records to the evaluation window', async () => {
-    const calls: Array<{ collection: string; query: Record<string, unknown>; options: { maxTimeMS: number } }> = [];
+    const calls: Array<{ collection: string; query: Record<string, unknown>; options: { maxTimeMS: number; limit: number } }> = [];
     const collections = new Map<string, { countDocuments: jest.Mock }>();
     const database = new MongoDatabaseService();
     const db = {
       collection: jest.fn((name: string) => {
         if (!collections.has(name)) {
           collections.set(name, {
-            countDocuments: jest.fn((query: Record<string, unknown>, options: { maxTimeMS: number }) => {
+            countDocuments: jest.fn((query: Record<string, unknown>, options: { maxTimeMS: number; limit: number }) => {
               calls.push({ collection: name, query, options });
               if (name === 'platform_admin_grants') return Promise.resolve(4);
               if (name === 'platform_admin_approvals') return Promise.resolve(2);
@@ -726,26 +726,40 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
     });
     expect(calls).toHaveLength(13);
     expect(calls.every(call => call.options.maxTimeMS === 5_000)).toBe(true);
+    expect(calls.filter(call => call.collection !== 'tenant_memberships').every(call => call.options.limit === 100_001)).toBe(true);
+    expect(calls.filter(call => call.collection === 'tenant_memberships').every(call => call.options.limit === 1_000_001)).toBe(true);
     expect(calls).toContainEqual({
       collection: 'platform_admin_grants',
       query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
-      options: { maxTimeMS: 5_000 },
+      options: { maxTimeMS: 5_000, limit: 100_001 },
     });
     expect(calls).toContainEqual({
       collection: 'tenant_memberships',
       query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
-      options: { maxTimeMS: 5_000 },
+      options: { maxTimeMS: 5_000, limit: 1_000_001 },
     });
     expect(calls).toContainEqual({
       collection: 'platform_admin_approvals',
       query: { status: 'PENDING', expiresAt: { $gt: now } },
-      options: { maxTimeMS: 5_000 },
+      options: { maxTimeMS: 5_000, limit: 100_001 },
     });
     expect(calls).toContainEqual({
       collection: 'platform_audit_events',
       query: { action: 'platform.admin_action', outcome: 'DENIED' },
-      options: { maxTimeMS: 5_000 },
+      options: { maxTimeMS: 5_000, limit: 100_001 },
     });
+  });
+
+  it('rejects dashboard counts that exceed bounded aggregate limits', async () => {
+    const countDocuments = jest.fn().mockResolvedValue(100_001);
+    const database = new MongoDatabaseService();
+    (database as unknown as { database: Db }).database = {
+      collection: jest.fn().mockReturnValue({ countDocuments }),
+    } as unknown as Db;
+    await expect(database.getMasterAdminDashboardCounts(now))
+      .rejects.toThrow('Master Admin Dashboard aggregate exceeds its verified result bounds');
+    expect(countDocuments).toHaveBeenCalledTimes(13);
+    expect(countDocuments).toHaveBeenCalledWith(expect.any(Object), { maxTimeMS: 5_000, limit: 100_001 });
   });
 
   it('rejects invalid evaluation time before accessing collections', async () => {
