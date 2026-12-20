@@ -169,3 +169,12 @@ A new AST-based source regression test scans production TypeScript under `apps/a
 ## Recovered repository reconciliation
 
 The original repository is being reconciled with the 91-module development repository. See [the reconciliation record](DOCS/ULMS-Recovered-Repository-Reconciliation-2026-12-11.md); the 32-module delivery register and 38 workspace destinations are distinct from the 91 atomic-module catalogue.
+
+
+## Reconciled 91-module programme and whole-project frontend
+
+The canonical atomic module inventory is maintained in [docs/modules/catalog.md](docs/modules/catalog.md). The complete module-to-workspace traceability record is [docs/frontend/91-module-frontend-coverage-matrix.md](docs/frontend/91-module-frontend-coverage-matrix.md), with the historical Phase 122 catalogue guard and acceptance rules in [docs/frontend/91-module-coverage-phase-122.md](docs/frontend/91-module-coverage-phase-122.md).
+
+These documents are shared with `developulms/ulms` and preserve the 91 atomic module IDs and 16 workstreams. Their status counts are dated snapshots, not proof of completed workflows. The current implementation must be checked against code, API contracts, authorization, tenant isolation, tests and acceptance evidence. The full programme remains incomplete; this repository must not be described as production-ready on the basis of documentation, routes, scaffolds or green CI alone.
+
+The two repositories are maintained as one ULMS product with independent code histories. See [the dual-repository parity register](DOCS/REPOSITORY-PARITY-REGISTER.md) for verified differences, synchronization rules and outstanding reconciliation batches.
