@@ -66,7 +66,7 @@ describe('ULMS application shell', () => {
   it('keeps every workspace destination uniquely addressable in the navigation catalogue', () => {
     const items = workspaceGroups.flatMap(group => group.items);
     const ids = items.map(item => item.id);
-    expect(items).toHaveLength(39);
+    expect(items).toHaveLength(40);
     expect(new Set(ids).size).toBe(ids.length);
     for (const item of items) {
       expect(findWorkspace(item.id)).toBe(item);
@@ -109,7 +109,7 @@ describe('ULMS application shell', () => {
     fireEvent.change(search, { target: { value: 'weighted results' } });
     expect(screen.getByRole('button', { name: /grades & results workspace/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
-    expect(screen.getByText(/1 of 39 workspaces/)).toBeTruthy();
+    expect(screen.getByText(/1 of 40 workspaces/)).toBeTruthy();
     fireEvent.keyDown(search, { key: 'Escape' });
     expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
   });
@@ -121,7 +121,7 @@ describe('ULMS application shell', () => {
     fireEvent.change(search, { target: { value: 'student-results' } });
     expect(screen.getByRole('button', { name: /my released results/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
-    expect(screen.getByText(/1 of 39 workspaces/)).toBeTruthy();
+    expect(screen.getByText(/1 of 40 workspaces/)).toBeTruthy();
   });
 
   it('filters workspace navigation and restores the full catalogue', () => {
@@ -245,7 +245,7 @@ describe('workspace navigation catalogue integrity', () => {
     const items = workspaceGroups.flatMap(group => group.items);
     const ids = items.map(item => item.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(39);
+    expect(ids.length).toBe(40);
     for (const item of items) {
       expect(findWorkspace(item.id)).toBe(item);
       expect(item.label.trim().length).toBeGreaterThan(0);
