@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **18 In progress / 73 Planned**
+- Roadmap labels: **19 In progress / 72 Planned**
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -19,7 +19,7 @@
 | PLT-001 | Tenant context and isolation | Platform and tenant foundations | In progress | `tenant` | IAM-001 | Not verified |
 | PLT-002 | Tenant provisioning and lifecycle | Platform and tenant foundations | In progress | `tenant` | IAM-006 | Not verified — development-repository provisioning API only; original-repository parity remains open |
 | PLT-003 | Platform configuration registry | Platform and tenant foundations | Planned | `tenant` | IAM-001 | Not verified |
-| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | Planned | `tenant` | IAM-003 | Not verified |
+| PLT-004 | Feature flags and policy controls | Platform and tenant foundations | In progress | `tenant` | IAM-003 | Not verified — management and preview API currently only in development repo; porting and acceptance remain open |
 | PLT-005 | Institutional organization hierarchy | Platform and tenant foundations | In progress | `tenant` | — | Not verified |
 | PLT-006 | Localization and regional settings | Platform and tenant foundations | In progress | `tenant` | — | Not verified — API implementation currently only in development repo; porting and acceptance remain open |
 | IAM-001 | Authentication and session lifecycle | Identity and access management | Planned | `identityAccess` | — | Not verified |
