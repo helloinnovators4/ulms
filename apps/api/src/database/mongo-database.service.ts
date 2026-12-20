@@ -491,20 +491,28 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       totalDatasets, enabledDatasets, disabledDatasets, hiddenDatasets, visibleDatasets,
       testDatasets, sandboxDatasets, successfulActions, deniedActions, failedActions,
     ] = await Promise.all([
-      grants.countDocuments({ status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } }, { maxTimeMS: 5_000 }),
-      approvals.countDocuments({ status: 'PENDING', expiresAt: { $gt: now } }, { maxTimeMS: 5_000 }),
-      memberships.countDocuments({ status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } }, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({}, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({ enabled: true }, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({ enabled: false }, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({ hidden: true }, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({ hidden: false }, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({ environment: 'TEST' }, { maxTimeMS: 5_000 }),
-      datasets.countDocuments({ environment: 'SANDBOX' }, { maxTimeMS: 5_000 }),
-      audit.countDocuments({ action: 'platform.admin_action', outcome: 'SUCCESS' }, { maxTimeMS: 5_000 }),
-      audit.countDocuments({ action: 'platform.admin_action', outcome: 'DENIED' }, { maxTimeMS: 5_000 }),
-      audit.countDocuments({ action: 'platform.admin_action', outcome: 'FAILURE' }, { maxTimeMS: 5_000 }),
+      grants.countDocuments({ status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } }, { maxTimeMS: 5_000, limit: 100_001 }),
+      approvals.countDocuments({ status: 'PENDING', expiresAt: { $gt: now } }, { maxTimeMS: 5_000, limit: 100_001 }),
+      memberships.countDocuments({ status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } }, { maxTimeMS: 5_000, limit: 1_000_001 }),
+      datasets.countDocuments({}, { maxTimeMS: 5_000, limit: 100_001 }),
+      datasets.countDocuments({ enabled: true }, { maxTimeMS: 5_000, limit: 100_001 }),
+      datasets.countDocuments({ enabled: false }, { maxTimeMS: 5_000, limit: 100_001 }),
+      datasets.countDocuments({ hidden: true }, { maxTimeMS: 5_000, limit: 100_001 }),
+      datasets.countDocuments({ hidden: false }, { maxTimeMS: 5_000, limit: 100_001 }),
+      datasets.countDocuments({ environment: 'TEST' }, { maxTimeMS: 5_000, limit: 100_001 }),
+      datasets.countDocuments({ environment: 'SANDBOX' }, { maxTimeMS: 5_000, limit: 100_001 }),
+      audit.countDocuments({ action: 'platform.admin_action', outcome: 'SUCCESS' }, { maxTimeMS: 5_000, limit: 100_001 }),
+      audit.countDocuments({ action: 'platform.admin_action', outcome: 'DENIED' }, { maxTimeMS: 5_000, limit: 100_001 }),
+      audit.countDocuments({ action: 'platform.admin_action', outcome: 'FAILURE' }, { maxTimeMS: 5_000, limit: 100_001 }),
     ]);
+    const boundedCounts = [
+      activePlatformGrants, pendingPlatformApprovals, totalDatasets, enabledDatasets, disabledDatasets,
+      hiddenDatasets, visibleDatasets, testDatasets, sandboxDatasets, successfulActions, deniedActions, failedActions,
+    ];
+    if (boundedCounts.some(count => !Number.isSafeInteger(count) || count < 0 || count > 100_000) ||
+        !Number.isSafeInteger(activeTenantMemberships) || activeTenantMemberships < 0 || activeTenantMemberships > 1_000_000) {
+      throw new Error('Master Admin Dashboard aggregate exceeds its verified result bounds');
+    }
     return {
       activePlatformGrants,
       pendingPlatformApprovals,
