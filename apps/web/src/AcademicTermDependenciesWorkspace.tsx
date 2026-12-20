@@ -18,7 +18,7 @@ export default function AcademicTermDependenciesWorkspace({ request, calendarId,
   const [availability, setAvailability] = useState<"loading" | "ready" | "unauthorized" | "unavailable">("loading");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [type, setType] = useState<AcademicTermDependencyType>("course-offering");
+  const [type, setType] = useState<AcademicTermDependencyType>("assessment");
   const [dependencyId, setDependencyId] = useState("");
   const [reasonById, setReasonById] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
