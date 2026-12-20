@@ -868,3 +868,17 @@ The original repository was missing the canonical 91-module frontend coverage ma
 This restores the explicit 91-module inventory and frontend traceability documentation to the original repository. It does **not** port the corresponding 255-path frontend source tree, does not make the catalog's historical status counts current automatically, and does not constitute implementation or acceptance of all 91 modules. The source documents retain their own dated status snapshots; future catalogue changes must be reconciled by module ID and verified commit evidence.
 
 The next safe code batch remains source-level frontend reconciliation: compare same-path file contents, identify development-only workspaces/contracts/tests, and port each capability only after validating dependencies, API behavior, session/tenant boundaries, authorization and exact-head tests. Keep both repositories' toolchains and lockfiles independent until a tested migration plan exists.
+
+
+## CI regression diagnosis and correction — 2026-12-20
+
+The exact-head CI run for original-repository commit `e8afa4557c9bc8a7267c259f8df7afad484660e2` failed in `pnpm test`; MongoDB replica-set integration passed, and CodeQL, dependency audit and governance passed. The failure log identified two deterministic stale/ambiguous frontend assertions:
+
+1. `apps/web/src/ModuleCatalogWorkspace.test.tsx` used `getByText('IAM-001')` after selecting PLT-001. The identifier legitimately appears in both the module list and selected-module dependency details. Updated the assertion to scope the lookup to the accessible `Selected module details` panel using Testing Library `within`.
+2. `apps/web/src/WorkspaceNavigation.test.tsx` expected 39 destinations although the current navigation catalogue contains 40 unique destinations, including the 91-module catalogue workspace. Updated the assertion and description to 40.
+
+Changes were committed to original `main`:
+- `ee44dd0a9b97f31f1d4906b7bf62eba48f3bea57` — scope dependency assertion.
+- `ce9af389922d9acfb9c932a7003b20effb148753` — correct workspace destination count.
+
+These are test corrections only; no production component behavior was changed. The new exact-head CI must pass before this regression is considered closed. The code change is specific to the original repository's `apps/web` layout and must not be copied into the development repository's different frontend structure. Both repositories retain this shared diagnosis and parity record.
