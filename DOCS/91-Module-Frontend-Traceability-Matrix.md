@@ -73,7 +73,7 @@
 | COM-003 | Notification delivery orchestration | Communication and notices | In progress | `communications` | COM-001, INT-001 | Not verified |
 | COM-004 | Communication templates | Communication and notices | Planned | `communications` | COM-001 | Not verified |
 | COM-005 | User communication preferences | Communication and notices | In progress | `communications` | IAM-001 | Not verified |
-| MAC-001 | Tenant administration console | Master Admin Console | Planned | `mac` | PLT-002, IAM-005 | Not verified |
+| MAC-001 | Tenant administration console | Master Admin Console | In progress | `mac` | PLT-002, IAM-005 | Not verified — development-repository API increment only; original-repository parity and workspace remain open |
 | MAC-002 | Platform configuration console | Master Admin Console | Planned | `mac` | PLT-003, IAM-005 | Not verified |
 | MAC-003 | Security policy administration | Master Admin Console | Planned | `mac` | IAM-003, IAM-004, IAM-005 | Not verified |
 | MAC-004 | Integration and infrastructure administration | Master Admin Console | Planned | `mac` | INT-001, IAM-005 | Not verified |
