@@ -945,3 +945,31 @@ The original repository's `MongoDatabaseService.getMasterAdminDashboardCounts` p
 The original repository's MAD MongoDB read model now bounds all 13 aggregate count operations with a 5-second execution timeout and an explicit count limit. Platform grants, pending approvals, demo-dataset and audit-outcome counts cap at 100,000; active tenant memberships cap at 1,000,000. The repository rejects counts at the sentinel limit rather than presenting a silently truncated number. Tests verify all 13 query options and reject over-limit results.
 
 Original implementation commit: `2315b69265aa70a0b67ae4e0dec1a16ccbabdb7d`. Test commit: `58733ebffeb4f48b68392af1fbad37c99a72c33a`. This code change is original-repository-specific because the development backend uses a separate aggregate read-model repository with its own 5-second bounded aggregation/query contracts; no cross-architecture file copy was made. Exact-head CI, CodeQL, dependency audit and governance must be checked after the implementation/test commits. This does not expand MAD's metric scope or complete the full dashboard acceptance requirements.
+
+
+## Live repository inspection — 2026-12-20
+
+This update records a fresh GitHub default-branch inspection. Counts below are Git tree entries at the inspected heads, not estimates of completed product functionality.
+
+| Repository | Inspected head | Tracked files | Root layout observations |
+|---|---|---:|---|
+| `developulms/ulms` | `e08fd1510e82a93cc1198a61b3b722ec92d74e47` | 834 | `apps/web`, `services/`, `packages/`, `infra/`, lowercase `docs/` |
+| `helloinnovators4/ulms` | `c38638195ac4f1f680f3305533e780045bd6fcb5` | 480 | `apps/web`, `apps/api`, `scripts/`, both `DOCS/` and lowercase `docs/` |
+
+The development repository has a broader frontend source/test inventory and the 91-module catalogue implementation. The original repository has distinct API implementation, migration, MongoDB and security assets that are not interchangeable with the development repository's service layout. Both contain MAC/MAD frontend assets. These are complementary inventories; neither tree is a safe wholesale replacement for the other.
+
+### Exact-head workflow observation
+
+- Development head `e08fd151`: ULMS continuous integration and CodeQL were in progress; repository governance completed successfully. The preceding head `5c551b4` had CI, CodeQL and governance successful.
+- Original head `c386381`: ULMS CI, dependency vulnerability audit and repository governance completed successfully; CodeQL was in progress. The preceding head `58733eb` had CI, CodeQL and governance successful; dependency audit was cancelled on that earlier run.
+- No open pull requests were returned for either repository during this inspection. This does not rule out closed PR history or changes pushed directly to main.
+
+### Immediate parity work remaining
+
+1. Continue source-level path disposition across all 834 and 480 tracked entries; the counts alone are not a full diff or equivalence claim.
+2. Reconcile frontend route/view identifiers and the 91 atomic module IDs against both apps without copying either application shell wholesale.
+3. Preserve original-only API, migration, MongoDB and security capabilities while mapping them to the development repository's service/package architecture.
+4. Keep root manifests, Node/pnpm versions, lockfiles, scripts and CI workflows independently valid; do not copy manifests or lockfiles across incompatible workspace layouts.
+5. Re-run exact-head CI/security checks after every code change and record final conclusions, not intermediate workflow states.
+6. Keep live authenticated deployment acceptance separate from static inventory and CI. No production-readiness or 91-module-completion claim is made by this inspection.
+
