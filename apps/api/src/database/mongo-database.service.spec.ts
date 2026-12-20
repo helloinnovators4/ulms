@@ -684,15 +684,15 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
   const now = new Date('2026-11-29T12:00:00.000Z');
 
   it('returns aggregate counts only and binds active records to the evaluation window', async () => {
-    const calls: Array<{ collection: string; query: Record<string, unknown> }> = [];
+    const calls: Array<{ collection: string; query: Record<string, unknown>; options: { maxTimeMS: number } }> = [];
     const collections = new Map<string, { countDocuments: jest.Mock }>();
     const database = new MongoDatabaseService();
     const db = {
       collection: jest.fn((name: string) => {
         if (!collections.has(name)) {
           collections.set(name, {
-            countDocuments: jest.fn((query: Record<string, unknown>) => {
-              calls.push({ collection: name, query });
+            countDocuments: jest.fn((query: Record<string, unknown>, options: { maxTimeMS: number }) => {
+              calls.push({ collection: name, query, options });
               if (name === 'platform_admin_grants') return Promise.resolve(4);
               if (name === 'platform_admin_approvals') return Promise.resolve(2);
               if (name === 'tenant_memberships') return Promise.resolve(9);
@@ -727,18 +727,22 @@ describe('MongoDatabaseService Master Admin Dashboard read model', () => {
     expect(calls).toContainEqual({
       collection: 'platform_admin_grants',
       query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
+      options: { maxTimeMS: 5_000 },
     });
     expect(calls).toContainEqual({
       collection: 'tenant_memberships',
       query: { status: 'ACTIVE', validFrom: { $lte: now }, validUntil: { $gt: now } },
+      options: { maxTimeMS: 5_000 },
     });
     expect(calls).toContainEqual({
       collection: 'platform_admin_approvals',
       query: { status: 'PENDING', expiresAt: { $gt: now } },
+      options: { maxTimeMS: 5_000 },
     });
     expect(calls).toContainEqual({
       collection: 'platform_audit_events',
       query: { action: 'platform.admin_action', outcome: 'DENIED' },
+      options: { maxTimeMS: 5_000 },
     });
   });
 
