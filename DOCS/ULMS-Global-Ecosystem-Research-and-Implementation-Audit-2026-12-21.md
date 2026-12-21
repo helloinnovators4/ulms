@@ -2,11 +2,21 @@
 
 **Audit date:** 2026-12-21  
 **Companion repository:** `helloinnovators4/ulms`  
-**Companion main commit:** `ee178c4bd5b4feafad166dc4e5326569582b4c55`  
+**Companion main commit:** `062db9639ff24e9e791ccd57ac3b732f9c9f2ce7`  
 **Primary development repository:** `developulms/ulms`  
-**Primary main commit:** `5bfe25faaca9922be37383a897348445e7b72d90`
+**Primary main commit:** `235d9811f375fd85e60b6dacd374929108b81fa2`
 
 This record supplements the recovered repository's original implementation history. It does not replace the legacy `DOCS/` archive, alter its acceptance evidence, or declare either repository production-ready.
+
+## Current repository refresh — 2026-12-21 (post-MAC-005)
+
+- Primary main: `235d9811f375fd85e60b6dacd374929108b81fa2`; 933 tracked files.
+- Companion main: `062db9639ff24e9e791ccd57ac3b732f9c9f2ce7`; 494 tracked files.
+- Primary catalogue: 91 modules, 44 In progress / 47 Planned. Companion catalogue: 91 modules, 13 In progress / 78 Planned. These are repository-specific classifications, not a shared merged status.
+- Current path-level comparison: 92 shared, 841 primary-only and 402 companion-only paths.
+- Open pull requests: 67 primary drafts and 6 companion drafts; no ready-for-review PRs at this observation.
+- Primary PR #854 (MAD-004) and #856 (MAC-005) have merged. They are partial module foundations, not accepted modules. Primary #857 (MAD-005), #858 (LRN-002) and #708/#709 (offline synchronization/conflict work) remain draft work.
+- Duplicate primary OFF-003 PR #859 was closed without merge after identifying the existing #708/#709 implementation chain.
 
 ## 1. One ULMS ecosystem, two distinct repository snapshots
 
@@ -14,16 +24,16 @@ Both repositories are reachable and writable, but their default branches are not
 
 | Evidence | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
 |---|---:|---:|
-| Main files | 928 | 493 |
+| Main files | 933 | 494 |
 | Frontend source files | 270 | 98 |
-| API source files | 229 | 168 |
-| API test files | 152 | 77 |
-| Documentation files | 236 | 203 |
+| API source files | 230 | 168 |
+| API test files | 153 | 77 |
+| Documentation files | 239 | 204 |
 | Migration-path files in scan | 58 | 57 |
-| Open PRs at observation | 65 | 6 |
-| Open PRs marked draft | 65 | 6 |
+| Open PRs at observation | 67 | 6 |
+| Open PRs marked draft | 67 | 6 |
 
-Current path-level comparison: **92 shared paths, 836 primary-only paths, 401 companion-only paths**. These are path counts, not semantic parity. Do not copy one tree over the other.
+Current path-level comparison: **92 shared paths, 841 primary-only paths, 402 companion-only paths**. These are path counts, not semantic parity. Do not copy one tree over the other.
 
 The repositories use different toolchain baselines and structures:
 - Primary: Node 22 / pnpm 10, broader workspace and 91-module frontend programme, `docs/`.
@@ -33,7 +43,7 @@ The companion's earlier 32-module delivery register and workspace counts are dif
 
 ## 2. Per-repository module status — keep evidence separate
 
-The primary repository's current canonical catalogue reports **91 modules / 42 In progress / 49 Planned / 0 accepted / 0 verified**.
+The primary repository's current canonical catalogue reports **91 modules / 44 In progress / 47 Planned / 0 accepted / 0 verified**.
 
 The companion repository's current catalogue reports **91 modules / 13 In progress / 78 Planned / 0 fully implemented and verified**.
 
