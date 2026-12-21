@@ -81,8 +81,8 @@ describe("canonical 91-module catalog integrity", () => {
       expect(dependencies).toBe(canonical?.[3]);
       expect(acceptance).toBe("Not verified");
     }
-    expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(57);
-    expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(34);
+    expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(60);
+    expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(31);
   });
 
 
