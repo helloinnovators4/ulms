@@ -5,7 +5,8 @@ import {
 } from './platform-integration-governance-20261221';
 
 function makeDatabase(invalidCollection?: string) {
-  const validators: Record<string, any> = {
+  type TestValidator = { $jsonSchema: { properties: Record<string, { enum: string[] }> } };
+  const validators: Record<string, TestValidator> = {
     platform_admin_grants: { $jsonSchema: { properties: { permission: { enum: ['platform.grant.manage', 'audit.read'] } } } },
     platform_admin_approvals: { $jsonSchema: { properties: {
       operation: { enum: ['platform.grant.issue', 'audit.read'] },
@@ -54,7 +55,7 @@ describe('platform integration governance schema migration', () => {
 
   it('fails closed when an existing collection does not have a strict validator', async () => {
     const { db, collMod } = makeDatabase();
-    (db.listCollections as jest.Mock).mockImplementation(({ name }: { name: string }) => ({
+    (db.listCollections as jest.Mock).mockImplementation(() => ({
       next: jest.fn().mockResolvedValue({
         options: { validator: {}, validationLevel: 'moderate', validationAction: 'warn' },
       }),
