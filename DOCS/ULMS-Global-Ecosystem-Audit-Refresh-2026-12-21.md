@@ -202,3 +202,18 @@ Reference: https://docs.openedx.org/en/latest/developers/references/developer_gu
 ### New MAC-004 implementation work
 
 The separate development branch `feat/mac-004-provider-infrastructure-governance` begins MAC-004 in parallel with existing work. It adds a tested, immutable, metadata-only provider registration policy with explicit platform/tenant scope, secret-reference-only configuration, bounded capabilities and independently approved lifecycle transitions. It does **not** yet provide a durable provider registry, MAC API/workspace, concrete connectors, infrastructure orchestration, audit/outbox integration or MAD health telemetry. Its status remains In progress and must not be reported as operational completion until those acceptance gates pass.
+
+
+### EU AI Act: education-specific classification and timing update
+
+The European Commission's AI Act Service Desk identifies education use cases that can be high-risk under Annex III, including AI used to determine admission/access or assign learners, evaluate learning outcomes (including grading that affects summative outcomes), assess the level of education a person may access, and monitor/detect prohibited behaviour during tests. ULMS must maintain a per-feature intended-purpose and role assessment; a generic AI assistant that drafts study material is not automatically equivalent to an admissions or grading decision system.
+
+As of this 2026-12-21 source check, the Commission's updated timeline following the 2026 AI Omnibus agreement states that Annex III high-risk obligations apply from **2 December 2027**, while Annex I product-related high-risk obligations apply from **2 August 2028**. General application began on 2 August 2026, with earlier AI literacy/prohibition and GPAI obligations already applying. ULMS should not misstate the Annex III date as August 2026.
+
+ULMS control requirements: maintain an AI-system inventory, intended-purpose statement, provider/deployer role, risk classification rationale, data and model provenance, human-oversight and override process, learner/guardian notices where applicable, logging/retention, quality/bias monitoring, incident process and procurement/provider documentation. Admission, summative grading, placement and exam-proctoring AI must not autonomously make consequential decisions without the legally required governance and meaningful human review.
+
+References:
+- AI Act education and vocational training use cases: https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
+- Annex III: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3
+- Commission AI Act framework and updated timeline: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- Implementation timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
