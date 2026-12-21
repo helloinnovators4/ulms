@@ -1,8 +1,8 @@
 # ULMS repository path-level parity inventory
 
-**Observed:** 2026-12-21  
-**Development repository:** `developulms/ulms`, main `cc204207b6b2f54969d5b373c795a8bf8e432f64`  
-**Recovered repository:** `helloinnovators4/ulms`, main `b5d100f031a2a88eca2f6bf108a7c87e091813a9`
+**Observed:** 2026-12-21 (after recovered-repository parity PR #297)  
+**Development repository:** `developulms/ulms`, main `3c749c9847f65cec4b586551fc9070bc5a348626`  
+**Recovered repository:** `helloinnovators4/ulms`, main `df560417916b60b24c06162f2b08260a95153312`
 
 ## Scope and limitations
 
@@ -11,11 +11,11 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 ## Summary
 
 - Development repository files: **889**
-- Recovered repository files: **487**
+- Recovered repository files: **488**
 - Identical paths in both trees: **91**
 - Development-only paths: **798**
-- Recovered-only paths: **396**
-- Total distinct paths: **1285**
+- Recovered-only paths: **397**
+- Total distinct paths: **1286**
 
 ## Shared paths (91)
 
@@ -912,7 +912,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `tests/.gitkeep`
 - `tooling/.gitkeep`
 
-## Recovered-only paths (396)
+## Recovered-only paths (397)
 
 - `.github/workflows/dependency-audit.yml`
 - `DOCS/91-Module-Frontend-Traceability-Matrix.md`
@@ -970,6 +970,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `DOCS/Deployment-Phase-109-MAC-Production-Start-Manifest.md`
 - `DOCS/README.md`
 - `DOCS/REPOSITORY-PARITY-REGISTER.md`
+- `DOCS/REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md`
 - `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md`
 - `DOCS/ULMS-91-Module-Catalog.md`
 - `DOCS/ULMS-91-Module-Live-Acceptance-Register.md`
