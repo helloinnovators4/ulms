@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **45 In progress / 46 Planned** (reconciled 2026-12-21 against canonical development catalogue).
+- Roadmap labels: **45 In progress / 46 Planned** (companion-repository implementation snapshot, 2026-12-21). The 91 module IDs and dependencies are shared with the primary repository; status is repository-specific.
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
