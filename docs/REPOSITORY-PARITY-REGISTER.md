@@ -155,3 +155,30 @@ The original repository's open-issue search returned no open issues at this insp
 - Original parity-register documentation commit checks completed successfully: verify and three-member MongoDB replica-set jobs in run 50589247165; dependency audit run 50589247116; repository governance run 50589247167; and CodeQL run 50589247241.
 - These workflow results verify the named commits and checks only. They do not establish live deployment acceptance or complete any catalogue module by themselves. The programme target remains all 91 atomic modules across 16 workstreams; current roadmap labels (12 In progress / 79 Planned) are backlog classifications, not the desired final state. A module remains incomplete until its module-specific implementation, authenticated lifecycle, tenant/security controls, persistence, audit, failure handling, tests and live acceptance evidence pass.
 - Both repositories must continue to be updated and reconciled without erasing architecture-specific contracts or claiming byte-identical implementations where their service layers differ.
+
+
+## Current dual-repository snapshot — 2026-12-21 (post-MAC-005)
+
+| Evidence | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
+|---|---:|---:|
+| Main commit | `235d9811f375fd85e60b6dacd374929108b81fa2` | `062db9639ff24e9e791ccd57ac3b732f9c9f2ce7` |
+| Tracked files | 933 | 494 |
+| Frontend source files | 270 | 98 |
+| API source files | 230 | 168 |
+| API test/spec files | 153 | 77 |
+| Documentation files | 239 (`docs/`) | 204 (`DOCS/` + `docs/`) |
+| Open PRs | 67 | 6 |
+| Draft PRs | 67 | 6 |
+| Ready PRs | 0 | 0 |
+| Canonical 91-module status | 44 in progress / 47 planned | 13 in progress / 78 planned |
+
+Path-level comparison at this snapshot: **92 shared paths, 841 primary-only paths and 402 companion-only paths**. These counts do not imply semantic equivalence, implementation parity or acceptance. The primary 91-module catalogue is the broad programme baseline; the companion catalogue remains a separate record of classifications in that repository. Do not copy one catalogue's status totals over the other without reconciling repository-specific implementation evidence.
+
+### Merged and active increments
+
+- Primary PR #854 merged MAD-004 resource-utilization policy foundation; PR #856 merged MAC-005 demo-data lifecycle reconciliation. Both remain partial modules, not end-to-end accepted modules.
+- Primary PR #857 (MAD-005) and #858 (LRN-002) are draft work, not merged evidence at this snapshot.
+- Primary PRs #708/#709 contain the existing OFF-003/OFF-004 synchronization and conflict-policy delivery chain. A competing duplicate queue PR #859 was closed without merge; continue review on the existing chain.
+- Keep the original repository's 32-module delivery register and its 13/78 atomic catalogue classification distinct from the primary repository's 91 atomic module 44/47 classification.
+
+This snapshot supersedes older file/PR/path counts in earlier execution notes. Historical records remain unchanged and dated.
