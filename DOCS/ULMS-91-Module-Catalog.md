@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-21):** 91 atomic modules; 45 In progress, 46 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-21):** 91 atomic modules; 45 In progress, 46 Planned, 0 fully implemented and verified. This Markdown register is the canonical shared product-scope inventory for the 91 module IDs and 16 workstreams. Status labels describe implementation evidence in `helloinnovators4/ulms`; `developulms/ulms` maintains its own repository-specific status snapshot because the codebases are not yet at semantic parity. Do not copy status labels across repositories without checking code, APIs and tests. The original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
