@@ -1057,8 +1057,16 @@ The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY
 
 - Development main: `fba4246d85c89c680670239308c503103f23354c`.
 - Recovered/original main at the observation point: `c603c208431992dd5fcce644c4b0d056e8e1f5c0`.
-- Recursive tracked-file counts: 912 development, 488 original; 91 shared paths, 821 development-only paths, 397 original-only paths and 1,309 distinct paths.
+- Recursive tracked-file counts: 917 development, 488 original; 91 shared paths, 826 development-only paths, 397 original-only paths and 1,314 distinct paths.
 - Shared-path blob comparison: 44 identical Git blob hashes and 47 differing blobs among the 91 same-name paths.
 - Canonical 91-module register on development main: 36 In progress, 55 Planned, 0 fully accepted, 0 verified.
 - Development PRs #821–#825 added IAM-001 session lifecycle, INT-002 webhook verification, IAM-006 lifecycle policy, IAM-002 step-up acceptance documentation and European interoperability research. Their implementation and acceptance boundaries are recorded in the development repository's current audit.
 - This remains path-level evidence, not semantic or runtime parity. Preserve all original-only security, Gradebook, audit, replica-set and historical recovery evidence; reconcile by semantic mapping rather than wholesale copy/delete.
+
+
+## Follow-up cross-repository checkpoint — 2026-12-21 (post-OFF-002)
+
+- Development main: `9ccc083be3a9c9a37a44a4403d963b320ecb7ba1`; original main: `16d6dba6ae90d0d537cb3d09232cfef28f3f92e9`.
+- Recursive tracked-file counts: 917 development, 488 original; 91 shared paths, 826 development-only paths, 397 original-only paths and 1,314 distinct paths.
+- Development main now includes OPS-004 backup/restore policy, IAM-007 security-audit acceptance record and OFF-002 IndexedDB persistence hardening. The five new development-only paths are recorded in the tree manifest.
+- Path-level counts do not prove semantic parity. Continue preserving and reconciling all unique original-only source, tests and documentation.
