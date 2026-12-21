@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  parse5: 8.1.1
   rollup: 4.59.0
   tinypool: 2.1.2
 
