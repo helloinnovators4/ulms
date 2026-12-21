@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **44 In progress / 47 Planned** (reconciled 2026-12-21 against canonical development catalogue).
+- Roadmap labels: **56 In progress / 35 Planned** (reconciled 2026-12-21 against canonical development catalogue).
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -102,7 +102,7 @@
 | OPS-003 | Health checks and alert management | Operations and reliability | In progress | `platformOperations` | OPS-002 | Not verified |
 | OPS-004 | Backup and restore operations | Operations and reliability | In progress | `platformOperations` | PLT-001 | Not verified |
 | OPS-005 | Deployment and environment configuration | Operations and reliability | Planned | `platformOperations` | PLT-003 | Not verified |
-| OPS-006 | Incident response and disaster recovery | Operations and reliability | Planned | `platformOperations` | OPS-002, OPS-004 | Not verified |
+| OPS-006 | Incident response and disaster recovery | Operations and reliability | In progress | `platformOperations` | OPS-002, OPS-004 | Not verified |
 | ANA-001 | Institutional reporting framework | Reporting, search and data insights | Planned | `reporting` | PLT-001, IAM-004 | Not verified |
 | ANA-002 | Operational and academic analytics | Reporting, search and data insights | In progress | `reporting` | ANA-001, MAD-001 | Not verified |
 | ANA-003 | Secure export and scheduled report delivery | Reporting, search and data insights | Planned | `reporting` | ANA-001, COM-003 | Not verified |
