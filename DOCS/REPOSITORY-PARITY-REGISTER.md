@@ -1056,7 +1056,7 @@ The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY
 ## Current cross-repository checkpoint — 2026-12-21 (post-PR #825)
 
 - Development main: `fba4246d85c89c680670239308c503103f23354c`.
-- Recovered/original main at the observation point: `51946f071973dfa5148fb392eba4d69138344cf1`.
+- Recovered/original main at the observation point: `c603c208431992dd5fcce644c4b0d056e8e1f5c0`.
 - Recursive tracked-file counts: 912 development, 488 original; 91 shared paths, 821 development-only paths, 397 original-only paths and 1,309 distinct paths.
 - Shared-path blob comparison: 44 identical Git blob hashes and 47 differing blobs among the 91 same-name paths.
 - Canonical 91-module register on development main: 36 In progress, 55 Planned, 0 fully accepted, 0 verified.
