@@ -907,8 +907,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Environment configuration is reproducible, secret references are externally managed, and approved versioned changes synchronize to Vercel Development, Preview and Production with deployment verification and rollback."
+    "status": "In progress",
+    "acceptance": "A metadata-only deployment release policy validates versioned plans, independent author/approver/deployer identities, fresh approval, secret-reference-only sensitive variables, same-artifact Development-to-Preview-to-Production promotion, rollback artifact availability and production demo-data exclusion. Persistent MAC configuration, vault integration, Vercel execution, atomic approval/audit/outbox, drift/rollback orchestration and full tenant/environment/replica-set/browser/provider acceptance remain outstanding."
   },
   {
     "id": "OPS-006",
@@ -918,8 +918,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OPS-002",
       "OPS-004"
     ],
-    "status": "Planned",
-    "acceptance": "Incident roles, recovery objectives and tested restoration procedures exist."
+    "status": "In progress",
+    "acceptance": "A deterministic metadata-only readiness evaluator validates scoped, independently approved recovery plans, bounded RTO/RPO, escalation contacts, accountable procedures, backup/restore and observability evidence, review freshness and successful exercises. Persisted trusted evidence, incident workflows, transactional approval/audit/outbox, recovery orchestration/failover, measured exercises and full tenant-isolated HTTP/replica-set/browser and MAC/MAD acceptance remain outstanding."
   },
   {
     "id": "ANA-001",
