@@ -1028,16 +1028,16 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 
 ## Verified tree comparison — 2026-12-21
 
-Recursive path comparison at development main `64840fecbb3036b43d4cb4556c392b4e7ee362b8` and recovered main `6277f75dfa119ed8bbef3f765bbd2c8d7dfe0fd1`:
+Recursive path comparison at development main `39bb048d37a7229e56fa5fb963a3ab57c36b00a6` and recovered main `1f8aa14d93cb2479e5b7c7d2cade7a4aca2ba17e`:
 
 | Measure | developulms/ulms | helloinnovators4/ulms |
 |---|---:|---:|
-| Files | 893 | 488 |
+| Files | 896 | 488 |
 
 - Identical paths: **91**
-- Development-only paths: **802**
+- Development-only paths: **805**
 - Recovered-only paths: **397**
-- Distinct paths: **1290**
+- Distinct paths: **1293**
 
 The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison. Matching paths do not prove content parity; different paths do not prove missing functionality. Uppercase `DOCS/` and lowercase `docs/` require semantic mapping. No unique path should be deleted or ignored without file-level review.
 
