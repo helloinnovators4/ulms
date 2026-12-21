@@ -133,7 +133,7 @@ Work in dependency-ordered vertical slices: shared authenticated session and ten
 
 The canonical atomic module inventory is mirrored at [ULMS-91-Module-Catalog.md](./ULMS-91-Module-Catalog.md). It is sourced from `developulms/ulms/docs/modules/catalog.md` and preserves all 91 module IDs, workstream assignments, dependencies, statuses and acceptance criteria. This live-acceptance register remains the evidence ledger: update a module to verified only when its required implementation, security, automated and live acceptance evidence is recorded. Do not infer completion from the catalogue's planned/in-progress labels or from frontend route coverage.
 
-**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue records 12 In progress, 79 Planned and 0 fully implemented and verified (2026-12-19). Earlier 11/80 figures are historical snapshots only.
+**Synchronization rule:** changes to the canonical catalogue must be reviewed and mirrored in both repositories in the same delivery batch. Keep repository-specific implementation evidence and commit SHAs distinct. The catalogue's 12/79 split dated 2026-12-19 is a historical snapshot, superseded by the 44/47 reconciliation dated 2026-12-21. Earlier 11/80 figures are also historical snapshots.
 
 
 ## Canonical status reconciliation — 21 December 2026
