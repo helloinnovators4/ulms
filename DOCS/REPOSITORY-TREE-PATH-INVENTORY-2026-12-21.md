@@ -2,7 +2,7 @@
 
 **Observed:** 2026-12-21 (post-PR #819)  
 **Development repository:** `developulms/ulms`, main `d2a28f2377034f59d1ec2e4e17b34b5b05d5deb3`  
-**Recovered repository:** `helloinnovators4/ulms`, main `1f8aa14d93cb2479e5b7c7d2cade7a4aca2ba17e`
+**Recovered repository:** `helloinnovators4/ulms`, main `a5cd805025f1735bccd48c6c3723c15a9b83702d`
 
 ## Scope and limitations
 
@@ -111,7 +111,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `pnpm-lock.yaml`
 - `pnpm-workspace.yaml`
 
-## Development-only paths (805)
+## Development-only paths (811)
 
 - `.dockerignore`
 - `.github/CODEOWNERS`
