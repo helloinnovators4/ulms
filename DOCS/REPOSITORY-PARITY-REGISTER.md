@@ -1032,13 +1032,22 @@ Recursive path comparison at development main `39bb048d37a7229e56fa5fb963a3ab57c
 
 | Measure | developulms/ulms | helloinnovators4/ulms |
 |---|---:|---:|
-| Files | 896 | 488 |
+| Files | 902 | 488 |
 
 - Identical paths: **91**
-- Development-only paths: **805**
+- Development-only paths: **811**
 - Recovered-only paths: **397**
-- Distinct paths: **1293**
+- Distinct paths: **1299**
 
 The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison. Matching paths do not prove content parity; different paths do not prove missing functionality. Uppercase `DOCS/` and lowercase `docs/` require semantic mapping. No unique path should be deleted or ignored without file-level review.
 
 **Parity remains incomplete:** shared-path content hashes, renamed-document mapping, code/API equivalence, workflow/toolchain compatibility, and cross-repository test/acceptance parity still require review.
+
+
+## Cross-repository checkpoint — 2026-12-21 (after development PR #819)
+
+- Development repository main: `d2a28f2377034f59d1ec2e4e17b34b5b05d5deb3`.
+- Recovered repository main at observation: `a5cd805025f1735bccd48c6c3723c15a9b83702d`.
+- Recursive path comparison: 902 development files, 488 recovered files, 91 shared paths, 811 development-only paths, 397 recovered-only paths, 1,299 distinct paths.
+- Development-only implementation paths now include IAM-005 privileged access policy and IAM-008 secret-reference policy foundations. These remain partial, and their absence from this original repository does not establish semantic absence of equivalent controls; source-level reconciliation is required.
+- The counts are path-only. They do not prove source parity, runtime equivalence, security equivalence or production acceptance. Preserve unique original implementation and test evidence during reconciliation.
