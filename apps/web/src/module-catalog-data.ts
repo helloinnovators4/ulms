@@ -18,8 +18,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-006"
     ],
-    "status": "Planned",
-    "acceptance": "Tenant creation, activation, suspension and retirement are authorized, audited and repeatable."
+    "status": "In progress",
+    "acceptance": "Privileged tenant lifecycle transition policy is implemented as a foundation for guarded state changes and is being integrated with the tenant registry; full provisioning saga, API lifecycle, bootstrap, audit/outbox and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "PLT-003",
@@ -28,8 +28,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-001"
     ],
-    "status": "Planned",
-    "acceptance": "Configuration is versioned, validated, scoped and safely auditable."
+    "status": "In progress",
+    "acceptance": "MongoDB migration and immutable configuration-value policy foundation are in progress, including scoped records, revision/current indexes and validation; authenticated API, atomic version promotion, audit/outbox, MAC and Vercel synchronization remain outstanding."
   },
   {
     "id": "PLT-004",
@@ -38,8 +38,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-003"
     ],
-    "status": "Planned",
-    "acceptance": "Flags are tenant/platform scoped, permission controlled and observable."
+    "status": "In progress",
+    "acceptance": "Deterministic scoped feature-flag policy evaluator is in progress, with fail-closed evaluation and rollout constraints; persistent registry, trusted context integration, MAC administration, cache consistency and full acceptance remain outstanding."
   },
   {
     "id": "PLT-005",
@@ -54,16 +54,16 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "workstream": "Platform and tenant foundations",
     "name": "Localization and regional settings",
     "dependencies": [],
-    "status": "Planned",
-    "acceptance": "Locale, timezone, currency and academic calendar settings are applied consistently."
+    "status": "In progress",
+    "acceptance": "Regional formatting and settings validation foundation is in progress for BCP 47 locale, IANA timezone, ISO 4217 currency and academic calendar boundaries; tenant persistence, cross-domain adoption, audited MAC administration and browser/replica-set acceptance remain outstanding."
   },
   {
     "id": "IAM-001",
     "workstream": "Identity and access management",
     "name": "Authentication and session lifecycle",
     "dependencies": [],
-    "status": "Planned",
-    "acceptance": "Secure login, logout, session expiry, revocation and recovery are tested."
+    "status": "In progress",
+    "acceptance": "Browser OIDC Authorization Code + PKCE, issuer/discovery/JWKS validation, ID-token verification, verified tenant-session discovery/selection, authenticated session lookup, access-token expiry handling and audited logout/revocation are implemented with focused tests; refresh-token rotation, idle/absolute expiry, account-wide session invalidation, recovery and production IdP provisioning remain outstanding."
   },
   {
     "id": "IAM-002",
@@ -72,8 +72,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-001"
     ],
-    "status": "Planned",
-    "acceptance": "MFA enrollment, challenge, recovery and privileged-user enforcement work."
+    "status": "In progress",
+    "acceptance": "Privileged MAC services evaluate signed OIDC ACR/AMR/auth_time against explicit MFA method and freshness policy and transactionally audit step-up decisions; provider enrollment/challenge/recovery, complete sensitive-route inventory and live IdP/browser acceptance remain outstanding."
   },
   {
     "id": "IAM-003",
@@ -105,8 +105,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003",
       "IAM-004"
     ],
-    "status": "Planned",
-    "acceptance": "Sensitive platform actions require elevated authorization, MFA and audit evidence."
+    "status": "In progress",
+    "acceptance": "Existing trusted platform-admin identity and signed MFA step-up foundations are extended with immutable, independently approved, tenant/platform-scoped privileged grants, explicit justification, bounded four-hour validity and deterministic actor/permission/scope/expiry evaluation. Durable request/approval/revocation lifecycle, approval quorum, grant APIs, break-glass, session binding, full audit lifecycle, MAD visibility and replica-set/end-to-end acceptance remain outstanding."
   },
   {
     "id": "IAM-006",
@@ -116,8 +116,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-001",
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Invitations, activation, suspension, deactivation and identity linking are controlled."
+    "status": "In progress",
+    "acceptance": "A tenant-bound lifecycle policy creates bounded invitations, allows only the invited subject to accept before expiry, supports suspension/reactivation and terminal deactivation, and rejects stale versions; invitation token issuance, identity linking, persistence, authorization, audit and end-to-end provisioning remain outstanding."
   },
   {
     "id": "IAM-007",
@@ -126,8 +126,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Security-relevant actions are attributable, searchable and protected from silent alteration."
+    "status": "In progress",
+    "acceptance": "A versioned metadata-only audit envelope validates trusted actor/tenant attribution, action/outcome/resource, correlation and reason, rejects sensitive metadata, and computes a deterministic SHA-256 integrity digest; shared transactional writer, full producer coverage, keyed tamper evidence, retention/legal hold, search and end-to-end MAC/MAD acceptance remain outstanding."
   },
   {
     "id": "IAM-008",
@@ -136,8 +136,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Secrets are injected from approved stores, rotated and excluded from logs/source control."
+    "status": "In progress",
+    "acceptance": "Immutable metadata-only secret reference policy validates secret-store references, secret class, tenant/platform scope, owner and consumer allowlists, lifecycle/version and bounded rotation schedule; provider-backed retrieval, workload identity, automated rotation, revocation, key hierarchy, MAC/MAD, audit and end-to-end acceptance remain outstanding."
   },
   {
     "id": "ACA-001",
@@ -157,8 +157,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-005"
     ],
-    "status": "Planned",
-    "acceptance": "Academic organizational units have valid ownership, hierarchy and lifecycle."
+    "status": "In progress",
+    "acceptance": "Reuses the tenant-scoped campus/faculty/school/department hierarchy API and workspace with guarded lifecycle, optimistic concurrency and outbox; academic-specific programme/staff ownership, effective-dated leadership and full replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "ACA-003",
@@ -211,8 +211,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-006",
       "REC-004"
     ],
-    "status": "Planned",
-    "acceptance": "Progression rules calculate standing and flag exceptions with traceable decisions."
+    "status": "In progress",
+    "acceptance": "Pure versioned academic-progression policy evaluator validates GPA/credit/term thresholds, returns explainable unmet criteria and blocks automatic positive outcomes for pending grades, active appeals or unresolved transfer credit; tenant-scoped persistence, institutional policy authoring, review/override workflows, event integration and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "ACA-008",
@@ -222,8 +222,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-005",
       "PPL-004"
     ],
-    "status": "Planned",
-    "acceptance": "Schedules validate staff, cohort, room and time conflicts."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped timetable create/list/get/update/publish API, strict MongoDB migration 0052, transactional writes and outbox, trusted tenant context, authorization, optimistic concurrency, and responsive timetable workspace with deterministic weekly room/staff/cohort conflict detection are implemented (PR #846, merge 8d5563140495a69942f2e9833b5664af3909e6bf). Remaining: authoritative room/staff/cohort registry validation, academic-term dependency integration, history/cancellation/archive lifecycle, timezone/DST/date-specific exceptions, replica-set concurrent create/update and cross-tenant HTTP negative tests, explicit permission seeding, and full browser E2E plus WCAG 2.2 acceptance. ACA-008 remains in progress; this is not whole-module acceptance."
   },
   {
     "id": "LRN-001",
@@ -243,8 +243,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "LRN-001"
     ],
-    "status": "Planned",
-    "acceptance": "Versioned learning materials support access rules and lifecycle management."
+    "status": "In progress",
+    "acceptance": "Immutable versioned learning-content metadata and draft/publish/archive policy with safe HTTPS links, MIME/size/SHA-256 constraints, learner/staff audience metadata and permissioned transitions. Remaining: authenticated tenant API, persistence/migration/indexes, object-store scanning and byte verification, current enrolment/staff authorization, workspace, audit/outbox and replica-set/browser/WCAG acceptance."
   },
   {
     "id": "LRN-003",
@@ -253,8 +253,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "LRN-001"
     ],
-    "status": "Planned",
-    "acceptance": "Activities expose defined instructions, availability and completion states."
+    "status": "In progress",
+    "acceptance": "Learning activity lifecycle and completion policy foundation: strict activity-type, text, UTC availability-window and completion-mode validation; fail-closed student/staff scope and availability checks; monotonic, idempotent completion transitions. Remaining: tenant-scoped activity/resource APIs, MongoDB persistence/indexes/migrations, activity publication lifecycle, per-learner completion ledger, audit/outbox, dedicated responsive learner/instructor workspace, API/replica-set/browser acceptance."
   },
   {
     "id": "LRN-004",
@@ -297,8 +297,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-005",
       "PPL-004"
     ],
-    "status": "Planned",
-    "acceptance": "Attendance is recorded, corrected and reported with role-based access."
+    "status": "In progress",
+    "acceptance": "Deterministic attendance mark/correction policy foundation and unit tests; tenant-scoped session/roster API, transactional persistence/audit/outbox, corrections workflow, reporting, offline capture and complete instructor/student workspaces remain outstanding."
   },
   {
     "id": "LRN-008",
@@ -308,8 +308,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-001",
       "COM-003"
     ],
-    "status": "Planned",
-    "acceptance": "Course conversations are permission-scoped, moderated and auditable."
+    "status": "In progress",
+    "acceptance": "Immutable thread/post/moderation policy contracts and unit tests; tenant-scoped persistence, membership authorization, subscriptions, notification fan-out, moderation queues and complete learner/instructor workspaces remain outstanding."
   },
   {
     "id": "REC-001",
@@ -351,8 +351,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-006",
       "REC-003"
     ],
-    "status": "Planned",
-    "acceptance": "Student academic history is complete, versioned and access-controlled."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped immutable result snapshots and release ledger, integrity verification, student identity links, authorized student history and released-results workspace; full cross-domain academic record, corrections, official transcript coordination and registrar acceptance remain outstanding."
   },
   {
     "id": "REC-005",
@@ -372,8 +372,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-006",
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Student identity and profile data are validated, tenant-scoped and permissioned."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped student profile API resolves self-service identity through active membership and identity links, supports registrar operations, optimistic versions, idempotent writes and transactional outbox; authenticated student workspace uses a shared tenant-bound response contract. Permission catalogue/grant provisioning, exact-head replica-set HTTP and browser acceptance remain outstanding."
   },
   {
     "id": "PPL-002",
@@ -383,8 +383,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-006",
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Staff/faculty records, affiliations and status are maintained securely."
+    "status": "In progress",
+    "acceptance": "Strict immutable draft profile and independent approval-evidence policy with bounded staff identifiers/names, effective-dated faculty/school/department/research/administrative affiliations and sensitive-field rejection. Remaining: authenticated tenant-scoped API, person/organization reference resolution, permissions, MongoDB validation/indexes/migration, transactional outbox, lifecycle service, dedicated staff workspace, replica-set HTTP tenant-negative tests, browser and WCAG acceptance."
   },
   {
     "id": "PPL-003",
@@ -470,7 +470,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-002",
       "IAM-004"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Awards and waivers follow eligibility, approval and audit rules."
   },
   {
@@ -493,8 +493,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-003",
       "FIN-006"
     ],
-    "status": "Planned",
-    "acceptance": "Institutional totals reconcile against payment-provider and ledger records."
+    "status": "In progress",
+    "acceptance": "Deterministic read-only reconciliation preview matches trusted provider/account/reference, currency, direction and minor-unit amounts; supports split settlements and explicit unmatched, ambiguous, partial, amount, currency and direction exceptions with per-currency totals; tenant-scoped ingestion, persistent batch lifecycle, maker-checker approval, ledger posting, audit/outbox, reporting and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "LIB-001",
@@ -503,8 +503,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Catalog records and physical/digital holdings are searchable and tenant-owned."
+    "status": "In progress",
+    "acceptance": "Tenant-scoped catalog API and authenticated responsive library workspace support create/search for books, journals, theses, media and digital materials with strict MongoDB validation, unique tenant/accession and tenant search indexes, trusted tenant context, permission checks, bounded validation, escaped search, transactional outbox and migration 0054. Remaining: physical holdings/copies, digital entitlements, update/withdraw lifecycle, permission provisioning, replica-set HTTP tenant-negative tests, browser E2E and WCAG 2.2 acceptance."
   },
   {
     "id": "LIB-002",
@@ -589,8 +589,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "COM-001"
     ],
-    "status": "Planned",
-    "acceptance": "Approved templates support localization, variables and version history."
+    "status": "In progress",
+    "acceptance": "Policy validates stable identifiers, canonical BCP 47 locales, positive versions, declared/required placeholders and bounded scalar plain-text rendering; tenant-scoped persistence, immutable publication lifecycle, authorization, audit/outbox, delivery integration and full acceptance remain open."
   },
   {
     "id": "COM-005",
@@ -599,8 +599,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-001"
     ],
-    "status": "Planned",
-    "acceptance": "Users can manage permitted channels and notification categories."
+    "status": "In progress",
+    "acceptance": "Authenticated self-service preference API with tenant-scoped strict MongoDB storage, unique tenant/subject key, immutable channel matrix, mandatory system in-app delivery, optimistic concurrency and transactional outbox metadata; responsive authenticated preference workspace is added. Remaining: apply preferences in each notification dispatch adapter, consent/version history, provider privacy controls and replica-set/browser acceptance."
   },
   {
     "id": "MAC-001",
@@ -621,8 +621,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-003",
       "IAM-005"
     ],
-    "status": "Planned",
-    "acceptance": "Platform configuration changes are validated, permissioned, versioned and synchronized to approved Vercel deployment environments with verification and audit."
+    "status": "In progress",
+    "acceptance": "A metadata-only configuration revision policy validates platform/tenant scope, versioned Vercel targets, safe public values, IAM-008 secret references and independent production approval; MAC UI, transactional revision store, Vercel sync, drift detection, rollback and post-deploy verification remain outstanding."
   },
   {
     "id": "MAC-003",
@@ -645,7 +645,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-005"
     ],
     "status": "In progress",
-    "acceptance": "Metadata-only provider registration policy, explicit platform/tenant scope, secret-reference-only configuration, bounded capabilities and independently approved lifecycle transitions; dedicated platform-admin permissions and audit targets are added. Durable provider registry, MAC API/workspace, runtime connectors, hosting orchestration, audit/outbox persistence, MAD health and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Immutable provider registration metadata, tenant/platform scope, secret-reference-only configuration, bounded capabilities and independently approved lifecycle policy with unit tests; authenticated MAC workspace/API, durable registry, runtime connectors, hosting orchestration, audit/outbox, MAD health and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "MAC-005",
@@ -655,8 +655,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-001",
       "IAM-005"
     ],
-    "status": "Planned",
-    "acceptance": "Synthetic demo data can be enabled/disabled, hidden/unhidden and removed; production seeding is prohibited."
+    "status": "In progress",
+    "acceptance": "Platform-scoped synthetic TEST/SANDBOX datasets; validated demo-only fixtures; production environment rejected; create/enable/disable/hide/unhide/remove via two-person approval and transactional integrity-audited execution; disabled-by-default creation and metadata-only inventory. Service/repository and replica-set HTTP test foundations exist. Browser lifecycle, all-consumer tenant isolation, production-path exclusion, retention/monitoring, accessibility/load and exact-head replica-set acceptance remain open."
   },
   {
     "id": "MAD-001",
@@ -677,8 +677,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-002",
       "INT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Provisioning progress and tenant activity are timely and attributable."
+    "status": "In progress",
+    "acceptance": "Authenticated MAD overview reports bounded tenant lifecycle totals, 24-hour tenant creation and explicitly labelled recorded activity-projection events, with aggregate integrity checks, audit and typed frontend visibility. Projection/outbox coverage, provisioning telemetry, freshness and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "MAD-003",
@@ -687,8 +687,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "OPS-002"
     ],
-    "status": "Planned",
-    "acceptance": "Latency, errors and availability are measured with defined thresholds."
+    "status": "In progress",
+    "acceptance": "Deterministic SLI/SLO policy validates bounded request counters, reconciled success/failure totals, p95 latency, observation windows and freshness; returns healthy/degraded/unknown without treating stale or low-volume telemetry as healthy. Source telemetry ingestion, durable rollups, versioned SLO registry, MAD charts/alerts, audit/outbox and replica-set/browser/load acceptance remain outstanding."
   },
   {
     "id": "MAD-004",
@@ -698,8 +698,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OPS-002",
       "OPS-003"
     ],
-    "status": "Planned",
-    "acceptance": "Resource consumption and capacity trends are traceable to source metrics."
+    "status": "In progress",
+    "acceptance": "Deterministic source-attributed capacity policy validates resource type/unit, capacity, usage, canonical observation windows and sample size; returns healthy/warning/critical/unknown with headroom and freshness safeguards. Telemetry ingestion, durable trends, governed inventory/threshold registry, MAD workspace, alerts, audit/outbox and replica-set/browser/load acceptance remain outstanding."
   },
   {
     "id": "MAD-005",
@@ -709,8 +709,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-007",
       "OPS-002"
     ],
-    "status": "Planned",
-    "acceptance": "Authorized operational and financial indicators surface actionable alerts."
+    "status": "In progress",
+    "acceptance": "Source-attributed aggregate financial metric evaluation with currency/unit validation, freshness and sample-size safeguards, explicit healthy/warning/critical/unknown states and immutable results. Remaining: authenticated metric ingestion, currency-aware aggregation, durable history, MAC-governed thresholds, MAD dashboards, alert lifecycle/delivery, audit/outbox and replica-set/browser/load acceptance."
   },
   {
     "id": "INT-001",
@@ -719,8 +719,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "External providers are integrated through versioned, replaceable adapter contracts."
+    "status": "In progress",
+    "acceptance": "Immutable versioned provider adapter contract foundation validates canonical HTTPS endpoints, secret-store references, declared capabilities, tenant-scoped isolation, mutation idempotency and bounded retry policy; runtime registry, concrete connectors, credential exchange/rotation, health/circuit breakers, MAC/MAD integration and provider conformance acceptance remain outstanding."
   },
   {
     "id": "INT-002",
@@ -729,8 +729,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "INT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Inbound webhooks are authenticated, validated, deduplicated and replay-safe."
+    "status": "In progress",
+    "acceptance": "A reusable verifier authenticates exact raw-body HMAC, bounded timestamp, header uniqueness and stable event envelope; HTTP intake, tenant secret resolution, durable idempotency, replay monitoring and replica-set acceptance remain outstanding."
   },
   {
     "id": "INT-003",
@@ -750,8 +750,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "INT-001",
       "INT-002"
     ],
-    "status": "Planned",
-    "acceptance": "Payment workflows handle initiation, callbacks, retries, reconciliation and failures."
+    "status": "In progress",
+    "acceptance": "Pure policy creates immutable tenant/provider-bound payment intents and enforces pending/terminal callback transitions, UUID idempotency, duplicate event handling and expiry; provider execution, persistence, verified callback integration, outbox, retries, reconciliation, frontend and acceptance remain open."
   },
   {
     "id": "INT-005",
@@ -772,7 +772,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003",
       "INT-001"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Versioned APIs expose documented, authorized and rate-controlled contracts."
   },
   {
@@ -814,8 +814,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Application shell supports installable responsive web experience."
+    "status": "In progress",
+    "acceptance": "Vite PWA manifest and service worker provide a standalone installable ULMS shell, precached application assets, API navigation-fallback exclusion, install/update/ offline-ready prompts, native browser install lifecycle and verified production build artifacts (PR #424, merge 2300873968769ccffd57483826171e75963e452e). Remaining: supported-browser/device installability and offline-startup E2E matrix, service-worker upgrade/rollback recovery, and accessibility verification across install/update states. Protected academic-data caching and durable synchronization belong to OFF-002/OFF-003 and are not claimed here. OFF-001 remains in progress, not whole-module accepted."
   },
   {
     "id": "OFF-002",
@@ -825,8 +825,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OFF-001",
       "IAM-001"
     ],
-    "status": "Planned",
-    "acceptance": "Only approved data is cached locally with tenant/user isolation."
+    "status": "In progress",
+    "acceptance": "IndexedDB cache partitions approved read-only course/catalogue/content/calendar data by tenant and user, enforces sensitive-field and size limits, bounded TTL, lifecycle cleanup and stored-entry integrity revalidation; browser E2E, quota/migration/cross-tab handling and durable sync/conflict resolution remain outstanding."
   },
   {
     "id": "OFF-003",
@@ -846,8 +846,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "OFF-003"
     ],
-    "status": "Planned",
-    "acceptance": "Conflicts follow explicit domain policies and preserve audit history."
+    "status": "In progress",
+    "acceptance": "Deterministic version-aware conflict policy permits local apply only on unchanged server version and low-risk disjoint merges only; protected academic, financial and identity domains require manual review. Remaining: OFF-003 replay integration, durable conflict records, user resolution workspace, transactional revalidation/audit and multi-worker replica-set/browser/WCAG/load acceptance."
   },
   {
     "id": "OFF-005",
@@ -877,8 +877,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Services emit correlated, privacy-safe operational telemetry."
+    "status": "In progress",
+    "acceptance": "Global HTTP telemetry emits bounded, correlated, privacy-safe structured completion events; distributed traces, metrics, collectors, alerting and operational acceptance remain outstanding."
   },
   {
     "id": "OPS-003",
@@ -887,8 +887,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "OPS-002"
     ],
-    "status": "Planned",
-    "acceptance": "Readiness/liveness and actionable alerts reflect actual dependencies."
+    "status": "In progress",
+    "acceptance": "API liveness remains dependency-independent; readiness checks actual MongoDB and authentication configuration. A deterministic immutable alert-policy foundation validates approved dependency/API/worker/outbox metrics, severity, thresholds and duration, evaluates pending/firing/resolved state with stable fingerprints, and rejects tenant/user labels; durable alert state, metrics collection, notifications/escalation, silencing, MAD integration and operational acceptance remain outstanding."
   },
   {
     "id": "OPS-004",
@@ -897,8 +897,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Backups are protected and restore procedures are regularly tested."
+    "status": "In progress",
+    "acceptance": "A policy validates immutable checksum-backed backup manifests, secret-store encryption references, retention chronology, tenant/platform restore scope, two-person approval, RPO and maintenance windows; storage, scheduling, KMS, restore execution, drills and measured RPO/RTO remain outstanding."
   },
   {
     "id": "OPS-005",
@@ -940,7 +940,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ANA-001",
       "MAD-001"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Metrics are reproducible, time-bounded and traceable to source data."
   },
   {
