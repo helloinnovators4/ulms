@@ -384,7 +384,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   }): Promise<void> {
     const { grant, event } = input;
     if (!['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
-      'platform.configuration.manage', 'identity.platform_access.manage', 'platform.demo_data.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
+      'platform.configuration.manage', 'identity.platform_access.manage', 'platform.demo_data.manage',
+      'platform.integration.manage', 'platform.infrastructure.manage', 'audit.read', 'audit.export'].includes(grant.permission) ||
       grant.status !== 'ACTIVE' || !grant.actorId.trim() || grant.actorId.length > 256 || !grant.grantedBy.trim() ||
       grant.grantedBy.length > 256 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(grant.grantReference) ||
       !Number.isFinite(grant.validFrom.getTime()) || !Number.isFinite(grant.validUntil.getTime()) ||
@@ -764,7 +765,7 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
         typeof grantEvent.grantReference === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(grantEvent.grantReference) &&
         typeof grantEvent.permission === 'string' && ['tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
           'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve', 'platform.grant.manage', 'platform.demo_data.manage',
-          'audit.read', 'audit.export'].includes(grantEvent.permission) &&
+          'platform.integration.manage', 'platform.infrastructure.manage', 'audit.read', 'audit.export'].includes(grantEvent.permission) &&
         grantEvent.targetId === grantEvent.grantReference && grantEvent.targetType === 'identity'
       : !(event && 'subjectActorId' in event && event.subjectActorId !== undefined) &&
         !(event && 'grantReference' in event && event.grantReference !== undefined) &&
@@ -779,8 +780,8 @@ export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
       typeof event.actorId === 'string' && !!event.actorId.trim() && event.actorId.length <= 256 &&
       typeof event.targetId === 'string' && !!event.targetId.trim() && event.targetId.length <= 256 &&
       ['tenant.provision', 'tenant.suspend', 'tenant.reactivate', 'tenant.configuration.update', 'platform.policy.update',
-        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew', 'platform.grant.read', 'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable', 'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove', 'platform.demo_data.read', 'platform.approval.request', 'platform.approval.approve', 'platform.approval.reject', 'platform.approval.consume'].includes(event.operation) &&
-      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit', 'demo_dataset'].includes(event.targetType) &&
+        'platform.configuration.update', 'identity.role.assign', 'identity.role.revoke', 'audit.read', 'audit.export', 'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew', 'platform.grant.read', 'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable', 'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove', 'platform.demo_data.read', 'platform.integration.register', 'platform.integration.activate', 'platform.integration.suspend', 'platform.integration.retire', 'platform.integration.read', 'platform.infrastructure.configure', 'platform.infrastructure.deploy', 'platform.infrastructure.suspend', 'platform.infrastructure.read', 'platform.approval.request', 'platform.approval.approve', 'platform.approval.reject', 'platform.approval.consume'].includes(event.operation) &&
+      ['tenant', 'platform_policy', 'platform_configuration', 'identity', 'audit', 'demo_dataset', 'integration_provider', 'infrastructure_service'].includes(event.targetType) &&
       isPlatformAdminTargetValid(event.operation, event.targetType) && grantLifecycleAttribution && !demoDataOperation && !approvalLifecycleOperation;
     const membershipFailure = event?.action === 'tenant.membership_selection.failed' && event.outcome === 'FAILURE' &&
       ['REQUEST_INVALID', 'NO_ACTIVE_MEMBERSHIP', 'AMBIGUOUS_OR_INVALID_MEMBERSHIP', 'MEMBERSHIP_LOOKUP_UNAVAILABLE'].includes(event.reasonCode) &&

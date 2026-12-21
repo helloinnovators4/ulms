@@ -84,3 +84,77 @@ describe('PlatformAdminAuthorizationService evaluation failures', () => {
     await expect(service.authorize(input)).resolves.toBe(false);
   });
 });
+
+describe('MAC-004 integration and infrastructure authorization', () => {
+  const auditEvents = { createPlatformApprovalEvent: jest.fn((input: unknown) => ({ auditEvent: input })) };
+
+  it('uses a dedicated integration permission for reads and requires approval for activation', async () => {
+    const database = {
+      hasActivePlatformAdminGrant: jest.fn().mockResolvedValue(true),
+      consumePlatformAdminApproval: jest.fn().mockResolvedValue(true),
+    } as unknown as jest.Mocked<Pick<MongoDatabaseService, 'hasActivePlatformAdminGrant' | 'consumePlatformAdminApproval'>>;
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
+
+    await expect(service.authorize({
+      actorId: 'integration-admin',
+      operation: 'platform.integration.read',
+      targetType: 'integration_provider',
+      targetId: 'campus-idp',
+    })).resolves.toBe(true);
+    expect(database.hasActivePlatformAdminGrant).toHaveBeenCalledWith(
+      'integration-admin', 'platform.integration.manage', expect.any(Date),
+    );
+    expect(database.consumePlatformAdminApproval).not.toHaveBeenCalled();
+
+    const activation = {
+      actorId: 'requester-1',
+      operation: 'platform.integration.activate' as const,
+      targetType: 'integration_provider' as const,
+      targetId: 'campus-idp',
+    };
+    await expect(service.authorize(activation)).resolves.toBe(false);
+    await expect(service.authorize({
+      ...activation,
+      approvalId: '123e4567-e89b-42d3-a456-426614174000',
+    })).resolves.toBe(true);
+    expect(database.consumePlatformAdminApproval).toHaveBeenCalledWith(expect.objectContaining({
+      approvalId: '123e4567-e89b-42d3-a456-426614174000',
+      requestedBy: 'requester-1',
+      operation: 'platform.integration.activate',
+      targetType: 'integration_provider',
+      targetId: 'campus-idp',
+    }));
+  });
+
+  it('rejects integration operations against unrelated target types before database access', async () => {
+    const database = {
+      hasActivePlatformAdminGrant: jest.fn().mockResolvedValue(true),
+      consumePlatformAdminApproval: jest.fn(),
+    } as unknown as jest.Mocked<Pick<MongoDatabaseService, 'hasActivePlatformAdminGrant' | 'consumePlatformAdminApproval'>>;
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
+    await expect(service.authorize({
+      actorId: 'integration-admin',
+      operation: 'platform.integration.retire',
+      targetType: 'audit',
+      targetId: 'campus-idp',
+    } as never)).resolves.toBe(false);
+    expect(database.hasActivePlatformAdminGrant).not.toHaveBeenCalled();
+  });
+
+  it('uses a separate infrastructure permission and approval boundary', async () => {
+    const database = {
+      hasActivePlatformAdminGrant: jest.fn().mockResolvedValue(true),
+      consumePlatformAdminApproval: jest.fn().mockResolvedValue(true),
+    } as unknown as jest.Mocked<Pick<MongoDatabaseService, 'hasActivePlatformAdminGrant' | 'consumePlatformAdminApproval'>>;
+    const service = new PlatformAdminAuthorizationService(database as unknown as MongoDatabaseService, auditEvents as never);
+    await expect(service.authorize({
+      actorId: 'infra-admin',
+      operation: 'platform.infrastructure.read',
+      targetType: 'infrastructure_service',
+      targetId: 'vercel-production',
+    })).resolves.toBe(true);
+    expect(database.hasActivePlatformAdminGrant).toHaveBeenCalledWith(
+      'infra-admin', 'platform.infrastructure.manage', expect.any(Date),
+    );
+  });
+});

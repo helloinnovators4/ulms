@@ -9,6 +9,8 @@ export type PlatformAdminPermission =
   | 'platform.action.approve'
   | 'platform.grant.manage'
   | 'platform.demo_data.manage'
+  | 'platform.integration.manage'
+  | 'platform.infrastructure.manage'
   | 'audit.read'
   | 'audit.export';
 
@@ -57,6 +59,15 @@ export const PLATFORM_ADMIN_PERMISSION_BY_OPERATION: Readonly<Partial<Record<Pla
   'platform.demo_data.unhide': 'platform.demo_data.manage',
   'platform.demo_data.remove': 'platform.demo_data.manage',
   'platform.demo_data.read': 'platform.demo_data.manage',
+  'platform.integration.register': 'platform.integration.manage',
+  'platform.integration.activate': 'platform.integration.manage',
+  'platform.integration.suspend': 'platform.integration.manage',
+  'platform.integration.retire': 'platform.integration.manage',
+  'platform.integration.read': 'platform.integration.manage',
+  'platform.infrastructure.configure': 'platform.infrastructure.manage',
+  'platform.infrastructure.deploy': 'platform.infrastructure.manage',
+  'platform.infrastructure.suspend': 'platform.infrastructure.manage',
+  'platform.infrastructure.read': 'platform.infrastructure.manage',
 };
 
 export const HIGH_IMPACT_PLATFORM_OPERATIONS: readonly PlatformAdminOperation[] = [
@@ -66,6 +77,8 @@ export const HIGH_IMPACT_PLATFORM_OPERATIONS: readonly PlatformAdminOperation[] 
   'platform.grant.issue', 'platform.grant.suspend', 'platform.grant.revoke', 'platform.grant.renew',
   'platform.demo_data.create', 'platform.demo_data.enable', 'platform.demo_data.disable',
   'platform.demo_data.hide', 'platform.demo_data.unhide', 'platform.demo_data.remove',
+  'platform.integration.register', 'platform.integration.activate', 'platform.integration.suspend', 'platform.integration.retire',
+  'platform.infrastructure.configure', 'platform.infrastructure.deploy', 'platform.infrastructure.suspend',
 ];
 
 export function isHighImpactPlatformOperation(operation: PlatformAdminOperation): boolean {

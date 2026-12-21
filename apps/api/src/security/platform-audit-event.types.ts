@@ -35,7 +35,16 @@ export type PlatformAdminOperation =
   | 'platform.demo_data.hide'
   | 'platform.demo_data.unhide'
   | 'platform.demo_data.remove'
-  | 'platform.demo_data.read';
+  | 'platform.demo_data.read'
+  | 'platform.integration.register'
+  | 'platform.integration.activate'
+  | 'platform.integration.suspend'
+  | 'platform.integration.retire'
+  | 'platform.integration.read'
+  | 'platform.infrastructure.configure'
+  | 'platform.infrastructure.deploy'
+  | 'platform.infrastructure.suspend'
+  | 'platform.infrastructure.read';
 
 export type PlatformAdminTargetType =
   | 'tenant'
@@ -43,7 +52,9 @@ export type PlatformAdminTargetType =
   | 'platform_configuration'
   | 'identity'
   | 'audit'
-  | 'demo_dataset';
+  | 'demo_dataset'
+  | 'integration_provider'
+  | 'infrastructure_service';
 
 interface PlatformAuditEventBase {
   readonly schemaVersion: 1;
@@ -69,6 +80,8 @@ export function isPlatformAdminTargetValid(
   if (operation === 'platform.configuration.update') return targetType === 'platform_configuration';
   if (operation.startsWith('identity.') || operation.startsWith('platform.grant.')) return targetType === 'identity';
   if (operation.startsWith('platform.demo_data.')) return targetType === 'demo_dataset';
+  if (operation.startsWith('platform.integration.')) return targetType === 'integration_provider';
+  if (operation.startsWith('platform.infrastructure.')) return targetType === 'infrastructure_service';
   if (operation.startsWith('platform.approval.')) return targetType === 'audit';
   return targetType === 'audit';
 }

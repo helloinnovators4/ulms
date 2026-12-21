@@ -32,6 +32,7 @@ import { ACADEMIC_STUDENT_RESULT_HISTORY_INDEX_MIGRATION_VERSION } from './migra
 import { ACADEMIC_GRADE_WORKFLOW_MIGRATION_VERSION } from './migrations/academic-grade-workflow-20261130';
 import { ADMISSIONS_SCHEMA_MIGRATION_VERSION } from './migrations/admissions-applications-20261219';
 import { COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION } from './migrations/communications-notifications-20261219';
+import { PLATFORM_INTEGRATION_GOVERNANCE_MIGRATION_VERSION } from './migrations/platform-integration-governance-20261221';
 import { GRADE_ASSESSMENT_VALIDATOR } from './migrations/academic-gradebook-20261130';
 
 function makeDatabase(options?: {
@@ -228,6 +229,7 @@ describe('tenant membership schema migration', () => {
       STUDENT_IDENTITY_LINK_REVOCATION_MIGRATION_VERSION,
       ADMISSIONS_SCHEMA_MIGRATION_VERSION,
       COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION,
+      PLATFORM_INTEGRATION_GOVERNANCE_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,

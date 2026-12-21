@@ -112,7 +112,8 @@ export class PlatformAdminGrantInventoryService {
     return [
       'tenant.lifecycle.manage', 'tenant.configuration.manage', 'platform.policy.manage',
       'platform.configuration.manage', 'identity.platform_access.manage', 'platform.action.approve',
-      'platform.grant.manage', 'platform.demo_data.manage', 'audit.read', 'audit.export',
+      'platform.grant.manage', 'platform.demo_data.manage', 'platform.integration.manage',
+      'platform.infrastructure.manage', 'audit.read', 'audit.export',
     ].includes(value);
   }
 }

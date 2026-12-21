@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-19):** 91 atomic modules; 12 In progress, 79 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-21):** 91 atomic modules; 13 In progress, 78 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -76,7 +76,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | MAC-001 | Master Admin Console | Tenant administration console | PLT-002, IAM-005 | Planned | Privileged operators provision and manage tenants with auditable controls. |
 | MAC-002 | Master Admin Console | Platform configuration console | PLT-003, IAM-005 | Planned | Platform configuration changes are validated, permissioned, versioned and synchronized to approved Vercel deployment environments with verification and audit. |
 | MAC-003 | Master Admin Console | Security policy administration | IAM-003, IAM-004, IAM-005 | Planned | Privileged security policies can be managed with approval and audit controls. |
-| MAC-004 | Master Admin Console | Integration and infrastructure administration | INT-001, IAM-005 | Planned | Provider and hosting controls are safely managed and observable. |
+| MAC-004 | Master Admin Console | Integration and infrastructure administration | INT-001, IAM-005 | In progress | Metadata-only provider registration policy, explicit platform/tenant scope, secret-reference-only configuration, bounded capabilities and independently approved lifecycle transitions; dedicated platform-admin permissions and audit targets are added. Durable provider registry, MAC API/workspace, runtime connectors, hosting orchestration, audit/outbox persistence, MAD health and replica-set/browser acceptance remain outstanding. |
 | MAC-005 | Master Admin Console | Demo-data lifecycle management | PLT-001, IAM-005 | Planned | Synthetic demo data can be enabled/disabled, hidden/unhidden and removed; production seeding is prohibited. |
 | MAD-001 | Master Admin Dashboard | Platform and service health overview | OPS-002, OPS-003 | Planned | Dashboard presents authoritative health state and operational status. |
 | MAD-002 | Master Admin Dashboard | Tenant activity and onboarding visibility | PLT-002, INT-003 | Planned | Provisioning progress and tenant activity are timely and attributable. |
