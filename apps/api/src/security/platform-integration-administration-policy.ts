@@ -7,7 +7,7 @@ const CATEGORIES = new Set(['identity', 'learning', 'assessment', 'payments', 'm
 const AUTH_MODES = new Set(['oauth2-client-credentials', 'oauth2-authorization-code', 'signed-webhook', 'api-key-reference', 'mutual-tls']);
 const STATUSES = new Set(['DRAFT', 'ACTIVE', 'SUSPENDED', 'RETIRED']);
 
-function isRecord(value: unknown): value is Record<string, any> {
+function isRecord(value: unknown): value is Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
