@@ -1024,3 +1024,22 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 - The development PR was updated after its initial CI run to narrow manual registration to gradebook assessments only. Its latest exact-head checks must be re-run and all required jobs must pass before merge; no successful CI claim is made here.
 - The original repository has no matching academic-calendar API service implementation in its current architecture, so the backend guard is development-repository-specific while the UI and parity record are aligned across both repositories. This is an explicit architecture difference, not a claim that the backend implementation is mirrored.
 - These increments do not complete the academic workstream, establish repository-wide parity, or mark any of the 91 modules / 16 workstreams as live-accepted. Placeholder routes and green CI remain insufficient for module acceptance.
+
+
+## Verified tree comparison — 2026-12-21
+
+A recursive path-level comparison was performed against both default-branch trees:
+
+| Measure | developulms/ulms | helloinnovators4/ulms |
+|---|---:|---:|
+| Tree commit | `cc204207b6b2f54969d5b373c795a8bf8e432f64` | `b5d100f031a2a88eca2f6bf108a7c87e091813a9` |
+| Files | 889 | 487 |
+
+- Identical file paths: **91**
+- Development-only paths: **798**
+- Recovered-only paths: **396**
+- Distinct paths across both repositories: **1,285**
+
+The full deterministic path manifest is recorded in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison: matching names do not prove matching contents, and differing names do not prove missing functionality. In particular, uppercase `DOCS/` and lowercase `docs/` require semantic document mapping. The 396 recovered-only paths are preserved as reconciliation candidates; none should be deleted or ignored merely because a path is absent from the development tree. The 798 development-only paths are likewise not evidence that the recovered repository has no equivalent capability.
+
+**Parity remains incomplete:** shared-path content hashes, renamed-document mapping, code/API equivalence, workflow/toolchain compatibility, and cross-repository test/acceptance parity still require file-level review.
