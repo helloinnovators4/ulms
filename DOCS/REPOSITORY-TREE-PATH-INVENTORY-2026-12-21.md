@@ -2,7 +2,7 @@
 
 **Observed:** 2026-12-21 (post-PR #825)  
 **Development repository:** `developulms/ulms`, main `fba4246d85c89c680670239308c503103f23354c`  
-**Recovered repository:** `helloinnovators4/ulms`, main `51946f071973dfa5148fb392eba4d69138344cf1`
+**Recovered repository:** `helloinnovators4/ulms`, main `c603c208431992dd5fcce644c4b0d056e8e1f5c0`
 
 ## Scope and limitations
 
