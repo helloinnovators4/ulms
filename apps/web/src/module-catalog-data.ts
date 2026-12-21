@@ -394,8 +394,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-002",
       "ACA-002"
     ],
-    "status": "Planned",
-    "acceptance": "Teaching, supervision and academic responsibilities have effective dates and ownership."
+    "status": "In progress",
+    "acceptance": "A pure policy validates effective-dated staff responsibility assignments using inclusive date-only ranges, open-ended assignments, stable responsibility keys and exact overlap detection for the same staff member, organizational unit and responsibility. Remaining: trusted tenant binding, staff/unit reference validation, versioned MongoDB persistence with concurrent overlap protection, authenticated RBAC/ABAC APIs, approvals, audit/outbox, Faculty workspace integration and replica-set/browser acceptance."
   },
   {
     "id": "PPL-004",
@@ -761,8 +761,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-003",
       "IAM-005"
     ],
-    "status": "Planned",
-    "acceptance": "Provisioning actions are scoped, auditable, retry-safe and observable."
+    "status": "In progress",
+    "acceptance": "A provider-neutral hosting manifest validator and deterministic tenant-bound provisioning policy validate provider/version/status, supported regions/resources/capabilities, secret-reference-only credentials, artifact/config revisions, cost ceilings and idempotency; production plans require independent fresh approval, network isolation, backup/recovery objectives and demo-data exclusion. Remaining: persistent registry/plans, vault-backed provider adapters, idempotent infrastructure execution, actual quota/cost enforcement, rollback, RBAC/ABAC, audit/outbox, MAC/MAD integration and provider/replica-set/browser acceptance."
   },
   {
     "id": "DEV-001",
@@ -793,8 +793,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "DEV-001"
     ],
-    "status": "Planned",
-    "acceptance": "Supported SDKs expose stable typed contracts and compatibility guidance."
+    "status": "In progress",
+    "acceptance": "An immutable SDK release-manifest validator checks package identity, semantic version, release channel, API major support, runtime ranges, SRI metadata and lifecycle chronology; a consumer compatibility evaluator enforces prerelease opt-in and deprecation support windows. Artifact publication/signing, byte-level SRI verification, dependency resolution, installation, live registry and full consumer acceptance remain outstanding."
   },
   {
     "id": "DEV-004",
@@ -804,8 +804,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "DEV-001",
       "DEV-003"
     ],
-    "status": "Planned",
-    "acceptance": "Extensions are registered, permission-scoped, versioned and governed."
+    "status": "In progress",
+    "acceptance": "A deterministic immutable extension-manifest validator and fail-closed activation policy enforce platform/tenant scope, independent fresh approval, API/runtime compatibility, prerelease opt-in, explicit allowlisted capabilities, artifact digest and provenance references, and bounded resource declarations. Remaining: persistent registry, trusted publisher onboarding, signature/SBOM verification, scanning, credential scopes, RBAC/ABAC, sandbox execution, network isolation, audit/outbox, MAC lifecycle UX, rollback and replica-set/browser acceptance."
   },
   {
     "id": "OFF-001",
@@ -929,8 +929,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-001",
       "IAM-004"
     ],
-    "status": "Planned",
-    "acceptance": "Reports enforce tenant and role scope and expose documented definitions."
+    "status": "In progress",
+    "acceptance": "A deterministic immutable report-definition policy validates identifiers, permission scopes, bounded columns, non-sensitive field/dimension paths, query windows, row caps, visibility, cohort thresholds and lifecycle. Remaining: MongoDB persistence/migrations/indexes, authenticated approval APIs, report execution/source adapters/lineage, record-level authorization, result-time cohort and inference suppression, ANA-002/MAD integration, accessible builder/preview/export/scheduling and replica-set/browser acceptance."
   },
   {
     "id": "ANA-002",
