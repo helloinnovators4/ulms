@@ -31,3 +31,12 @@ The latest measured primary tree contains 947 blobs: 283 under `apps/web/`, 236 
 ## Outstanding platform acceptance
 
 Production readiness remains unclaimed. Required evidence includes live identity-provider integration, complete tenant-isolation coverage across HTTP/workers/events, replica-set transaction and rollback tests, full user journeys, worker/outbox reliability, telemetry/SLOs, backup/restore drills, accessibility and operational signoff.
+
+
+## Follow-up delivery — later 2026-12-21
+
+- Primary main now includes documentation audit commit `d282927340017a030b6cba527d376b77903c55d7`.
+- OFF-005 PR #861 passed all six exact-head checks and was squash-merged as `ecf830029c96193bdd1b235131d8ee7a768fc7e7`. This is a policy increment only; OFF-005 remains Planned pending registry persistence, proof-of-possession, authorization, audit/outbox, device UI/SDK, replica-set and browser acceptance.
+- LRN-001 PR #862 passed all six exact-head checks and was squash-merged as `34db7c07b5431777a8380ad8b4c2918a4b6bc00f`. It adds a fail-closed course-workspace capability policy, focused tests and acceptance documentation. LRN-001 remains Planned pending authoritative course/enrollment/instructor integration, API enforcement, responsive workspace UI, replica-set negative tests, browser E2E and WCAG 2.2 acceptance.
+- The primary canonical catalogue remains 91 total / 44 In progress / 47 Planned / 0 verified complete / 0 accepted. These PR merges do not change whole-module acceptance counts.
+- Reconciliation remains subsystem-by-subsystem. This checkpoint does not copy primary implementation into the companion repository or claim semantic parity.
