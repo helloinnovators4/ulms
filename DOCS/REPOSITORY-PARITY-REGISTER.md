@@ -1028,23 +1028,17 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 
 ## Verified tree comparison — 2026-12-21
 
-A recursive path-level comparison was performed against both default-branch trees:
+Recursive path comparison at development main `64840fecbb3036b43d4cb4556c392b4e7ee362b8` and recovered main `6277f75dfa119ed8bbef3f765bbd2c8d7dfe0fd1`:
 
 | Measure | developulms/ulms | helloinnovators4/ulms |
 |---|---:|---:|
-| Tree commit | `3c749c9847f65cec4b586551fc9070bc5a348626` | `df560417916b60b24c06162f2b08260a95153312` |
-| Files | 889 | 488 |
+| Files | 893 | 488 |
 
-- Identical file paths: **91**
-- Development-only paths: **798**
-- Recovered-only paths: **396**
-- Distinct paths across both repositories: **1,285**
+- Identical paths: **91**
+- Development-only paths: **802**
+- Recovered-only paths: **397**
+- Distinct paths: **1290**
 
-The full deterministic path manifest is recorded in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison: matching names do not prove matching contents, and differing names do not prove missing functionality. In particular, uppercase `DOCS/` and lowercase `docs/` require semantic document mapping. The 396 recovered-only paths are preserved as reconciliation candidates; none should be deleted or ignored merely because a path is absent from the development tree. The 798 development-only paths are likewise not evidence that the recovered repository has no equivalent capability.
+The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison. Matching paths do not prove content parity; different paths do not prove missing functionality. Uppercase `DOCS/` and lowercase `docs/` require semantic mapping. No unique path should be deleted or ignored without file-level review.
 
-**Parity remains incomplete:** shared-path content hashes, renamed-document mapping, code/API equivalence, workflow/toolchain compatibility, and cross-repository test/acceptance parity still require file-level review.
-
-
-## Post-PR #297 tree refresh — 2026-12-21
-
-The recovered repository now includes the mirrored path inventory and refreshed parity register from PR #297. A new recursive comparison against development main `3c749c9847f65cec4b586551fc9070bc5a348626` and recovered main `df560417916b60b24c06162f2b08260a95153312` reports **889 development files**, **488 recovered files**, **91 shared paths**, **798 development-only paths**, and **397 recovered-only paths** (1286 distinct paths total). The refreshed manifest is [REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). The path-only limitations above still apply.
+**Parity remains incomplete:** shared-path content hashes, renamed-document mapping, code/API equivalence, workflow/toolchain compatibility, and cross-repository test/acceptance parity still require review.
