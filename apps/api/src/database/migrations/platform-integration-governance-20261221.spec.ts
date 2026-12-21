@@ -33,15 +33,16 @@ function makeDatabase(invalidCollection?: string) {
 
 describe('platform integration governance schema migration', () => {
   it('extends grant, approval and audit validators additively', async () => {
-    const { db, collMod, validators } = makeDatabase();
+    const { db, collMod } = makeDatabase();
     await expect(applyPlatformIntegrationGovernanceMigration(db)).resolves.toBeUndefined();
     expect(PLATFORM_INTEGRATION_GOVERNANCE_MIGRATION_VERSION).toBe('202612210001');
-    expect(validators.platform_admin_grants.$jsonSchema.properties.permission.enum).toContain('platform.integration.manage');
-    expect(validators.platform_admin_grants.$jsonSchema.properties.permission.enum).toContain('platform.infrastructure.manage');
-    expect(validators.platform_admin_approvals.$jsonSchema.properties.operation.enum).toContain('platform.integration.activate');
-    expect(validators.platform_admin_approvals.$jsonSchema.properties.targetType.enum).toContain('integration_provider');
-    expect(validators.platform_audit_events.$jsonSchema.properties.operation.enum).toContain('platform.infrastructure.read');
-    expect(validators.platform_audit_events.$jsonSchema.properties.targetType.enum).toContain('infrastructure_service');
+    const applied = new Map(collMod.mock.calls.map(([command]) => [command.collMod, command.validator.$jsonSchema.properties]));
+    expect(applied.get('platform_admin_grants')?.permission.enum).toContain('platform.integration.manage');
+    expect(applied.get('platform_admin_grants')?.permission.enum).toContain('platform.infrastructure.manage');
+    expect(applied.get('platform_admin_approvals')?.operation.enum).toContain('platform.integration.activate');
+    expect(applied.get('platform_admin_approvals')?.targetType.enum).toContain('integration_provider');
+    expect(applied.get('platform_audit_events')?.operation.enum).toContain('platform.infrastructure.read');
+    expect(applied.get('platform_audit_events')?.targetType.enum).toContain('infrastructure_service');
     expect(collMod).toHaveBeenCalledTimes(3);
   });
 
