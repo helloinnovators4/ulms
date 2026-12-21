@@ -1,3 +1,4 @@
+- [ULMS global ecosystem research and dual-repository status — 2026-12-21](ULMS-Global-Ecosystem-Research-and-Implementation-Audit-2026-12-21.md) — global standards/interoperability research, per-repository implementation status, non-destructive reconciliation rules and acceptance gates.
 - [ULMS Workstream 02 — Authentication and Identity execution record](ULMS-Workstream-02-Authentication-Identity-Execution-Record.md) — OIDC discovery, PKCE, strict ID-token validation and remaining identity lifecycle gates.
 - [ULMS Workstream 04 — Master Admin Dashboard execution record](ULMS-Workstream-04-MAD-Execution-Record.md) — authenticated, session-safe read-only metrics, explicit unavailable states and remaining live-acceptance gates.
 - [ULMS Workstream 05 — Admissions execution record](ULMS-Workstream-05-Admissions-Execution-Record.md) — tenant-scoped intake/application lifecycle, student provisioning, transactional outbox and remaining acceptance gates.
