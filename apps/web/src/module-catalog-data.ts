@@ -918,8 +918,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OPS-002",
       "OPS-004"
     ],
-    "status": "Planned",
-    "acceptance": "Incident roles, recovery objectives and tested restoration procedures exist."
+    "status": "In progress",
+    "acceptance": "A deterministic metadata-only readiness evaluator validates scoped, independently approved recovery plans, bounded RTO/RPO, escalation contacts, accountable procedures, backup/restore and observability evidence, review freshness and successful exercises. Persisted trusted evidence, incident workflows, transactional approval/audit/outbox, recovery orchestration/failover, measured exercises and full tenant-isolated HTTP/replica-set/browser and MAC/MAD acceptance remain outstanding."
   },
   {
     "id": "ANA-001",
