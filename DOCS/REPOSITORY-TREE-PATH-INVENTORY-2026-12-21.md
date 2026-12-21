@@ -10,12 +10,12 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 
 ## Summary
 
-- Development repository files: **917**
+- Development repository files: **919**
 - Recovered repository files: **488**
 - Identical paths in both trees: **91**
-- Development-only paths: **826**
+- Development-only paths: **828**
 - Recovered-only paths: **397**
-- Total distinct paths: **1314**
+- Total distinct paths: **1316**
 
 ## Shared paths (91)
 
@@ -111,7 +111,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `pnpm-lock.yaml`
 - `pnpm-workspace.yaml`
 
-## Development-only paths (826)
+## Development-only paths (828)
 
 - `.dockerignore`
 - `.github/CODEOWNERS`
@@ -942,6 +942,9 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `services/api/test/backup-restore-policy.test.cjs`
 - `docs/modules/IAM-007-security-and-administrative-audit-trail.md`
 - `docs/modules/OFF-002-indexeddb-local-persistence.md`
+
+- `services/api/src/platform-admin/platform-audit-event-policy.ts`
+- `services/api/test/platform-audit-event-policy.test.cjs`
 
 ## Recovered-only paths (397)
 
