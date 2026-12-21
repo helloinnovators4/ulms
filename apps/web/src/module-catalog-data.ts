@@ -814,8 +814,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Application shell supports installable responsive web experience."
+    "status": "In progress",
+    "acceptance": "Vite PWA manifest and service worker provide a standalone installable ULMS shell, static-asset precache, API/auth navigation-fallback exclusions, accessible offline-ready/update prompt and verified production build artifacts. The PWA shell/offline-cache boundary document records this foundation. Remaining: supported-browser/device installability and offline-startup E2E, update/rollback recovery, and accessible install/update-state verification. Authenticated data caching and durable offline synchronization are separate OFF-002/OFF-003 capabilities. OFF-001 remains in progress, not accepted."
   },
   {
     "id": "OFF-002",

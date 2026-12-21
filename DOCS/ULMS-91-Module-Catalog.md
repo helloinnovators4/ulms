@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-21):** 91 atomic modules; 44 In progress, 47 Planned, 0 fully implemented and verified. This Markdown register is the canonical cross-repository module inventory. The development repository maintains a structured frontend mirror at `apps/web/src/module-catalog-data.ts`, checked against this register by CI; the original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
+**Current status (2026-12-21):** 91 atomic modules; 45 In progress, 46 Planned, 0 fully implemented and verified. This Markdown register is the canonical shared product-scope inventory for the 91 module IDs and 16 workstreams. Status labels describe implementation evidence in `helloinnovators4/ulms`; `developulms/ulms` maintains its own repository-specific status snapshot because the codebases are not yet at semantic parity. Do not copy status labels across repositories without checking code, APIs and tests. The original repository validates this Markdown source directly. Historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -92,7 +92,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | DEV-002 | Developer ecosystem | API credentials, scopes and quotas | IAM-005, DEV-001 | Planned | Credentials are scoped, revocable, rotated and usage-limited. |
 | DEV-003 | Developer ecosystem | ULMS SDK distribution and compatibility | DEV-001 | Planned | Supported SDKs expose stable typed contracts and compatibility guidance. |
 | DEV-004 | Developer ecosystem | Extension registry and lifecycle | DEV-001, DEV-003 | Planned | Extensions are registered, permission-scoped, versioned and governed. |
-| OFF-001 | Offline and device capabilities | Progressive Web App shell and installability | PLT-003 | Planned | Application shell supports installable responsive web experience. |
+| OFF-001 | Offline and device capabilities | Progressive Web App shell and installability | PLT-003 | In progress | Vite PWA manifest and service worker provide a standalone installable ULMS shell, static-asset precache, API/auth navigation-fallback exclusions, accessible offline-ready/update prompt and verified production build artifacts. The PWA shell/offline-cache boundary document records this foundation. Remaining: supported-browser/device installability and offline-startup E2E, update/rollback recovery, and accessible install/update-state verification. Authenticated data caching and durable offline synchronization are separate OFF-002/OFF-003 capabilities. OFF-001 remains in progress, not accepted. |
 | OFF-002 | Offline and device capabilities | IndexedDB local persistence | OFF-001, IAM-001 | In progress | Only approved data is cached locally with tenant/user isolation. |
 | OFF-003 | Offline and device capabilities | Durable offline synchronization engine | OFF-002, INT-003 | Planned | Queued changes synchronize reliably with retry and observability. |
 | OFF-004 | Offline and device capabilities | Synchronization conflict resolution | OFF-003 | Planned | Conflicts follow explicit domain policies and preserve audit history. |

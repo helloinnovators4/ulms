@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (reconciled 2026-12-21 against developulms/ulms canonical catalogue): **44 In progress**, **47 Planned**.
+- Roadmap labels (companion-repository implementation snapshot, 2026-12-21): **45 In progress**, **46 Planned**. Module IDs, workstreams and dependencies are shared with `developulms/ulms`; roadmap status is repository-specific and must not be copied without implementation evidence.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -89,7 +89,7 @@
 | DEV-002 | API credentials, scopes and quotas | Developer ecosystem | developer | IAM-005, DEV-001 | Planned | Not verified |
 | DEV-003 | ULMS SDK distribution and compatibility | Developer ecosystem | developer | DEV-001 | Planned | Not verified |
 | DEV-004 | Extension registry and lifecycle | Developer ecosystem | developer | DEV-001, DEV-003 | Planned | Not verified |
-| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | devices | PLT-003 | Planned | Not verified |
+| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | devices | PLT-003 | In progress | Not verified |
 | OFF-002 | IndexedDB local persistence | Offline and device capabilities | devices | OFF-001, IAM-001 | In progress | Not verified |
 | OFF-003 | Durable offline synchronization engine | Offline and device capabilities | devices | OFF-002, INT-003 | Planned | Not verified |
 | OFF-004 | Synchronization conflict resolution | Offline and device capabilities | devices | OFF-003 | Planned | Not verified |
@@ -138,4 +138,4 @@ The canonical atomic module inventory is mirrored at [ULMS-91-Module-Catalog.md]
 
 ## Canonical status reconciliation — 21 December 2026
 
-All 91 per-module roadmap labels in this register have been reconciled against `developulms/ulms/docs/modules/catalog.md`. The current canonical split is **44 In progress / 47 Planned**. All 91 live-acceptance states remain **Not verified**. This synchronization updates roadmap traceability only; it does not assert code parity or promote any module to accepted or complete. Older dated counts are historical snapshots.
+All 91 per-module roadmap labels in this register reflect the companion repository's current catalogue. The companion split is **45 In progress / 46 Planned**; the primary development repository has a different status snapshot because the repositories are not yet at semantic parity. All 91 live-acceptance states remain **Not verified**. This traceability record does not assert code parity or promote any module to accepted or complete. Older dated counts are historical snapshots.
