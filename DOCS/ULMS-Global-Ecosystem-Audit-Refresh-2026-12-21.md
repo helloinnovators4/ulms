@@ -217,3 +217,87 @@ References:
 - Annex III: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3
 - Commission AI Act framework and updated timeline: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - Implementation timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
+
+
+## Global ecosystem research — primary-source refresh
+
+The following research is mapped to concrete ULMS architecture and implementation decisions. This is a prioritized source register, not a claim that every external standard is already implemented or certified.
+
+#### 1. Higher-education and learning-platform benchmarks
+
+- **Moodle:** its architecture uses a core plus typed plugin system, with consistent permission, configuration and upgrade handling. ULMS should preserve its own modular domain architecture while requiring every extension to have a stable contract, permission model, lifecycle, migration strategy and compatibility policy.
+  - https://docs.moodle.org/dev/Moodle_architecture
+- **Open edX:** documents stable APIs between core and independently deployed applications, and React micro-frontends for learner-facing functions. This validates ULMS's specialist workspace direction, but does not justify changing the approved React/Vite + NestJS/Fastify + MongoDB-native stack.
+  - https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+  - https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- **Canvas and D2L Brightspace:** remain relevant institutional workflow and integration benchmarks. Benchmark course/assignment/gradebook, role-based workspaces, LTI launch, APIs, accessibility and administrator controls rather than copying their UI or architecture.
+
+#### 2. Interoperability and portability
+
+- **1EdTech Edu-API v1.0** is listed as Final and targets standardized exchange between higher-education administrative systems and teaching/learning systems. Prioritize a versioned adapter for institution/person/course/enrollment/outcome exchange, with ULMS canonical identifiers and strict tenant authority.
+  - https://standards.1edtech.org/edu-api/
+  - https://www.1edtech.org/standards/edu-api
+- **LTI 1.3 Core** is listed as Final. Use its secure tool-launch and service-integration model for external learning tools. Add LTI Advantage services (Deep Linking, Assignment and Grade Services, Names and Role Provisioning) only where workflows require them.
+  - https://standards.1edtech.org/lti/
+- **QTI 3.0** supports portable assessment items/tests and results workflows. Build controlled import/export, validation, accessibility and version mapping for assessment modules.
+  - https://www.1edtech.org/standards/qti
+  - https://www.imsglobal.org/spec/qti/v3p0/impl/
+- **Caliper Analytics 1.0** supplies a common event vocabulary for learning activity measurement. Map ULMS learning events through an event adapter; do not make analytics depend on vendor-specific payloads.
+  - https://www.imsglobal.org/caliper/caliperv1p0/ims-caliper-analytics-implementation-guide
+- **Common Cartridge, Open Badges and Comprehensive Learner Record** should inform course portability and verifiable learner achievements. Certification/conformance must be tested separately; merely supporting a data format does not establish certification.
+
+#### 3. Multi-tenant security and identity
+
+OWASP identifies cross-tenant leakage, tenant impersonation, tenant-context injection, cache/storage/queue isolation and noisy-neighbour resource exhaustion as key multi-tenant risks. ULMS must derive tenant authority from verified identities and server-side membership, and enforce it consistently across HTTP, WebSockets, background jobs, event consumers, caches, object storage, integration providers and offline sync. Client-supplied tenant identifiers are selectors, never authorization proof.
+- https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+
+Security acceptance should include negative cross-tenant tests for every data path, tenant-aware rate/concurrency limits, explicit cross-tenant service identities, scoped object storage, and audit evidence for privileged cross-tenant operations.
+
+#### 4. MongoDB-native architecture and operational reliability
+
+MongoDB Atlas documents two common approaches: separate databases for smaller numbers of tenants with varied/strict isolation requirements, or shared collections for large and structurally uniform tenant populations. In the shared-collection model, tenant segmentation is logical and must be enforced by the application tier. ULMS should preserve its explicit tenant-scoped repository conventions and validate them with real replica-set integration tests rather than treating a tenant field as a security boundary.
+- https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/
+
+MongoDB multi-document transactions are available on replica sets and sharded clusters. Use them where a workflow needs atomicity across documents (for example state transition + audit + outbox); avoid transactions as a substitute for sound document design.
+- https://www.mongodb.com/docs/manual/core/transactions/
+- https://www.mongodb.com/docs/manual/core/transactions-production-consideration/
+
+#### 5. Accessibility, offline and device continuity
+
+- **WCAG 2.2** is a W3C Recommendation. Make it the default acceptance target across every ULMS workspace, dashboard, modal, data table, form, chart and PWA state. Include keyboard operation, visible focus, contrast, accessible names, error announcements and non-pointer operation.
+  - https://www.w3.org/TR/wcag/
+- **Background Sync** can defer service-worker work until connectivity returns, but MDN marks the API as limited availability. ULMS offline synchronization must therefore retain a foreground retry/reconciliation path and must not depend on Background Sync being present.
+  - https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API
+
+#### 6. Privacy and AI governance
+
+For EU deployments and processing of EU residents' data, the GDPR principles include lawfulness, fairness and transparency, purpose limitation, data minimisation and storage limitation. Convert these into institutional data classification, lawful-purpose records, retention schedules, data-subject workflows, processor inventories and audit evidence.
+- https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+
+AI Act classification depends on intended purpose and context. Certain education use cases—including determining access/admission, evaluating learning outcomes, assessing education level and monitoring prohibited behaviour during tests—are listed as high-risk categories. ULMS must classify each AI feature individually; advisory information chatbots and tools that do not determine or materially influence access/outcomes may be treated differently. Require human oversight, traceability, risk controls and legal review where applicable; do not claim blanket compliance.
+- https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
+- https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3
+- https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+
+#### 7. Operational metrics and service reliability
+
+The new MAD-003 policy foundation defines bounded SLI/SLO evaluation for availability, error rate and p95 latency. It deliberately reports stale or low-sample telemetry as unknown. Next implementation stages are source instrumentation, durable rollups, versioned SLO registry, MAD charts, alert routing, incident workflow, and replica-set/load/browser acceptance. Never represent a policy evaluator as measured production uptime.
+
+### Global research-to-workstream map
+
+| Research domain | ULMS implementation targets |
+|---|---|
+| LMS / course delivery | LRN-001–LRN-008, ACA-004–ACA-006 |
+| Assessment portability | ACA-008, LRN assessment, REC results |
+| Higher-ed enterprise exchange | INT-001, DEV APIs, ACA/REC/PPL |
+| Identity and tenant security | IAM-001–IAM-008, PLT-001, MAC |
+| Finance and payments | FIN-001–FIN-007, INT-004 |
+| Libraries and resources | LIB-001–LIB-005 |
+| Communications | COM-001–COM-005 |
+| Developer/extension ecosystem | DEV-001–DEV-004 |
+| PWA and device continuity | OFF-001–OFF-004 |
+| Platform administration | MAC-001–MAC-005, MAD-001–MAD-005 |
+| Reliability and disaster recovery | OPS-001–OPS-006, MAD-003–MAD-004 |
+| Privacy and governed AI | IAM, REC, ACA, analytics and platform governance |
+
+No source above proves a ULMS feature is implemented. Product comparisons guide requirements; repository code, tests, security evidence and accepted end-to-end workflows determine implementation status.
