@@ -15,6 +15,7 @@ MAC-004 gives authorized platform operators a governed administration surface fo
 - Reasoned provider lifecycle: DRAFT, ACTIVE, SUSPENDED and terminal RETIRED.
 - Independent approval by a different actor before activation.
 - Dedicated platform integration and infrastructure permissions, operation-to-target validation and high-impact approval requirements.
+- An additive strict MongoDB schema migration extends existing grant, approval and audit validators without rewriting historical migrations.
 - Unit tests for policy invariants and privileged authorization boundaries.
 
 ## Not yet implemented
