@@ -37,10 +37,10 @@
 | ACA-005 | Class, cohort and section management | Academic administration | In progress | `academicAdmin` | ACA-004 | Not verified |
 | ACA-006 | Student admission and enrollment | Academic administration | In progress | `academicAdmin` | IAM-006, ACA-001, ACA-005 | Not verified |
 | ACA-007 | Academic progression and standing | Academic administration | In progress | `academicAdmin` | ACA-006, REC-004 | Not verified |
-| ACA-008 | Timetable and room scheduling | Academic administration | Planned | `academicAdmin` | ACA-005, PPL-004 | Not verified |
+| ACA-008 | Timetable and room scheduling | Academic administration | In progress | `academicAdmin` | ACA-005, PPL-004 | Not verified |
 | LRN-001 | Course learning workspace | Learning operations | Planned | `learning` | ACA-005, IAM-003 | Not verified |
-| LRN-002 | Learning content management | Learning operations | Planned | `learning` | LRN-001 | Not verified |
-| LRN-003 | Learning activities and resources | Learning operations | Planned | `learning` | LRN-001 | Not verified |
+| LRN-002 | Learning content management | Learning operations | In progress | `learning` | LRN-001 | Not verified |
+| LRN-003 | Learning activities and resources | Learning operations | In progress | `learning` | LRN-001 | Not verified |
 | LRN-004 | Assignment creation and submission | Learning operations | Planned | `learning` | LRN-001, LRN-002 | Not verified |
 | LRN-005 | Assessment and examination management | Learning operations | In progress | `learning` | ACA-005, LRN-001 | Not verified |
 | LRN-006 | Learning gradebook | Learning operations | Planned | `learning` | LRN-004, LRN-005 | Not verified |
@@ -52,7 +52,7 @@
 | REC-004 | Academic record management | Grades and academic records | In progress | `records` | ACA-006, REC-003 | Not verified |
 | REC-005 | Academic transcript management | Grades and academic records | Planned | `records` | REC-004 | Not verified |
 | PPL-001 | Student profile management | Student, staff and faculty | In progress | `students` | IAM-006, PLT-001 | Not verified |
-| PPL-002 | Staff and faculty profiles | Student, staff and faculty | Planned | `students` | IAM-006, PLT-001 | Not verified |
+| PPL-002 | Staff and faculty profiles | Student, staff and faculty | In progress | `students` | IAM-006, PLT-001 | Not verified |
 | PPL-003 | Academic responsibilities | Student, staff and faculty | Planned | `students` | PPL-002, ACA-002 | Not verified |
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | Planned | `students` | PPL-002 | Not verified |
 | PPL-005 | People documents and credentials | Student, staff and faculty | Planned | `students` | PPL-001, PPL-002 | Not verified |
@@ -63,7 +63,7 @@
 | FIN-005 | Scholarships, sponsorships and waivers | Finance and payments | In progress | `finance` | FIN-002, IAM-004 | Not verified |
 | FIN-006 | Refunds and financial adjustments | Finance and payments | Planned | `finance` | FIN-002, FIN-003 | Not verified |
 | FIN-007 | Finance reconciliation and reporting | Finance and payments | In progress | `finance` | FIN-002, FIN-003, FIN-006 | Not verified |
-| LIB-001 | Library catalog and holdings | Library services | Planned | `library` | PLT-001 | Not verified |
+| LIB-001 | Library catalog and holdings | Library services | In progress | `library` | PLT-001 | Not verified |
 | LIB-002 | Digital library resources | Library services | Planned | `library` | LIB-001, IAM-003 | Not verified |
 | LIB-003 | Circulation and loan management | Library services | Planned | `library` | LIB-001, PPL-001 | Not verified |
 | LIB-004 | Reservations and holds | Library services | Planned | `library` | LIB-001, LIB-003 | Not verified |
@@ -71,8 +71,8 @@
 | COM-001 | Notice and announcement publishing | Communication and notices | Planned | `communications` | IAM-003 | Not verified |
 | COM-002 | Audience targeting and segmentation | Communication and notices | Planned | `communications` | PLT-001, IAM-004 | Not verified |
 | COM-003 | Notification delivery orchestration | Communication and notices | In progress | `communications` | COM-001, INT-001 | Not verified |
-| COM-004 | Communication templates | Communication and notices | Planned | `communications` | COM-001 | Not verified |
-| COM-005 | User communication preferences | Communication and notices | Planned | `communications` | IAM-001 | Not verified |
+| COM-004 | Communication templates | Communication and notices | In progress | `communications` | COM-001 | Not verified |
+| COM-005 | User communication preferences | Communication and notices | In progress | `communications` | IAM-001 | Not verified |
 | MAC-001 | Tenant administration console | Master Admin Console | Planned | `mac` | PLT-002, IAM-005 | Not verified |
 | MAC-002 | Platform configuration console | Master Admin Console | In progress | `mac` | PLT-003, IAM-005 | Not verified |
 | MAC-003 | Security policy administration | Master Admin Console | Planned | `mac` | IAM-003, IAM-004, IAM-005 | Not verified |
@@ -82,20 +82,20 @@
 | MAD-002 | Tenant activity and onboarding visibility | Master Admin Dashboard | In progress | `mad` | PLT-002, INT-003 | Not verified |
 | MAD-003 | Service performance and reliability metrics | Master Admin Dashboard | In progress | `mad` | OPS-002 | Not verified |
 | MAD-004 | Resource utilization and capacity view | Master Admin Dashboard | In progress | `mad` | OPS-002, OPS-003 | Not verified |
-| MAD-005 | Financial metrics and operational alerts | Master Admin Dashboard | Planned | `mad` | FIN-007, OPS-002 | Not verified |
+| MAD-005 | Financial metrics and operational alerts | Master Admin Dashboard | In progress | `mad` | FIN-007, OPS-002 | Not verified |
 | INT-001 | Provider adapter framework | Integration and orchestration | In progress | `integrations` | PLT-003 | Not verified |
 | INT-002 | Webhook intake and verification | Integration and orchestration | In progress | `integrations` | INT-001 | Not verified |
 | INT-003 | Durable event and transactional outbox | Integration and orchestration | In progress | `integrations` | PLT-001 | Not verified |
-| INT-004 | Payment orchestration | Integration and orchestration | Planned | `integrations` | INT-001, INT-002 | Not verified |
+| INT-004 | Payment orchestration | Integration and orchestration | In progress | `integrations` | INT-001, INT-002 | Not verified |
 | INT-005 | Hosting and infrastructure orchestration | Integration and orchestration | Planned | `integrations` | PLT-003, IAM-005 | Not verified |
 | DEV-001 | Developer API gateway and contracts | Developer ecosystem | In progress | `developer` | IAM-003, INT-001 | Not verified |
 | DEV-002 | API credentials, scopes and quotas | Developer ecosystem | Planned | `developer` | IAM-005, DEV-001 | Not verified |
 | DEV-003 | ULMS SDK distribution and compatibility | Developer ecosystem | Planned | `developer` | DEV-001 | Not verified |
 | DEV-004 | Extension registry and lifecycle | Developer ecosystem | Planned | `developer` | DEV-001, DEV-003 | Not verified |
-| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | Planned | `devices` | PLT-003 | Not verified |
+| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | In progress | `devices` | PLT-003 | Not verified |
 | OFF-002 | IndexedDB local persistence | Offline and device capabilities | In progress | `devices` | OFF-001, IAM-001 | Not verified |
 | OFF-003 | Durable offline synchronization engine | Offline and device capabilities | Planned | `devices` | OFF-002, INT-003 | Not verified |
-| OFF-004 | Synchronization conflict resolution | Offline and device capabilities | Planned | `devices` | OFF-003 | Not verified |
+| OFF-004 | Synchronization conflict resolution | Offline and device capabilities | In progress | `devices` | OFF-003 | Not verified |
 | OFF-005 | ULMS Device SDK and device registration | Offline and device capabilities | Planned | `devices` | IAM-005, OFF-001 | Not verified |
 | OPS-001 | Background worker and job orchestration | Operations and reliability | Planned | `platformOperations` | INT-003 | Not verified |
 | OPS-002 | Centralized logs, metrics and traces | Operations and reliability | In progress | `platformOperations` | PLT-003 | Not verified |
