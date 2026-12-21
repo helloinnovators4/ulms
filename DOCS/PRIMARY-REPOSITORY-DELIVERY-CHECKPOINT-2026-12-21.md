@@ -31,3 +31,34 @@ The latest measured primary tree contains 947 blobs: 283 under `apps/web/`, 236 
 ## Outstanding platform acceptance
 
 Production readiness remains unclaimed. Required evidence includes live identity-provider integration, complete tenant-isolation coverage across HTTP/workers/events, replica-set transaction and rollback tests, full user journeys, worker/outbox reliability, telemetry/SLOs, backup/restore drills, accessibility and operational signoff.
+
+
+## Live primary-repository recheck — 21 December 2026, 18:08 UTC+03:00
+
+This addendum updates the primary-repository checkpoint from a live GitHub recheck. It preserves the companion repository's independent implementation and history.
+
+### Current primary repository evidence
+
+- Primary repository: `developulms/ulms`.
+- Primary `main` observed at `16c6f41e1439e2e7719f29219d43573886a9624e`.
+- Canonical catalogue independently counted from 91 rows: **45 In progress / 46 Planned / 0 accepted / 0 verified complete**.
+- PR #867 (LRN-003 policy foundation) and PR #856 (MAC-005 lifecycle foundation) are merged. Neither completes its whole module.
+- PR #868 (COM-005 preferences persistence/API foundation) remains open/draft and mergeable. Its exact observed head `803f6bc4c21d88b46a0424d990c58f79046b4ab3` has successful CI, governance, dependency review, CodeQL and API container-image workflows. Remaining UI, channel dispatch, consent/version history and broader acceptance are still open.
+- Additional primary branches advance OFF-004 (#860), LRN-002 (#858) and MAD-005 (#857); each is partial and must remain distinct from accepted module completion.
+- A documentation-only primary audit refresh is proposed in PR #869. At the time of this checkpoint, its exact-head checks were queued; it is not merged or verified.
+
+### Companion repository state
+
+- Companion repository: `helloinnovators4/ulms`, `main` observed at `df7ea16f9cca66e66261ccd9d9f889bc95e98bef`.
+- Existing companion PR #310 remains open/draft and is based on an earlier main SHA. Do not merge it until its base and checkpoint content are reconciled against current main.
+- The companion's distinct `DOCS/` structure, frontend/backend code, package tooling, migrations, tests and security evidence remain protected. This checkpoint does not port code or assert semantic parity.
+
+### Reconciliation and acceptance rules
+
+1. Use the primary 91-row catalogue as the canonical product-scope/status authority while retaining companion-specific implementation and evidence.
+2. Do not overwrite either repository wholesale or blindly cherry-pick files across different application/toolchain structures.
+3. Reconcile security boundaries, migration ordering, API contracts, tests, frontend route behavior and documentation individually.
+4. Keep modules In progress until all module-specific persistence, authorization, audit/outbox, API/UI, integration, security, accessibility and acceptance gates are satisfied.
+5. Keep production readiness unclaimed until live identity-provider, replica-set, tenant-negative HTTP, browser, worker recovery, backup/restore and deployment evidence is recorded.
+
+This is a documentation-only checkpoint. No companion application code or module status was changed.
