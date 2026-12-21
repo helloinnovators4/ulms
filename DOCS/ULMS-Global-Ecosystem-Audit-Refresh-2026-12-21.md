@@ -4,7 +4,7 @@
 **Development repository:** `developulms/ulms`, default branch `main`  
 **Audited development main commit:** `421701bc0c433a20ba3568c33c61591ec1681ec3`  
 **Recovered repository:** `helloinnovators4/ulms`, default branch `main`  
-**Audited recovered main commit:** `8742782506cc53a8f9790db5608d60594a119759`
+**Audited recovered main commit:** `ee178c4bd5b4feafad166dc4e5326569582b4c55`
 
 This is an additive evidence and research refresh. It does not replace the canonical module catalogue, merge either repository, or claim production acceptance.
 
@@ -301,3 +301,11 @@ The new MAD-003 policy foundation defines bounded SLI/SLO evaluation for availab
 | Privacy and governed AI | IAM, REC, ACA, analytics and platform governance |
 
 No source above proves a ULMS feature is implemented. Product comparisons guide requirements; repository code, tests, security evidence and accepted end-to-end workflows determine implementation status.
+
+## Recovered repository checkpoint after MAC-004 merge — 2026-12-21
+
+- Recovered main is now `ee178c4bd5b4feafad166dc4e5326569582b4c55`.
+- PR #307 (MAC-004 integration and infrastructure administration policy foundation) has merged after its exact-head CI, repository governance, dependency vulnerability audit and CodeQL all passed.
+- A fresh row count of `DOCS/ULMS-91-Module-Catalog.md` is **13 In progress / 78 Planned / 0 whole modules verified complete**.
+- MAC-004 remains a partial policy/authorization foundation. Durable registry, provider execution, infrastructure orchestration, audit/outbox, MAD telemetry and replica-set/browser acceptance remain open.
+- This repository remains independently governed from `developulms/ulms`; the two code histories are not declared semantically equivalent.
