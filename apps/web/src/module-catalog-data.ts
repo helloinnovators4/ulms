@@ -907,8 +907,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PLT-003"
     ],
-    "status": "Planned",
-    "acceptance": "Environment configuration is reproducible, secret references are externally managed, and approved versioned changes synchronize to Vercel Development, Preview and Production with deployment verification and rollback."
+    "status": "In progress",
+    "acceptance": "A metadata-only deployment release policy validates versioned plans, independent author/approver/deployer identities, fresh approval, secret-reference-only sensitive variables, same-artifact Development-to-Preview-to-Production promotion, rollback artifact availability and production demo-data exclusion. Persistent MAC configuration, vault integration, Vercel execution, atomic approval/audit/outbox, drift/rollback orchestration and full tenant/environment/replica-set/browser/provider acceptance remain outstanding."
   },
   {
     "id": "OPS-006",
