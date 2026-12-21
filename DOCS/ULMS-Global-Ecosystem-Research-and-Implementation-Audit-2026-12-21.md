@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-21  
 **Companion repository:** `helloinnovators4/ulms`  
-**Companion main commit:** `ee178c4bd5b4feafad166dc4e5326569582b4c55`  
+**Companion main commit:** `062db9639ff24e9e791ccd57ac3b732f9c9f2ce7`  
 **Primary development repository:** `developulms/ulms`  
 **Primary main commit:** `6167b12445486fe850ee95fa54ebce9ff78a9077`
 
@@ -14,16 +14,16 @@ Both repositories are reachable and writable, but their default branches are not
 
 | Evidence | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
 |---|---:|---:|
-| Main files | 932 | 493 |
-| Frontend source files | 270 | 98 |
-| API source files | 230 | 168 |
+| Main files | 932 | 494 |
+| Frontend paths (`apps/web/`) | 279 | 105 |
+| API source paths | 230 | 168 |
 | API test files | 153 | 77 |
-| Documentation files | 238 | 203 |
+| Documentation files | 238 | 204 |
 | Migration-path files in scan | 58 | 57 |
-| Open PRs at observation | 66 | 7 |
-| Open PRs marked draft | 66 | 6 |
+| Open PRs at observation | 69 | 6 |
+| Open PRs marked draft | 69 | 6 |
 
-Current path-level comparison: **92 shared paths, 840 primary-only paths, 401 companion-only paths**. These are path counts, not semantic parity. Do not copy one tree over the other.
+Current path-level comparison: **92 shared paths, 840 primary-only paths, 402 companion-only paths**. These are path counts, not semantic parity. Do not copy one tree over the other.
 
 The repositories use different toolchain baselines and structures:
 - Primary: Node 22 / pnpm 10, broader workspace and 91-module frontend programme, `docs/`.
