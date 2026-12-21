@@ -10,7 +10,7 @@ This is an additive evidence and research refresh. It does not replace the canon
 
 ## 1. Corrected programme status and source-of-truth discrepancies
 
-The current development repository catalogue at `docs/modules/catalog.md` declares **91 atomic modules: 40 In progress, 51 Planned, 0 fully implemented and verified**. The module catalog is the current row-level status source for that repository.
+The current development repository catalogue header declares **91 atomic modules: 40 In progress, 51 Planned**, but a direct count of its 91 module rows on main yields **39 In progress, 52 Planned, 0 fully implemented and verified**. The frontend mirror independently marks IAM-001 In progress while the documentation catalogue marks it Planned. Therefore the row-level mainline baseline is 39/52, with a known IAM-001/header/mirror inconsistency. The separate branch `feat/mac-004-provider-infrastructure-governance` proposes to reconcile IAM-001 against existing OIDC/session evidence and start MAC-004; its projected 41/50 count is not mainline until that PR merges.
 
 The existing global audit document at `docs/research/ULMS-global-ecosystem-research-and-implementation-audit-2026-12-20.md` still states **39 In progress / 52 Planned** in its 2026-12-21 refresh section. That is an internal one-module discrepancy and must be reconciled against the catalogue and `apps/web/src/module-catalog-data.ts` before the audit document is treated as the current count.
 
@@ -150,3 +150,55 @@ The next audit must publish separate counts for Planned, In progress, Implemente
 
 ---
 **Status:** Research/reconciliation addendum prepared on a dedicated branch. It does not change module implementation status, merge application code, or certify production readiness.
+
+
+## 8. Updated standards and platform research — source check 2026-12-21
+
+This source check confirms the following implementation priorities against current primary documentation:
+
+### Higher-education interoperability
+
+- **Edu-API v1.0 is Final** in the 1EdTech standards portal. It is designed to exchange core higher-education enterprise data between administration and teaching/learning systems. ULMS should define an Edu-API adapter around organizations, persons, courses, enrollments and outcomes, preserving ULMS canonical IDs and tenant authority.
+- **LTI 1.3 and LTI Advantage are Final.** Use secure OAuth 2.0/JWT-based launch and service authentication for external tools. Implement Assignment and Grade Services, Names and Role Provisioning Services and Deep Linking where the product workflows require them.
+- **QTI 3.0 is Final.** Prioritize portable assessment item/test import/export and results exchange for assessment and examination domains.
+- **Caliper Analytics** provides common learning event vocabulary for analytics and dashboard exchange.
+- **Common Cartridge** supports portable course/content packaging; **Open Badges** and **Comprehensive Learner Record** should inform verifiable achievements and learner records.
+- Certification is a separate process: using a standard does not itself establish 1EdTech conformance or certification.
+
+Primary references:
+- Edu-API overview and v1.0 portal: https://www.1edtech.org/standards/edu-api and https://standards.1edtech.org/edu-api/
+- 1EdTech standards catalogue: https://standards.1edtech.org/
+- LTI and LTI Advantage: https://www.1edtech.org/standards/lti and https://standards.1edtech.org/lti/guides/implementation_guide/implementation-guide
+- QTI and QTI 3: https://www.1edtech.org/standards/qti and https://www.1edtech.org/standards/qti/index
+
+### Multi-tenant architecture and security
+
+OWASP's multi-tenant security guidance calls out cross-tenant leakage, tenant impersonation, and failures at data, cache, storage and compute boundaries. ULMS must enforce trusted tenant context across HTTP, WebSockets, background jobs, event consumers, caches, object storage, provider adapters and offline/device synchronization. Tenant ID values supplied by clients remain selection hints, not authority. Test negative cross-tenant cases against the real MongoDB/HTTP and worker paths.
+
+MongoDB Atlas documentation distinguishes database-per-tenant and shared-collection designs and warns that shared-collection tenant separation is logical and must be enforced by the application tier. ULMS should retain its tenant-scoped collection/repository strategy, verify the chosen isolation model against scale and contractual needs, and avoid treating a tenant field alone as a security boundary. Multi-document transactions should be reserved for operations requiring atomicity across documents; MongoDB supports transactions on replica sets and sharded clusters.
+
+References:
+- OWASP Multi-Tenant Application Security: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- MongoDB Atlas multi-tenant architecture: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/
+- MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/
+
+### Accessibility, privacy and governance
+
+- **WCAG 2.2 is a W3C Recommendation.** Use it as the default accessibility target for the entire responsive/PWA UI, including keyboard access, visible focus, target size, labels, contrast, status announcements and error handling.
+- For EU deployments, GDPR principles require lawful, fair and transparent processing, purpose limitation, data minimisation and storage limitation, among other safeguards. Build data classification, retention schedules, consent/lawful-basis records where applicable, data-subject workflows, processor inventories and audit evidence into institutional governance.
+- Assess AI Act applicability per system, intended purpose, provider/deployer role and deployment context. Do not blanket-label every AI feature as high-risk or claim compliance from a policy document alone. Educational AI that influences access, evaluation or learning outcomes needs a documented legal classification and human-oversight analysis before release.
+
+References:
+- W3C WCAG 2.2: https://www.w3.org/TR/wcag/
+- European Commission GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+- European Commission AI Act: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+
+### Product architecture benchmarks
+
+Open edX's current architecture documentation describes independently deployed applications and micro-frontends communicating through stable documented APIs. This supports ULMS's specialist workspaces and modular frontend approach. Use that architectural lesson without abandoning the approved ULMS React/Vite frontend, NestJS/Fastify domain API or MongoDB-native data foundation.
+
+Reference: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+
+### New MAC-004 implementation work
+
+The separate development branch `feat/mac-004-provider-infrastructure-governance` begins MAC-004 in parallel with existing work. It adds a tested, immutable, metadata-only provider registration policy with explicit platform/tenant scope, secret-reference-only configuration, bounded capabilities and independently approved lifecycle transitions. It does **not** yet provide a durable provider registry, MAC API/workspace, concrete connectors, infrastructure orchestration, audit/outbox integration or MAD health telemetry. Its status remains In progress and must not be reported as operational completion until those acceptance gates pass.
