@@ -1032,7 +1032,7 @@ A recursive path-level comparison was performed against both default-branch tree
 
 | Measure | developulms/ulms | helloinnovators4/ulms |
 |---|---:|---:|
-| Tree commit | `cc204207b6b2f54969d5b373c795a8bf8e432f64` | `df560417916b60b24c06162f2b08260a95153312` |
+| Tree commit | `3c749c9847f65cec4b586551fc9070bc5a348626` | `df560417916b60b24c06162f2b08260a95153312` |
 | Files | 889 | 488 |
 
 - Identical file paths: **91**
@@ -1047,4 +1047,4 @@ The full deterministic path manifest is recorded in [the tree path inventory](RE
 
 ## Post-PR #297 tree refresh — 2026-12-21
 
-The recovered repository now includes the mirrored path inventory and refreshed parity register from PR #297. A new recursive comparison against development main `cc204207b6b2f54969d5b373c795a8bf8e432f64` and recovered main `df560417916b60b24c06162f2b08260a95153312` reports **889 development files**, **488 recovered files**, **91 shared paths**, **798 development-only paths**, and **397 recovered-only paths** (1286 distinct paths total). The refreshed manifest is [REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). The path-only limitations above still apply.
+The recovered repository now includes the mirrored path inventory and refreshed parity register from PR #297. A new recursive comparison against development main `3c749c9847f65cec4b586551fc9070bc5a348626` and recovered main `df560417916b60b24c06162f2b08260a95153312` reports **889 development files**, **488 recovered files**, **91 shared paths**, **798 development-only paths**, and **397 recovered-only paths** (1286 distinct paths total). The refreshed manifest is [REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). The path-only limitations above still apply.
