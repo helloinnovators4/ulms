@@ -1,8 +1,8 @@
 # ULMS repository path-level parity inventory
 
-**Observed:** 2026-12-21 (post-PR #819)  
-**Development repository:** `developulms/ulms`, main `d2a28f2377034f59d1ec2e4e17b34b5b05d5deb3`  
-**Recovered repository:** `helloinnovators4/ulms`, main `a5cd805025f1735bccd48c6c3723c15a9b83702d`
+**Observed:** 2026-12-21 (post-PR #825)  
+**Development repository:** `developulms/ulms`, main `fba4246d85c89c680670239308c503103f23354c`  
+**Recovered repository:** `helloinnovators4/ulms`, main `51946f071973dfa5148fb392eba4d69138344cf1`
 
 ## Scope and limitations
 
@@ -10,12 +10,12 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 
 ## Summary
 
-- Development repository files: **902**
+- Development repository files: **912**
 - Recovered repository files: **488**
 - Identical paths in both trees: **91**
-- Development-only paths: **811**
+- Development-only paths: **821**
 - Recovered-only paths: **397**
-- Total distinct paths: **1299**
+- Total distinct paths: **1309**
 
 ## Shared paths (91)
 
@@ -111,7 +111,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `pnpm-lock.yaml`
 - `pnpm-workspace.yaml`
 
-## Development-only paths (811)
+## Development-only paths (821)
 
 - `.dockerignore`
 - `.github/CODEOWNERS`
@@ -925,6 +925,17 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `docs/modules/IAM-008-secret-and-credential-management.md`
 - `services/api/src/platform-admin/secret-reference-policy.ts`
 - `services/api/test/secret-reference-policy.test.cjs`
+
+- `docs/modules/IAM-001-authentication-and-session-lifecycle.md`
+- `services/api/test/authentication-session.service.test.cjs`
+- `docs/modules/INT-002-webhook-intake-and-verification.md`
+- `services/api/src/integrations/webhook-intake-verifier.ts`
+- `services/api/test/webhook-intake-verifier.test.cjs`
+- `docs/modules/IAM-006-user-lifecycle-and-identity-provisioning.md`
+- `services/api/src/authentication/user-lifecycle-policy.ts`
+- `services/api/test/user-lifecycle-policy.test.cjs`
+- `docs/security/mfa-assurance-and-step-up.md`
+- `docs/research/ULMS-European-higher-education-interoperability-research-2026-12-21.md`
 
 ## Recovered-only paths (397)
 
