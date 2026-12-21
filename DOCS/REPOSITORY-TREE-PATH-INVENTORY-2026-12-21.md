@@ -1,8 +1,8 @@
 # ULMS repository path-level parity inventory
 
-**Observed:** 2026-12-21 (post-PR #812)  
-**Development repository:** `developulms/ulms`, main `64840fecbb3036b43d4cb4556c392b4e7ee362b8`  
-**Recovered repository:** `helloinnovators4/ulms`, main `6277f75dfa119ed8bbef3f765bbd2c8d7dfe0fd1`
+**Observed:** 2026-12-21 (post-PR #816)  
+**Development repository:** `developulms/ulms`, main `39bb048d37a7229e56fa5fb963a3ab57c36b00a6`  
+**Recovered repository:** `helloinnovators4/ulms`, main `1f8aa14d93cb2479e5b7c7d2cade7a4aca2ba17e`
 
 ## Scope and limitations
 
@@ -10,12 +10,12 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 
 ## Summary
 
-- Development repository files: **893**
+- Development repository files: **896**
 - Recovered repository files: **488**
 - Identical paths in both trees: **91**
-- Development-only paths: **802**
+- Development-only paths: **805**
 - Recovered-only paths: **397**
-- Total distinct paths: **1290**
+- Total distinct paths: **1293**
 
 ## Shared paths (91)
 
@@ -111,7 +111,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `pnpm-lock.yaml`
 - `pnpm-workspace.yaml`
 
-## Development-only paths (802)
+## Development-only paths (805)
 
 - `.dockerignore`
 - `.github/CODEOWNERS`
@@ -509,6 +509,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `docs/modules/INT-001-provider-adapter-framework.md`
 - `docs/modules/LRN-008-course-discussions.md`
 - `docs/modules/OPS-002-centralized-observability.md`
+- `docs/modules/OPS-003-health-checks-alert-management.md`
 - `docs/modules/README.md`
 - `docs/modules/aca-002-faculty-school-department-management.md`
 - `docs/modules/aca-007-academic-progression-and-standing.md`
@@ -712,6 +713,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `services/api/src/finance/financial-award-policy.ts`
 - `services/api/src/finance/reconciliation-policy.ts`
 - `services/api/src/health.controller.ts`
+- `services/api/src/health/health-alert-policy.ts`
 - `services/api/src/integrations/provider-adapter-contract.ts`
 - `services/api/src/learning/attendance-policy.ts`
 - `services/api/src/learning/discussion-policy.ts`
@@ -844,6 +846,7 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `services/api/test/gradebook-moderation-history-migration.test.cjs`
 - `services/api/test/gradebook-result-releases-migration.test.cjs`
 - `services/api/test/gradebook-result-snapshots-migration.test.cjs`
+- `services/api/test/health-alert-policy.test.cjs`
 - `services/api/test/health-readiness.test.cjs`
 - `services/api/test/http-telemetry.test.cjs`
 - `services/api/test/institutional-resource-registry-migration.test.cjs`
