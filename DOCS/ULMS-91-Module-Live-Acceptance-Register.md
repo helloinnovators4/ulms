@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (reconciled 2026-12-21 against developulms/ulms canonical catalogue): **44 In progress**, **47 Planned**.
+- Roadmap labels (reconciled 2026-12-21 against developulms/ulms canonical catalogue): **48 In progress**, **43 Planned**.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -34,10 +34,10 @@
 | ACA-005 | Class, cohort and section management | Academic administration | academicAdmin | ACA-004 | In progress | Not verified |
 | ACA-006 | Student admission and enrollment | Academic administration | academicAdmin | IAM-006, ACA-001, ACA-005 | In progress | Not verified |
 | ACA-007 | Academic progression and standing | Academic administration | academicAdmin | ACA-006, REC-004 | In progress | Not verified |
-| ACA-008 | Timetable and room scheduling | Academic administration | academicAdmin | ACA-005, PPL-004 | Planned | Not verified |
+| ACA-008 | Timetable and room scheduling | Academic administration | academicAdmin | ACA-005, PPL-004 | In progress | Not verified |
 | LRN-001 | Course learning workspace | Learning operations | learning | ACA-005, IAM-003 | Planned | Not verified |
 | LRN-002 | Learning content management | Learning operations | learning | LRN-001 | Planned | Not verified |
-| LRN-003 | Learning activities and resources | Learning operations | learning | LRN-001 | Planned | Not verified |
+| LRN-003 | Learning activities and resources | Learning operations | learning | LRN-001 | In progress | Not verified |
 | LRN-004 | Assignment creation and submission | Learning operations | learning | LRN-001, LRN-002 | Planned | Not verified |
 | LRN-005 | Assessment and examination management | Learning operations | learning | ACA-005, LRN-001 | In progress | Not verified |
 | LRN-006 | Learning gradebook | Learning operations | learning | LRN-004, LRN-005 | Planned | Not verified |
@@ -68,7 +68,7 @@
 | COM-001 | Notice and announcement publishing | Communication and notices | communications | IAM-003 | Planned | Not verified |
 | COM-002 | Audience targeting and segmentation | Communication and notices | communications | PLT-001, IAM-004 | Planned | Not verified |
 | COM-003 | Notification delivery orchestration | Communication and notices | communications | COM-001, INT-001 | In progress | Not verified |
-| COM-004 | Communication templates | Communication and notices | communications | COM-001 | Planned | Not verified |
+| COM-004 | Communication templates | Communication and notices | communications | COM-001 | In progress | Not verified |
 | COM-005 | User communication preferences | Communication and notices | communications | IAM-001 | Planned | Not verified |
 | MAC-001 | Tenant administration console | Master Admin Console | mac | PLT-002, IAM-005 | Planned | Not verified |
 | MAC-002 | Platform configuration console | Master Admin Console | mac | PLT-003, IAM-005 | In progress | Not verified |
@@ -89,7 +89,7 @@
 | DEV-002 | API credentials, scopes and quotas | Developer ecosystem | developer | IAM-005, DEV-001 | Planned | Not verified |
 | DEV-003 | ULMS SDK distribution and compatibility | Developer ecosystem | developer | DEV-001 | Planned | Not verified |
 | DEV-004 | Extension registry and lifecycle | Developer ecosystem | developer | DEV-001, DEV-003 | Planned | Not verified |
-| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | devices | PLT-003 | Planned | Not verified |
+| OFF-001 | Progressive Web App shell and installability | Offline and device capabilities | devices | PLT-003 | In progress | Not verified |
 | OFF-002 | IndexedDB local persistence | Offline and device capabilities | devices | OFF-001, IAM-001 | In progress | Not verified |
 | OFF-003 | Durable offline synchronization engine | Offline and device capabilities | devices | OFF-002, INT-003 | Planned | Not verified |
 | OFF-004 | Synchronization conflict resolution | Offline and device capabilities | devices | OFF-003 | Planned | Not verified |
