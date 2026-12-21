@@ -1032,8 +1032,8 @@ A recursive path-level comparison was performed against both default-branch tree
 
 | Measure | developulms/ulms | helloinnovators4/ulms |
 |---|---:|---:|
-| Tree commit | `cc204207b6b2f54969d5b373c795a8bf8e432f64` | `b5d100f031a2a88eca2f6bf108a7c87e091813a9` |
-| Files | 889 | 487 |
+| Tree commit | `cc204207b6b2f54969d5b373c795a8bf8e432f64` | `df560417916b60b24c06162f2b08260a95153312` |
+| Files | 889 | 488 |
 
 - Identical file paths: **91**
 - Development-only paths: **798**
@@ -1043,3 +1043,8 @@ A recursive path-level comparison was performed against both default-branch tree
 The full deterministic path manifest is recorded in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison: matching names do not prove matching contents, and differing names do not prove missing functionality. In particular, uppercase `DOCS/` and lowercase `docs/` require semantic document mapping. The 396 recovered-only paths are preserved as reconciliation candidates; none should be deleted or ignored merely because a path is absent from the development tree. The 798 development-only paths are likewise not evidence that the recovered repository has no equivalent capability.
 
 **Parity remains incomplete:** shared-path content hashes, renamed-document mapping, code/API equivalence, workflow/toolchain compatibility, and cross-repository test/acceptance parity still require file-level review.
+
+
+## Post-PR #297 tree refresh — 2026-12-21
+
+The recovered repository now includes the mirrored path inventory and refreshed parity register from PR #297. A new recursive comparison against development main `cc204207b6b2f54969d5b373c795a8bf8e432f64` and recovered main `df560417916b60b24c06162f2b08260a95153312` reports **889 development files**, **488 recovered files**, **91 shared paths**, **798 development-only paths**, and **397 recovered-only paths** (1286 distinct paths total). The refreshed manifest is [REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). The path-only limitations above still apply.
