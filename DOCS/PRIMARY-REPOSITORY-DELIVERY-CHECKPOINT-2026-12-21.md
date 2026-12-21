@@ -62,3 +62,25 @@ This addendum updates the primary-repository checkpoint from a live GitHub reche
 5. Keep production readiness unclaimed until live identity-provider, replica-set, tenant-negative HTTP, browser, worker recovery, backup/restore and deployment evidence is recorded.
 
 This is a documentation-only checkpoint. No companion application code or module status was changed.
+
+
+## Follow-up correction — 21 December 2026, 18:20 UTC+03:00
+
+The earlier 18:08 addendum recorded the mainline catalogue before reconciling the already-merged ACA-008 increment. The development repository's current live research branch now corrects that stale label and synchronizes the catalogue mirrors and integrity tests.
+
+### Corrected primary status
+
+- `developulms/ulms` main remains at the observed baseline `16c6f41e1439e2e7719f29219d43573886a9624e`; PR #869 now carries the ACA-008 catalogue/status correction and global research update.
+- Corrected primary catalogue: **91 modules / 46 In progress / 45 Planned / 0 accepted / 0 verified complete**.
+- ACA-008 is In progress because PR #846 merged its timetable workspace, tenant-scoped API, MongoDB migration 0052, transactional writes/outbox and deterministic room/staff/cohort conflict detection. It remains Not verified pending authoritative resource validation, term-dependency integration, history/cancellation lifecycle, timezone/DST exceptions, replica-set race tests, cross-tenant HTTP tests, permission fixtures and accessible browser E2E.
+- The current primary open-PR snapshot is **69 open / 69 draft / 0 ready**. Stacked branches require dependency-aware integration; no draft is treated as merge-ready.
+
+### Companion repository remains independently assessed
+
+- `helloinnovators4/ulms` main is `df7ea16f9cca66e66261ccd9d9f889bc95e98bef`; its latest observed ULMS CI, CodeQL, repository governance and dependency vulnerability audit completed successfully on that head.
+- The companion has **7 open pull requests, all drafts** at this recheck. Its canonical Markdown catalogue remains **91 modules / 44 In progress / 47 Planned**; this is a repository-specific status snapshot, not evidence that it has the primary repository's newer timetable implementation.
+- No timetable/schedule-named implementation paths were present in the companion main tree at this check. Do not mark ACA-008 In progress in the companion solely because the primary repository merged PR #846.
+- The companion's latest main tree contains 520 entries, including 100 frontend source paths, 175 API source paths and 209 documentation paths. These counts are structural only and do not establish feature parity.
+- Keep the two repositories' status evidence separate. Product scope remains the shared 91-module programme; implementation status must be supported by code and tests in the repository being assessed.
+
+This follow-up is documentation-only. It does not port timetable code, claim semantic parity, or promote any module to accepted/verified.
