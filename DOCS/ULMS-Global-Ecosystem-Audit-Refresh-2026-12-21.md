@@ -309,3 +309,12 @@ No source above proves a ULMS feature is implemented. Product comparisons guide 
 - A fresh row count of `DOCS/ULMS-91-Module-Catalog.md` is **13 In progress / 78 Planned / 0 whole modules verified complete**.
 - MAC-004 remains a partial policy/authorization foundation. Durable registry, provider execution, infrastructure orchestration, audit/outbox, MAD telemetry and replica-set/browser acceptance remain open.
 - This repository remains independently governed from `developulms/ulms`; the two code histories are not declared semantically equivalent.
+
+
+## Cross-repository checkpoint after development MAD-003 merge — 2026-12-21
+
+- `developulms/ulms` main: `5bfe25faaca9922be37383a897348445e7b72d90`; 91 modules, **42 In progress / 49 Planned / 0 whole modules verified complete**. MAC-004 and MAD-003 policy foundations are merged there.
+- `helloinnovators4/ulms` main: `ee178c4bd5b4feafad166dc4e5326569582b4c55`; 91 modules, **13 In progress / 78 Planned / 0 whole modules verified complete**. MAC-004 policy and privileged authorization foundation PR #307 is merged there.
+- The two repositories remain separate implementation histories. Different module totals and different code footprints are not proof of parity or a reason to overwrite either repository.
+- MAD-003's SLI/SLO policy increment has been merged only into the development repository at this checkpoint. The recovered repository has not yet received that increment.
+- Both catalogues preserve all 91 modules and 16 workstreams. Whole-module completion remains evidence-gated; neither count treats partial policy work as completed modules.
