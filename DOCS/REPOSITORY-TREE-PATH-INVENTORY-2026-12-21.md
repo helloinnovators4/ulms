@@ -1,7 +1,7 @@
 # ULMS repository path-level parity inventory
 
-**Observed:** 2026-12-21 (post-PR #816)  
-**Development repository:** `developulms/ulms`, main `39bb048d37a7229e56fa5fb963a3ab57c36b00a6`  
+**Observed:** 2026-12-21 (post-PR #819)  
+**Development repository:** `developulms/ulms`, main `d2a28f2377034f59d1ec2e4e17b34b5b05d5deb3`  
 **Recovered repository:** `helloinnovators4/ulms`, main `1f8aa14d93cb2479e5b7c7d2cade7a4aca2ba17e`
 
 ## Scope and limitations
@@ -10,12 +10,12 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 
 ## Summary
 
-- Development repository files: **896**
+- Development repository files: **902**
 - Recovered repository files: **488**
 - Identical paths in both trees: **91**
-- Development-only paths: **805**
+- Development-only paths: **811**
 - Recovered-only paths: **397**
-- Total distinct paths: **1293**
+- Total distinct paths: **1299**
 
 ## Shared paths (91)
 
@@ -918,6 +918,13 @@ This is a deterministic recursive Git tree path comparison. It compares path nam
 - `services/api/tsconfig.json`
 - `tests/.gitkeep`
 - `tooling/.gitkeep`
+
+- `docs/modules/IAM-005-privileged-access-management.md`
+- `services/api/src/platform-admin/privileged-access-policy.ts`
+- `services/api/test/privileged-access-policy.test.cjs`
+- `docs/modules/IAM-008-secret-and-credential-management.md`
+- `services/api/src/platform-admin/secret-reference-policy.ts`
+- `services/api/test/secret-reference-policy.test.cjs`
 
 ## Recovered-only paths (397)
 
