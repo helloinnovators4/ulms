@@ -84,3 +84,8 @@ The earlier 18:08 addendum recorded the mainline catalogue before reconciling th
 - Keep the two repositories' status evidence separate. Product scope remains the shared 91-module programme; implementation status must be supported by code and tests in the repository being assessed.
 
 This follow-up is documentation-only. It does not port timetable code, claim semantic parity, or promote any module to accepted/verified.
+
+
+## Follow-up correction — companion OFF-001 status, 21 December 2026, 18:25 UTC+03:00
+
+The companion repository already contains a Vite-generated PWA manifest/service worker, standalone shell, static-asset precache, API/auth navigation-fallback exclusions, accessible update/offline-ready prompt and production build-artifact verifier. Its own `DOCS/ULMS-PWA-Offline-Cache-Boundary.md` explicitly records the static-shell foundation and open browser acceptance. The previous Planned label was stale. The companion's canonical catalogue, frontend traceability, live-acceptance register and catalogue integrity test now classify OFF-001 as **In progress**, producing **91 modules / 45 In progress / 46 Planned / 0 accepted / 0 verified complete**. OFF-001 remains Not verified pending browser/device installability, offline-startup E2E, update/rollback and accessibility checks. This is repository-local evidence; it does not imply parity with the primary repository or completion of OFF-002/OFF-003.
