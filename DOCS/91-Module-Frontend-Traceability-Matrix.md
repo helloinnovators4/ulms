@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **74 In progress / 17 Planned** (reconciled 2026-12-22 against canonical development catalogue).
+- Roadmap labels: **75 In progress / 16 Planned** (reconciled 2026-12-22 against canonical development catalogue).
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -57,7 +57,7 @@
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | Planned | `students` | PPL-002 | Not verified |
 | PPL-005 | People documents and credentials | Student, staff and faculty | Planned | `students` | PPL-001, PPL-002 | Not verified |
 | FIN-001  |  Fee structure and pricing rules  |  Finance and payments  | In progress |  `finance`  |  ACA-003, PLT-006  |  Not verified |
-| FIN-002 | Student billing and account ledger | Finance and payments | Planned | `finance` | FIN-001, PPL-001 | Not verified |
+| FIN-002 | Student billing and account ledger | Finance and payments | In progress | `finance` | FIN-001, PPL-001 | Not verified — append-only ledger policy; durable persistence, authenticated posting, audit/outbox and Finance workspace remain outstanding |
 | FIN-003 | Payment processing | Finance and payments | Planned | `finance` | FIN-002, INT-001, INT-004 | Not verified |
 | FIN-004 | Receipts and payment confirmations | Finance and payments | In progress | `finance` | FIN-003 | Not verified |
 | FIN-005 | Scholarships, sponsorships and waivers | Finance and payments | In progress | `finance` | FIN-002, IAM-004 | Not verified |
