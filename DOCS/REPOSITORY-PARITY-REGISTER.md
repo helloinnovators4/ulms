@@ -1298,3 +1298,12 @@ The ANA-004 and ANA-003 branches are policy-only proposal slices. No search engi
 - PR #993 merged ANA-004's bounded tenant-safe query/index policy after all five exact-head workflows passed. It remains partial: no search backend, durable index worker, IAM-004 adapter, API/UI or production SLO.
 - PR #997 proposes ANA-003 secure-export policy on a clean-main branch; it is unmerged and unaccepted. PR #994 (stacked) and PR #995 (stale documentation branch) were closed as superseded; no merge is claimed for either.
 - The standards crosswalk includes the current EU AI Act and EUDI Wallet implementation checkpoints. This is research/documentation parity only, not implementation or legal-conformance evidence.
+
+
+## Primary/companion checkpoint — post-PR #997 (22 December 2026)
+
+- Primary `developulms/ulms`: `3c0d3e202bc1119cc73ded118ba6941b08d1d758`; 91-module catalogue **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
+- Companion `helloinnovators4/ulms`: local catalogue remains **75 In progress / 16 Planned**.
+- PR #997 merged ANA-003's first secure-export policy slice after all five exact-head workflows passed; PR #993 merged ANA-004's first tenant-safe search policy slice after all five exact-head workflows passed. Both remain partial; neither constitutes a complete service or a source-code port into the companion repository.
+- PR #1001 merged strict input-shape hardening for OPS-003/MAD-001 after exact-head CI, CodeQL, dependency review, API container and governance passed.
+- Companion PR #339 mirrored the updated global research audit and standards crosswalk. This is documentation parity only; no source-code, recursive-tree, deployment or runtime parity is claimed.
