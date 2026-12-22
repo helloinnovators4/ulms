@@ -111,7 +111,7 @@ For each repository independently:
 - Erasmus Without Paper: https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp
 - EUDI Wallet policy and rollout: https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation
 - EU AI Act education use cases: https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
-- GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-and-businesses/principles-gdpr_en
+- GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-and-organisations/principles-gdpr_en
 - Erasmus Without Paper: https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp
 
 ---
