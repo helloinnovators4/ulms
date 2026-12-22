@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Primary repository:** developulms/ulms  
-**Current primary mainline baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212 (PR #953 merge); **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
+**Current primary mainline baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a (PR #958 merge); **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
 **Companion repository:** helloinnovators4/ulms  
 **Canonical module register:** docs/modules/catalog.md  
 **Audit type:** repository-backed status and external ecosystem research; not a production-readiness, legal-compliance or standards-conformance certification.
@@ -11,7 +11,7 @@
 
 ULMS is a multi-tenant, multi-dimensional university platform with a responsive React/PWA experience, NestJS/Fastify domain APIs, MongoDB-native persistence, governed identity/security, institutional integrations and platform-level MAC/MAD operations.
 
-The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy), PR #951 (PPL-005 people document governance), PR #952 (FIN-003 payment events) and PR #953 (OFF-003 offline synchronization policy) and records **80 In progress / 11 Planned / 0 fully accepted / 0 verified complete**. The companion repository's own local mirrored catalogue remains at **75 In progress / 16 Planned**; this is a repository-specific status snapshot, not evidence that primary-only code is present here. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
+The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy), PR #951 (PPL-005 people document governance), PR #952 (FIN-003 payment events), PR #953 (OFF-003 offline synchronization policy) and PR #955 (LIB-003 circulation/loan policy) and PR #958 (MAC-001 tenant command authorization) and records **82 In progress / 9 Planned / 0 fully accepted / 0 verified complete**. The companion repository's own local mirrored catalogue remains at **75 In progress / 16 Planned**; this is a repository-specific status snapshot, not evidence that primary-only code is present here. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
@@ -37,17 +37,16 @@ The following counts were parsed directly from the row-level Markdown catalogue,
 | Learning operations | 8 | 7 | 1 |
 | Grades and academic records | 5 | 5 | 0 |
 | Student, staff and faculty | 5 | 5 | 0 |
-| Finance and payments | 7 | 5 | 2 |
-| Library services | 5 | 2 | 3 |
+| Finance and payments | 7 | 6 | 1 |
+| Library services | 5 | 3 | 2 |
 | Communication and notices | 5 | 5 | 0 |
-| Master Admin Console | 5 | 3 | 2 |
+| Master Admin Console | 5 | 4 | 1 |
 | Master Admin Dashboard | 5 | 4 | 1 |
 | Integration and orchestration | 5 | 5 | 0 |
 | Developer ecosystem | 4 | 3 | 1 |
-| Offline and device capabilities | 5 | 4 | 1 |
+| Offline and device capabilities | 5 | 5 | 0 |
 | Operations and reliability | 6 | 6 | 0 |
 | Reporting, search and data insights | 4 | 2 | 2 |
-| **Total (primary mainline)** | **91** | **78** | **13** |
 
 ### Counting and acceptance rules
 
@@ -319,7 +318,7 @@ Additional primary sources:
 
 ### Current consolidated delivery status
 
-The companion repository's local canonical catalogue remains 75 In progress / 16 Planned, while primary development mainline is now 80 In progress / 11 Planned after PR #953. The companion's canonical uppercase catalogue is the source for its local lowercase duplicate; the duplicate was synchronized byte-for-byte in PR #331. FIN-002, REC-005, PPL-005, FIN-003 and OFF-003 are policy foundations only, not complete end-to-end workflows. REC-005, PPL-005 and OFF-003 primary-only policy code has not yet been ported into the companion source tree.
+The companion repository's local canonical catalogue remains 75 In progress / 16 Planned, while primary development mainline is now 82 In progress / 9 Planned after PR #958. The companion's canonical uppercase catalogue is the source for its local lowercase duplicate; the duplicate was synchronized byte-for-byte in PR #331. FIN-002, REC-005, PPL-005, FIN-003 and OFF-003 are policy foundations only, not complete end-to-end workflows. REC-005, PPL-005 and OFF-003 primary-only policy code has not yet been ported into the companion source tree.
 
 
 ## 12.22 late checkpoint — FIN-002 and refreshed global research
@@ -376,8 +375,8 @@ The original `helloinnovators4/ulms` repository remains a separate parity target
 
 ### Repository-specific status
 
-- Primary `developulms/ulms` mainline: `10cb1bb9847c45ebab0583322443ec57c6d61212`; canonical 91-module catalogue 80 In progress / 11 Planned; 0 fully accepted or verified.
-- Recovered `helloinnovators4/ulms` mainline latest inspected commit: `d981b95ebc7bb886d07393a36ad37cba04b9af51`; its uppercase catalogue mirror currently records 75 In progress / 16 Planned. The lowercase duplicate is byte-identical after PR #331; it is not yet a full mirror of primary's 80/11 register.
+- Primary `developulms/ulms` mainline: `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`; canonical 91-module catalogue 82 In progress / 9 Planned; 0 fully accepted or verified.
+- Recovered `helloinnovators4/ulms` mainline latest inspected commit: `f9d5f232342e3f119f09a760173d30dc23a6c68d`; its uppercase catalogue mirror currently records 75 In progress / 16 Planned. The lowercase duplicate is byte-identical after PR #331; it is not yet a full mirror of primary's 80/11 register.
 - Primary-only REC-005 and PPL-005 policy increments are merged but have not yet been ported to the companion source tree. Do not infer code parity from a shared module ID or catalogue label.
 - Companion repository retains distinct OIDC/JWKS authentication, trusted tenant membership/context, deny-by-default authorization, tenant/platform audit evidence, MongoDB migration and raw-driver boundaries, multi-member replica-set Gradebook transaction/failover tests, MAC/MAD workspaces and its 38-destination navigation. Preserve these source/test/acceptance assets.
 - The legacy 32-module delivery register, 38 workspace destinations and 91 atomic module catalogue are distinct inventories. The two repositories' Node/pnpm baselines and `DOCS/` versus `docs/` roots are also different; do not copy manifests or trees wholesale.
@@ -407,3 +406,19 @@ The updated research is an implementation reference, not a claim of standards ce
 Primary development mainline is now 80 In progress / 11 Planned after PR #953 merged OFF-003 at `10cb1bb9847c45ebab0583322443ec57c6d61212`. The 91-module programme still has zero fully accepted and zero verified complete modules. PR #955 is open for LIB-003 and proposes 81/10; it is not merged and no acceptance is claimed.
 
 The recovered companion repository's local catalogue remains 75/16. Its source, tests and acceptance assets remain distinct and must be preserved. The REC-005, PPL-005 and OFF-003 policy increments are primary-only until a stable-ID crosswalk and companion-specific tests are completed.
+
+
+## Post-PR #955 and MAC-001 proposal — 22 December 2026
+
+Primary development mainline is now 81 In progress / 10 Planned after PR #955 merged LIB-003 at `3a66296b889a1f9194c4bfa3de09556e792f3419`. The 91-module programme still has zero fully accepted and zero verified complete modules.
+
+PR #958 merged MAC-001 tenant administration command authorization at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`. All five exact-head workflows passed. Its policy requires platform-scoped tenant-management grant context, fresh phishing-resistant MFA for requester and independent approver, exact approval binding to target tenant/action/version, reason, idempotency and ten-minute expiry. It does not execute tenant provisioning/lifecycle or provide the complete MAC workspace.
+
+The recovered companion local catalogue remains 75/16. Its source, tests and acceptance assets remain distinct and must be preserved. FIN-003, REC-005, PPL-005, OFF-003 and LIB-003 are primary-only policy increments until a stable-ID crosswalk and companion-specific tests are completed.
+
+
+## Post-PR #958 current primary status — 22 December 2026
+
+Primary development mainline is now 82 In progress / 9 Planned after PR #958 merged MAC-001 at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`. All five exact-head workflows passed. The 91-module programme still has zero fully accepted and zero verified complete modules.
+
+The recovered companion local catalogue remains 75/16. FIN-003, REC-005, PPL-005, OFF-003, LIB-003 and MAC-001 are primary-only partial increments until a stable-ID crosswalk and companion-specific tests are completed.

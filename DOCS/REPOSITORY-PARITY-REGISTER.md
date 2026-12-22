@@ -1097,7 +1097,7 @@ A direct row-level inspection found an additional stale lowercase duplicate in t
 - Lowercase docs/modules/catalog.md duplicate: 91 rows / 57 In progress / 34 Planned.
 - The duplicate is synchronized to the canonical DOCS catalogue on branch docs/dual-repo-global-research-reconcile-20261222. The resulting review PR must verify exact ordered row equality and ensure documentation links do not treat the duplicate as an independent source of truth.
 
-Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main records 80 In progress / 11 Planned / 0 verified after PR #953 merged as `10cb1bb9847c45ebab0583322443ec57c6d61212`. PR #945's first exact-head CI failed on stale catalogue assertions; PR #948 corrected them and passed exact-head CI, CodeQL, dependency review, API container and governance. This companion-repository update synchronizes the local 91-row catalogue and live-acceptance roadmap labels to 75/16 while preserving all 91 Not verified acceptance states. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
+Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main records 82 In progress / 9 Planned / 0 verified after PR #958 merged as `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`. PR #945's first exact-head CI failed on stale catalogue assertions; PR #948 corrected them and passed exact-head CI, CodeQL, dependency review, API container and governance. This companion-repository update synchronizes the local 91-row catalogue and live-acceptance roadmap labels to 75/16 while preserving all 91 Not verified acceptance states. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
 
 
 ## Current cross-repository checkpoint — 2026-12-22 (post-primary PR #951)
@@ -1108,7 +1108,7 @@ Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` aft
 |---|---|---|
 | Main branch inspected | `developulms/ulms` | `helloinnovators4/ulms` |
 | Latest verified mainline commit | `814b380f976340e939defae849c599975c7d5f80` (PR #951) | `2c315e4e6daf27fcf09c9235fc1b329ad9011c26` (PR #330) |
-| 91-module catalogue status | 80 In progress / 11 Planned | 75 In progress / 16 Planned |
+| 91-module catalogue status | 82 In progress / 9 Planned | 75 In progress / 16 Planned |
 | Whole modules fully accepted | 0 | 0 verified by live acceptance |
 | New primary-only partial increments | REC-005 transcript snapshot policy; PPL-005 document metadata lifecycle | Not yet ported to companion source tree |
 
@@ -1140,3 +1140,17 @@ PR #953 merged OFF-003's tenant/device-bound offline mutation-envelope and confl
 The companion's local catalogue remains 75/16 until a deliberate cross-repository module-status/code-parity batch is reviewed. Its uppercase `DOCS/ULMS-91-Module-Catalog.md` and lowercase `docs/modules/catalog.md` duplicate were verified byte-identical and synchronized in PR #331. Keep the companion's local 75/16 acceptance state separate from primary's 80/11 programme state.
 
 No full recursive tree comparison or runtime parity acceptance was run in this checkpoint. Preserve companion-specific Gradebook, tenant-security, OIDC/JWKS, MongoDB migration, replica-set, MAC/MAD and 38-workspace evidence; do not overwrite with primary files solely because module IDs match.
+
+
+## Cross-repository checkpoint — post-PR #958, 22 December 2026
+
+| Dimension | Primary development repository | Recovered companion repository |
+|---|---|---|
+| Latest inspected mainline commit | `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a` (PR #958) | `f9d5f232342e3f119f09a760173d30dc23a6c68d` (PR #332) |
+| 91-module catalogue status | 81 In progress / 10 Planned | 75 In progress / 16 Planned |
+| Whole modules fully accepted | 0 | 0 verified |
+| Primary-only policy increments | FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001 | Not yet ported to companion source |
+
+PR #955 merged LIB-003 circulation/loan policy at `3a66296b889a1f9194c4bfa3de09556e792f3419`; all five exact-head workflows passed. PR #958 merged MAC-001 privileged tenant command authorization at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`; all five exact-head workflows passed.
+
+The companion local catalogue remains 75/16 until an intentional cross-repository code/status synchronization is reviewed. The uppercase and lowercase catalogue duplicates remain byte-identical after PR #331. No recursive tree or runtime parity acceptance is claimed.
