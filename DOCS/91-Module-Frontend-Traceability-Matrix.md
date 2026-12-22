@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **66 In progress / 25 Planned** (reconciled 2026-12-22 against canonical development catalogue).
+- Roadmap labels: **74 In progress / 17 Planned** (reconciled 2026-12-22 against canonical development catalogue).
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -41,14 +41,14 @@
 | LRN-001 | Course learning workspace | Learning operations | Planned | `learning` | ACA-005, IAM-003 | Not verified |
 | LRN-002 | Learning content management | Learning operations | In progress | `learning` | LRN-001 | Not verified |
 | LRN-003 | Learning activities and resources | Learning operations | In progress | `learning` | LRN-001 | Not verified |
-| LRN-004 | Assignment creation and submission | Learning operations | Planned | `learning` | LRN-001, LRN-002 | Not verified |
+| LRN-004  |  Assignment creation and submission  |  Learning operations  | In progress |  `learning`  |  LRN-001, LRN-002  |  Not verified |
 | LRN-005 | Assessment and examination management | Learning operations | In progress | `learning` | ACA-005, LRN-001 | Not verified |
-| LRN-006 | Learning gradebook | Learning operations | Planned | `learning` | LRN-004, LRN-005 | Not verified |
+| LRN-006  |  Learning gradebook  |  Learning operations  | In progress |  `learning`  |  LRN-004, LRN-005  |  Not verified |
 | LRN-007 | Class attendance management | Learning operations | In progress | `learning` | ACA-005, PPL-004 | Not verified |
 | LRN-008 | Course discussions and collaboration | Learning operations | In progress | `learning` | LRN-001, COM-003 | Not verified |
-| REC-001 | Grade entry | Grades and academic records | Planned | `records` | LRN-006, IAM-003 | Not verified |
-| REC-002 | Grade review and approval | Grades and academic records | Planned | `records` | REC-001, IAM-004 | Not verified |
-| REC-003 | Results publication | Grades and academic records | Planned | `records` | REC-002 | Not verified |
+| REC-001  |  Grade entry  |  Grades and academic records  | In progress |  `records`  |  LRN-006, IAM-003  |  Not verified |
+| REC-002  |  Grade review and approval  |  Grades and academic records  | In progress |  `records`  |  REC-001, IAM-004  |  Not verified |
+| REC-003  |  Results publication  |  Grades and academic records  | In progress |  `records`  |  REC-002  |  Not verified |
 | REC-004 | Academic record management | Grades and academic records | In progress | `records` | ACA-006, REC-003 | Not verified |
 | REC-005 | Academic transcript management | Grades and academic records | Planned | `records` | REC-004 | Not verified |
 | PPL-001 | Student profile management | Student, staff and faculty | In progress | `students` | IAM-006, PLT-001 | Not verified |
@@ -56,7 +56,7 @@
 | PPL-003 | Academic responsibilities | Student, staff and faculty | In progress | `students` | PPL-002, ACA-002 | Not verified |
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | Planned | `students` | PPL-002 | Not verified |
 | PPL-005 | People documents and credentials | Student, staff and faculty | Planned | `students` | PPL-001, PPL-002 | Not verified |
-| FIN-001 | Fee structure and pricing rules | Finance and payments | Planned | `finance` | ACA-003, PLT-006 | Not verified |
+| FIN-001  |  Fee structure and pricing rules  |  Finance and payments  | In progress |  `finance`  |  ACA-003, PLT-006  |  Not verified |
 | FIN-002 | Student billing and account ledger | Finance and payments | Planned | `finance` | FIN-001, PPL-001 | Not verified |
 | FIN-003 | Payment processing | Finance and payments | Planned | `finance` | FIN-002, INT-001, INT-004 | Not verified |
 | FIN-004 | Receipts and payment confirmations | Finance and payments | In progress | `finance` | FIN-003 | Not verified |
@@ -64,11 +64,11 @@
 | FIN-006 | Refunds and financial adjustments | Finance and payments | Planned | `finance` | FIN-002, FIN-003 | Not verified |
 | FIN-007 | Finance reconciliation and reporting | Finance and payments | In progress | `finance` | FIN-002, FIN-003, FIN-006 | Not verified |
 | LIB-001 | Library catalog and holdings | Library services | In progress | `library` | PLT-001 | Not verified |
-| LIB-002 | Digital library resources | Library services | Planned | `library` | LIB-001, IAM-003 | Not verified |
+| LIB-002  |  Digital library resources  |  Library services  | In progress |  `library`  |  LIB-001, IAM-003  |  Not verified |
 | LIB-003 | Circulation and loan management | Library services | Planned | `library` | LIB-001, PPL-001 | Not verified |
 | LIB-004 | Reservations and holds | Library services | Planned | `library` | LIB-001, LIB-003 | Not verified |
 | LIB-005 | Library fines and charges | Library services | Planned | `library` | LIB-003, FIN-002 | Not verified |
-| COM-001 | Notice and announcement publishing | Communication and notices | Planned | `communications` | IAM-003 | Not verified |
+| COM-001  |  Notice and announcement publishing  |  Communication and notices  | In progress |  `communications`  |  IAM-003  |  Not verified |
 | COM-002 | Audience targeting and segmentation | Communication and notices | In progress | `communications` | PLT-001, IAM-004 | Not verified |
 | COM-003 | Notification delivery orchestration | Communication and notices | In progress | `communications` | COM-001, INT-001 | Not verified |
 | COM-004 | Communication templates | Communication and notices | In progress | `communications` | COM-001 | Not verified |
