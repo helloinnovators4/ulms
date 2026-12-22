@@ -15,7 +15,7 @@ The current canonical catalogue contains **91 atomic modules across 16 workstrea
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
-Two open programme PRs need explicit reconciliation before merge:
+Historical note: the earlier PR #936 and #937 branches were closed without merge after their useful work was reconciled into PR #940. PR #939 was also closed as a duplicate after PR #940 became the authoritative integration review. PR #940 remains open and is the current review path.
 - **PR #936** is a 31-commit draft proposing seven partial increments (COM-001, LIB-002, LRN-004, LRN-006, REC-001, REC-002, REC-003) and a 73/18 catalogue count.
 - **PR #937** is an 8-commit ready-for-review PR proposing a COM-001 policy foundation and a 67/24 count.
 - Both use the same main base SHA and touch the same eight COM-001/catalogue/research paths. PR #936 already includes COM-001 in its broader seven-module proposal. Their catalogue and policy changes must be reconciled; do not merge both unchanged or treat either branch count as current main.
@@ -234,7 +234,7 @@ This audit is a dated snapshot. Recompute the catalogue from row-level source da
 A direct changed-file and patch comparison confirms that PR #936 and PR #937 both change the same eight paths: structured module catalogue data, catalogue integrity tests, frontend traceability, COM-001 module specification, canonical catalogue, 22-Dec research status, announcement policy source and announcement policy tests. Their patches are **not identical**. PR #936 changes 15 files and supplies a broader 172-line announcement policy plus 99 lines of focused tests while carrying six other module increments. PR #937 changes 8 files and supplies a shorter 38-line policy and 8-line test file; its catalogue and research changes do not match PR #936's 73/18 proposal. This is a substantive branch reconciliation, not a harmless duplicate PR. Preserve both sets of useful work, select one canonical COM-001 implementation, rebase/reconcile the seven-module increment, and rerun exact-head checks before merging either.
 
 
-## 2 December 2026 — consolidated parallel-delivery checkpoint
+## 22 December 2026 — consolidated parallel-delivery checkpoint
 
 The development repository has a new ready-for-review integration PR: [developulms/ulms#940](https://github.com/developulms/ulms/pull/940). Its proposed branch carries eight partial increments in parallel: COM-001 announcement publication policy, LIB-002 digital library resources, LRN-004 assignment lifecycle, LRN-006 gradebook, REC-001 grade entry, REC-002 independent review, REC-003 results publication, and FIN-001 fee-schedule policy.
 
