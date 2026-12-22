@@ -437,8 +437,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-001",
       "PPL-001"
     ],
-    "status": "Planned",
-    "acceptance": "Charges and balances reconcile to student accounts with traceable adjustments."
+    "status": "In progress",
+    "acceptance": "Append-only student account ledger policy validates immutable tenant/account/currency scope, positive integer-minor-unit debit/credit entries, canonical effective/recorded timestamps, source and idempotency identifiers, safe balance arithmetic and exact one-time compensating reversals; authenticated tenant reference resolution, MongoDB persistence/unique indexes, transactional audit/outbox, fee/payment integration, Finance workspace and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "FIN-003",
