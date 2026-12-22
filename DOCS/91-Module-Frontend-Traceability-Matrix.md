@@ -57,7 +57,7 @@
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | Planned | `students` | PPL-002 | Not verified |
 | PPL-005 | People documents and credentials | Student, staff and faculty | Planned | `students` | PPL-001, PPL-002 | Not verified |
 | FIN-001  |  Fee structure and pricing rules  |  Finance and payments  | In progress |  `finance`  |  ACA-003, PLT-006  |  Not verified |
-| FIN-002 | Student billing and account ledger | Finance and payments | In progress | `finance` | FIN-001, PPL-001 | Not verified — append-only ledger policy; durable persistence, authenticated posting, audit/outbox and Finance workspace remain outstanding |
+| FIN-002 | Student billing and account ledger | Finance and payments | In progress | `finance` | FIN-001, PPL-001 | Not verified |
 | FIN-003 | Payment processing | Finance and payments | Planned | `finance` | FIN-002, INT-001, INT-004 | Not verified |
 | FIN-004 | Receipts and payment confirmations | Finance and payments | In progress | `finance` | FIN-003 | Not verified |
 | FIN-005 | Scholarships, sponsorships and waivers | Finance and payments | In progress | `finance` | FIN-002, IAM-004 | Not verified |
