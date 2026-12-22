@@ -459,8 +459,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "FIN-003"
     ],
-    "status": "Planned",
-    "acceptance": "Receipts are issued only for verified transactions and are auditable."
+    "status": "In progress",
+    "acceptance": "Every tenant request and async task is bound to trusted tenant context; cross-tenant negative tests pass."
   },
   {
     "id": "FIN-005",
@@ -857,8 +857,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-005",
       "OFF-001"
     ],
-    "status": "Planned",
-    "acceptance": "Supported devices register, authenticate and operate within device policy."
+    "status": "In progress",
+    "acceptance": "Every tenant request and async task is bound to trusted tenant context; cross-tenant negative tests pass."
   },
   {
     "id": "OPS-001",
