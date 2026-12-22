@@ -1308,3 +1308,10 @@ The ANA-004 and ANA-003 branches are policy-only proposal slices. No search engi
 | `helloinnovators4/ulms` | `41188f5f84eead7da4fa07b351386b9925a6db77` | 75 In progress / 16 Planned / 0 fully accepted / 0 verified | PR #339 refreshed research/parity documentation; no primary source-code port or catalogue status copy. |
 
 Do not treat the primary 91/0 split as complete modules. ANA-003 and ANA-004 require the remaining persistence, services, integrations, API/UI and operational acceptance described in the primary audit. The companion's catalogue and architecture remain independently governed.
+
+
+## Primary/companion checkpoint — post-PR #1001 (22 December 2026)
+
+- Primary `developulms/ulms`: PR #1001 merged at `e401e9be8f2ea9641183f4c30b5a881cc3d44246` after exact-head CI, CodeQL, dependency review, API container build and repository governance all passed. It hardens OPS-003 alert rule/sample validation against symbol keys, non-enumerable fields and accessor-backed getters without invoking getters.
+- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. ANA-003 and ANA-004 remain partial policy foundations; OPS-003/MAD-001 remain partial alert/health foundations.
+- Companion catalogue remains **75 In progress / 16 Planned**. No source-code port of PR #1001 is claimed.
