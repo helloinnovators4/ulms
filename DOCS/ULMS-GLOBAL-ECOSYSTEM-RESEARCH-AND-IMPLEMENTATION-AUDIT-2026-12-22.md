@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Primary repository:** developulms/ulms  
-**Current primary mainline baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a (PR #958 merge); **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
+**Current primary mainline baseline:** 50eac33621e1434a22269b26f20298f1d0eb9877 (PR #968 merge); **PR #967 baseline:** dd8e8cf51f22f6d2b909edf541a19942a9a4bae9; **PR #958 baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a; **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
 **Companion repository:** helloinnovators4/ulms  
 **Canonical module register:** docs/modules/catalog.md  
 **Audit type:** repository-backed status and external ecosystem research; not a production-readiness, legal-compliance or standards-conformance certification.
@@ -11,7 +11,7 @@
 
 ULMS is a multi-tenant, multi-dimensional university platform with a responsive React/PWA experience, NestJS/Fastify domain APIs, MongoDB-native persistence, governed identity/security, institutional integrations and platform-level MAC/MAD operations.
 
-The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy), PR #951 (PPL-005 people document governance), PR #952 (FIN-003 payment events), PR #953 (OFF-003 offline synchronization policy) and PR #955 (LIB-003 circulation/loan policy) and PR #958 (MAC-001 tenant command authorization) and records **82 In progress / 9 Planned / 0 fully accepted / 0 verified complete**. The companion repository's own local mirrored catalogue remains at **75 In progress / 16 Planned**; this is a repository-specific status snapshot, not evidence that primary-only code is present here. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
+The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy), PR #951 (PPL-005 people document governance), PR #952 (FIN-003 payment events), PR #953 (OFF-003 offline synchronization policy) and PR #955 (LIB-003 circulation/loan policy) and PR #958 (MAC-001 tenant command authorization) and records **86 In progress / 5 Planned / 0 fully accepted / 0 verified complete** after PR #968 merged MAC-003. The companion repository's own local mirrored catalogue remains at **75 In progress / 16 Planned**; this is a repository-specific status snapshot, not evidence that primary-only code is present here. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
@@ -422,3 +422,17 @@ The recovered companion local catalogue remains 75/16. Its source, tests and acc
 Primary development mainline is now 82 In progress / 9 Planned after PR #958 merged MAC-001 at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`. All five exact-head workflows passed. The 91-module programme still has zero fully accepted and zero verified complete modules.
 
 The recovered companion local catalogue remains 75/16. FIN-003, REC-005, PPL-005, OFF-003, LIB-003 and MAC-001 are primary-only partial increments until a stable-ID crosswalk and companion-specific tests are completed.
+
+
+## Cross-repository status addendum — post-PR #967
+
+Primary mainline is now 85 In progress / 6 Planned after PR #967 merged the LRN-001 student course-space API/UI slice at `dd8e8cf51f22f6d2b909edf541a19942a9a4bae9`. All five exact-head workflows passed. LRN-001 remains partial: instructor workspace, course content/resources, attendance, discussions, assessment, gradebook integration, LTI, browser E2E and replica-set acceptance remain outstanding.
+
+The companion repository remains at its local 75/16 catalogue. Its PR #333 parity documentation recorded the prior 82/9 primary checkpoint and has now been superseded by this post-PR #967 status note. PR #968 merged MAC-003 on the primary at 86/5; all five exact-head workflows passed. No source-code parity or acceptance claim is made for the companion.
+
+
+## Cross-repository status addendum — post-PR #968
+
+Primary mainline is now 86 In progress / 5 Planned after PR #968 merged MAC-003 at `50eac33621e1434a22269b26f20298f1d0eb9877`. All five exact-head workflows passed. MAC-003 is a partial privileged command-authorization policy foundation; durable policy registry, persisted approvals/quorum, transactional audit/outbox, enforcement propagation, simulation/rollback, complete MAC workspace and replica-set/browser acceptance remain outstanding.
+
+PR #967 previously merged LRN-001's partial student course-space API/UI increment. The companion repository remains at its local 75/16 catalogue and has not received either primary source-code increment. The parity documentation update is not a source-code synchronization or runtime acceptance claim.
