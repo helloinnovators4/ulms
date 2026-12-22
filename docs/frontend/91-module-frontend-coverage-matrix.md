@@ -109,9 +109,9 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | LRN-001 | Course learning workspace | Planned |
 | LRN-002 | Learning content management | Planned |
 | LRN-003 | Learning activities and resources | Planned |
-| LRN-004 | Assignment creation and submission | Planned |
+| LRN-004  |  Assignment creation and submission  | In progress|
 | LRN-005 | Assessment and examination management | In progress |
-| LRN-006 | Learning gradebook | Planned |
+| LRN-006  |  Learning gradebook  | In progress|
 | LRN-007 | Class attendance management | Planned |
 | LRN-008 | Course discussions and collaboration | Planned |
 
@@ -121,9 +121,9 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| REC-001 | Grade entry | Planned |
-| REC-002 | Grade review and approval | Planned |
-| REC-003 | Results publication | Planned |
+| REC-001  |  Grade entry  | In progress|
+| REC-002  |  Grade review and approval  | In progress|
+| REC-003  |  Results publication  | In progress|
 | REC-004 | Academic record management | Planned |
 | REC-005 | Academic transcript management | Planned |
 
@@ -145,7 +145,7 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| FIN-001 | Fee structure and pricing rules | Planned |
+| FIN-001  |  Fee structure and pricing rules  | In progress|
 | FIN-002 | Student billing and account ledger | Planned |
 | FIN-003 | Payment processing | Planned |
 | FIN-004 | Receipts and payment confirmations | Planned |
@@ -160,7 +160,7 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | Module ID | Module | Roadmap status |
 |---|---|---|
 | LIB-001 | Library catalog and holdings | Planned |
-| LIB-002 | Digital library resources | Planned |
+| LIB-002  |  Digital library resources  | In progress|
 | LIB-003 | Circulation and loan management | Planned |
 | LIB-004 | Reservations and holds | Planned |
 | LIB-005 | Library fines and charges | Planned |
@@ -171,7 +171,7 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| COM-001 | Notice and announcement publishing | Planned |
+| COM-001  |  Notice and announcement publishing  | In progress|
 | COM-002 | Audience targeting and segmentation | Planned |
 | COM-003 | Notification delivery orchestration | Planned |
 | COM-004 | Communication templates | Planned |
