@@ -19,6 +19,14 @@ The most relevant ecosystem patterns are:
 7. **Platform architecture:** Open edX's documented APIs, independently deployed applications and micro-frontends, alongside Moodle's plugin-oriented extension model, reinforce stable extension points and domain-owned interfaces instead of core forks.
 8. **Data and operations:** MongoDB replica sets for production redundancy and multi-document transactions, schema validation for persistence contracts, change streams for durable event consumers, and OpenTelemetry for vendor-neutral traces, metrics and logs.
 
+## Research refresh — current standards and regulatory checkpoints (22 December 2026)
+
+- **1EdTech CLR/Open Badges:** CLR 2.0 and its errata are final; the standards portal lists a public-draft proposal for Open Badges 3.1 / CLR 2.1. Pin production adapters to released specifications and treat draft transfer APIs as exploratory. <https://standards.1edtech.org/clr/> <https://www.1edtech.org/standards/open-badges>
+- **European Digital Identity Wallet:** the published Architecture and Reference Framework is available as version 2.8.0. It distinguishes wallet users, PID/attestation providers and relying parties. ULMS must keep issuer, holder, verifier, consent and provenance roles explicit; wallet credentials do not replace tenant membership or authorization. <https://eudi.dev/2.8.0/architecture-and-reference-framework-main/>
+- **EU AI Act:** the current Commission timeline reflects the 2026 AI Omnibus changes. General application and relevant transparency obligations begin 2 August 2026; high-risk use cases in Annex III, including relevant education/employment contexts, are scheduled from 2 December 2027; high-risk AI embedded in Annex I regulated products is scheduled from 2 August 2028. Classify each ULMS AI feature by intended purpose and Annex coverage. <https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai>
+- **Accessibility:** WCAG 2.2 remains the W3C Recommendation baseline and was approved as ISO/IEC 40500:2025. Combine automated scans with keyboard, focus, target-size and assistive-technology testing. <https://www.w3.org/TR/wcag/> <https://www.w3.org/press-releases/2025/wcag22-iso-pas/>
+- **MongoDB production topology:** replica-set transactions and change streams are available for replica sets; transaction operations use primary read preference and stay on one replica-set member. Change-stream consumers still require durable checkpoints/resume handling and idempotent processing. <https://www.mongodb.com/docs/manual/replication/> <https://www.mongodb.com/docs/manual/changestreams/>
+
 ## Standards and architecture crosswalk
 
 | ULMS domain | Global reference | ULMS application and design consequence |
