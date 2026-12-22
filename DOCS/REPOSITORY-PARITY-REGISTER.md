@@ -1239,3 +1239,12 @@ PR #976 proposes MAD-001's first health-view slice: the existing authenticated M
 Both proposals were opened against the same primary mainline baseline (87/4) and independently propose 88/3. They are not additive until one is merged and the other is rebased/reconciled; if both are accepted in sequence, the canonical count must be recomputed from the row-level catalogue. Do not report either proposal as merged, accepted or companion-implemented. The companion local 75/16 catalogue remains unchanged.
 
 The primary and companion repositories remain distinct. This checkpoint is documentation parity only; it is not source-code synchronization, recursive tree equivalence, deployment comparison or runtime acceptance.
+
+
+## Current cross-repository checkpoint — post-PR #976 (22 December 2026)
+
+- Primary `developulms/ulms` mainline: `6b29dcc5894bc422a1ac73126a89b136f1c9ec46`, PR #976 merged MAD-001's partial live serving-API liveness/readiness view. Mainline catalogue: **91 modules / 16 workstreams / 88 In progress / 3 Planned / 0 fully accepted / 0 verified complete**.
+- Primary PR #979 proposes DEV-002 at **89/2** from a fresh current-main branch. It adds trusted-actor tenant/platform credential metadata, digest-only storage, environment/scope/quota evaluation and optimistic revocation; secure token generation/delivery, durable registry, atomic quota reservation, gateway integration, transactional audit/outbox and developer portal UI remain outstanding. Exact-head checks must pass before merge.
+- Primary PR #978 is a draft MAD-001 policy proposal. PR #975 and duplicate PR #977 were closed as superseded; PR #976 is merged. Do not count closed or draft branches as mainline delivery.
+- Companion `helloinnovators4/ulms` mainline remains `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` with its independent canonical catalogue at **75 In progress / 16 Planned**. Do not copy primary status counts into the companion catalogue.
+- Stable-ID parity remains incomplete: primary-only increments include FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005 and MAD-001. Each needs companion-specific mapping, implementation, tenant-isolation tests and acceptance before companion status changes.
