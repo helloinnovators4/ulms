@@ -1279,3 +1279,22 @@ PR #986 merged the DEV-002 registered-scope and strict-input hardening. The fina
 PR #989 merged MAD-001 aggregate health-snapshot validation; PR #976's serving-instance liveness/readiness UI remains partial. Neither supplies telemetry ingestion, fleet-wide/worker/provider probes, historical SLI/SLO, durable alert state, capacity or incident lifecycle. PR #988 provides specifications only for ANA-003 and ANA-004; both remain Planned.
 
 The detailed global standards crosswalk is now mirrored in `DOCS/ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md`. This is research/documentation parity only. The companion's local catalogue remains 75/16; no source-code, recursive-tree, deployment or runtime parity is claimed. Preserve companion-specific security, Gradebook, migration and replica-set acceptance evidence.
+
+
+## Current exact-head parity checkpoint — 2026-12-22 after primary PR #993
+
+| Repository | Mainline commit | Canonical 91-module catalogue | Current evidence |
+|---|---|---|---|
+| `developulms/ulms` | `1c35f3d76940603c34ce9ef8d1aa744fef47e8fe` | 90 In progress / 1 Planned / 0 fully accepted / 0 verified complete | PR #993 merged ANA-004's first tenant-safe search query/index policy slice. Its exact-head CI, CodeQL, dependency review, API container image and repository governance workflows all passed. |
+| `helloinnovators4/ulms` | `f8e3e356d23d7c2e1b428e4aeaa3ee34973547f7` | 75 In progress / 16 Planned / 0 fully accepted / 0 verified complete | Companion PR #338 merged documentation-only parity and the standards crosswalk. The companion's local catalogue and architecture-specific code/acceptance history remain unchanged. |
+
+### New primary proposal
+
+Primary PR #999 proposes ANA-003 secure-export policy work on a branch catalogue of **91 In progress / 0 Planned**. It is open and unmerged; its exact-head checks have not yet been observed as complete. The policy covers trusted tenant/report permissions, allowed formats, opaque recipients, independent approval, bounded retention/schedules and execution-time reauthorization. It does not provide export-job persistence, outbox/worker, encrypted artifact storage, COM-003 delivery, API/UI or module acceptance.
+
+### Reconciliation boundary
+
+- Primary mainline is 90/1; the sole Planned module is ANA-003. ANA-004 is now In progress on primary mainline, but remains partial.
+- The companion local catalogue remains 75/16. Do not copy primary status counts into the companion catalogue without companion-specific implementation and acceptance evidence.
+- PR #338 and this update provide documentation/research parity only. No source-code port, recursive-tree equality, deployment parity or runtime parity is claimed.
+- Preserve the companion's distinct NestJS/MongoDB security, Gradebook, migration and three-member replica-set acceptance evidence during future subsystem reconciliation.
