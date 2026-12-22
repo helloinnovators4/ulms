@@ -1221,3 +1221,21 @@ PR #970 merged LIB-005 at `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`. The curren
 The companion catalogue remains 75/16. This is not a failure or a claim that the companion is missing all primary capabilities: it is a separate repository baseline with legacy 32-module delivery history, 40 frontend destinations, distinct package/runtime configuration and architecture-specific security/Gradebook/replica-set evidence. Reconciliation must be stable-ID and subsystem based. Do not copy the primary catalogue status into the companion or port code without companion-specific design, migration, test and acceptance work.
 
 The primary and companion repositories remain non-identical. This checkpoint is documentation parity only; it is not a recursive tree comparison, deployment comparison or runtime parity certification.
+
+
+## Cross-repository checkpoint — post-PR #970 and active parallel proposals (22 December 2026)
+
+| Dimension | Primary developulms/ulms | Companion helloinnovators4/ulms |
+|---|---|---|
+| Latest primary mainline merge | PR #970 LIB-005 at b28e95a0f5e02e57dc13c3d0992685e16d244dd7 | PR #335 parity documentation merge (local source tree remains distinct) |
+| 91-module programme status | 87 In progress / 4 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
+| Active independent proposals | PR #975 DEV-002; PR #976 MAD-001 | No matching source-code ports |
+| Superseded proposals | PR #973 closed in favor of PR #975; PR #971 closed because LRN-001 was already merged in PR #967 | Not applicable |
+
+PR #975 proposes DEV-002 tenant-scoped API credential metadata, digest-only storage contracts, scope/environment/tenant/validity checks, quota-window evaluation and optimistic revocation policy. It is a policy foundation only: credential generation/secrets, durable registry, IAM-005 grant/approval integration, atomic distributed quota reservations, gateway enforcement, rotation, audit/outbox and developer portal remain open.
+
+PR #976 proposes MAD-001's first health-view slice: the existing authenticated MAD workspace reads the serving API instance's public liveness and readiness endpoints with no-store requests, no credentials and strict response validation. It does not report fleet-wide health, workers, queues/outbox, third-party providers, historical SLI/SLOs, capacity or incident lifecycle. OPS-002 and OPS-003 remain partial foundations.
+
+Both proposals were opened against the same primary mainline baseline (87/4) and independently propose 88/3. They are not additive until one is merged and the other is rebased/reconciled; if both are accepted in sequence, the canonical count must be recomputed from the row-level catalogue. Do not report either proposal as merged, accepted or companion-implemented. The companion local 75/16 catalogue remains unchanged.
+
+The primary and companion repositories remain distinct. This checkpoint is documentation parity only; it is not source-code synchronization, recursive tree equivalence, deployment comparison or runtime acceptance.
