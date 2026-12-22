@@ -7,7 +7,7 @@
 ## Verified catalogue snapshot
 
 - Catalogue rows parsed from source: **91**
-- Roadmap labels: **64 In progress / 27 Planned** (reconciled 2026-12-22 against canonical development catalogue).
+- Roadmap labels: **66 In progress / 25 Planned** (reconciled 2026-12-22 against canonical development catalogue).
 - Workstream routes mapped: **16**
 - Module acceptance states in this matrix: **0 verified; 91 not verified**
 - Each route is a navigation destination only. It does not prove a module-specific API, persisted transaction, authorization policy, audit event, browser journey, or deployed lifecycle.
@@ -59,7 +59,7 @@
 | FIN-001 | Fee structure and pricing rules | Finance and payments | Planned | `finance` | ACA-003, PLT-006 | Not verified |
 | FIN-002 | Student billing and account ledger | Finance and payments | Planned | `finance` | FIN-001, PPL-001 | Not verified |
 | FIN-003 | Payment processing | Finance and payments | Planned | `finance` | FIN-002, INT-001, INT-004 | Not verified |
-| FIN-004 | Receipts and payment confirmations | Finance and payments | Planned | `finance` | FIN-003 | Not verified |
+| FIN-004 | Receipts and payment confirmations | Finance and payments | In progress | `finance` | FIN-003 | Not verified |
 | FIN-005 | Scholarships, sponsorships and waivers | Finance and payments | In progress | `finance` | FIN-002, IAM-004 | Not verified |
 | FIN-006 | Refunds and financial adjustments | Finance and payments | Planned | `finance` | FIN-002, FIN-003 | Not verified |
 | FIN-007 | Finance reconciliation and reporting | Finance and payments | In progress | `finance` | FIN-002, FIN-003, FIN-006 | Not verified |
@@ -96,7 +96,7 @@
 | OFF-002 | IndexedDB local persistence | Offline and device capabilities | In progress | `devices` | OFF-001, IAM-001 | Not verified |
 | OFF-003 | Durable offline synchronization engine | Offline and device capabilities | Planned | `devices` | OFF-002, INT-003 | Not verified |
 | OFF-004 | Synchronization conflict resolution | Offline and device capabilities | In progress | `devices` | OFF-003 | Not verified |
-| OFF-005 | ULMS Device SDK and device registration | Offline and device capabilities | Planned | `devices` | IAM-005, OFF-001 | Not verified |
+| OFF-005 | ULMS Device SDK and device registration | Offline and device capabilities | In progress | `devices` | IAM-005, OFF-001 | Not verified |
 | OPS-001 | Background worker and job orchestration | Operations and reliability | In progress | `platformOperations` | INT-003 | Not verified |
 | OPS-002 | Centralized logs, metrics and traces | Operations and reliability | In progress | `platformOperations` | PLT-003 | Not verified |
 | OPS-003 | Health checks and alert management | Operations and reliability | In progress | `platformOperations` | OPS-002 | Not verified |
