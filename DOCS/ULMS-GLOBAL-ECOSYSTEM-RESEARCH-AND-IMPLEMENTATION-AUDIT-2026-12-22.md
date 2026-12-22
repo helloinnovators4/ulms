@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Primary repository:** developulms/ulms  
-**Current primary mainline baseline:** 50eac33621e1434a22269b26f20298f1d0eb9877 (PR #968 merge); **PR #967 baseline:** dd8e8cf51f22f6d2b909edf541a19942a9a4bae9; **PR #958 baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a; **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
+**Current primary mainline baseline:** b28e95a0f5e02e57dc13c3d0992685e16d244dd7 (PR #970 merge); **PR #967 baseline:** dd8e8cf51f22f6d2b909edf541a19942a9a4bae9; **PR #958 baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a; **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
 **Companion repository:** helloinnovators4/ulms  
 **Canonical module register:** docs/modules/catalog.md  
 **Audit type:** repository-backed status and external ecosystem research; not a production-readiness, legal-compliance or standards-conformance certification.
@@ -11,7 +11,7 @@
 
 ULMS is a multi-tenant, multi-dimensional university platform with a responsive React/PWA experience, NestJS/Fastify domain APIs, MongoDB-native persistence, governed identity/security, institutional integrations and platform-level MAC/MAD operations.
 
-The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy), PR #951 (PPL-005 people document governance), PR #952 (FIN-003 payment events), PR #953 (OFF-003 offline synchronization policy) and PR #955 (LIB-003 circulation/loan policy) and PR #958 (MAC-001 tenant command authorization) and records **86 In progress / 5 Planned / 0 fully accepted / 0 verified complete** after PR #968 merged MAC-003. The companion repository's own local mirrored catalogue remains at **75 In progress / 16 Planned**; this is a repository-specific status snapshot, not evidence that primary-only code is present here. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
+The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy), PR #951 (PPL-005 people document governance), PR #952 (FIN-003 payment events), PR #953 (OFF-003 offline synchronization policy), PR #955 (LIB-003 circulation/loan policy), PR #958 (MAC-001 tenant command authorization), PR #967 (LRN-001 course spaces), PR #968 (MAC-003 security-policy command foundation) and PR #970 (LIB-005 fines/charges assessment policy), and records **87 In progress / 4 Planned / 0 fully accepted / 0 verified complete** after PR #970. The companion repository's own local mirrored catalogue remains at **75 In progress / 16 Planned**; this is a repository-specific status snapshot, not evidence that primary-only code is present here. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
@@ -448,3 +448,26 @@ Recent partial mainline increments:
 - PR #970 LIB-005 deterministic tenant-bound fine/charge assessment — merged at `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`; all five exact-head workflows passed.
 
 Companion repository `helloinnovators4/ulms`: PR #333 merged the parity documentation at `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0`. Its independent canonical catalogue remains 75 In progress / 16 Planned. The repositories are not code-identical. Preserve unique companion implementation/tests and reconcile each stable module ID and dependency independently.
+
+
+## Cross-repository status addendum — post-PR #970 (22 December 2026)
+
+Primary `developulms/ulms` mainline is `b28e95a0f5e02e57dc13c3d0992685e16d244dd7` after PR #970 merged LIB-005. The primary 91-module catalogue records **87 In progress / 4 Planned / 0 fully accepted / 0 verified complete**. PR #973 proposes DEV-002 API credential metadata, request-evaluation and revocation policy, with a branch proposal of 88/3; the PR is open and exact-head workflows are not yet visible. Do not report DEV-002 as merged or accepted.
+
+The companion local canonical catalogue remains **75 In progress / 16 Planned**. PR #334 most recently updated the companion documentation to post-PR #968 status; this addendum supersedes that primary status snapshot. No primary-only source-code increment is automatically considered present in the companion. LRN-001, MAC-003 and LIB-005 require companion-specific design mapping, implementation, security tests and replica-set/browser acceptance before local status changes.
+
+### Standards research refresh
+
+The current primary research audit contains the full standards and architecture crosswalk. Key current references include 1EdTech Edu-API (higher-education organizations/courses/enrollments/outcomes), LTI 1.3/Advantage (secure tool launches and grade services), QTI 3.0 (assessment interchange), CASE 1.1 (competencies/outcomes), Caliper (learning activity events), CLR/Open Badges and Europass European Digital Credentials for Learning. GDPR principles require purpose limitation, data minimisation and storage limitation by design. WCAG 2.2 remains the frontend accessibility target. The European Commission's current AI Act timeline applies generally from 2 August 2026, with high-risk education-use rules scheduled from 2 December 2027 following the Omnibus changes. MongoDB replica-set transactions, schema validation and unique/partial/TTL index guidance remain the persistence baseline. These sources guide design; they do not certify legal or standards compliance.
+
+Primary references:
+- https://www.1edtech.org/standards/edu-api
+- https://www.1edtech.org/standards/lti
+- https://www.imsglobal.org/spec/qti/v3p0/impl/
+- https://www.1edtech.org/standards/case
+- https://www.1edtech.org/standards/details
+- https://europass.europa.eu/en/european-digital-credentials-learning
+- https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+- https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- https://www.w3.org/TR/wcag/
+- https://www.mongodb.com/docs/manual/core/transactions/
