@@ -152,6 +152,49 @@ The most relevant ecosystem patterns are:
 - Open edX platform architecture: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
 - Moodle architecture and plugins: https://docs.moodle.org/dev/Moodle_architecture
 
+
+
+## Regulatory and identity refresh — 22 December 2026
+
+### EU AI Act: operational timeline
+
+The European Commission's current implementation guidance states that the AI Act's main application began on **2 August 2026**. Prohibitions, definitions and AI-literacy provisions applied from **2 February 2025**; governance and general-purpose AI obligations applied from **2 August 2025**. Under the currently published timeline, high-risk systems in Annex III (including relevant education use cases) apply from **2 December 2027**, while high-risk AI embedded in regulated products under Annex I applies from **2 August 2028**. The official timeline should be rechecked before each compliance release because implementation dates and guidance can change.
+
+ULMS design consequences:
+- Maintain an inventory of AI-assisted features and their purpose, data inputs, affected users, provider, model/version and deployment context.
+- Perform a use-case-specific classification and impact assessment before enabling AI for admissions, learner evaluation, progression, proctoring or other consequential education decisions.
+- Provide meaningful human review and contestability for consequential decisions; never let a model silently become the final authority for grades, admission, discipline or progression.
+- Record model/provider provenance, version, prompt/configuration, decision support and human override metadata with privacy controls.
+- Provide AI literacy, user-facing transparency and appropriate notices; restrict access to sensitive learner data and evaluate vendor/subprocessor roles.
+- Treat the AI Act as a governance and product-design input, not a feature checkbox; map controls to each actual use case and applicable obligation.
+
+Official sources:
+- AI Act timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
+- European Commission regulatory framework: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+
+### European Digital Identity Wallet
+
+The Commission's EUDI Regulation guidance states that Member States are required to provide EU Digital Identity Wallets by the end of 2026; wallet rollout and certification activity continues through 2027. ULMS should prepare for wallet-based identity and verifiable academic credentials through standards-based adapters, but must distinguish certified wallets from candidate implementations.
+
+Design consequences:
+- Keep OIDC authentication, institutional identity proofing and verifiable academic credential presentation as separate trust functions.
+- Support selective disclosure and data minimization; do not request or retain more identity attributes than a workflow requires.
+- Bind wallet assertions to issuer trust, status/revocation checks, audience, freshness and transaction purpose.
+- Make credential issuance and verification auditable, with explicit learner consent and revocation/status handling.
+- Map Open Badges 3.0 and CLR 2.0 achievements to W3C Verifiable Credentials without assuming every wallet supports every credential profile.
+
+Official source: https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation
+
+### Standards release discipline
+
+The 1EdTech standards portal currently identifies Edu-API as the higher-education enterprise data exchange, LTI for secure tool launch, QTI for assessment exchange, CASE for competency frameworks, Caliper for learning analytics, Open Badges for verifiable achievements and CLR for portable learner records. Use released specifications and their errata for production; treat proposals and drafts as research only. Open Badges 3.0 has a final release dated 29 June 2026, and QTI 3.0.1 is listed as a final release. Conformance claims require the applicable 1EdTech certification process.
+
+Official sources:
+- Standards portal: https://standards.1edtech.org/
+- Open Badges 3.0 final specification: https://www.imsglobal.org/spec/ob/v3p0
+- QTI 3.0.1 implementation guide: https://www.imsglobal.org/spec/qti/v3p0/impl
+- CLR: https://www.1edtech.org/standards/clr
+
 ## Evidence and status discipline
 
 A standards reference is an input to design, not proof that ULMS conforms. A policy helper, contract, UI card, mock test or catalogue status is not a production-ready module. Mark a module complete only after its full user workflow, persistence, authorization, tenant isolation, migration, observability, security, accessibility, integration and operational acceptance criteria have been tested and documented.

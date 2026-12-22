@@ -1255,7 +1255,7 @@ The primary and companion repositories remain distinct. This checkpoint is docum
 | Field | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
 |---|---|---|
 | Latest inspected mainline merge | PR #982 DEV-002 at `e079f0e6d9a6dc845cc19642a70efc1c9d47e43e` | PR #335 parity documentation at `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` |
-| 91-module catalogue status | 89 In progress / 2 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
+| 91-module catalogue status | 90 In progress / 1 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
 | Latest merged partial increments | PR #967 LRN-001 course spaces; PR #968 MAC-003 security-policy command; PR #970 LIB-005 fines/charges; PR #976 MAD-001 health view; PR #982 DEV-002 credential policy | Documentation-only parity update; no primary-only source-code ports |
 | Remaining Planned modules | ANA-003, ANA-004 | Independent local inventory remains 16 Planned |
 
@@ -1270,12 +1270,31 @@ The companion has not received primary-only source-code changes. FIN-003, REC-00
 
 | Dimension | Primary developulms/ulms | Companion helloinnovators4/ulms |
 |---|---|---|
-| Latest primary implementation baseline | PR #986 merge `2095b8f5be329a43eb0cd05a9611fbf85dd32e9b` | Local source and acceptance baseline remains independent |
-| 91-module catalogue | 89 In progress / 2 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
-| Recent primary partial increments | PR #976 and #989 MAD-001; PR #982 and #986 DEV-002; PR #988 ANA-003/ANA-004 specifications | No source-code ports of these increments |
+| Latest primary implementation baseline | PR #993 merge `1c35f3d76940603c34ce9ef8d1aa744fef47e8fe` | Local source and acceptance baseline remains independent |
+| 91-module catalogue | 90 In progress / 1 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
+| Recent primary partial increments | PR #976/#989 MAD-001; PR #982/#986 DEV-002; PR #993 ANA-004 search policy; PR #988 ANA-003/ANA-004 specifications | No source-code ports of these increments |
 
 PR #986 merged the DEV-002 registered-scope and strict-input hardening. The final exact-head CI, CodeQL, dependency review, API container and governance workflows passed. It requires a server-owned DEV-001 registered-scope set, fails closed for removed/unknown scopes, rejects sparse/accessor-backed/extended/non-enumerable inputs and prevents revocation before issuance. It remains a pure policy increment; secret generation/delivery, durable credential registry, IAM-005 approval, atomic quotas, gateway enforcement, audit/outbox and developer portal remain open.
 
-PR #989 merged MAD-001 aggregate health-snapshot validation; PR #976's serving-instance liveness/readiness UI remains partial. Neither supplies telemetry ingestion, fleet-wide/worker/provider probes, historical SLI/SLO, durable alert state, capacity or incident lifecycle. PR #988 provides specifications only for ANA-003 and ANA-004; both remain Planned.
+PR #989 merged MAD-001 aggregate health-snapshot validation; PR #976's serving-instance liveness/readiness UI remains partial. Neither supplies telemetry ingestion, fleet-wide/worker/provider probes, historical SLI/SLO, durable alert state, capacity or incident lifecycle. PR #993 merged ANA-004's first pure tenant-safe search policy slice; it is now In progress but remains partial. ANA-003 remains the sole Planned module. PR #997 proposes its secure-export policy foundation on a clean-main branch; it is not merged.
 
 The detailed global standards crosswalk is now mirrored in `DOCS/ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md`. This is research/documentation parity only. The companion's local catalogue remains 75/16; no source-code, recursive-tree, deployment or runtime parity is claimed. Preserve companion-specific security, Gradebook, migration and replica-set acceptance evidence.
+
+
+## Primary proposal-stack checkpoint — 22 December 2026
+
+| Repository | Mainline checkpoint | Catalogue status | Open proposal notes |
+|---|---|---:|---|
+| `developulms/ulms` | `0857a0be37c775da58ead56c0257d64faa72702c` after PR #992 documentation reconciliation | 89 In progress / 2 Planned | PR #993 ANA-004 proposes 90/1; stacked PR #994 ANA-003 proposes 91/0. Neither is merged or accepted. |
+| `helloinnovators4/ulms` | `f8e3e356d23d7c2e1b428e4aeaa3ee34973547f7` after PR #338 documentation parity | 75 In progress / 16 Planned | No source-code port of PR #993/#994; local catalogue remains independent. |
+
+The ANA-004 and ANA-003 branches are policy-only proposal slices. No search engine, durable index/worker, export-job persistence, encrypted artifact store, COM-003 delivery, API/UI or production acceptance is implied. Reconcile only after exact-head checks and stable-ID mapping; do not copy primary status counts into the companion catalogue.
+
+
+## Primary/companion checkpoint — post-PR #993 (22 December 2026)
+
+- Primary `developulms/ulms`: `1c35f3d76940603c34ce9ef8d1aa744fef47e8fe`; 91-module catalogue **90 In progress / 1 Planned / 0 fully accepted / 0 verified complete**.
+- Companion `helloinnovators4/ulms`: local catalogue remains **75 In Progress / 16 Planned**. Do not copy primary status counts into the companion catalogue without stable-ID reconciliation and companion-specific tests.
+- PR #993 merged ANA-004's bounded tenant-safe query/index policy after all five exact-head workflows passed. It remains partial: no search backend, durable index worker, IAM-004 adapter, API/UI or production SLO.
+- PR #997 proposes ANA-003 secure-export policy on a clean-main branch; it is unmerged and unaccepted. PR #994 (stacked) and PR #995 (stale documentation branch) were closed as superseded; no merge is claimed for either.
+- The standards crosswalk includes the current EU AI Act and EUDI Wallet implementation checkpoints. This is research/documentation parity only, not implementation or legal-conformance evidence.
