@@ -236,12 +236,12 @@ A direct changed-file and patch comparison confirms that PR #936 and PR #937 bot
 
 ## 22 December 2026 — consolidated parallel-delivery checkpoint
 
-The development repository has a new ready-for-review integration PR: [developulms/ulms#940](https://github.com/developulms/ulms/pull/940). Its proposed branch carries eight partial increments in parallel: COM-001 announcement publication policy, LIB-002 digital library resources, LRN-004 assignment lifecycle, LRN-006 gradebook, REC-001 grade entry, REC-002 independent review, REC-003 results publication, and FIN-001 fee-schedule policy.
+The development repository merged [developulms/ulms#940](https://github.com/developulms/ulms/pull/940) as `745f3ece5420e552f8f616846118c844a119060c` after all five required exact-head workflows passed. The merged delivery carries eight partial increments in parallel: COM-001 announcement publication policy, LIB-002 digital library resources, LRN-004 assignment lifecycle, LRN-006 gradebook, REC-001 grade entry, REC-002 independent review, REC-003 results publication, and FIN-001 fee-schedule policy.
 
-- Development main remains **91 modules / 66 In progress / 25 Planned / 0 fully implemented and verified** until PR #940 is merged.
-- PR #940 proposes **91 / 74 In progress / 17 Planned / 0 fully implemented and verified**. These are roadmap labels only. None of the eight modules is complete or production accepted.
-- PR #940 exact inspected head: `5acaccf57932f6f8a355fe84d831ca6613301b0f`.
-- At this checkpoint: repository governance, dependency review and API container image passed; full CI and CodeQL were still running. No merge or full green-check claim is made.
+- Development main now records **91 modules / 74 In progress / 17 Planned / 0 fully implemented and verified** after PR #940 merged.
+- The recovered repository synchronization is tracked by PR #327. These are roadmap labels only. None of the eight modules is complete or production accepted.
+- PR #940 exact tested head: `5acaccf57932f6f8a355fe84d831ca6613301b0f`; merge commit: `745f3ece5420e552f8f616846118c844a119060c`.
+- All five required exact-head workflows passed: ULMS CI, API container image, CodeQL, dependency review and repository governance.
 - The PR fixes the stale 73/18 frontend traceability assertions and includes FIN-001 in the 74-module in-progress roll-up. Exact-head tests must confirm the fix before merge.
 - Open review inventory at this checkpoint: development repository 61 open PRs (60 drafts, one ready-for-review: #940); recovered original repository 7 open PRs (all drafts). This is a point-in-time search result, not a statement that all draft branches are independently mergeable or conflict-free.
 
