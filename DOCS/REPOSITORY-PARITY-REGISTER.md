@@ -1078,3 +1078,13 @@ The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY
 - Recursive tracked-file counts: 919 development, 488 original; 91 shared paths, 828 development-only paths, 397 original-only paths and 1,316 distinct paths.
 - Development IAM-007 now includes a versioned metadata-only audit envelope policy and focused tests. Shared transactional writer, full producer coverage, keyed/external tamper evidence and retention/legal hold remain outstanding.
 - Two new development-only paths are recorded in the tree manifest. This comparison remains path-level evidence, not semantic parity.
+
+
+## Global ecosystem audit and cross-repository status — 2026-12-22
+
+- Both repositories were rechecked through their separately authorized GitHub connections; both report admin and push permissions.
+- The canonical 91-module catalogue mirror in this repository records 66 In progress / 25 Planned / 0 fully implemented and verified. This is the shared programme planning baseline; it does not mean the companion repository itself contains all corresponding implementation.
+- The primary development repository contains open programme PRs #936 and #937 with overlapping, non-identical COM-001/catalogue changes, plus documentation audit PR #938. These PRs are not companion-repository acceptance evidence and must be reconciled on the primary repository before their code is treated as merged.
+- The current dated global ecosystem research and implementation audit is mirrored at DOCS/ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-22.md. It distinguishes the primary implementation baseline from the companion repository's architecture-specific code and test history.
+- Preserve the original repository's bounded Gradebook, OIDC, tenant-security, MongoDB migration, transactional audit/outbox and replica-set work. Do not overwrite these assets with the primary repository's frontend or service tree.
+- The audit is a point-in-time record. Recompute file-level parity, module status, PR state and exact-head CI evidence before making new synchronization or completion claims.
