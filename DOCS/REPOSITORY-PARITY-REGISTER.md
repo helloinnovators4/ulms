@@ -1,6 +1,6 @@
 # Repository parity register
 
-**Baseline observed:** 2026-12-19  
+**Baseline observed:** 2026-12-22 (latest repository status checkpoint)  
 **Canonical product:** one ULMS ecosystem, represented in two GitHub repositories.
 
 ## Repositories
@@ -1097,7 +1097,7 @@ A direct row-level inspection found an additional stale lowercase duplicate in t
 - Lowercase docs/modules/catalog.md duplicate: 91 rows / 57 In progress / 34 Planned.
 - The duplicate is synchronized to the canonical DOCS catalogue on branch docs/dual-repo-global-research-reconcile-20261222. The resulting review PR must verify exact ordered row equality and ensure documentation links do not treat the duplicate as an independent source of truth.
 
-Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main records 82 In progress / 9 Planned / 0 verified after PR #958 merged as `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`. PR #945's first exact-head CI failed on stale catalogue assertions; PR #948 corrected them and passed exact-head CI, CodeQL, dependency review, API container and governance. This companion-repository update synchronizes the local 91-row catalogue and live-acceptance roadmap labels to 75/16 while preserving all 91 Not verified acceptance states. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
+Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main records 87 In progress / 4 Planned / 0 fully accepted / 0 verified after PR #970 merged as `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`. PR #945's first exact-head CI failed on stale catalogue assertions; PR #948 corrected them and passed exact-head CI, CodeQL, dependency review, API container and governance. This companion-repository update synchronizes the local 91-row catalogue and live-acceptance roadmap labels to 75/16 while preserving all 91 Not verified acceptance states. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
 
 
 ## Current cross-repository checkpoint — 2026-12-22 (post-primary PR #951)
@@ -1108,7 +1108,7 @@ Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` aft
 |---|---|---|
 | Main branch inspected | `developulms/ulms` | `helloinnovators4/ulms` |
 | Latest verified mainline commit | `814b380f976340e939defae849c599975c7d5f80` (PR #951) | `2c315e4e6daf27fcf09c9235fc1b329ad9011c26` (PR #330) |
-| 91-module catalogue status | 82 In progress / 9 Planned | 75 In progress / 16 Planned |
+| 91-module catalogue status | 87 In progress / 4 Planned | 75 In progress / 16 Planned |
 | Whole modules fully accepted | 0 | 0 verified by live acceptance |
 | New primary-only partial increments | REC-005 transcript snapshot policy; PPL-005 document metadata lifecycle | Not yet ported to companion source tree |
 
@@ -1146,10 +1146,10 @@ No full recursive tree comparison or runtime parity acceptance was run in this c
 
 | Dimension | Primary development repository | Recovered companion repository |
 |---|---|---|
-| Latest inspected mainline commit | `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a` (PR #958) | `f9d5f232342e3f119f09a760173d30dc23a6c68d` (PR #332) |
-| 91-module catalogue status | 81 In progress / 10 Planned | 75 In progress / 16 Planned |
+| Latest inspected mainline commit | `b28e95a0f5e02e57dc13c3d0992685e16d244dd7` (PR #970) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
+| 91-module catalogue status | 87 In progress / 4 Planned | 75 In progress / 16 Planned |
 | Whole modules fully accepted | 0 | 0 verified |
-| Primary-only policy increments | FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001 | Not yet ported to companion source |
+| Primary-only policy/workflow increments | FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LRN-001, MAC-003, LIB-005 | Not yet ported to companion source |
 
 PR #955 merged LIB-003 circulation/loan policy at `3a66296b889a1f9194c4bfa3de09556e792f3419`; all five exact-head workflows passed. PR #958 merged MAC-001 privileged tenant command authorization at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`; all five exact-head workflows passed.
 
@@ -1196,3 +1196,12 @@ The companion local catalogue and architecture remain unchanged at 75/16. The PR
 PR #968 merged MAC-003 privileged security policy command authorization at `50eac33621e1434a22269b26f20298f1d0eb9877`; all five exact-head workflows passed. It remains a policy foundation, not a complete MAC security-policy administration workflow. PR #967 previously merged the partial LRN-001 student course-space API/UI increment.
 
 The companion local catalogue and architecture remain unchanged at 75/16. The PR #334 documentation update records the current primary status only; it does not port primary source code or claim file-level/runtime parity. Primary post-merge push workflows for PR #968 and the documentation follow-up PR #969 are tracked separately.
+
+
+## Current cross-repository status — 22 December 2026
+
+The primary development repository mainline is at PR #970 merge `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`, with 91 modules / 16 workstreams / 87 In progress / 4 Planned / 0 fully accepted / 0 verified complete. PR #967 (LRN-001 course-space slice), PR #968 (MAC-003 security-policy command foundation) and PR #970 (LIB-005 fine/charge assessment policy) all passed their five exact-head workflows and are partial, not complete modules.
+
+The recovered companion repository mainline includes PR #333 parity documentation merge `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0`. Its independent 91-row catalogue remains 75 In progress / 16 Planned. The companion's older 32-module delivery register, 40 frontend destinations and architecture-specific code are distinct evidence inventories and must not be collapsed into the primary 91-module status.
+
+PR #333's merge included the parity register and dual-repository audit checkpoint. Follow-up edits on its historical branch were not all included in that merge; this current-main update records the new primary status without assuming the two code trees are synchronized. Continue file-by-file and subsystem-by-subsystem reconciliation with explicit stable-ID mapping and separate tests.
