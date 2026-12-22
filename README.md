@@ -198,3 +198,6 @@ The primary development repository `developulms/ulms` has 91 modules marked In p
 - The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
 - The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
 - PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.
+
+
+Primary repository PR #1010 merged a partial FIN-002 linked reversal policy. The companion repository is not yet source-code equivalent for this increment; see the parity register. Primary module status remains 91 In progress / 0 Planned / 0 accepted / 0 verified; companion catalogue remains 75 In progress / 16 Planned.

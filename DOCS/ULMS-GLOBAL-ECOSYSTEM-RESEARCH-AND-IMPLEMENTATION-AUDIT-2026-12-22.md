@@ -789,3 +789,10 @@ Primary programme accounting remains 91 In progress / 0 Planned / 0 accepted / 0
 - The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
 - The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
 - PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.
+
+
+## Primary implementation checkpoint — FIN-002 linked reversal policy (22 December 2026)
+
+Primary `developulms/ulms` PR #1010 merged at `ca23926dfee6f46698c787c6d4f8a80d528a4c43` after exact-head CI, CodeQL, dependency review, API container build and repository governance passed. The increment adds a pure linked compensating-entry policy that reverses each debit/credit side while preserving account, amount, currency and memo, requires a distinct idempotency key and reason, and rejects cross-tenant source journals. It remains a pure policy; transactional posted-state checks, one-time reversal enforcement, durable journal persistence, audit/outbox and Finance API/UI remain outstanding.
+
+Primary catalogue remains 91 In progress / 0 Planned / 0 accepted / 0 verified. Companion catalogue remains 75 In progress / 16 Planned. The companion repository has not received the source implementation; this update records parity status only.
