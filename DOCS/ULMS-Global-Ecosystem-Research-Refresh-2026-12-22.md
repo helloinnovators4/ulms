@@ -27,7 +27,7 @@ ULMS implications: define canonical internal domain models; map them through ver
 
 ### 2.2 European higher-education mobility and credentials
 
-Evaluate European Student Card Initiative, Erasmus Without Paper, European Learning Model, European Digital Credentials and Europass alignment for cross-institution mobility, identity/credential verification and portable learner records. Use institution-controlled adapters and jurisdiction-aware data governance. Do not claim conformance or certification without the relevant implementation and external validation.
+Evaluate European Student Card Initiative and Erasmus Without Paper for cross-institution mobility exchanges; the European Commission describes EWP as a network connecting participating higher-education institutions to exchange mobility-student data. Evaluate European Learning Model, European Digital Credentials and Europass for portable learner records and credentials. Add a provider-neutral EUDI Wallet relying-party adapter separate from ordinary OIDC sessions: EU rules require Member States to provide wallets by the end of 2026, while the Commission's current rollout information says wallets are being rolled out throughout 2027. Therefore plan for phased, country-specific availability rather than assuming universal live wallet access on 1 January 2027. Use selective disclosure and explicit user consent. Use institution-controlled adapters and jurisdiction-aware data governance. Do not claim conformance or certification without the relevant implementation and external validation.
 
 ### 2.3 Learning-platform architecture benchmarks
 
@@ -108,6 +108,10 @@ For each repository independently:
 - GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
 - EU AI Act: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689
 - European Student Card Initiative: https://erasmus-plus.ec.europa.eu/european-student-card-initiative
+- Erasmus Without Paper: https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp
+- EUDI Wallet policy and rollout: https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation
+- EU AI Act education use cases: https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
+- GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-and-businesses/principles-gdpr_en
 - Erasmus Without Paper: https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp
 
 ---
