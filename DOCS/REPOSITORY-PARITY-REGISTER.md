@@ -1205,3 +1205,19 @@ The primary development repository mainline is at PR #970 merge `b28e95a0f5e02e5
 The recovered companion repository mainline includes PR #333 parity documentation merge `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0`. Its independent 91-row catalogue remains 75 In progress / 16 Planned. The companion's older 32-module delivery register, 40 frontend destinations and architecture-specific code are distinct evidence inventories and must not be collapsed into the primary 91-module status.
 
 PR #333's merge included the parity register and dual-repository audit checkpoint. Follow-up edits on its historical branch were not all included in that merge; this current-main update records the new primary status without assuming the two code trees are synchronized. Continue file-by-file and subsystem-by-subsystem reconciliation with explicit stable-ID mapping and separate tests.
+
+
+## Cross-repository checkpoint — post-PR #970, 22 December 2026
+
+| Field | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
+|---|---|---|
+| Latest inspected mainline commit | `b28e95a0f5e02e57dc13c3d0992685e16d244dd7` (PR #970) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333 parity docs; latest code/mainline commit should be rechecked separately) |
+| 91-module catalogue status | 87 In progress / 4 Planned | 75 In progress / 16 Planned |
+| Latest merged partial increments | PR #967 LRN-001 course spaces; PR #968 MAC-003 security-policy command; PR #970 LIB-005 fines/charges | No source-code port of these primary-only increments |
+| Open proposal | PR #973 DEV-002 API credential policy; proposes 88/3, exact-head workflows not yet visible | No matching source-code proposal |
+
+PR #970 merged LIB-005 at `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`. The current primary mainline records 87/4; PR #973 proposes DEV-002 at 88/3 but remains unmerged and must pass exact-head CI, CodeQL, dependency review, API container build and repository governance.
+
+The companion catalogue remains 75/16. This is not a failure or a claim that the companion is missing all primary capabilities: it is a separate repository baseline with legacy 32-module delivery history, 40 frontend destinations, distinct package/runtime configuration and architecture-specific security/Gradebook/replica-set evidence. Reconciliation must be stable-ID and subsystem based. Do not copy the primary catalogue status into the companion or port code without companion-specific design, migration, test and acceptance work.
+
+The primary and companion repositories remain non-identical. This checkpoint is documentation parity only; it is not a recursive tree comparison, deployment comparison or runtime parity certification.
