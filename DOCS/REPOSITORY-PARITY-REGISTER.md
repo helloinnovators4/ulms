@@ -1154,3 +1154,17 @@ No full recursive tree comparison or runtime parity acceptance was run in this c
 PR #955 merged LIB-003 circulation/loan policy at `3a66296b889a1f9194c4bfa3de09556e792f3419`; all five exact-head workflows passed. PR #958 merged MAC-001 privileged tenant command authorization at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`; all five exact-head workflows passed.
 
 The companion local catalogue remains 75/16 until an intentional cross-repository code/status synchronization is reviewed. The uppercase and lowercase catalogue duplicates remain byte-identical after PR #331. No recursive tree or runtime parity acceptance is claimed.
+
+
+## Cross-repository checkpoint — post-PR #967, 22 December 2026
+
+| Dimension | Primary development repository | Recovered companion repository |
+|---|---|---|
+| Latest inspected mainline commit | `dd8e8cf51f22f6d2b909edf541a19942a9a4bae9` (PR #967) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
+| 91-module catalogue status | 85 In progress / 6 Planned | 75 In progress / 16 Planned |
+| Whole modules fully accepted | 0 | 0 verified |
+| Latest proposal | PR #968 MAC-003, 86/5, checks pending | No source-code port of PR #968 |
+
+PR #967 merged the partial LRN-001 course-space API/UI increment after all five exact-head workflows passed. It remains partial and unaccepted. PR #968 proposes MAC-003 privileged security policy command authorization on the current primary mainline; it is not merged and must not be counted in primary mainline status.
+
+The companion local catalogue and architecture remain unchanged at 75/16. The PR #333 documentation merge recorded the earlier 82/9 primary checkpoint; this addendum supersedes that status for current comparison. This remains a documentation parity snapshot, not a full recursive file or runtime parity claim.
