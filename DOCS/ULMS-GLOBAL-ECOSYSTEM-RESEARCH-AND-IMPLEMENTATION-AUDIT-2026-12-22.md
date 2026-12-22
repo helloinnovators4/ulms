@@ -436,3 +436,15 @@ The companion repository remains at its local 75/16 catalogue. Its PR #333 parit
 Primary mainline is now 86 In progress / 5 Planned after PR #968 merged MAC-003 at `50eac33621e1434a22269b26f20298f1d0eb9877`. All five exact-head workflows passed. MAC-003 is a partial privileged command-authorization policy foundation; durable policy registry, persisted approvals/quorum, transactional audit/outbox, enforcement propagation, simulation/rollback, complete MAC workspace and replica-set/browser acceptance remain outstanding.
 
 PR #967 previously merged LRN-001's partial student course-space API/UI increment. The companion repository remains at its local 75/16 catalogue and has not received either primary source-code increment. The parity documentation update is not a source-code synchronization or runtime acceptance claim.
+
+
+## Current primary and companion checkpoint — 22 December 2026
+
+Primary development mainline: `b28e95a0f5e02e57dc13c3d0992685e16d244dd7` (PR #970). Catalogue: 91 modules / 16 workstreams / 87 In progress / 4 Planned / 0 fully accepted / 0 verified complete. The four Planned modules are MAD-001, DEV-002, ANA-003 and ANA-004.
+
+Recent partial mainline increments:
+- PR #967 LRN-001 student course spaces — merged at `dd8e8cf51f22f6d2b909edf541a19942a9a4bae9`; all five exact-head workflows passed.
+- PR #968 MAC-003 privileged security-policy command authorization — merged at `50eac33621e1434a22269b26f20298f1d0eb9877`; all five exact-head workflows passed.
+- PR #970 LIB-005 deterministic tenant-bound fine/charge assessment — merged at `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`; all five exact-head workflows passed.
+
+Companion repository `helloinnovators4/ulms`: PR #333 merged the parity documentation at `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0`. Its independent canonical catalogue remains 75 In progress / 16 Planned. The repositories are not code-identical. Preserve unique companion implementation/tests and reconcile each stable module ID and dependency independently.
