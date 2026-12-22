@@ -1323,3 +1323,11 @@ Do not treat the primary 91/0 split as complete modules. ANA-003 and ANA-004 req
 - OPS-002 policy validates finite metric definitions, producer/service and environment allowlists, bounded values and canonical observation windows, low-cardinality dimensions, opaque source provenance, strict data-only objects, immutable samples and homogeneous duplicate-free batches. It does not add OTLP instrumentation/collector, durable metrics, ingestion route, alert delivery or MAD integration.
 - Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
 - Companion catalogue remains **75 In progress / 16 Planned**. This PR updates documentation parity only; no OPS-002 source-code port or runtime parity is claimed.
+
+
+## Primary/companion checkpoint — post-PR #1009 (22 December 2026)
+
+- Primary mainline baseline: `9dd518e02d35ec9c695affef1be3af895ed74ae9`. PR #1008 merged the refreshed 16-workstream global ecosystem research crosswalk and synchronized README/catalogue/roadmap. PR #1009 merged PPL-004 and FIN-002 module specifications and architecture/acceptance documentation after exact-head CI, CodeQL, dependency review and governance passed.
+- The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
+- The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
+- PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.
