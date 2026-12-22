@@ -1088,3 +1088,13 @@ The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY
 - The current dated global ecosystem research and implementation audit is mirrored at DOCS/ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-22.md. It distinguishes the primary implementation baseline from the companion repository's architecture-specific code and test history.
 - Preserve the original repository's bounded Gradebook, OIDC, tenant-security, MongoDB migration, transactional audit/outbox and replica-set work. Do not overwrite these assets with the primary repository's frontend or service tree.
 - The audit is a point-in-time record. Recompute file-level parity, module status, PR state and exact-head CI evidence before making new synchronization or completion claims.
+
+
+## Catalogue mirror correction — 22 December 2026
+
+A direct row-level inspection found an additional stale lowercase duplicate in the recovered repository:
+- Canonical DOCS catalogue: 91 rows / 66 In progress / 25 Planned.
+- Lowercase docs/modules/catalog.md duplicate: 91 rows / 57 In progress / 34 Planned.
+- The duplicate is synchronized to the canonical DOCS catalogue on branch docs/dual-repo-global-research-reconcile-20261222. The resulting review PR must verify exact ordered row equality and ensure documentation links do not treat the duplicate as an independent source of truth.
+
+The development repository has an open consolidated PR #940 proposing 74/17 on its branch; its mainline remains 66/25 until merge. The recovered repository must not adopt 74/17 until the development PR passes exact-head checks and merges, after which the catalogue and frontend mirrors can be synchronized in a separate reviewed delivery. No module completion or code parity is implied by catalogue synchronization.
