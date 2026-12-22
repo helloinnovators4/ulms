@@ -178,3 +178,8 @@ The canonical atomic module inventory is maintained in [docs/modules/catalog.md]
 These documents are shared with `developulms/ulms` and preserve the 91 atomic module IDs and 16 workstreams. Their status counts are dated snapshots, not proof of completed workflows. The current implementation must be checked against code, API contracts, authorization, tenant isolation, tests and acceptance evidence. The full programme remains incomplete; this repository must not be described as production-ready on the basis of documentation, routes, scaffolds or green CI alone.
 
 The two repositories are maintained as one ULMS product with independent code histories. See [the dual-repository parity register](DOCS/REPOSITORY-PARITY-REGISTER.md) for verified differences, synchronization rules and outstanding reconciliation batches.
+
+
+## Global ecosystem research and implementation audit — 2026-12-22
+
+The current 91-module global research and evidence-based implementation audit is mirrored at [DOCS/ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-22.md](DOCS/ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-22.md). The canonical 91-module catalogue mirror currently records 66 In progress, 25 Planned and 0 fully implemented and verified. These are programme status labels, not production acceptance. The broader development repository remains the current implementation baseline; this repository's architecture-specific API, security, migration and acceptance history must be preserved during subsystem reconciliation.
