@@ -471,3 +471,38 @@ Primary references:
 - https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - https://www.w3.org/TR/wcag/
 - https://www.mongodb.com/docs/manual/core/transactions/
+
+
+## Cross-repository status addendum — PR #975 and PR #976 (22 December 2026)
+
+The primary mainline remains b28e95a0f5e02e57dc13c3d0992685e16d244dd7 after PR #970 merged LIB-005, with **87 In progress / 4 Planned / 0 fully accepted / 0 verified complete**. The companion's independent catalogue remains **75 In progress / 16 Planned**.
+
+Two independent primary proposals are open against the same 87/4 baseline:
+- PR #975 — DEV-002 tenant-scoped API credential policy foundation; proposes 88/3. It does not yet create a durable credential registry, reveal/generate secrets, enforce gateway quotas, integrate IAM-005 approval, or provide a developer portal.
+- PR #976 — MAD-001 serving API liveness/readiness view; proposes 88/3. It validates no-store, credential-free checks against the existing API probes and explicitly limits claims to the serving API instance.
+
+PR #973 was closed as superseded by PR #975. PR #971 was closed because its LRN-001 changes duplicated the already-merged PR #967. The two active proposals are not additive until a first merge and a fresh-base reconciliation of the second. Do not sum the proposal counts or claim companion parity.
+
+The companion repository has not received the source-code increments in PR #975 or PR #976. Preserve its 75/16 local status and architecture-specific code, security, Gradebook and replica-set acceptance evidence until a stable-ID crosswalk, subsystem mapping, companion implementation and companion-specific tests are completed.
+
+
+## Current primary/companion checkpoint — post-PR #976 (22 December 2026)
+
+Primary mainline `developulms/ulms` is at `6b29dcc5894bc422a1ac73126a89b136f1c9ec46` after PR #976 merged the partial MAD-001 live health view. The primary 91-module register is **88 In progress / 3 Planned / 0 fully accepted / 0 verified complete**. The companion's independent catalogue remains **75 In progress / 16 Planned**.
+
+PR #979 is the fresh-main DEV-002 proposal (89/2) and is not merged. Its current policy scope covers trusted actor/tenant/platform context, environment-bound non-secret key prefixes, digest-only credential metadata, explicit scopes, constant-time digest comparison, quota-window evaluation and optimistic revocation. Secure token generation/delivery, durable storage, atomic quota reservation, API gateway enforcement, audit/outbox, KMS/pepper lifecycle and portal UI remain open. PR #978 is a draft MAD-001 policy proposal; PR #975 and #977 were closed as superseded. PR #976 is merged and limited to the serving API's liveness/readiness overview.
+
+### Current global research implications
+
+1EdTech Edu-API, LTI, QTI, Caliper, CASE, CLR and Open Badges remain complementary interoperability contracts; Erasmus Without Paper remains the mobility exchange foundation. GDPR principles must be operationalized through purpose limitation, minimization, retention, access, accountability and security controls. The EU AI Act's education Annex III applies to specified intended uses, not all educational AI; classification must be purpose-based with human oversight and traceability. WCAG 2.2 remains the accessibility target. MongoDB replica-set transactions, schema validation, tenant-scoped indexes and idempotent outbox processing remain core implementation requirements.
+
+Current primary references:
+- https://standards.1edtech.org/
+- https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp
+- https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+- https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng
+- https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
+- https://www.w3.org/TR/WCAG22/
+- https://www.mongodb.com/docs/manual/core/transactions/
+
+The companion catalogue remains 75/16 because this documentation update does not port primary-only code or prove module acceptance. Preserve the companion's distinct architecture, security and Gradebook history during reconciliation.

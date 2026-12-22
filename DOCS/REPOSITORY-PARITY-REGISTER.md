@@ -1221,3 +1221,30 @@ PR #970 merged LIB-005 at `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`. The curren
 The companion catalogue remains 75/16. This is not a failure or a claim that the companion is missing all primary capabilities: it is a separate repository baseline with legacy 32-module delivery history, 40 frontend destinations, distinct package/runtime configuration and architecture-specific security/Gradebook/replica-set evidence. Reconciliation must be stable-ID and subsystem based. Do not copy the primary catalogue status into the companion or port code without companion-specific design, migration, test and acceptance work.
 
 The primary and companion repositories remain non-identical. This checkpoint is documentation parity only; it is not a recursive tree comparison, deployment comparison or runtime parity certification.
+
+
+## Cross-repository checkpoint — post-PR #970 and active parallel proposals (22 December 2026)
+
+| Dimension | Primary developulms/ulms | Companion helloinnovators4/ulms |
+|---|---|---|
+| Latest primary mainline merge | PR #970 LIB-005 at b28e95a0f5e02e57dc13c3d0992685e16d244dd7 | PR #335 parity documentation merge (local source tree remains distinct) |
+| 91-module programme status | 87 In progress / 4 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
+| Active independent proposals | PR #975 DEV-002; PR #976 MAD-001 | No matching source-code ports |
+| Superseded proposals | PR #973 closed in favor of PR #975; PR #971 closed because LRN-001 was already merged in PR #967 | Not applicable |
+
+PR #975 proposes DEV-002 tenant-scoped API credential metadata, digest-only storage contracts, scope/environment/tenant/validity checks, quota-window evaluation and optimistic revocation policy. It is a policy foundation only: credential generation/secrets, durable registry, IAM-005 grant/approval integration, atomic distributed quota reservations, gateway enforcement, rotation, audit/outbox and developer portal remain open.
+
+PR #976 proposes MAD-001's first health-view slice: the existing authenticated MAD workspace reads the serving API instance's public liveness and readiness endpoints with no-store requests, no credentials and strict response validation. It does not report fleet-wide health, workers, queues/outbox, third-party providers, historical SLI/SLOs, capacity or incident lifecycle. OPS-002 and OPS-003 remain partial foundations.
+
+Both proposals were opened against the same primary mainline baseline (87/4) and independently propose 88/3. They are not additive until one is merged and the other is rebased/reconciled; if both are accepted in sequence, the canonical count must be recomputed from the row-level catalogue. Do not report either proposal as merged, accepted or companion-implemented. The companion local 75/16 catalogue remains unchanged.
+
+The primary and companion repositories remain distinct. This checkpoint is documentation parity only; it is not source-code synchronization, recursive tree equivalence, deployment comparison or runtime acceptance.
+
+
+## Current cross-repository checkpoint — post-PR #976 (22 December 2026)
+
+- Primary `developulms/ulms` mainline: `6b29dcc5894bc422a1ac73126a89b136f1c9ec46`, PR #976 merged MAD-001's partial live serving-API liveness/readiness view. Mainline catalogue: **91 modules / 16 workstreams / 88 In progress / 3 Planned / 0 fully accepted / 0 verified complete**.
+- Primary PR #979 proposes DEV-002 at **89/2** from a fresh current-main branch. It adds trusted-actor tenant/platform credential metadata, digest-only storage, environment/scope/quota evaluation and optimistic revocation; secure token generation/delivery, durable registry, atomic quota reservation, gateway integration, transactional audit/outbox and developer portal UI remain outstanding. Exact-head checks must pass before merge.
+- Primary PR #978 is a draft MAD-001 policy proposal. PR #975 and duplicate PR #977 were closed as superseded; PR #976 is merged. Do not count closed or draft branches as mainline delivery.
+- Companion `helloinnovators4/ulms` mainline remains `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` with its independent canonical catalogue at **75 In progress / 16 Planned**. Do not copy primary status counts into the companion catalogue.
+- Stable-ID parity remains incomplete: primary-only increments include FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005 and MAD-001. Each needs companion-specific mapping, implementation, tenant-isolation tests and acceptance before companion status changes.
