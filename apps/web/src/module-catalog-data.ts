@@ -264,7 +264,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-001",
       "LRN-002"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Assignments support deadlines, submissions, resubmissions and feedback."
   },
   {
@@ -286,7 +286,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-004",
       "LRN-005"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Assessment outcomes are aggregated using documented grading rules."
   },
   {
@@ -319,7 +319,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-006",
       "IAM-003"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Authorized staff enter grades with validation, attribution and change history."
   },
   {
@@ -330,7 +330,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "REC-001",
       "IAM-004"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Configurable review/approval gates prevent unauthorized grade release."
   },
   {
@@ -340,7 +340,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "REC-002"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Approved results are released to intended learners with publication audit."
   },
   {
@@ -426,7 +426,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-003",
       "PLT-006"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Fee schedules are versioned by program, cohort, term and applicable conditions."
   },
   {
@@ -514,7 +514,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LIB-001",
       "IAM-003"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Licensed digital content is discoverable and access-controlled."
   },
   {
@@ -557,7 +557,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "IAM-003"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Authorized publishers create, schedule, update and withdraw notices."
   },
   {
