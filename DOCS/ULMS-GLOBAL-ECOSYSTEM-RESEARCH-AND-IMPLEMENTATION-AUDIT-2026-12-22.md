@@ -35,9 +35,9 @@ The following counts were parsed directly from the row-level Markdown catalogue,
 | Identity and access management | 8 | 8 | 0 |
 | Academic administration | 8 | 8 | 0 |
 | Learning operations | 8 | 7 | 1 |
-| Grades and academic records | 5 | 4 | 1 |
-| Student, staff and faculty | 5 | 3 | 2 |
-| Finance and payments | 7 | 3 | 4 |
+| Grades and academic records | 5 | 5 | 0 |
+| Student, staff and faculty | 5 | 5 | 0 |
+| Finance and payments | 7 | 5 | 2 |
 | Library services | 5 | 2 | 3 |
 | Communication and notices | 5 | 5 | 0 |
 | Master Admin Console | 5 | 3 | 2 |
@@ -47,7 +47,7 @@ The following counts were parsed directly from the row-level Markdown catalogue,
 | Offline and device capabilities | 5 | 4 | 1 |
 | Operations and reliability | 6 | 6 | 0 |
 | Reporting, search and data insights | 4 | 2 | 2 |
-| **Total (main baseline)** | **91** | **66** | **25** |
+| **Total (primary mainline)** | **91** | **78** | **13** |
 
 ### Counting and acceptance rules
 
