@@ -34,8 +34,8 @@ describe("canonical 91-module catalog integrity", () => {
   });
 
   it("matches the documented delivery totals without claiming unverified completion", () => {
-    expect(rows.filter(row => row[4] === "In progress")).toHaveLength(66);
-    expect(rows.filter(row => row[4] === "Planned")).toHaveLength(25);
+    expect(rows.filter(row => row[4] === "In progress")).toHaveLength(74);
+    expect(rows.filter(row => row[4] === "Planned")).toHaveLength(17);
     expect(rows.some(row => row[4] === "Complete" || row[4] === "Verified")).toBe(false);
   });
 
