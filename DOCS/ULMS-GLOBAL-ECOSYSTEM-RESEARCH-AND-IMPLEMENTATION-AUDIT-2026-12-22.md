@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Primary repository:** developulms/ulms  
-**Current primary mainline baseline:** b28e95a0f5e02e57dc13c3d0992685e16d244dd7 (PR #970 merge); **PR #967 baseline:** dd8e8cf51f22f6d2b909edf541a19942a9a4bae9; **PR #958 baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a; **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
+**Current primary mainline baseline:** e079f0e6d9a6dc845cc19642a70efc1c9d47e43e (PR #982 merge); **PR #976 baseline:** 6b29dcc5894bc422a1ac73126a89b136f1c9ec46; **PR #970 baseline:** b28e95a0f5e02e57dc13c3d0992685e16d244dd7; **PR #967 baseline:** dd8e8cf51f22f6d2b909edf541a19942a9a4bae9; **PR #958 baseline:** 5c0cfe85c660ad25343b2c78bac1e84df0f0b83a; **PR #955 baseline:** 3a66296b889a1f9194c4bfa3de09556e792f3419; **PR #953 baseline:** 10cb1bb9847c45ebab0583322443ec57c6d61212; **PR #952 baseline:** 78d089429e028764f051a5e2fc062025288697e3; **PR #951 baseline:** 814b380f976340e939defae849c599975c7d5f80; **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
 **Companion repository:** helloinnovators4/ulms  
 **Canonical module register:** docs/modules/catalog.md  
 **Audit type:** repository-backed status and external ecosystem research; not a production-readiness, legal-compliance or standards-conformance certification.
@@ -506,3 +506,20 @@ Current primary references:
 - https://www.mongodb.com/docs/manual/core/transactions/
 
 The companion catalogue remains 75/16 because this documentation update does not port primary-only code or prove module acceptance. Preserve the companion's distinct architecture, security and Gradebook history during reconciliation.
+
+
+## Current global implementation and parity checkpoint — post-PR #982 (22 December 2026)
+
+The primary `developulms/ulms` mainline is now at `e079f0e6d9a6dc845cc19642a70efc1c9d47e43e` after PR #982 merged DEV-002. The canonical primary 91-module catalogue records **89 In progress / 2 Planned / 0 fully accepted / 0 verified complete**. The two remaining Planned modules are ANA-003 Secure export and scheduled report delivery, and ANA-004 Cross-domain search and discovery.
+
+PR #982 passed all five exact-head workflows (CI, CodeQL, dependency review, API container build and repository governance). The merged increment is a partial policy foundation: tenant/platform-scoped digest-only credential metadata, strict persisted-record validation, constant-time digest comparison, trusted tenant/platform/environment/scope/validity checks, bounded quota-window evaluation and optimistic reasoned revocation. It does not generate or deliver secrets, persist a credential registry, integrate KMS, atomically reserve distributed quotas, enforce credentials at the gateway, rotate/cache-invalidate keys, or provide transactional audit/outbox and developer portal workflows.
+
+PR #976 merged the first MAD-001 serving-API health-view slice at `6b29dcc5894bc422a1ac73126a89b136f1c9ec46`; it shows no-store liveness/readiness checks for the serving API instance and is not fleet-wide health monitoring. PR #978's separate snapshot-policy proposal and PR #979's stale DEV-002 branch were closed without merge. No closed proposal is counted as delivery.
+
+The companion `helloinnovators4/ulms` local canonical catalogue remains **75 In progress / 16 Planned**. PR #335 merged documentation-only parity at `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c`; it did not port primary-only source code. Stable-ID reconciliation, companion-specific design, tenant isolation, tests and acceptance remain required before local status changes.
+
+### Remaining Planned-module research and delivery order
+
+- **ANA-003 — Secure export and scheduled report delivery** depends on ANA-001 and COM-003. Research priorities: export-time record-level authorization, tenant-scoped recipient allowlists, signed expiring download links, encrypted-at-rest/transit artifacts, bounded export sizes, malware scanning where applicable, retention/automatic deletion, delivery idempotency, immutable audit and safe scheduled execution. Do not treat a report-definition policy as authorization to export data.
+- **ANA-004 — Cross-domain search and discovery** depends on IAM-004 and PLT-001. Research priorities: tenant/record-level authorization at query time, permission-aware indexing and deletion, stable source provenance, PII minimisation, index freshness and rebuildability, query budgets, abuse controls and a clear separation between semantic relevance and access control. Vector/semantic retrieval must never bypass the same authorization predicates used by source records.
+- Both modules remain Planned on primary mainline. Their dependencies and data ownership must be inspected before any implementation changes their catalogue status.
