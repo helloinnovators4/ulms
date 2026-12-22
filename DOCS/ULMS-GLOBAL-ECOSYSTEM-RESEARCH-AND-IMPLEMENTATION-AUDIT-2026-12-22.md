@@ -532,3 +532,22 @@ Primary `developulms/ulms` mainline now records **89 In progress / 2 Planned / 0
 PR #989 added MAD-001 aggregate health-snapshot evaluation; PR #976's serving-API liveness/readiness UI remains partial. Neither completes fleet-wide telemetry, worker/provider probes, SLI/SLO history, durable alerts, capacity or incident lifecycle. PR #988 added specifications for ANA-003 secure export and ANA-004 cross-domain search; both remain Planned.
 
 The companion `helloinnovators4/ulms` catalogue remains **75 In progress / 16 Planned**. These primary changes are not companion implementation. The [global standards and architecture crosswalk](ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md) is mirrored in this repository and maps the 16 workstreams to education, identity, mobility, credentials, finance, library, accessibility, privacy/AI, MongoDB, observability and LMS extension standards. It is design research, not a certification or compliance claim.
+
+
+## Primary mainline follow-up — 22 December 2026 (after PR #993)
+
+This follow-up supersedes the earlier primary 89/2 checkpoint in this document. The current primary development mainline is `developulms/ulms` at `1c35f3d76940603c34ce9ef8d1aa744fef47e8fe`, with **90 In progress / 1 Planned / 0 fully accepted / 0 verified complete**. PR #993 merged ANA-004's first tenant-safe cross-domain search policy slice. Its exact-head CI, CodeQL, dependency review, API container image and repository governance checks all passed.
+
+### ANA-004 — merged partial implementation
+
+The primary implementation now includes trusted-context bounded literal query planning, tenant/resource/classification constraints, safe immutable index projections, source-version ordering and candidate validation that still requires fresh source-record authorization. It is not a production search service: index backend/mapping, durable outbox ingestion and tombstones, IAM-004 adapter, authenticated API, React workspace, ranking/facets/autocomplete, source hydration, telemetry, replica-set and browser acceptance remain outstanding.
+
+### ANA-003 — active primary proposal
+
+Primary PR #999 proposes a secure-export request and execution-reauthorization policy foundation. Its proposal branch changes the proposed catalogue to **91 In progress / 0 Planned**, but mainline remains 90/1 until merge. The policy validates trusted tenant/report permissions, CSV/XLSX/PDF formats, opaque recipients, idempotency, row/byte/retention bounds, schedules, independent approval for confidential/aggregate exports, approval-reference binding, current authorization and cohort thresholds. It does not implement durable export jobs, transactional outbox/worker, encrypted object storage/KMS, download grants, COM-003 delivery, cancellation/deletion, API/UI or production acceptance. Exact-head checks are not yet confirmed passing.
+
+### Companion repository status and parity
+
+The companion `helloinnovators4/ulms` remains at **75 In progress / 16 Planned / 0 fully accepted / 0 verified complete**. PR #338 merged documentation-only parity and the whole-ecosystem standards crosswalk. No ANA-004 or ANA-003 primary source code has been ported into the companion. The local catalogue remains independent until companion-specific code, tests, tenant isolation, MongoDB replica-set and browser acceptance evidence justify a status change.
+
+The global research baseline continues to cover all 16 ULMS workstreams and their interoperability, identity, mobility, credentials, accessibility, privacy/AI governance, MongoDB, PWA/offline, observability and LMS extension dependencies. See the mirrored [global standards and architecture crosswalk](ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md). This is research and repository evidence, not a certification of legal compliance, standards conformance or production readiness.
