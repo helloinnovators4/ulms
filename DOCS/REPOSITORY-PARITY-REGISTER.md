@@ -1182,3 +1182,17 @@ The companion local catalogue and architecture remain unchanged at 75/16. The PR
 PR #967 merged the partial LRN-001 course-space API/UI increment after all five exact-head workflows passed. It remains partial and unaccepted. PR #968 proposes MAC-003 privileged security policy command authorization on the current primary mainline; it is not merged and must not be counted in primary mainline status.
 
 The companion local catalogue and architecture remain unchanged at 75/16. The PR #333 documentation merge recorded the earlier 82/9 primary checkpoint; this addendum supersedes that status for current comparison. This remains a documentation parity snapshot, not a full recursive file or runtime parity claim.
+
+
+## Cross-repository checkpoint — post-PR #968, 22 December 2026
+
+| Dimension | Primary development repository | Recovered companion repository |
+|---|---|---|
+| Latest inspected mainline commit | `50eac33621e1434a22269b26f20298f1d0eb9877` (PR #968) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
+| 91-module catalogue status | 86 In progress / 5 Planned | 75 In progress / 16 Planned |
+| Whole modules fully accepted | 0 | 0 verified |
+| Latest merged partial increments | LRN-001 (PR #967), MAC-003 (PR #968) | No source-code port of these increments |
+
+PR #968 merged MAC-003 privileged security policy command authorization at `50eac33621e1434a22269b26f20298f1d0eb9877`; all five exact-head workflows passed. It remains a policy foundation, not a complete MAC security-policy administration workflow. PR #967 previously merged the partial LRN-001 student course-space API/UI increment.
+
+The companion local catalogue and architecture remain unchanged at 75/16. The PR #334 documentation update records the current primary status only; it does not port primary source code or claim file-level/runtime parity. Primary post-merge push workflows for PR #968 and the documentation follow-up PR #969 are tracked separately.
