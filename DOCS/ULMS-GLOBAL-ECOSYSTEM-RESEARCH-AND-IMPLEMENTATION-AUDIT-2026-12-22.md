@@ -755,3 +755,12 @@ PR #993's exact-head CI, CodeQL, dependency review, API container build and repo
 PR #997 is the clean-main ANA-003 policy proposal. It adds request planning, report/tenant/permission binding, opaque recipients, format/retention/schedule bounds, independent approval for sensitive exports and execution-time reauthorization. It does not provide persisted export jobs, transactional outbox, worker execution, managed encryption, artifact storage, COM-003 delivery, secure download grants, retention/deletion workers, API routes or UI. Mainline remains 90/1 until PR #997 is merged; even then ANA-003 remains partial and unaccepted.
 
 The superseded stacked PR #994 and pre-merge documentation PR #995 were closed with comments directing review to PR #997. They were not merged. The previous PR #993 proposal-status section is superseded by this checkpoint.
+
+
+## Final primary/companion checkpoint — post-PR #997 (22 December 2026)
+
+Primary `developulms/ulms` mainline is `3c0d3e202bc1119cc73ded118ba6941b08d1d758`. Its canonical 91-module programme is **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PR #993 merged the ANA-004 tenant-safe query/index policy foundation; PR #997 merged the ANA-003 secure-export request/approval/reauthorization policy foundation. Both exact-head pipelines passed CI, CodeQL, dependency review, API container build and repository governance.
+
+These are partial policy increments only. ANA-004 still needs search backend/index mapping, durable ingestion/outbox, tombstones/rebuild, IAM-004 query/hydration, API, frontend and freshness/operational acceptance. ANA-003 still needs report execution, durable export jobs/outbox/worker, managed encryption, private artifact storage, secure download grants, COM-003 delivery, retention/deletion, API, frontend and acceptance.
+
+The companion `helloinnovators4/ulms` mainline remains independent at **75 In progress / 16 Planned**. PR #339 merged the refreshed global standards crosswalk and primary proposal-status documentation only. No primary-only source-code increment was ported; no recursive-tree, deployment or runtime parity is claimed. Preserve companion-specific identity, security, Gradebook, MongoDB migration and replica-set acceptance evidence.
