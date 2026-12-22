@@ -11,7 +11,7 @@
 
 ULMS is a multi-tenant, multi-dimensional university platform with a responsive React/PWA experience, NestJS/Fastify domain APIs, MongoDB-native persistence, governed identity/security, institutional integrations and platform-level MAC/MAD operations.
 
-The current canonical catalogue contains **91 atomic modules across 16 workstreams: 66 In progress, 25 Planned, 0 fully implemented and accepted, and 0 verified complete**. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
+The current canonical catalogue contains **91 atomic modules across 16 workstreams: 74 In progress, 17 Planned, 0 fully implemented and accepted, and 0 verified complete**. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
@@ -239,7 +239,7 @@ A direct changed-file and patch comparison confirms that PR #936 and PR #937 bot
 The development repository merged [developulms/ulms#940](https://github.com/developulms/ulms/pull/940) as `745f3ece5420e552f8f616846118c844a119060c` after all five required exact-head workflows passed. The merged delivery carries eight partial increments in parallel: COM-001 announcement publication policy, LIB-002 digital library resources, LRN-004 assignment lifecycle, LRN-006 gradebook, REC-001 grade entry, REC-002 independent review, REC-003 results publication, and FIN-001 fee-schedule policy.
 
 - Development main now records **91 modules / 74 In progress / 17 Planned / 0 fully implemented and verified** after PR #940 merged.
-- The recovered repository synchronization is tracked by PR #327. These are roadmap labels only. None of the eight modules is complete or production accepted.
+- The recovered repository synchronization merged in PR #327 as `f4684ed468e7f56ddc889ca139271cccb4caed9a`; both mainline catalogues now record 74 In progress / 17 Planned. These are roadmap labels only. None of the eight modules is complete or production accepted.
 - PR #940 exact tested head: `5acaccf57932f6f8a355fe84d831ca6613301b0f`; merge commit: `745f3ece5420e552f8f616846118c844a119060c`.
 - All five required exact-head workflows passed: ULMS CI, API container image, CodeQL, dependency review and repository governance.
 - The PR fixes the stale 73/18 frontend traceability assertions and includes FIN-001 in the 74-module in-progress roll-up. Exact-head tests must confirm the fix before merge.
@@ -248,7 +248,7 @@ The development repository merged [developulms/ulms#940](https://github.com/deve
 ### Repository mirror correction
 
 The recovered repository had two catalogue documents with conflicting status counts:
-- Canonical `DOCS/ULMS-91-Module-Catalog.md`: 91 rows, 66 In progress / 25 Planned.
+- Canonical `DOCS/ULMS-91-Module-Catalog.md`: 91 rows, 74 In progress / 17 Planned.
 - Lowercase duplicate `docs/modules/catalog.md`: 91 rows, 57 In progress / 34 Planned.
 
 The lowercase duplicate has now been synchronized on branch `docs/dual-repo-global-research-reconcile-20261222` to the canonical DOCS catalogue. This corrects a documentation inconsistency only; it does not change module implementation status or prove code parity. The PR should verify both documents have identical row order, dependencies, statuses and acceptance text.

@@ -4,9 +4,9 @@
 
 ## 1. Evidence boundary
 
-The companion repository `helloinnovators4/ulms` now records 91 atomic modules: **66 In progress, 25 Planned, 0 fully implemented and verified** after catalogue/frontend mirror synchronization in PR #323 in `DOCS/ULMS-91-Module-Catalog.md`. These are catalogue labels, not completed-module counts. Every in-progress module remains partial until its own end-to-end acceptance criteria are met. The repository README explicitly states that ULMS is not production-ready.
+The companion repository `helloinnovators4/ulms` now records 91 atomic modules: **74 In progress, 17 Planned, 0 fully implemented and verified** after the 22 December PR #327 synchronization in `DOCS/ULMS-91-Module-Catalog.md`. These are catalogue labels, not completed-module counts. Every in-progress module remains partial until its own end-to-end acceptance criteria are met. The repository README explicitly states that ULMS is not production-ready.
 
-The development repository `developulms/ulms` is the current broad programme baseline. Its live main branch now records 91 atomic modules, **66 In progress, 25 Planned, 0 fully implemented and verified** after FIN-004/OFF-005 status reconciliation in PR #933. Both repositories now have the same catalogue status counts, but their source-code trees, tests and acceptance evidence are not thereby identical.
+The development repository `developulms/ulms` is the current broad programme baseline. Its live main branch now records 91 atomic modules, **74 In progress, 17 Planned, 0 fully implemented and verified** after PR #940 merged. Both repositories now have the same catalogue status counts, but their source-code trees, tests and acceptance evidence are not thereby identical.
 
 ## 2. Global research findings and architecture implications
 
@@ -127,16 +127,16 @@ For each repository independently:
 ## 6. Live repository access and delivery status — 2026-12-22 (refreshed)
 
 - Both connected repositories are currently accessible through authorized GitHub integrations for reading and writing. The earlier access-denied note in the initial draft is superseded.
-- `developulms/ulms` main and `helloinnovators4/ulms` main now both record **91 modules: 66 In progress / 25 Planned / 0 fully implemented and verified**. PR #323 synchronized the original repository's canonical catalogue, structured frontend data, traceability matrix and integrity tests. Matching counts do not prove source-code parity.
+- `developulms/ulms` main and `helloinnovators4/ulms` main now both record **91 modules: 74 In progress / 17 Planned / 0 fully implemented and verified**. PR #327 synchronized the original repository's canonical catalogue, structured frontend data, both traceability matrices and live-acceptance register. Matching counts do not prove source-code parity.
 - Development PR #932 merged the FIN-004 immutable verified-payment-receipt policy and tests. PR #933 moved FIN-004 and the already-present OFF-005 device enrollment/proof-of-possession foundations from Planned to In progress and synchronized the canonical catalogue, compatibility mirror, frontend data, traceability matrix, integrity tests and research/parallel execution records. Both PRs passed exact-head CI and security/governance checks.
 - Original-repository PR #319 remediated the high-severity parse5 advisory through a dependency update; its dependency audit passed. Original PR #323 then passed ULMS CI, CodeQL, dependency vulnerability audit and repository governance before merge.
 - Current structural counts from recursive main-branch trees: `developulms/ulms` 1,106 entries (280 frontend source paths, 295 API source paths, 182 API test paths, 291 docs paths); `helloinnovators4/ulms` 522 entries (100 frontend source paths, 175 API source paths, 211 docs paths). These are repository-shape counts, not acceptance metrics.
 - At this refresh, the development repository has 61 open draft PRs and no open non-draft PRs in the first 100 results. The original repository has 10 open PRs, 7 drafts and 3 ready-for-review PRs; PR #321 is this research refresh. Superseded catalogue PRs were closed after their complete replacement merged.
-- No module is fully verified or production-accepted. FIN-004 and OFF-005 remain partial foundations; the remaining 25 Planned modules and the other 64 In progress modules require their own end-to-end acceptance evidence.
+- No module is fully verified or production-accepted. FIN-004 and OFF-005 remain partial foundations; the remaining 17 Planned modules and the other 74 In progress modules require their own end-to-end acceptance evidence.
 
 **Status:** Research refresh only. This document does not itself implement a product module, establish standards certification, prove source-code parity, or establish production readiness.
 
 
 ## Post-merge reconciliation — 22 December 2026
 
-Development PR #940 merged as 745f3ece5420e552f8f616846118c844a119060c after all five required exact-head workflows passed. The canonical 91-module register is now 74 In progress / 17 Planned / 0 verified complete in development main. The recovered repository's catalogue, structured frontend data, both frontend traceability documents and live-acceptance register are being synchronized to the same roadmap labels in PR #327. Repository-specific code and acceptance evidence remain distinct. All 91 modules remain unverified for whole-module production acceptance.
+Development PR #940 merged as 745f3ece5420e552f8f616846118c844a119060c after all five required exact-head workflows passed. The canonical 91-module register is now 74 In progress / 17 Planned / 0 verified complete in development main. The recovered repository's catalogue, structured frontend data, both frontend traceability documents and live-acceptance register were synchronized to 74/17 in PR #327, merged as `f4684ed468e7f56ddc889ca139271cccb4caed9a`. Repository-specific code and acceptance evidence remain distinct. All 91 modules remain unverified for whole-module production acceptance.
