@@ -471,3 +471,16 @@ Primary references:
 - https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
 - https://www.w3.org/TR/wcag/
 - https://www.mongodb.com/docs/manual/core/transactions/
+
+
+## Cross-repository status addendum — PR #975 and PR #976 (22 December 2026)
+
+The primary mainline remains b28e95a0f5e02e57dc13c3d0992685e16d244dd7 after PR #970 merged LIB-005, with **87 In progress / 4 Planned / 0 fully accepted / 0 verified complete**. The companion's independent catalogue remains **75 In progress / 16 Planned**.
+
+Two independent primary proposals are open against the same 87/4 baseline:
+- PR #975 — DEV-002 tenant-scoped API credential policy foundation; proposes 88/3. It does not yet create a durable credential registry, reveal/generate secrets, enforce gateway quotas, integrate IAM-005 approval, or provide a developer portal.
+- PR #976 — MAD-001 serving API liveness/readiness view; proposes 88/3. It validates no-store, credential-free checks against the existing API probes and explicitly limits claims to the serving API instance.
+
+PR #973 was closed as superseded by PR #975. PR #971 was closed because its LRN-001 changes duplicated the already-merged PR #967. The two active proposals are not additive until a first merge and a fresh-base reconciliation of the second. Do not sum the proposal counts or claim companion parity.
+
+The companion repository has not received the source-code increments in PR #975 or PR #976. Preserve its 75/16 local status and architecture-specific code, security, Gradebook and replica-set acceptance evidence until a stable-ID crosswalk, subsystem mapping, companion implementation and companion-specific tests are completed.
