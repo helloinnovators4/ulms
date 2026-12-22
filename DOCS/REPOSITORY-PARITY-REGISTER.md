@@ -1279,3 +1279,13 @@ PR #986 merged the DEV-002 registered-scope and strict-input hardening. The fina
 PR #989 merged MAD-001 aggregate health-snapshot validation; PR #976's serving-instance liveness/readiness UI remains partial. Neither supplies telemetry ingestion, fleet-wide/worker/provider probes, historical SLI/SLO, durable alert state, capacity or incident lifecycle. PR #988 provides specifications only for ANA-003 and ANA-004; both remain Planned.
 
 The detailed global standards crosswalk is now mirrored in `DOCS/ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md`. This is research/documentation parity only. The companion's local catalogue remains 75/16; no source-code, recursive-tree, deployment or runtime parity is claimed. Preserve companion-specific security, Gradebook, migration and replica-set acceptance evidence.
+
+
+## Primary proposal-stack checkpoint — 22 December 2026
+
+| Repository | Mainline checkpoint | Catalogue status | Open proposal notes |
+|---|---|---:|---|
+| `developulms/ulms` | `0857a0be37c775da58ead56c0257d64faa72702c` after PR #992 documentation reconciliation | 89 In progress / 2 Planned | PR #993 ANA-004 proposes 90/1; stacked PR #994 ANA-003 proposes 91/0. Neither is merged or accepted. |
+| `helloinnovators4/ulms` | `f8e3e356d23d7c2e1b428e4aeaa3ee34973547f7` after PR #338 documentation parity | 75 In progress / 16 Planned | No source-code port of PR #993/#994; local catalogue remains independent. |
+
+The ANA-004 and ANA-003 branches are policy-only proposal slices. No search engine, durable index/worker, export-job persistence, encrypted artifact store, COM-003 delivery, API/UI or production acceptance is implied. Reconcile only after exact-head checks and stable-ID mapping; do not copy primary status counts into the companion catalogue.
