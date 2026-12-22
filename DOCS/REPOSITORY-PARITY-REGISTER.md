@@ -1098,3 +1098,29 @@ A direct row-level inspection found an additional stale lowercase duplicate in t
 - The duplicate is synchronized to the canonical DOCS catalogue on branch docs/dual-repo-global-research-reconcile-20261222. The resulting review PR must verify exact ordered row equality and ensure documentation links do not treat the duplicate as an independent source of truth.
 
 Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main records 75 In progress / 16 Planned / 0 verified after PR #945 merged as `27c77edfabba12091295ffe19be69a9cef9915f6`; its exact-head CI, CodeQL, dependency review, API container and governance checks passed before merge. This companion-repository update synchronizes the 91-row catalogue and live-acceptance roadmap labels to 75/16 while preserving all 91 Not verified acceptance states. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
+
+
+## Current cross-repository checkpoint — 2026-12-22 (post-primary PR #951)
+
+### Mainline snapshots
+
+| Dimension | Primary development repository | Recovered companion repository |
+|---|---|---|
+| Main branch inspected | `developulms/ulms` | `helloinnovators4/ulms` |
+| Latest verified mainline commit | `814b380f976340e939defae849c599975c7d5f80` (PR #951) | `2c315e4e6daf27fcf09c9235fc1b329ad9011c26` (PR #330) |
+| 91-module catalogue status | 78 In progress / 13 Planned | 75 In progress / 16 Planned |
+| Whole modules fully accepted | 0 | 0 verified by live acceptance |
+| New primary-only partial increments | REC-005 transcript snapshot policy; PPL-005 document metadata lifecycle | Not yet ported to companion source tree |
+
+### Confirmed companion capabilities to preserve
+
+The recovered repository remains a valuable implementation and acceptance source, not a disposable mirror. Its README and phase records document a bounded tenant-scoped Gradebook workflow; configurable OIDC/JWT verification and active tenant membership; deny-by-default authorization; trusted request-scoped tenant context; tenant/platform audit foundations; versioned MongoDB migrations and raw-driver boundaries; multi-member replica-set transaction/failover acceptance; MAC/MAD workspaces; and 38 navigation destinations. These are bounded slices with explicit limitations, not a production-ready full ULMS.
+
+### Reconciliation rules for the next batch
+
+1. Keep the 91-module primary programme status distinct from the companion's local implementation status and its legacy 32-module register / 38 workspace destinations.
+2. Port REC-005 and PPL-005 only after a stable-ID crosswalk identifies the correct companion API/UI/data ownership, then preserve their primary tests and add companion-specific integration tests.
+3. Preserve the companion's stronger Gradebook/tenant-security/replica-set acceptance evidence; compare source and behavior before replacing anything with primary equivalents.
+4. Keep `DOCS/` and `docs/` case-sensitive roots intentional. The companion lowercase `docs/modules/catalog.md` is a duplicate of `DOCS/ULMS-91-Module-Catalog.md`; exact row-level synchronization is required.
+5. The historical recursive path comparison dated 2026-12-21 remains a snapshot only. Do not present it as a new 2026-12-22 full tree or semantic parity scan.
+6. Do not copy root package manifests or lockfiles between repos without reconciling Node/pnpm versions, workspace layouts, dependencies and CI.
