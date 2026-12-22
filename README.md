@@ -201,3 +201,13 @@ The primary development repository `developulms/ulms` has 91 modules marked In p
 
 
 Primary repository PR #1010 merged a partial FIN-002 linked reversal policy. The companion repository is not yet source-code equivalent for this increment; see the parity register. Primary module status remains 91 In progress / 0 Planned / 0 accepted / 0 verified; companion catalogue remains 75 In progress / 16 Planned.
+
+
+## Primary/companion checkpoint — post-PR #1012 and #1014 (22 December 2026)
+
+- Primary mainline baseline: `5301c5105bce8ab647c4eb0b111004b6309ac917` after PR #1012 merged PPL-001 and PR #1014 merged the expanded global standards/regulatory crosswalk.
+- Primary PPL-001 now includes a tenant-scoped student profile API, migration 0055, authenticated student self-service workspace, optimistic/idempotent updates and transactional outbox events. Exact-head CI completed the API build/typecheck and 1,180 passing tests with zero failures and zero skips, including the three-member MongoDB replica-set HTTP acceptance test; CodeQL, dependency review, API image build and governance passed.
+- PPL-001 remains partial: browser E2E, canonical permission catalogue/grant lifecycle, field-level privacy, consent/legal-basis controls, retention and full records lifecycle remain outstanding.
+- Primary global research now covers Edu-API, LTI, QTI 3.0/3.0.1, CASE, Caliper, Common Cartridge, Open Badges 3.0, CLR, OIDC, EUDI Wallet, GDPR, WCAG 2.2, EU AI Act education high-risk use cases, PCI DSS, MongoDB transactions/change streams and OpenTelemetry.
+- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. Companion catalogue remains **75 In progress / 16 Planned**.
+- This companion update is documentation parity only. PPL-001 source code, migration 0055 and its tests have **not** been ported here. Do not claim source-code or runtime parity.
