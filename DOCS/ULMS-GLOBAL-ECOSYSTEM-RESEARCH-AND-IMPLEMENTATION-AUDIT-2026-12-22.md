@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Primary repository:** developulms/ulms  
-**Current mainline baseline:** 745f3ece5420e552f8f616846118c844a119060c (PR #940 merge); **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
+**Current primary mainline baseline:** 814b380f976340e939defae849c599975c7d5f80 (PR #951 merge); **PR #950 baseline:** fc5c97a8335a8539a3a38316b6d408b0adf3ac90; **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
 **Companion repository:** helloinnovators4/ulms  
 **Canonical module register:** docs/modules/catalog.md  
 **Audit type:** repository-backed status and external ecosystem research; not a production-readiness, legal-compliance or standards-conformance certification.
@@ -11,7 +11,7 @@
 
 ULMS is a multi-tenant, multi-dimensional university platform with a responsive React/PWA experience, NestJS/Fastify domain APIs, MongoDB-native persistence, governed identity/security, institutional integrations and platform-level MAC/MAD operations.
 
-The mainline includes PR #940 (`745f3ece5420e552f8f616846118c844a119060c`) and PR #945 (`27c77edfabba12091295ffe19be69a9cef9915f6`). The 91-module catalogue now records **75 In progress / 16 Planned / 0 fully accepted / 0 verified complete**. PR #945 added the FIN-002 append-only student-ledger policy foundation. Its exact-head CI, CodeQL, dependency review, API container and repository-governance checks passed before merge. Whole-module accepted and verified count remains 0. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
+The primary development mainline now includes PR #950 (REC-005 transcript snapshot policy) and PR #951 (PPL-005 people document governance) and records **78 In progress / 13 Planned / 0 fully accepted / 0 verified complete**. The companion repository's own mirrored catalogue remains at **75 In progress / 16 Planned** pending a reviewed catalogue/status synchronization. These are programme labels, not evidence that the companion contains the primary-only code or that any whole module is accepted. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
@@ -19,7 +19,9 @@ The repository programme checkpoint after the 22 December documentation merge is
 
 - **PR #938** merged to main (commit 09c8894dab627571cbac280664341c82a1d54638): global ecosystem research, canonical module index, planned-module backlog and FIN-001 acceptance specification.
 - **PR #940** superseded PR #939 and merged eight partial increments: COM-001, LIB-002, LRN-004, LRN-006, REC-001, REC-002, REC-003 and FIN-001. The merge commit is `745f3ece5420e552f8f616846118c844a119060c`; its post-merge workflows passed CI, CodeQL, dependency review, API container build and repository governance.
-- **PR #945** merged FIN-002 Student billing and account ledger at `27c77edfabba12091295ffe19be69a9cef9915f6`. The exact PR head passed CI, CodeQL, dependency review, API container build and repository governance. FIN-002 remains partial: no persistence, authenticated APIs, transactional audit/outbox, provider settlement or Finance workspace is claimed.
+- **PR #945** merged FIN-002 Student billing and account ledger at `27c77edfabba12091295ffe19be69a9cef9915f6`. Its first exact-head CI run exposed stale catalogue assertions and failed; PR #948 corrected the catalogue baseline and passed exact-head CI, CodeQL, dependency review, API container and governance. FIN-002 remains partial: no persistence, authenticated APIs, transactional audit/outbox, provider settlement or Finance workspace is claimed.
+- **PR #950** merged REC-005 Academic transcript management at `fc5c97a8335a8539a3a38316b6d408b0adf3ac90`; all five exact-head workflows passed.
+- **PR #951** merged PPL-005 People documents and credentials at `814b380f976340e939defae849c599975c7d5f80`; all five exact-head workflows passed.
 - **PR #936** and **PR #937** are overlapping earlier draft branches. PR #939 carries the selected changes onto a fresh main-based branch; do not merge the earlier branches independently without reconciling duplicate COM-001/catalogue paths.
 - An earlier PR #940 pull-request CI run failed on a stale catalogue assertion before the final head was updated. The final merged main commit subsequently passed the push-triggered CI and all four other required workflows. The earlier failed run is retained as historical evidence, not the current mainline status.
 - No module is promoted to fully implemented or verified complete by these catalogue updates.
@@ -317,7 +319,7 @@ Additional primary sources:
 
 ### Current consolidated delivery status
 
-PR #940 and PR #945 are merged. Mainline is 75 In progress / 16 Planned, with 0 fully accepted modules. The canonical catalogue and its mirror are byte-identical. FIN-002 is an implemented policy foundation only; it is not a complete billing workflow.
+The companion repository's local canonical catalogue remains 75 In progress / 16 Planned, while primary development mainline is now 78 In progress / 13 Planned after PR #950 and PR #951. The companion's canonical uppercase catalogue is the source for its local lowercase duplicate; FIN-002 is a policy foundation only, not a complete billing workflow. REC-005 and PPL-005 policy foundations exist on primary mainline but have not yet been ported into the companion source tree.
 
 
 ## 12.22 late checkpoint — FIN-002 and refreshed global research
@@ -327,7 +329,9 @@ PR #940 and PR #945 are merged. Mainline is 75 In progress / 16 Planned, with 0 
 - PR #940 is merged to `main` at `745f3ece5420e552f8f616846118c844a119060c`.
 - Its merge commit's push workflows passed: ULMS continuous integration, CodeQL, dependency review, API container image and repository governance.
 - Mainline catalogue after PR #940: 74 In progress / 17 Planned.
-- FIN-002 is now on mainline through PR #945: append-only student-account ledger validation, minor-unit debit/credit arithmetic, duplicate/idempotency checks, immutable entries and one-time compensating reversals. The module remains partial; tenant persistence, database uniqueness under concurrency, audit/outbox, APIs and browser/replica-set acceptance remain outstanding.
+- FIN-002 is on primary mainline through PR #945: append-only student-account ledger validation, minor-unit debit/credit arithmetic, duplicate/idempotency checks, immutable entries and one-time compensating reversals. The module remains partial; tenant persistence, database uniqueness under concurrency, audit/outbox, APIs and browser/replica-set acceptance remain outstanding.
+- REC-005 is on primary mainline through PR #950: deterministic immutable transcript snapshot policy with tenant binding and SHA-256 integrity verification; storage, signing, issuer authorization, revocation/reissue, workspaces and replica-set/browser acceptance remain open.
+- PPL-005 is on primary mainline through PR #951: tenant-bound document metadata, quarantine, independent release and terminal revocation policy; encrypted storage, scanning, retention enforcement, issuer-signed credential verification and user workflows remain open.
 - FIN-002 is policy-only. No MongoDB persistence, unique index concurrency, trusted tenant binding, API, audit/outbox, Finance UI, payment settlement or replica-set acceptance is claimed.
 - Whole-module acceptance remains 0. No module is promoted solely because a policy helper or isolated test exists.
 
@@ -366,3 +370,33 @@ The external research is an implementation reference set, not a claim of standar
 
 The original `helloinnovators4/ulms` repository remains a separate parity target. The current connected GitHub session has not yet established a verified file-by-file parity snapshot for its default branch. Do not infer it is identical to `developulms/ulms`, and do not overwrite it. Reconcile by stable module IDs, commit histories, architecture decisions, API contracts, tests and acceptance evidence; preserve unique legacy work.
 
+
+
+## Cross-repository checkpoint and standards refresh — 22 December 2026
+
+### Repository-specific status
+
+- Primary `developulms/ulms` mainline: `814b380f976340e939defae849c599975c7d5f80`; canonical 91-module catalogue 78 In progress / 13 Planned; 0 fully accepted or verified.
+- Recovered `helloinnovators4/ulms` mainline latest inspected commit: `2c315e4e6daf27fcf09c9235fc1b329ad9011c26`; its uppercase catalogue mirror currently records 75 In progress / 16 Planned. The lowercase duplicate is being synchronized to that local uppercase catalogue; it is not yet a full mirror of primary's 78/13 register.
+- Primary-only REC-005 and PPL-005 policy increments are merged but have not yet been ported to the companion source tree. Do not infer code parity from a shared module ID or catalogue label.
+- Companion repository retains distinct OIDC/JWKS authentication, trusted tenant membership/context, deny-by-default authorization, tenant/platform audit evidence, MongoDB migration and raw-driver boundaries, multi-member replica-set Gradebook transaction/failover tests, MAC/MAD workspaces and its 38-destination navigation. Preserve these source/test/acceptance assets.
+- The legacy 32-module delivery register, 38 workspace destinations and 91 atomic module catalogue are distinct inventories. The two repositories' Node/pnpm baselines and `DOCS/` versus `docs/` roots are also different; do not copy manifests or trees wholesale.
+- The last full path-level parity snapshot in the register is historical (12-21). No new recursive tree comparison or semantic/runtime parity run is claimed in this checkpoint.
+
+### Standards refresh
+
+- 1EdTech standards portal: Edu-API, LTI, QTI, CASE, Caliper, CLR and Open Badges: https://standards.1edtech.org/
+- LTI 1.3 / LTI Advantage service model: https://www.1edtech.org/standards/lti
+- QTI assessment portability: https://www.1edtech.org/standards/qti
+- Caliper learning-event vocabulary: https://www.1edtech.org/standards/caliper
+- Open Badges 3.0 final release (June 2026): https://www.imsglobal.org/spec/ob/v3p0
+- OAuth 2.0 security BCP RFC 9700 and browser-app BCP RFC 10017 (August 2026): https://www.rfc-editor.org/rfc/rfc9700.html ; https://www.rfc-editor.org/rfc/rfc10017.html
+- NIST CSF 2.0: https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20
+- WCAG 2.2: https://www.w3.org/TR/WCAG22/
+- GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+- EU AI Act amended implementation timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
+- OpenAPI 3.2.1 is listed as the latest published specification line: https://spec.openapis.org/oas/
+- MongoDB replica-set transactions, production considerations and change streams: https://www.mongodb.com/docs/manual/core/transactions/ ; https://www.mongodb.com/docs/manual/core/transactions-production-consideration/ ; https://www.mongodb.com/docs/manual/changestreams/
+- OpenTelemetry semantic conventions: https://opentelemetry.io/docs/specs/semconv/
+
+The updated research is an implementation reference, not a claim of standards certification or legal compliance. Re-check the applicable AI Act timeline and other standards at the point of product release.
