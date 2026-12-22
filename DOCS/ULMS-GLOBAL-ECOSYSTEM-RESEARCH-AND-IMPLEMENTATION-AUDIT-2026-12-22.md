@@ -772,3 +772,12 @@ The 91/0 catalogue is a programme progress split, not a completion claim. All 91
 ## Post-PR #1001 OPS-003/MAD-001 hardening checkpoint — 22 December 2026
 
 PR #1001 merged at `e401e9be8f2ea9641183f4c30b5a881cc3d44246` after all five exact-head workflows passed: ULMS CI, CodeQL, dependency review, API container build and repository governance. It hardens the deterministic health-alert policy parser so both alert rules and metric samples must be plain objects containing only approved enumerable data properties. Symbol keys, non-enumerable fields and accessor-backed getters are rejected without invoking getters. This reduces input-shape ambiguity but does not implement metric collection, durable alert-state persistence, deduplication storage, notification routing, escalation, acknowledgement, silencing, recovery history or incident management. OPS-003 and MAD-001 remain partial and unaccepted. The 91-module mainline remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
+
+
+## Primary mainline update — post-PR #1007 and PR #1006 (22 December 2026)
+
+The primary code baseline is `5f9580760c96e2f3bb6345fe4646c50c967e8666`. PR #1007 merged a pure privacy-safe metric sample policy after five exact-head workflows passed (ULMS CI, CodeQL, dependency review, API container image and repository governance). PR #1006 merged OPS-003 strict-input research documentation after four exact-head workflows passed.
+
+The OPS-002 increment validates a finite metric registry, producer/service and environment allowlists, bounded values and canonical time windows, low-cardinality dimensions, opaque source references, strict enumerable data-only input, immutable samples and homogeneous duplicate-free batches. It does not provide production metric collection/export, an OTLP collector, durable metrics backend, ingestion route, alerting or MAD data source.
+
+Primary programme accounting remains 91 In progress / 0 Planned / 0 accepted / 0 verified. Companion programme accounting remains 75 In progress / 16 Planned. Documentation parity does not imply code or runtime parity.
