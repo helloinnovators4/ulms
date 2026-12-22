@@ -1331,3 +1331,11 @@ Do not treat the primary 91/0 split as complete modules. ANA-003 and ANA-004 req
 - The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
 - The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
 - PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.
+
+
+## Primary/companion checkpoint — post-PR #1010 (22 December 2026)
+
+- Primary mainline baseline: `ca23926dfee6f46698c787c6d4f8a80d528a4c43`. PR #1010 merged FIN-002's linked compensating-reversal policy after exact-head ULMS CI, CodeQL, dependency review, API container build and repository governance all passed.
+- The policy reconstructs and revalidates the original tenant-bound balanced journal, reverses every debit/credit side while preserving account, amount, currency and memo, requires a distinct idempotency key and reason, and returns immutable linked output. It does not enforce persisted posted-state or one-time reversal; MongoDB transaction, audit/outbox and Finance API/UI remain open.
+- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
+- Companion catalogue remains **75 In progress / 16 Planned**. This is a documentation parity update only; no FIN-002 source-code port or runtime parity is claimed.
