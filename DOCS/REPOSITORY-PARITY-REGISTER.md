@@ -1308,3 +1308,18 @@ The ANA-004 and ANA-003 branches are policy-only proposal slices. No search engi
 | `helloinnovators4/ulms` | `41188f5f84eead7da4fa07b351386b9925a6db77` | 75 In progress / 16 Planned / 0 fully accepted / 0 verified | PR #339 refreshed research/parity documentation; no primary source-code port or catalogue status copy. |
 
 Do not treat the primary 91/0 split as complete modules. ANA-003 and ANA-004 require the remaining persistence, services, integrations, API/UI and operational acceptance described in the primary audit. The companion's catalogue and architecture remain independently governed.
+
+
+## Primary/companion checkpoint — post-PR #1001 (22 December 2026)
+
+- Primary `developulms/ulms`: PR #1001 merged at `e401e9be8f2ea9641183f4c30b5a881cc3d44246` after exact-head CI, CodeQL, dependency review, API container build and repository governance all passed. It hardens OPS-003 alert rule/sample validation against symbol keys, non-enumerable fields and accessor-backed getters without invoking getters.
+- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. ANA-003 and ANA-004 remain partial policy foundations; OPS-003/MAD-001 remain partial alert/health foundations.
+- Companion catalogue remains **75 In progress / 16 Planned**. No source-code port of PR #1001 is claimed.
+
+
+## Primary/companion checkpoint — post-PR #1007 (22 December 2026)
+
+- Primary `developulms/ulms` code baseline: `5f9580760c96e2f3bb6345fe4646c50c967e8666`. PR #1007 merged OPS-002 privacy-safe metric sample policy after exact-head CI, CodeQL, dependency review, API container build and governance all passed. PR #1006 merged OPS-003 strict-input research documentation after exact-head CI, CodeQL, dependency review and governance passed.
+- OPS-002 policy validates finite metric definitions, producer/service and environment allowlists, bounded values and canonical observation windows, low-cardinality dimensions, opaque source provenance, strict data-only objects, immutable samples and homogeneous duplicate-free batches. It does not add OTLP instrumentation/collector, durable metrics, ingestion route, alert delivery or MAD integration.
+- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
+- Companion catalogue remains **75 In progress / 16 Planned**. This PR updates documentation parity only; no OPS-002 source-code port or runtime parity is claimed.
