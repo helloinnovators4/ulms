@@ -19,14 +19,6 @@ The most relevant ecosystem patterns are:
 7. **Platform architecture:** Open edX's documented APIs, independently deployed applications and micro-frontends, alongside Moodle's plugin-oriented extension model, reinforce stable extension points and domain-owned interfaces instead of core forks.
 8. **Data and operations:** MongoDB replica sets for production redundancy and multi-document transactions, schema validation for persistence contracts, change streams for durable event consumers, and OpenTelemetry for vendor-neutral traces, metrics and logs.
 
-## Research refresh — current standards and regulatory checkpoints (22 December 2026)
-
-- **1EdTech CLR/Open Badges:** CLR 2.0 and its errata are final; the standards portal lists a public-draft proposal for Open Badges 3.1 / CLR 2.1. Pin production adapters to released specifications and treat draft transfer APIs as exploratory. <https://standards.1edtech.org/clr/> <https://www.1edtech.org/standards/open-badges>
-- **European Digital Identity Wallet:** the published Architecture and Reference Framework is available as version 2.8.0. It distinguishes wallet users, PID/attestation providers and relying parties. ULMS must keep issuer, holder, verifier, consent and provenance roles explicit; wallet credentials do not replace tenant membership or authorization. <https://eudi.dev/2.8.0/architecture-and-reference-framework-main/>
-- **EU AI Act:** the current Commission timeline reflects the 2026 AI Omnibus changes. General application and relevant transparency obligations begin 2 August 2026; high-risk use cases in Annex III, including relevant education/employment contexts, are scheduled from 2 December 2027; high-risk AI embedded in Annex I regulated products is scheduled from 2 August 2028. Classify each ULMS AI feature by intended purpose and Annex coverage. <https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai>
-- **Accessibility:** WCAG 2.2 remains the W3C Recommendation baseline and was approved as ISO/IEC 40500:2025. Combine automated scans with keyboard, focus, target-size and assistive-technology testing. <https://www.w3.org/TR/wcag/> <https://www.w3.org/press-releases/2025/wcag22-iso-pas/>
-- **MongoDB production topology:** replica-set transactions and change streams are available for replica sets; transaction operations use primary read preference and stay on one replica-set member. Change-stream consumers still require durable checkpoints/resume handling and idempotent processing. <https://www.mongodb.com/docs/manual/replication/> <https://www.mongodb.com/docs/manual/changestreams/>
-
 ## Standards and architecture crosswalk
 
 | ULMS domain | Global reference | ULMS application and design consequence |
@@ -159,6 +151,49 @@ The most relevant ecosystem patterns are:
 ### LMS architecture comparisons
 - Open edX platform architecture: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
 - Moodle architecture and plugins: https://docs.moodle.org/dev/Moodle_architecture
+
+
+
+## Regulatory and identity refresh — 22 December 2026
+
+### EU AI Act: operational timeline
+
+The European Commission's current implementation guidance states that the AI Act's main application began on **2 August 2026**. Prohibitions, definitions and AI-literacy provisions applied from **2 February 2025**; governance and general-purpose AI obligations applied from **2 August 2025**. Under the currently published timeline, high-risk systems in Annex III (including relevant education use cases) apply from **2 December 2027**, while high-risk AI embedded in regulated products under Annex I applies from **2 August 2028**. The official timeline should be rechecked before each compliance release because implementation dates and guidance can change.
+
+ULMS design consequences:
+- Maintain an inventory of AI-assisted features and their purpose, data inputs, affected users, provider, model/version and deployment context.
+- Perform a use-case-specific classification and impact assessment before enabling AI for admissions, learner evaluation, progression, proctoring or other consequential education decisions.
+- Provide meaningful human review and contestability for consequential decisions; never let a model silently become the final authority for grades, admission, discipline or progression.
+- Record model/provider provenance, version, prompt/configuration, decision support and human override metadata with privacy controls.
+- Provide AI literacy, user-facing transparency and appropriate notices; restrict access to sensitive learner data and evaluate vendor/subprocessor roles.
+- Treat the AI Act as a governance and product-design input, not a feature checkbox; map controls to each actual use case and applicable obligation.
+
+Official sources:
+- AI Act timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
+- European Commission regulatory framework: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+
+### European Digital Identity Wallet
+
+The Commission's EUDI Regulation guidance states that Member States are required to provide EU Digital Identity Wallets by the end of 2026; wallet rollout and certification activity continues through 2027. ULMS should prepare for wallet-based identity and verifiable academic credentials through standards-based adapters, but must distinguish certified wallets from candidate implementations.
+
+Design consequences:
+- Keep OIDC authentication, institutional identity proofing and verifiable academic credential presentation as separate trust functions.
+- Support selective disclosure and data minimization; do not request or retain more identity attributes than a workflow requires.
+- Bind wallet assertions to issuer trust, status/revocation checks, audience, freshness and transaction purpose.
+- Make credential issuance and verification auditable, with explicit learner consent and revocation/status handling.
+- Map Open Badges 3.0 and CLR 2.0 achievements to W3C Verifiable Credentials without assuming every wallet supports every credential profile.
+
+Official source: https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation
+
+### Standards release discipline
+
+The 1EdTech standards portal currently identifies Edu-API as the higher-education enterprise data exchange, LTI for secure tool launch, QTI for assessment exchange, CASE for competency frameworks, Caliper for learning analytics, Open Badges for verifiable achievements and CLR for portable learner records. Use released specifications and their errata for production; treat proposals and drafts as research only. Open Badges 3.0 has a final release dated 29 June 2026, and QTI 3.0.1 is listed as a final release. Conformance claims require the applicable 1EdTech certification process.
+
+Official sources:
+- Standards portal: https://standards.1edtech.org/
+- Open Badges 3.0 final specification: https://www.imsglobal.org/spec/ob/v3p0
+- QTI 3.0.1 implementation guide: https://www.imsglobal.org/spec/qti/v3p0/impl
+- CLR: https://www.1edtech.org/standards/clr
 
 ## Evidence and status discipline
 
