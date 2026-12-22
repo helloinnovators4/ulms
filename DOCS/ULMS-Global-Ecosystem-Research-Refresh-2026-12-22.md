@@ -6,7 +6,7 @@
 
 The companion repository `helloinnovators4/ulms` currently records 91 atomic modules: **57 In progress, 34 Planned, 0 fully implemented and verified** in `DOCS/ULMS-91-Module-Catalog.md`. These are catalogue labels, not completed-module counts. Every in-progress module remains partial until its own end-to-end acceptance criteria are met. The repository README explicitly states that ULMS is not production-ready.
 
-The development repository `developulms/ulms` is a distinct, larger snapshot and remains the intended broad programme baseline. Its previously recorded 91-module status was 42 In progress / 49 Planned at the 2026-12-21 audit checkpoint; that number must be re-read from its current main branch before being reported as current. Do not copy statuses between repositories or claim code parity based on mirrored documentation.
+The development repository `developulms/ulms` is the current broad programme baseline. Its live main branch was re-read on 2026-12-22: 91 atomic modules, **64 In progress, 27 Planned, 0 fully implemented and verified**. The companion repository remains at 57/34/0. Keep these repository-specific counts separate; do not copy statuses between repositories or claim code parity based on mirrored documentation.
 
 ## 2. Global research findings and architecture implications
 
@@ -112,3 +112,15 @@ For each repository independently:
 
 ---
 **Status:** Research refresh only. This document does not itself implement a product module, establish standards certification, prove repository parity, or establish production readiness.
+
+
+## 6. Live repository access and delivery status — 2026-12-22
+
+- The development repository is readable through the currently connected primary GitHub integration. A write attempt to create a branch was rejected with HTTP 403 (resource not accessible by integration). The previously advertised linked-account connection for `developulms` is not currently eligible. The development account's app installation/connection must be re-authorized before code branches, fixes or merges can be executed there.
+- The recovered `helloinnovators4/ulms` connection successfully created branch `research/global-ecosystem-refresh-2026-12-22`, committed this document (commit `533f2295c2123cbd8f92d7d0b9d01fb45159f044`) and opened PR #321. This is a documentation-only change; it is not a substitute for implementing or reconciling code in the primary repository.
+- The primary repository currently has 61 open draft PRs and no open non-draft PRs in the first 100 open-PR results. Several are parallel module foundations; consolidate duplicate/superseded drafts and review exact-head CI before promoting any.
+- The primary main branch has 1,103 recursive tree entries at this inspection, including approximately 280 frontend source paths and 483 API/service paths. These are structural counts, not acceptance metrics.
+- The latest inspected primary-main commit is `ba3587faa83082401a4c15243961134503c9a53d`. Its observed governance, CodeQL and workspace install/typecheck/build checks passed. The full unit/integration suite was not included in that commit's three observed check runs; do not infer that every test suite is green.
+- PR #929 corrected three stale 63/28 module-count assertions to 64/27 and merged after its observed exact-head CodeQL, dependency-review, governance and workspace install/typecheck/build checks succeeded. The test suite itself still needs an explicit post-merge run to close the test-evidence gap.
+
+**Immediate blocker:** restore a write-enabled GitHub app connection for `developulms`. Until then, primary-repository source changes, CI fixes, parallel module branches and merges cannot be performed through this session.
