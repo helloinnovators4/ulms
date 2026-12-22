@@ -781,3 +781,11 @@ The primary code baseline is `5f9580760c96e2f3bb6345fe4646c50c967e8666`. PR #100
 The OPS-002 increment validates a finite metric registry, producer/service and environment allowlists, bounded values and canonical time windows, low-cardinality dimensions, opaque source references, strict enumerable data-only input, immutable samples and homogeneous duplicate-free batches. It does not provide production metric collection/export, an OTLP collector, durable metrics backend, ingestion route, alerting or MAD data source.
 
 Primary programme accounting remains 91 In progress / 0 Planned / 0 accepted / 0 verified. Companion programme accounting remains 75 In progress / 16 Planned. Documentation parity does not imply code or runtime parity.
+
+
+## Primary/companion checkpoint — post-PR #1009 (22 December 2026)
+
+- Primary mainline baseline: `9dd518e02d35ec9c695affef1be3af895ed74ae9`. PR #1008 merged the refreshed 16-workstream global ecosystem research crosswalk and synchronized README/catalogue/roadmap. PR #1009 merged PPL-004 and FIN-002 module specifications and architecture/acceptance documentation after exact-head CI, CodeQL, dependency review and governance passed.
+- The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
+- The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
+- PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.

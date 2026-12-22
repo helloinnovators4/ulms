@@ -187,4 +187,14 @@ The current 91-module global research and evidence-based implementation audit is
 
 ## Cross-repository status checkpoint — 22 December 2026
 
-The primary development repository `developulms/ulms` has 91 modules marked In progress and 0 Planned; 0 modules are fully accepted or verified complete. PR #993 (ANA-004), PR #997 (ANA-003), PR #1001 (OPS-003/MAD-001) and PR #1007 (OPS-002) added partial policy foundations, not complete production services. PR #1006 synchronized OPS-003 strict-input research documentation. Primary code baseline is `5f9580760c96e2f3bb6345fe4646c50c967e8666`. This recovered repository retains its independent 91-row catalogue at 75 In progress / 16 Planned and its architecture-specific Gradebook, identity, security, migration and replica-set acceptance evidence. Documentation parity does not imply source-code or runtime parity.
+The primary development repository `developulms/ulms` has 91 modules marked In progress and 0 Planned; 0 modules are fully accepted or verified complete. PR #993 (ANA-004), PR #997 (ANA-003), PR #1001 (OPS-003/MAD-001) and PR #1007 (OPS-002) added partial policy foundations, not complete production services. PR #1006 synchronized OPS-003 strict-input research documentation. Primary code baseline is `9dd518e02d35ec9c695affef1be3af895ed74ae9` after PR #1008 global research synchronization and PR #1009 PPL-004/FIN-002 module documentation. The PPL-004 and FIN-002 source policies/tests are present on primary mainline but remain partial; no complete workflows are claimed. This recovered repository retains its independent 91-row catalogue at 75 In progress / 16 Planned and its architecture-specific Gradebook, identity, security, migration and replica-set acceptance evidence. Documentation parity does not imply source-code or runtime parity.
+
+
+
+
+## Primary/companion checkpoint — post-PR #1009 (22 December 2026)
+
+- Primary mainline baseline: `9dd518e02d35ec9c695affef1be3af895ed74ae9`. PR #1008 merged the refreshed 16-workstream global ecosystem research crosswalk and synchronized README/catalogue/roadmap. PR #1009 merged PPL-004 and FIN-002 module specifications and architecture/acceptance documentation after exact-head CI, CodeQL, dependency review and governance passed.
+- The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
+- The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
+- PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.
