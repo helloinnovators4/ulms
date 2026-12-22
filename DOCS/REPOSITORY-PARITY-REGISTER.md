@@ -1083,7 +1083,7 @@ The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY
 ## Global ecosystem audit and cross-repository status — 2026-12-22
 
 - Both repositories were rechecked through their separately authorized GitHub connections; both report admin and push permissions.
-- The canonical 91-module catalogue mirror in this repository records 66 In progress / 25 Planned / 0 fully implemented and verified. This is the shared programme planning baseline; it does not mean the companion repository itself contains all corresponding implementation.
+- The canonical 91-module catalogue mirror in this repository records 74 In progress / 17 Planned / 0 fully implemented and verified. This is the shared programme planning baseline; it does not mean the companion repository itself contains all corresponding implementation.
 - The primary development repository contains open programme PRs #936 and #937 with overlapping, non-identical COM-001/catalogue changes, plus documentation audit PR #938. These PRs are not companion-repository acceptance evidence and must be reconciled on the primary repository before their code is treated as merged.
 - The current dated global ecosystem research and implementation audit is mirrored at DOCS/ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-22.md. It distinguishes the primary implementation baseline from the companion repository's architecture-specific code and test history.
 - Preserve the original repository's bounded Gradebook, OIDC, tenant-security, MongoDB migration, transactional audit/outbox and replica-set work. Do not overwrite these assets with the primary repository's frontend or service tree.
@@ -1093,8 +1093,8 @@ The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY
 ## Catalogue mirror correction — 22 December 2026
 
 A direct row-level inspection found an additional stale lowercase duplicate in the recovered repository:
-- Canonical DOCS catalogue: 91 rows / 66 In progress / 25 Planned.
+- Canonical DOCS catalogue: 91 rows / 74 In progress / 17 Planned.
 - Lowercase docs/modules/catalog.md duplicate: 91 rows / 57 In progress / 34 Planned.
 - The duplicate is synchronized to the canonical DOCS catalogue on branch docs/dual-repo-global-research-reconcile-20261222. The resulting review PR must verify exact ordered row equality and ensure documentation links do not treat the duplicate as an independent source of truth.
 
-Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main now records 74 In progress / 17 Planned / 0 verified. The recovered repository catalogue and frontend mirrors are synchronized to 74/17 in PR #327. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
+Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main now records 74 In progress / 17 Planned / 0 verified. The recovered repository catalogue and frontend mirrors were synchronized to 74/17 in PR #327, merged as `f4684ed468e7f56ddc889ca139271cccb4caed9a`. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
