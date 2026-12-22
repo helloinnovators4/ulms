@@ -1264,3 +1264,18 @@ PR #982 merged after all five exact-head workflows passed: CI, CodeQL, dependenc
 PR #976's partial MAD-001 serving-API liveness/readiness view remains partial; the separate PR #978 health-snapshot policy proposal was closed without merge. PR #979's stale DEV-002 proposal was closed and superseded by PR #982. Primary mainline now records 89/2; the companion local catalogue remains 75/16.
 
 The companion has not received primary-only source-code changes. FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005, MAD-001 and DEV-002 require stable-ID crosswalk, companion-specific implementation, security/tenant-isolation tests and acceptance before its local catalogue changes. This checkpoint is documentation parity only, not code-tree, deployment or runtime parity.
+
+
+## Cross-repository checkpoint — post-PR #986, #988 and #989 (22 December 2026)
+
+| Dimension | Primary developulms/ulms | Companion helloinnovators4/ulms |
+|---|---|---|
+| Latest primary implementation baseline | PR #986 merge `2095b8f5be329a43eb0cd05a9611fbf85dd32e9b` | Local source and acceptance baseline remains independent |
+| 91-module catalogue | 89 In progress / 2 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
+| Recent primary partial increments | PR #976 and #989 MAD-001; PR #982 and #986 DEV-002; PR #988 ANA-003/ANA-004 specifications | No source-code ports of these increments |
+
+PR #986 merged the DEV-002 registered-scope and strict-input hardening. The final exact-head CI, CodeQL, dependency review, API container and governance workflows passed. It requires a server-owned DEV-001 registered-scope set, fails closed for removed/unknown scopes, rejects sparse/accessor-backed/extended/non-enumerable inputs and prevents revocation before issuance. It remains a pure policy increment; secret generation/delivery, durable credential registry, IAM-005 approval, atomic quotas, gateway enforcement, audit/outbox and developer portal remain open.
+
+PR #989 merged MAD-001 aggregate health-snapshot validation; PR #976's serving-instance liveness/readiness UI remains partial. Neither supplies telemetry ingestion, fleet-wide/worker/provider probes, historical SLI/SLO, durable alert state, capacity or incident lifecycle. PR #988 provides specifications only for ANA-003 and ANA-004; both remain Planned.
+
+The detailed global standards crosswalk is now mirrored in `DOCS/ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md`. This is research/documentation parity only. The companion's local catalogue remains 75/16; no source-code, recursive-tree, deployment or runtime parity is claimed. Preserve companion-specific security, Gradebook, migration and replica-set acceptance evidence.
