@@ -135,3 +135,8 @@ For each repository independently:
 - No module is fully verified or production-accepted. FIN-004 and OFF-005 remain partial foundations; the remaining 25 Planned modules and the other 64 In progress modules require their own end-to-end acceptance evidence.
 
 **Status:** Research refresh only. This document does not itself implement a product module, establish standards certification, prove source-code parity, or establish production readiness.
+
+
+## Post-merge reconciliation — 22 December 2026
+
+Development PR #940 merged as 745f3ece5420e552f8f616846118c844a119060c after all five required exact-head workflows passed. The canonical 91-module register is now 74 In progress / 17 Planned / 0 verified complete in development main. The recovered repository's catalogue, structured frontend data, both frontend traceability documents and live-acceptance register are being synchronized to the same roadmap labels in PR #327. Repository-specific code and acceptance evidence remain distinct. All 91 modules remain unverified for whole-module production acceptance.
