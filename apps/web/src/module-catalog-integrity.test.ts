@@ -34,8 +34,8 @@ describe("canonical 91-module catalog integrity", () => {
   });
 
   it("matches the documented delivery totals without claiming unverified completion", () => {
-    expect(rows.filter(row => row[4] === "In progress")).toHaveLength(74);
-    expect(rows.filter(row => row[4] === "Planned")).toHaveLength(17);
+    expect(rows.filter(row => row[4] === "In progress")).toHaveLength(75);
+    expect(rows.filter(row => row[4] === "Planned")).toHaveLength(16);
     expect(rows.some(row => row[4] === "Complete" || row[4] === "Verified")).toBe(false);
   });
 
@@ -81,8 +81,8 @@ describe("canonical 91-module catalog integrity", () => {
       expect(dependencies).toBe(canonical?.[3]);
       expect(acceptance).toBe("Not verified");
     }
-    expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(74);
-    expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(17);
+    expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(75);
+    expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(16);
   });
 
 

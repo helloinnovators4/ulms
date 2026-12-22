@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (reconciled 2026-12-21 against developulms/ulms canonical catalogue): **74 In progress**, **17 Planned**.
+- Roadmap labels (reconciled 2026-12-22 against developulms/ulms canonical catalogue): **75 In progress**, **16 Planned**.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
@@ -54,7 +54,7 @@
 | PPL-004 | Staff assignments and availability | Student, staff and faculty | students | PPL-002 | Planned | Not verified |
 | PPL-005 | People documents and credentials | Student, staff and faculty | students | PPL-001, PPL-002 | Planned | Not verified |
 | FIN-001  |  Fee structure and pricing rules  |  Finance and payments  |  finance  |  ACA-003, PLT-006  | In progress |  Not verified |
-| FIN-002 | Student billing and account ledger | Finance and payments | finance | FIN-001, PPL-001 | Planned | Not verified |
+| FIN-002 | Student billing and account ledger | Finance and payments | finance | FIN-001, PPL-001 | In progress | Not verified |
 | FIN-003 | Payment processing | Finance and payments | finance | FIN-002, INT-001, INT-004 | Planned | Not verified |
 | FIN-004 | Receipts and payment confirmations | Finance and payments | finance | FIN-003 | In progress | Not verified |
 | FIN-005 | Scholarships, sponsorships and waivers | Finance and payments | finance | FIN-002, IAM-004 | In progress | Not verified |
@@ -143,4 +143,4 @@ All 91 per-module roadmap labels in this register have been reconciled against `
 
 ## Canonical status reconciliation — 22 December 2026
 
-All 91 per-module roadmap labels in this register have been synchronized to the canonical `developulms/ulms` catalogue: **74 In progress / 17 Planned**. FIN-004 and OFF-005 moved to In progress after policy/security foundation increments were accepted into main; neither is whole-module complete. All 91 live-acceptance states remain **Not verified**. This update changes roadmap traceability only; it does not assert source-code parity, production readiness or module acceptance. Historical dated snapshots above remain historical.
+All 91 per-module roadmap labels in this register have been synchronized to the canonical `developulms/ulms` catalogue: **75 In progress / 16 Planned**. FIN-004, OFF-005 and FIN-002 have partial foundations on main; none is whole-module complete. All 91 live-acceptance states remain **Not verified**. This update changes roadmap traceability only; it does not assert source-code parity, production readiness or module acceptance. Historical dated snapshots above remain historical.

@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-22  
 **Primary repository:** developulms/ulms  
-**Main baseline:** 09c8894dab627571cbac280664341c82a1d54638 (after PR #938 research/catalogue documentation merge)  
+**Current mainline baseline:** 745f3ece5420e552f8f616846118c844a119060c (PR #940 merge); **pre-PR #940 baseline:** 09c8894dab627571cbac280664341c82a1d54638  
 **Companion repository:** helloinnovators4/ulms  
 **Canonical module register:** docs/modules/catalog.md  
 **Audit type:** repository-backed status and external ecosystem research; not a production-readiness, legal-compliance or standards-conformance certification.
@@ -11,14 +11,15 @@
 
 ULMS is a multi-tenant, multi-dimensional university platform with a responsive React/PWA experience, NestJS/Fastify domain APIs, MongoDB-native persistence, governed identity/security, institutional integrations and platform-level MAC/MAD operations.
 
-The mainline includes PR #940 (merge commit `745f3ece5420e552f8f616846118c844a119060c`) and its eight partial module increments. Mainline catalogue status is **74 In progress / 17 Planned**. PR #945 adds a FIN-002 ledger policy foundation and proposes **75 In progress / 16 Planned** on its delivery branch; that count is not mainline until PR #945 merges. Whole-module accepted and verified count remains 0. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
+The mainline includes PR #940 (`745f3ece5420e552f8f616846118c844a119060c`) and PR #945 (`27c77edfabba12091295ffe19be69a9cef9915f6`). The 91-module catalogue now records **75 In progress / 16 Planned / 0 fully accepted / 0 verified complete**. PR #945 added the FIN-002 append-only student-ledger policy foundation. Its exact-head CI, CodeQL, dependency review, API container and repository-governance checks passed before merge. Whole-module accepted and verified count remains 0. These are catalogue delivery statuses, not percentages of production readiness. An In progress row may represent a policy helper, contract, UI/API slice, migration, tests or a partial vertical workflow.
 
 The primary repository has substantial application and backend foundations. The recovered companion repository contains architecture-specific legacy API/security implementation and acceptance history. Both repositories are accessible to the connected GitHub accounts with admin/push permissions. Neither should be overwritten or treated as a byte-identical mirror.
 
 The repository programme checkpoint after the 22 December documentation merge is:
 
 - **PR #938** merged to main (commit 09c8894dab627571cbac280664341c82a1d54638): global ecosystem research, canonical module index, planned-module backlog and FIN-001 acceptance specification.
-- **PR #940** superseded PR #939 and merged eight partial increments: COM-001, LIB-002, LRN-004, LRN-006, REC-001, REC-002, REC-003 and FIN-001. The merge commit is `745f3ece5420e552f8f616846118c844a119060c`. Post-merge push workflows passed CI, CodeQL, dependency review, API container build and repository governance.
+- **PR #940** superseded PR #939 and merged eight partial increments: COM-001, LIB-002, LRN-004, LRN-006, REC-001, REC-002, REC-003 and FIN-001. The merge commit is `745f3ece5420e552f8f616846118c844a119060c`; its post-merge workflows passed CI, CodeQL, dependency review, API container build and repository governance.
+- **PR #945** merged FIN-002 Student billing and account ledger at `27c77edfabba12091295ffe19be69a9cef9915f6`. The exact PR head passed CI, CodeQL, dependency review, API container build and repository governance. FIN-002 remains partial: no persistence, authenticated APIs, transactional audit/outbox, provider settlement or Finance workspace is claimed.
 - **PR #936** and **PR #937** are overlapping earlier draft branches. PR #939 carries the selected changes onto a fresh main-based branch; do not merge the earlier branches independently without reconciling duplicate COM-001/catalogue paths.
 - An earlier PR #940 pull-request CI run failed on a stale catalogue assertion before the final head was updated. The final merged main commit subsequently passed the push-triggered CI and all four other required workflows. The earlier failed run is retained as historical evidence, not the current mainline status.
 - No module is promoted to fully implemented or verified complete by these catalogue updates.
@@ -314,9 +315,9 @@ Additional primary sources:
 - MongoDB — transaction production considerations: https://www.mongodb.com/docs/manual/core/transactions-production-consideration/
 - MongoDB — change streams: https://www.mongodb.com/docs/manual/changestreams/
 
-### Current consolidated PR status
+### Current consolidated delivery status
 
-PR #940 is merged. PR #945 is the active FIN-002 delivery branch. Its catalogue and traceability counts are 75 In progress / 16 Planned; exact-head CI, CodeQL, dependency review, API container and repository governance must all pass before merge. The initial workflow set was triggered on head `316c5f335c317f7f7b6b54d86c7e7c95f215ccd5`; the branch was subsequently updated to make the two catalogue documents byte-identical, so those results do not authorize merging the later head.
+PR #940 and PR #945 are merged. Mainline is 75 In progress / 16 Planned, with 0 fully accepted modules. The canonical catalogue and its mirror are byte-identical. FIN-002 is an implemented policy foundation only; it is not a complete billing workflow.
 
 
 ## 12.22 late checkpoint — FIN-002 and refreshed global research
@@ -326,7 +327,7 @@ PR #940 is merged. PR #945 is the active FIN-002 delivery branch. Its catalogue 
 - PR #940 is merged to `main` at `745f3ece5420e552f8f616846118c844a119060c`.
 - Its merge commit's push workflows passed: ULMS continuous integration, CodeQL, dependency review, API container image and repository governance.
 - Mainline catalogue after PR #940: 74 In progress / 17 Planned.
-- A new FIN-002 policy branch, `feat/fin-002-ledger-policy-20261222`, introduces append-only student-account ledger validation, minor-unit debit/credit arithmetic, duplicate/idempotency checks, immutable entries and one-time compensating reversals. The branch proposes 75 In progress / 16 Planned; it is not mainline until its PR is merged and verified.
+- FIN-002 is now on mainline through PR #945: append-only student-account ledger validation, minor-unit debit/credit arithmetic, duplicate/idempotency checks, immutable entries and one-time compensating reversals. The module remains partial; tenant persistence, database uniqueness under concurrency, audit/outbox, APIs and browser/replica-set acceptance remain outstanding.
 - FIN-002 is policy-only. No MongoDB persistence, unique index concurrency, trusted tenant binding, API, audit/outbox, Finance UI, payment settlement or replica-set acceptance is claimed.
 - Whole-module acceptance remains 0. No module is promoted solely because a policy helper or isolated test exists.
 
