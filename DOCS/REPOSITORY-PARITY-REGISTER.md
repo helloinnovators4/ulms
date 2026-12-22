@@ -1248,3 +1248,19 @@ The primary and companion repositories remain distinct. This checkpoint is docum
 - Primary PR #978 is a draft MAD-001 policy proposal. PR #975 and duplicate PR #977 were closed as superseded; PR #976 is merged. Do not count closed or draft branches as mainline delivery.
 - Companion `helloinnovators4/ulms` mainline remains `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` with its independent canonical catalogue at **75 In progress / 16 Planned**. Do not copy primary status counts into the companion catalogue.
 - Stable-ID parity remains incomplete: primary-only increments include FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005 and MAD-001. Each needs companion-specific mapping, implementation, tenant-isolation tests and acceptance before companion status changes.
+
+
+## Current cross-repository checkpoint — post-PR #982 (22 December 2026)
+
+| Field | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
+|---|---|---|
+| Latest inspected mainline merge | PR #982 DEV-002 at `e079f0e6d9a6dc845cc19642a70efc1c9d47e43e` | PR #335 parity documentation at `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` |
+| 91-module catalogue status | 89 In progress / 2 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
+| Latest merged partial increments | PR #967 LRN-001 course spaces; PR #968 MAC-003 security-policy command; PR #970 LIB-005 fines/charges; PR #976 MAD-001 health view; PR #982 DEV-002 credential policy | Documentation-only parity update; no primary-only source-code ports |
+| Remaining Planned modules | ANA-003, ANA-004 | Independent local inventory remains 16 Planned |
+
+PR #982 merged after all five exact-head workflows passed: CI, CodeQL, dependency review, API container build and repository governance. It delivers a partial DEV-002 policy foundation only: digest-only credential metadata, strict stored-record validation, constant-time evaluation, tenant/platform/environment/scope checks, bounded quota-window evaluation and optimistic reasoned revocation. Secret generation/delivery, KMS/secret-manager integration, durable registry, IAM-005 grant/approval evidence, atomic distributed quota reservation, gateway enforcement, rotation/cache invalidation, usage analytics, transactional audit/outbox and developer portal UI remain outstanding.
+
+PR #976's partial MAD-001 serving-API liveness/readiness view remains partial; the separate PR #978 health-snapshot policy proposal was closed without merge. PR #979's stale DEV-002 proposal was closed and superseded by PR #982. Primary mainline now records 89/2; the companion local catalogue remains 75/16.
+
+The companion has not received primary-only source-code changes. FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005, MAD-001 and DEV-002 require stable-ID crosswalk, companion-specific implementation, security/tenant-isolation tests and acceptance before its local catalogue changes. This checkpoint is documentation parity only, not code-tree, deployment or runtime parity.
