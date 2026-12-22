@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current status (2026-12-22):** 91 atomic modules; 74 In progress, 17 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
+**Current delivery-branch status (2026-12-22):** 91 atomic modules; 75 In progress, 16 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
@@ -57,7 +57,7 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 | PPL-004 | Student, staff and faculty | Staff assignments and availability | PPL-002 | Planned | Work assignments and availability are recorded with conflict validation. |
 | PPL-005 | Student, staff and faculty | People documents and credentials | PPL-001, PPL-002 | Planned | Documents have access controls, metadata, retention and audit history. |
 | FIN-001 | Finance and payments | Fee structure and pricing rules | ACA-003, PLT-006 | In progress | Pure policy validates tenant/program/cohort/term scope, three-letter uppercase currency-code shape (ISO 4217 membership is resolved through PLT-006), effective dates, immutable integer-minor-unit fee lines, totals and independent versioned publication/retirement; persistence, reference resolution, overlap protection, APIs, audit/outbox, Finance workspace and replica-set/browser acceptance remain outstanding. |
-| FIN-002 | Finance and payments | Student billing and account ledger | FIN-001, PPL-001 | Planned | Charges and balances reconcile to student accounts with traceable adjustments. |
+| FIN-002 | Finance and payments | Student billing and account ledger | FIN-001, PPL-001 | In progress | Append-only student account ledger policy validates immutable tenant/account/currency scope, positive integer-minor-unit debit/credit entries, canonical effective/recorded timestamps, source and idempotency identifiers, safe balance arithmetic and exact one-time compensating reversals; authenticated tenant reference resolution, MongoDB persistence/unique indexes, transactional audit/outbox, fee/payment integration, Finance workspace and replica-set/browser acceptance remain outstanding. |
 | FIN-003 | Finance and payments | Payment processing | FIN-002, INT-001, INT-004 | Planned | Payments use provider adapters, idempotency, secure status handling and reconciliation. |
 | FIN-004 | Finance and payments | Receipts and payment confirmations | FIN-003 | In progress | A pure policy creates immutable tenant/invoice/attempt-bound receipts only from successful settlement evidence with provider event and verification provenance. Remaining: trusted callback and settlement integration, tenant-scoped receipt persistence, unique indexes, atomic audit/outbox, authenticated issuance/retrieval, ledger reconciliation and replica-set/browser acceptance. |
 | FIN-005 | Finance and payments | Scholarships, sponsorships and waivers | FIN-002, IAM-004 | In progress | Awards and waivers follow eligibility, approval and audit rules. |
@@ -111,11 +111,11 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 ## Catalog totals
 - Product-domain groupings: 16 (the separate repository-foundation workstream is tracked in the roadmap and is not a product module).
 - Atomic modules in catalog v0.1.0: 91.
-- In-progress modules: 74 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007, IAM-008, ACA-001, ACA-002, ACA-003, ACA-004, ACA-005, ACA-006, ACA-007, ACA-008, LRN-002, LRN-003, LRN-004, LRN-005, LRN-006, LRN-007, LRN-008, REC-001, REC-002, REC-003, REC-004, PPL-001, PPL-002, PPL-003, FIN-001, FIN-004, FIN-005, FIN-007, LIB-001, LIB-002, COM-001, COM-002, COM-003, COM-004, COM-005, MAC-002, MAC-004, MAC-005, MAD-002, MAD-003, MAD-004, MAD-005, INT-001, INT-002, INT-003, INT-004, INT-005, DEV-001, DEV-003, DEV-004, OFF-001, OFF-002, OFF-004, OFF-005, OPS-001, OPS-002, OPS-003, OPS-004, OPS-005, OPS-006, ANA-001, ANA-002).
-- Planned modules: 17 (LRN-001, REC-005, PPL-004, PPL-005, FIN-002, FIN-003, FIN-006, LIB-003, LIB-004, LIB-005, MAC-001, MAC-003, MAD-001, DEV-002, OFF-003, ANA-003, ANA-004).
+- In-progress modules: 75 (PLT-001, PLT-002, PLT-003, PLT-004, PLT-005, PLT-006, IAM-001, IAM-002, IAM-003, IAM-004, IAM-005, IAM-006, IAM-007, IAM-008, ACA-001, ACA-002, ACA-003, ACA-004, ACA-005, ACA-006, ACA-007, ACA-008, LRN-002, LRN-003, LRN-004, LRN-005, LRN-006, LRN-007, LRN-008, REC-001, REC-002, REC-003, REC-004, PPL-001, PPL-002, PPL-003, FIN-001, FIN-002, FIN-004, FIN-005, FIN-007, LIB-001, LIB-002, COM-001, COM-002, COM-003, COM-004, COM-005, MAC-002, MAC-004, MAC-005, MAD-002, MAD-003, MAD-004, MAD-005, INT-001, INT-002, INT-003, INT-004, INT-005, DEV-001, DEV-003, DEV-004, OFF-001, OFF-002, OFF-004, OFF-005, OPS-001, OPS-002, OPS-003, OPS-004, OPS-005, OPS-006, ANA-001, ANA-002).
+- Planned modules: 16 (LRN-001, REC-005, PPL-004, PPL-005, FIN-003, FIN-006, LIB-003, LIB-004, LIB-005, MAC-001, MAC-003, MAD-001, DEV-002, OFF-003, ANA-003, ANA-004).
 - Whole modules fully implemented and verified: 0.
 - Whole modules production-accepted: 0.
-- Interpretation: the 74 In progress labels identify partial or active delivery, not complete modules. The 17 Planned labels identify modules without an accepted implementation increment in the canonical mainline. A draft PR, policy helper, screen, scaffold, migration, isolated test or green CI run does not by itself change a module to complete.
+- Interpretation: the 75 In progress labels identify partial or active delivery, not complete modules. The 16 Planned labels identify modules without an accepted implementation increment in this delivery branch. A draft PR, policy helper, screen, scaffold, migration, isolated test or green CI run does not by itself change a module to complete.
 - The canonical row statuses above are the status authority. The frontend catalogue mirror and this roll-up must be updated together whenever module status changes.
 
 ## Current foundation evidence
