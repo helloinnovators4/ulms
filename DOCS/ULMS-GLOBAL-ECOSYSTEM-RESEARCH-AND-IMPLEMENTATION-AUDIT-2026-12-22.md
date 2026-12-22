@@ -232,3 +232,53 @@ This audit is a dated snapshot. Recompute the catalogue from row-level source da
 ## PR overlap review — 2026-12-22 follow-up
 
 A direct changed-file and patch comparison confirms that PR #936 and PR #937 both change the same eight paths: structured module catalogue data, catalogue integrity tests, frontend traceability, COM-001 module specification, canonical catalogue, 22-Dec research status, announcement policy source and announcement policy tests. Their patches are **not identical**. PR #936 changes 15 files and supplies a broader 172-line announcement policy plus 99 lines of focused tests while carrying six other module increments. PR #937 changes 8 files and supplies a shorter 38-line policy and 8-line test file; its catalogue and research changes do not match PR #936's 73/18 proposal. This is a substantive branch reconciliation, not a harmless duplicate PR. Preserve both sets of useful work, select one canonical COM-001 implementation, rebase/reconcile the seven-module increment, and rerun exact-head checks before merging either.
+
+
+## 2 December 2026 — consolidated parallel-delivery checkpoint
+
+The development repository has a new ready-for-review integration PR: [developulms/ulms#940](https://github.com/developulms/ulms/pull/940). Its proposed branch carries eight partial increments in parallel: COM-001 announcement publication policy, LIB-002 digital library resources, LRN-004 assignment lifecycle, LRN-006 gradebook, REC-001 grade entry, REC-002 independent review, REC-003 results publication, and FIN-001 fee-schedule policy.
+
+- Development main remains **91 modules / 66 In progress / 25 Planned / 0 fully implemented and verified** until PR #940 is merged.
+- PR #940 proposes **91 / 74 In progress / 17 Planned / 0 fully implemented and verified**. These are roadmap labels only. None of the eight modules is complete or production accepted.
+- PR #940 exact inspected head: `5acaccf57932f6f8a355fe84d831ca6613301b0f`.
+- At this checkpoint: repository governance, dependency review and API container image passed; full CI and CodeQL were still running. No merge or full green-check claim is made.
+- The PR fixes the stale 73/18 frontend traceability assertions and includes FIN-001 in the 74-module in-progress roll-up. Exact-head tests must confirm the fix before merge.
+- Open review inventory at this checkpoint: development repository 61 open PRs (60 drafts, one ready-for-review: #940); recovered original repository 7 open PRs (all drafts). This is a point-in-time search result, not a statement that all draft branches are independently mergeable or conflict-free.
+
+### Repository mirror correction
+
+The recovered repository had two catalogue documents with conflicting status counts:
+- Canonical `DOCS/ULMS-91-Module-Catalog.md`: 91 rows, 66 In progress / 25 Planned.
+- Lowercase duplicate `docs/modules/catalog.md`: 91 rows, 57 In progress / 34 Planned.
+
+The lowercase duplicate has now been synchronized on branch `docs/dual-repo-global-research-reconcile-20261222` to the canonical DOCS catalogue. This corrects a documentation inconsistency only; it does not change module implementation status or prove code parity. The PR should verify both documents have identical row order, dependencies, statuses and acceptance text.
+
+### Additional primary-source research validated 22 December 2026
+
+| Domain | Primary source | ULMS engineering implication |
+|---|---|---|
+| Learning interoperability | 1EdTech Standards Portal: https://standards.1edtech.org/ | Implement Edu-API for higher-education enterprise data, LTI 1.3 Advantage for tool launches and grade services, QTI for assessments, Caliper for learning events, CASE for competency frameworks, and CLR/Open Badges for portable learner records. Certification is distinct from implementing a standard. |
+| Identity federation | OpenID Connect Core: https://openid.net/specs/openid-connect-core-1_0.html | Keep authentication claims, issuer discovery, audience, nonce, key rotation and session lifecycle validation in a provider adapter boundary. |
+| OAuth security | IETF RFC 9700: https://www.rfc-editor.org/rfc/rfc9700.html | Apply current OAuth security BCP, including PKCE, strict redirect handling, token replay protections and safe refresh-token lifecycle. |
+| Application security | OWASP ASVS 5.0.0: https://asvs.owasp.org/ | Map security requirements to versioned, testable controls and attach evidence; do not claim certification. |
+| Security management | ISO/IEC 27001:2022: https://www.iso.org/standard/27001 | Maintain risk assessment, control ownership, incident, supplier and continual-improvement processes around the platform. |
+| Privacy management | ISO/IEC 27701:2025: https://www.iso.org/standard/27701 | Model controller/processor roles, processing records, privacy risk, retention and accountability. |
+| EU data protection | European Commission GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en | Enforce purpose limitation, minimisation, retention limits, transparency and accountability across academic, HR, finance and analytics data. |
+| Accessibility | W3C WCAG 2.2: https://www.w3.org/TR/2024/REC-WCAG22-20241212/ | Treat WCAG 2.2 AA as the engineering target; automate where possible and retain manual keyboard, screen-reader, zoom/reflow and mobile checks. |
+| European mobility | Erasmus Without Paper: https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp/how-it-works | Keep the university's mobility system authoritative and connect through versioned partner APIs for nomination, learning agreements and mobility confirmations. |
+| Finance messaging | ISO 20022:2026: https://www.iso.org/standard/20022-1 | Use canonical payment message mapping at provider/bank adapters; retain internal ledger invariants and reconciliation independently of provider formats. |
+| Currency metadata | ISO 4217: https://www.iso.org/standard/64758.html | Validate currency membership and minor-unit exponent from a maintained registry; a three-letter regex alone is insufficient. |
+| Data persistence | MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/ | Use replica-set transactions only for genuine cross-document invariants; design idempotent retries and contention tests. |
+| Event delivery | MongoDB change streams: https://www.mongodb.com/docs/manual/changestreams/ | Build resumable, idempotent consumers with durable checkpoints and replay controls. |
+| AI regulation | EU AI Act timeline: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act | Classify each education AI use case by intended purpose and risk; the current Commission timeline reflects staged applicability, including 2 December 2027 for certain high-risk education uses after the 2026 political agreement. Re-check the law before release. |
+
+### Implementation priority resulting from this research
+
+1. Preserve the existing MongoDB-native tenant-scoped repository boundary and complete the authenticated trusted-tenant path before exposing additional tenant-owned routes.
+2. Keep MAC/MAD as first-class shared platform workspaces with the same authorization, audit, tenant and configuration services.
+3. Build standards adapters behind versioned provider contracts; never let partner formats become the internal source of truth.
+4. Complete lifecycle workflows in dependency order: identity and tenant context, domain APIs, real workspace journeys, transactional audit/outbox, negative tests, replica-set and browser acceptance.
+5. Keep accessibility, offline data minimisation, device binding, conflict handling and observability in each relevant module's acceptance criteria.
+6. Treat AI governance, data protection and retention as platform-wide controls, not isolated AI module checklists.
+
+This update is a repository and standards research checkpoint, not a legal opinion, certification, production-readiness declaration or live module acceptance.
