@@ -603,3 +603,48 @@ This refresh compares the extension and service-boundary patterns of Moodle, Ope
 - PR #1066 remains a **draft** and is not included in the 91-module completed count. Its proposed increment adds a deployment-operation state policy, tenant-scoped persistence through the shared tenant collection boundary, optimistic version checks, idempotency uniqueness, worker lease fencing, a migration and a replica-set integration test that is skipped when the dedicated test URI is not configured.
 - A collision was identified with draft PR #1064: both branches initially claimed migration version 0058 and edited the migration registry. The #1066 branch was corrected to migration **0059** and the registry import/entry now references 0059. The current #1066 head has successful CI, CodeQL, API container-image, dependency-review and repository-governance workflow runs. This verifies the current branch's configured CI, not production deployment acceptance or completion of MAC hosting/deployment orchestration.
 - Required next gates: reconcile/rebase after #1064's provider-registry migration lands; add authenticated controller/authorization and audit integration; verify tenant context and actor binding; execute the replica-set integration test against a real test URI; verify idempotent create replay semantics and transaction/outbox behavior; then browser/API acceptance of the MAC lifecycle. Do not mark MAC deployment complete until provider adapters, approvals, secrets, budget/policy checks, provisioning, rollback, drift detection and live telemetry are exercised end-to-end.
+
+
+## Architecture decision — independent ULMS technology ownership (2026-12-23)
+
+**Decision:** ULMS develops, owns, operates and evolves its own core technologies. External education platforms, standards organisations, hosted APIs and vendor services are research inputs and optional compatibility targets only. Core ULMS workflows must not require a third-party education API, SaaS identity provider, analytics service, credential issuer, assessment engine or learning platform to function.
+
+### What independence means
+
+1. **Own the platform kernel:** ULMS owns tenant context, identity/session lifecycle, authorization (RBAC/ABAC), policy evaluation, audit, secrets interfaces, event contracts, scheduling, workflow execution and observability conventions.
+2. **Own domain engines:** ULMS owns academic structure, admissions, registration, curriculum, learning delivery, assessment, grade moderation, results, transcripts, people, finance, library, communications, records, research, facilities and institutional quality workflows.
+3. **Own data and contracts:** ULMS owns canonical MongoDB data models, migrations, indexes, internal APIs, OpenAPI specifications, event schemas, versioning, retention and tenant-isolation rules. External schema names or payloads must not become canonical internal models by default.
+4. **Own analytics and credentials:** ULMS owns event collection, taxonomy, processing, storage, query, dashboards and credential issuance/verification/revocation. Caliper and Open Badges/CLR may inform optional export/import mappings; ULMS does not depend on their hosted services.
+5. **Own assessment and content:** ULMS owns question/item banks, test assembly, delivery, timing, accommodations, scoring, moderation, feedback, attempt records and content packaging. QTI-like formats may be implemented as optional import/export compatibility profiles, not as the assessment runtime.
+6. **Own tool and integration security:** ULMS owns its internal app-launch/session grants, API gateway, OAuth/OIDC authorization server capabilities where in scope, webhook delivery, signing, replay protection, quotas and provider adapters. LTI-like or other partner protocols are optional edge adapters.
+7. **Own device/offline operation:** ULMS owns the PWA, local data model, device identity, encrypted local persistence, durable mutation queue, sync protocol, conflict resolution and device revocation. Cloud services must not be required for local work already authorised and cached.
+8. **Own platform operations:** MAC owns tenant/platform configuration, policy, environment references, deployment orchestration and provider-neutral resource plans; MAD reads governed first-party telemetry and operational aggregates. External hosting providers are replaceable execution targets, not the control plane.
+9. **Open-source research is not dependency adoption:** study source code, architecture, algorithms, threat models, test suites and UX patterns. Before copying or adapting code, perform license, provenance, security and maintenance review. Prefer independent implementation from requirements when licensing or long-term control is uncertain.
+10. **Optional compatibility boundary:** standards conformance, data import/export and external connectors live behind versioned adapters. They can be disabled or replaced without disabling the ULMS core.
+
+### Reference-to-owned-technology map
+
+| External reference used for research | ULMS-owned capability to build |
+|---|---|
+| Moodle / Open edX / Sakai | ULMS modular domain kernel, learning delivery, course authoring, plugin lifecycle and specialist workspaces |
+| Edu-API / OneRoster | ULMS canonical institutional and academic information model, registry services and controlled data exchange |
+| LTI | ULMS secure tool registration, launch grants, scoped delegation and isolated integration gateway |
+| QTI | ULMS assessment authoring, item bank, test runtime, scoring and result lifecycle; optional exchange parser/exporter |
+| Caliper | ULMS first-party learning event taxonomy, event pipeline, analytics warehouse/read models and governance |
+| Open Badges / CLR | ULMS credential registry, issuer controls, evidence, verification, status and revocation |
+| OIDC / OAuth / SAML / SCIM | ULMS-owned identity, sessions, authorization and provisioning core; optional federation/compatibility adapters |
+| OpenTelemetry | ULMS-owned telemetry instrumentation conventions, collectors/pipeline configuration, storage integration and MAD dashboards |
+| Cloud vendors (Vercel, AWS, Azure, GCP, Namecheap, Bluehost, etc.) | ULMS MAC provider-neutral deployment planner and separately certified provider drivers |
+
+### Independence acceptance gates
+
+- Core user journeys pass with external education-platform connectors disabled and without external education API credentials.
+- Internal services use ULMS-owned versioned contracts and canonical data models.
+- Every external adapter can be disabled, replaced or upgraded without schema leakage into core domains.
+- Identity, authorization, tenant context, audit and event delivery work with first-party implementations; federation is optional.
+- Assessment, analytics and credentials continue operating when external standards services are unavailable.
+- Offline work, sync and conflict recovery are demonstrably first-party and tenant-safe.
+- Provider adapters declare capability evidence; no static-hosting capability is inferred to imply API, worker, database, queue or private-network support.
+- Security, accessibility, privacy, performance, backup/restore and disaster-recovery evidence is required for production acceptance.
+
+**Implementation consequence:** revise all roadmap and code reviews so a standards/API integration is not counted as delivery of the underlying ULMS technology. A module is complete only when its first-party lifecycle works, is tenant-safe, is observable, is tested and has operational acceptance evidence. Compatibility adapters are separate increments.
