@@ -215,3 +215,11 @@ Primary sources: https://docs.moodle.org/dev/Moodle_architecture ; https://docs.
 
 - PR #1032 merged to development main at `d6df51dd67db22081121cf970ae317c0daa85e14`. Its exact-head CodeQL, dependency review, TypeScript/JavaScript analysis, workspace install/typecheck/build and governance checks completed successfully. It aligns the frontend student-profile command and response contract with the bounded API email parser and adds malformed, overlength and adversarial-input tests.
 - PR #1033 remains draft. It adds the stricter dot-atom local-part validation to the API parser and tests; CodeQL, API image, dependency review, TypeScript/JavaScript analysis and governance passed at the latest observation, while workspace install/typecheck/build remained in progress. The frontend side already contains the same local-part logic through PR #1032. Do not claim API/frontend parity for this stricter refinement until PR #1033 passes and merges.
+
+
+### PPL-001 API/frontend validator parity completion — 2026-12-23 07:31 +03:00
+
+- PR #1033 merged to development main at `d86ef95435d7377e86c496e0695a271121db8fcc` after exact-head CodeQL, API image build, dependency review, TypeScript/JavaScript analysis, workspace install/typecheck/build and governance all passed.
+- The merged API and frontend validators now share the bounded deterministic email rules, including dot-atom local-part syntax, domain-label constraints, separator and length limits, and rejection of control/whitespace characters. Regression tests cover malformed leading/trailing/consecutive local-part dots and adversarial input.
+- This parser is intentionally constrained: quoted local parts and internationalized domain names are not accepted. Any future support must be explicitly designed and tested consistently in API and frontend.
+- PR #1030, #1032 and #1033 are merged security/contract-hardening increments. PPL-001 remains In progress: identity provisioning, permission catalogue/grant lifecycle, privacy/consent and records lifecycle, complete browser E2E and production operational acceptance remain outstanding.
