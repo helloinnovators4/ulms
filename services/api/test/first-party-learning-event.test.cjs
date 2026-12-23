@@ -4,18 +4,12 @@ const assert = require("node:assert/strict");
 const { createFirstPartyLearningEvent } = require("../dist/analytics/first-party-learning-event");
 
 const trusted = Object.freeze({
-  tenantId: "tenant-01",
-  actorId: "learner-17",
-  actorType: "learner",
-  source: "pwa",
-  recordedAt: "2026-12-23T12:00:00.000Z"
+  tenantId: "tenant-01", actorId: "learner-17", actorType: "learner",
+  source: "pwa", recordedAt: "2026-12-23T12:00:00.000Z"
 });
 const valid = {
-  eventId: "evt-001",
-  eventType: "lesson.completed",
-  objectRef: "lesson-42",
-  occurredAt: "2026-12-23T11:59:00.000Z",
-  correlationId: "req-001",
+  eventId: "evt-001", eventType: "lesson.completed", objectRef: "lesson-42",
+  occurredAt: "2026-12-23T11:59:00.000Z", correlationId: "req-001",
   attributes: { courseRef: "course-10", durationSeconds: 240, completionPercent: 100, deliveryMode: "offline" }
 };
 
@@ -34,6 +28,7 @@ test("does not accept client-supplied tenant, actor, source or recording time", 
   for (const field of ["tenantId", "actorId", "actorType", "source", "recordedAt"]) {
     assert.throws(() => createFirstPartyLearningEvent({ ...valid, [field]: "attacker-value" }, trusted), TypeError);
   }
+  assert.throws(() => createFirstPartyLearningEvent(valid, { ...trusted, tenantId: "../other-tenant" }), TypeError);
 });
 
 test("accepts only the ULMS first-party event taxonomy and bounded identifiers", () => {
@@ -47,11 +42,11 @@ test("accepts only the ULMS first-party event taxonomy and bounded identifiers",
 
 test("rejects sensitive, unapproved, free-text and oversized attributes", () => {
   for (const attributes of [
-    { email: "person@example.invalid" },
-    { studentId: "private-id" },
-    { comment: "free text" },
+    { email: "person@example.invalid" }, { studentId: "private-id" }, { comment: "free text" },
     { vendorPayload: { nested: true } },
-    { courseRef: "x", moduleRef: "x", activityRef: "x", attemptRef: "x", resourceType: "x", durationSeconds: 1, completionPercent: 1, resultCategory: "x", deliveryMode: "x", deviceClass: "x", termRef: "x", extra: "x" }
+    { courseRef: "x", moduleRef: "x", activityRef: "x", attemptRef: "x", resourceType: "x",
+      durationSeconds: 1, completionPercent: 1, resultCategory: "x", deliveryMode: "x", deviceClass: "x", termRef: "x", extra: "x" },
+    { courseRef: "learner@example.invalid" }, { deliveryMode: "vendor-managed" }
   ]) {
     assert.throws(() => createFirstPartyLearningEvent({ ...valid, attributes }, trusted), TypeError);
   }
@@ -62,4 +57,9 @@ test("bounds duration and completion values and requires canonical timestamps", 
   assert.throws(() => createFirstPartyLearningEvent({ ...valid, attributes: { completionPercent: 101 } }, trusted), TypeError);
   assert.throws(() => createFirstPartyLearningEvent({ ...valid, occurredAt: "not-a-date" }, trusted), TypeError);
   assert.throws(() => createFirstPartyLearningEvent(valid, { ...trusted, recordedAt: "2026-12-23" }), TypeError);
+  assert.throws(() => createFirstPartyLearningEvent({ ...valid, occurredAt: "2026-12-23T12:01:00.000Z" }, trusted), TypeError);
+});
+
+test("rejects unknown trusted-context fields so caller data cannot be silently promoted to authority", () => {
+  assert.throws(() => createFirstPartyLearningEvent(valid, { ...trusted, authenticated: false }), TypeError);
 });
