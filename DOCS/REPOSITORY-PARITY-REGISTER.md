@@ -1349,3 +1349,25 @@ Do not treat the primary 91/0 split as complete modules. ANA-003 and ANA-004 req
 - Primary global research now covers Edu-API, LTI, QTI 3.0/3.0.1, CASE, Caliper, Common Cartridge, Open Badges 3.0, CLR, OIDC, EUDI Wallet, GDPR, WCAG 2.2, EU AI Act education high-risk use cases, PCI DSS, MongoDB transactions/change streams and OpenTelemetry.
 - Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. Companion catalogue remains **75 In progress / 16 Planned**.
 - This companion update is documentation parity only. PPL-001 source code, migration 0055 and its tests have **not** been ported here. Do not claim source-code or runtime parity.
+
+
+## Correction and execution update — 2026-12-23
+
+### Repository access correction
+
+The earlier 2026-12-19 note describing the original repository as pull-only is superseded. Repository API permission objects were rechecked on 2026-12-23 for the connected GitHub accounts:
+
+- `developulms/ulms`: admin, maintain, push, triage and pull.
+- `helloinnovators4/ulms`: admin, maintain, push, triage and pull.
+
+Both default branches are `main`. This confirms write access; it does not imply that the repositories are byte-identical or that every code change has been mirrored.
+
+### Verified synchronization batch
+
+- The global ecosystem standards crosswalk and 22 December research/implementation audit were synchronized into the corresponding existing research paths in both repositories and fetched again; both document pairs were byte-for-byte identical at verification.
+- A 23 December audit checkpoint was appended to the existing audit document in both repositories, recording the merged research PR #1031, merged PPL-001 security PR #1030, exact-head CI evidence and remaining acceptance boundaries.
+- PPL-001 source-code hardening was merged only to `developulms/ulms`. A matching student-profile source path was not found in the original repository tree, so this slice is explicitly not marked source-code synchronized.
+
+### Current parity rule
+
+Maintain one ULMS product scope but separate repository-specific implementation histories. Reconcile file-by-file and subsystem-by-subsystem, preserve unique original security/API/test evidence, and verify each mirror by fetching both paths. Do not infer parity from matching research documents, branch names, repository permissions or module counts.
