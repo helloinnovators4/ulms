@@ -180,3 +180,26 @@ The connected GitHub account for each owner was queried directly on 2026-12-23. 
 ### Reconciliation and safety rules
 
 Keep the two repositories independently governed. Preserve the original MongoDB-native API/security/Gradebook/migration/replica-set evidence and the development repository's broader 91-module frontend/domain work. Reconcile by stable module ID, domain contract and test evidence; do not wholesale-copy files, manifests or toolchains. A green workflow is commit-scoped and does not establish live acceptance or production readiness.
+
+
+## Current repository and catalogue reconciliation — 2026-12-23
+
+| Measure | Development mainline | Original mainline |
+|---|---:|---:|
+| Observed main head | `dec13f45fd709f663da4efdf2d05aa914413c8c4` | `59b4f6e92bc7311cab449639b9285b944178238f` |
+| Recursive tree files | 1,160 | 503 |
+| Canonical module catalogue snapshot | 91 In progress / 0 Planned | 75 In progress / 16 Planned |
+| Fully verified/production-accepted whole modules | 0 / 0 | 0 / 0 at the inspected catalogue snapshot |
+
+The tree counts are file counts, not module counts or a measure of code quality. The catalogues represent different snapshots and must not be silently overwritten or treated as synchronized. The original repository's existing `docs/modules/catalog.md` is retained as its own snapshot. The development catalogue is mirrored separately as `docs/modules/catalog-development-mainline-2026-12-23.md` so reviewers can compare row-level changes without erasing the original's historical state.
+
+### Documentation mirror in progress
+
+- PR #354 mirrors the 2026-12-23 global ecosystem research and implementation audit into the original repository's lowercase `docs/research/` tree.
+- The same PR adds the development mainline catalogue snapshot under a distinct filename for comparison.
+- At the time of this checkpoint, PR #354 is open; its verification workflows are still running. Do not call the mirror merged or CI-verified.
+- This is documentation parity only. No source-code, frontend, API, migration or production parity is implied.
+
+### Current engineering rule
+
+Continue path-level reconciliation using stable module IDs and explicit evidence. Preserve original-only implementations until the development repository has equivalent tests and acceptance. Reconcile the two catalogue snapshots through reviewed row-level decisions; do not bulk-copy the 91-row development catalogue over the original's 75/16 snapshot.
