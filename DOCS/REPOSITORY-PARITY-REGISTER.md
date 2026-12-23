@@ -1371,3 +1371,13 @@ Both default branches are `main`. This confirms write access; it does not imply 
 ### Current parity rule
 
 Maintain one ULMS product scope but separate repository-specific implementation histories. Reconcile file-by-file and subsystem-by-subsystem, preserve unique original security/API/test evidence, and verify each mirror by fetching both paths. Do not infer parity from matching research documents, branch names, repository permissions or module counts.
+
+
+## Companion parity checkpoint — 2026-12-23 (latest primary increments)
+
+- Primary `developulms/ulms` merged PR #1029 at `e517dc82751bf962efc87667e3e4cc912fa71166` for refund-policy timestamp chronology checks and regression tests. The companion tree contains no matching `refund-policy` source or test path; this is not a source-code port or runtime parity claim. The primary increment remains a policy slice, not complete refund orchestration.
+- Primary PPL-001 backend email-validation hardening PR #1030 merged at `ef9b3cff4e31828ef7237b9249c47e904099805f`. The companion tree contains no matching student-profile service/test path; no source-code parity is claimed.
+- Primary research refresh PR #1031 merged at `8dccd9a7da28c8e72993420e84d3a050658276a2`. The global standards crosswalk and implementation audit were mirrored to the existing companion research paths and verified byte-for-byte identical. This is documentation parity only.
+- Primary frontend contract follow-up PR #1032 remains draft and checks are running. The companion tree contains no matching student-profile frontend contract/workspace, so no source mirror is applicable.
+- Primary catalogue status is 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. Companion catalogue remains independently governed at 75 In progress / 16 Planned. Neither count is a module-completion count; all live-acceptance states remain unverified.
+- Preserve separate source histories and acceptance evidence. Do not copy primary status labels or claim code/runtime parity from research-document synchronization.
