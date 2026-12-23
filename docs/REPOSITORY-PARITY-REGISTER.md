@@ -203,3 +203,97 @@ The tree counts are file counts, not module counts or a measure of code quality.
 ### Current engineering rule
 
 Continue path-level reconciliation using stable module IDs and explicit evidence. Preserve original-only implementations until the development repository has equivalent tests and acceptance. Reconcile the two catalogue snapshots through reviewed row-level decisions; do not bulk-copy the 91-row development catalogue over the original's 75/16 snapshot.
+
+
+## Post-mirror exact-head checkpoint — 2026-12-23
+
+This section supersedes the earlier "documentation mirror in progress" status for PR #354.
+
+| Measure | Development repository | Original repository |
+|---|---:|---:|
+| Default branch head | `4d0e42a410c8564b4e933bea5b14add7bdb3800d` | `85db1bcd1f0e051bd49ed21b1ad7f7f09cb57da7` |
+| Recursive tree files | 1,160 | 505 |
+| Catalogue rows | 91 | 91 |
+| Catalogue status | 91 In progress / 0 Planned | 75 In progress / 16 Planned |
+| Whole modules verified complete | 0 | 0 in inspected catalogue snapshot |
+
+### PR #354 result
+
+- Original repository PR #354 is **merged** at `85db1bcd1f0e051bd49ed21b1ad7f7f09cb57da7`.
+- It mirrors the 2026-12-23 global ecosystem research audit and adds a separately named development-mainline catalogue snapshot.
+- Its exact-head CodeQL, canonical-register verification, dependency audit, TypeScript/JavaScript analysis, repository verification and MongoDB replica-set workflows completed successfully.
+- The original repository's own `docs/modules/catalog.md` remains unchanged as the historical 75 In progress / 16 Planned snapshot. The development catalogue is preserved separately for comparison.
+- Documentation parity has improved; source-code, API, frontend, migration, release and production parity are not established.
+
+### Newer development-only work after this mirror
+
+The development repository has since merged PR #1048 (regional privacy/cross-border/AI governance) and PR #1049 (PPL-005 document-policy boundary hardening). PR #1051, #1052 and #1053 are separate development branches under validation and are not represented as merged in this original-repository snapshot.
+
+### Reconciliation rules
+
+1. Do not overwrite the original 75/16 catalogue snapshot with the development 91/0 status.
+2. Compare module rows by stable ID and acceptance evidence; preserve original-only code until equivalent tests and acceptance exist.
+3. Mirror research and governance docs with source commit references and exact-head CI evidence.
+4. Continue path-level source comparison; tree counts are not module counts or quality measures.
+5. Report production acceptance separately from CI success and code presence.
+
+
+## Corrected live repository and catalogue reconciliation — 23 December 2026
+
+This section supersedes the earlier tree counts and clarifies the two distinct catalogue paths in the original repository. Counts below were recomputed from recursive Git trees and parsed catalogue rows on the repositories' current `main` branches during this audit.
+
+| Measure | Development repository (`developulms/ulms`) | Original repository (`helloinnovators4/ulms`) |
+|---|---:|---:|
+| Recursive tree entries | 1,233 | 530 |
+| Shared relative paths | 106 | 106 |
+| Repository-only relative paths | 1,127 development-only | 424 original-only |
+| Canonical 91-module catalogue | `docs/modules/catalog.md` | `DOCS/ULMS-91-Module-Catalog.md` |
+| Canonical catalogue rows | 91 | 91 |
+| Canonical status | 91 In progress / 0 Planned | 91 In progress / 0 Planned |
+| Whole modules verified complete | 0 | 0 |
+
+**Path comparison interpretation:** 106 is the number of relative file paths present in both recursive trees. It does not prove those files have identical content, and path-only comparison does not establish functional or release parity. The 424 original-only and 1,127 development-only paths demonstrate substantial repository divergence; do not bulk-copy either tree over the other.
+
+### Catalogue-path correction
+
+- The original repository's canonical 91-row catalogue is `DOCS/ULMS-91-Module-Catalog.md`, with 91 In progress and 0 Planned.
+- The original repository also contains `docs/modules/catalog.md`, a distinct delivery-branch snapshot with 75 In progress and 16 Planned. It is not the canonical current primary catalogue and must not be used alone to describe primary-main status.
+- The development repository's canonical current catalogue is `docs/modules/catalog.md`, with 91 In progress and 0 Planned.
+- Each canonical catalogue contains 91 module IDs. A row-level comparison found 85 identical rows and six evidence differences: PPL-001, PPL-002, PPL-003, FIN-002, FIN-003 and FIN-006. Most differences reflect later development-mainline evidence. FIN-002 also contains duplicated outstanding-work text in the original row and requires a reviewed cleanup.
+- All 91 modules remain In progress; 0 whole modules are verified complete. A route, policy, test file or partial PR does not establish module acceptance.
+
+### Current post-mirror changes and active work
+
+- Development mainline merged PR #1048 (regional privacy, cross-border and AI governance controls), #1049 (PPL-005 document-policy hostile-input hardening), and #1058 (91-module workstream count correction).
+- Development PR #1054 has a newer official-source research refresh on its branch, including OpenAPI 3.2.1, OpenTelemetry semantic conventions 1.46.0, ISO 21001:2025 and the enacted EU AI Act Digital Omnibus timeline. It remains a draft and has no reported exact-head workflow runs.
+- Original PR #353 has the matching research-source refresh on its branch; it remains a draft and is not mergeable at the latest inspection.
+- Development PR #759 advances COM-001's frontend announcement command/response contract with strict data-only input validation, tenant-scoped audiences, a 100-scope cap and explicit-offset timestamps. Its latest exact-head CI and CodeQL are in progress; it remains a draft.
+- Development PRs #1050 and #1051 have successful reported exact-head checks but remain drafts; do not merge them without completing review and lifecycle scope.
+- The 91-module catalogue is a planning/traceability baseline. Production readiness, module completion and frontend acceptance remain unverified until each module passes its own API, authorization, tenant isolation, persistence, audit/outbox, UI, accessibility and integration criteria.
+
+### Reconciliation action
+
+1. Keep both canonical 91-row catalogues and preserve the original-only 75/16 delivery snapshot as historical evidence.
+2. Reconcile the six differing module rows by stable ID and explicit evidence; preserve original-only implementation and tests until equivalent development-mainline behavior is proven.
+3. Compare shared paths by blob/content hashes and module ownership before selecting changes.
+4. Mirror research updates with source commit references, but do not imply source-code parity from documentation parity.
+5. Continue all 16 workstreams in parallel, including whole-project frontend integration; maintain a 91-row acceptance ledger with explicit verified evidence.
+
+
+### Blob-only comparison clarification
+
+The preceding 1,233 / 530 totals count all recursive tree entries, including directories. For direct comparison with the exhaustive blob inventory, the current mainline blob-only figures are:
+
+| Measure | Development repository | Original repository |
+|---|---:|---:|
+| Blob/file entries | 1,160 | 505 |
+| Shared blob paths | 93 | 93 |
+| Shared paths with identical blob SHA | 44 | 44 |
+| Shared paths with different blob SHA | 49 | 49 |
+| Development-only blob paths | 1,067 | 1,067 |
+| Original-only blob paths | 412 | 412 |
+| Blob-path Jaccard similarity | 5.92% | 5.92% |
+
+The exhaustive path inventory is preserved in development PR #1057. The 412 original-only paths and 49 differing shared paths must be reviewed semantically; matching names or path counts do not establish equivalent behavior.
+
+The catalogue-path correction above is also important: the original canonical catalogue is uppercase `DOCS/ULMS-91-Module-Catalog.md` (91 In progress / 0 Planned). The original lowercase `docs/modules/catalog.md` is a separate historical 75/16 delivery snapshot. Both repositories' canonical 91-row catalogues contain 85 identical module rows and six evidence differences (PPL-001, PPL-002, PPL-003, FIN-002, FIN-003 and FIN-006). All 91 remain In progress, with 0 whole modules verified complete.
