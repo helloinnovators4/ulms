@@ -572,7 +572,7 @@ This refresh compares the extension and service-boundary patterns of Moodle, Ope
 #### 1EdTech interoperability — standards selection by institutional context
 
 - The current 1EdTech standards portal groups Edu-API as higher-education academic enterprise data exchange, LTI as secure learning-tool launch and data exchange, QTI as assessment-content/results exchange, CASE as competency/standards frameworks, Caliper as learning analytics events, CLR and Open Badges as learner credentials, Common Cartridge as learning-content packaging, and OneRoster primarily as K–12 roster/gradebook interchange.
-- ULMS implication: prioritize Edu-API for university SIS/LMS/campus-system interoperability; implement LTI 1.3/Advantage for external tools; use QTI for assessment portability; CASE for curriculum/competency alignment; Caliper for event analytics; CLR/Open Badges for verifiable learner records. Do not treat OneRoster as a substitute for higher-ed Edu-API.
+- ULMS implication: these are research references only. Build ULMS-owned university information models, secure tool delegation, assessment technology, competency engine, learning-event pipeline and credential registry. Do not depend on these specifications, their APIs or hosted services for core operation; any compatibility adapter is optional, isolated and separately approved.
 - References: https://standards.1edtech.org/ , https://www.1edtech.org/standards/lti , https://www.1edtech.org/standards/qti and https://www.1edtech.org/workstream/analytics
 
 #### Cross-platform architecture decisions
