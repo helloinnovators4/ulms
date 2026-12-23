@@ -209,3 +209,9 @@ The refreshed standards crosswalk now includes a comparative platform-pattern se
 - The 1EdTech portal groups Edu-API, LTI, QTI, Caliper, CASE, Common Cartridge, learner records and credential standards; implement versioned adapters by use case and do not claim certification without formal conformance.
 
 Primary sources: https://docs.moodle.org/dev/Moodle_architecture ; https://docs.moodle.org/dev/Web_services ; https://developerdocs.instructure.com/services/canvas ; https://www.sso.canvaslms.com/doc/api/file.developer_keys.html ; https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html ; https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html ; https://standards.1edtech.org/ ; https://www.1edtech.org/specifications .
+
+
+### PPL-001 frontend validation merge correction — 2026-12-23 07:29 +03:00
+
+- PR #1032 merged to development main at `d6df51dd67db22081121cf970ae317c0daa85e14`. Its exact-head CodeQL, dependency review, TypeScript/JavaScript analysis, workspace install/typecheck/build and governance checks completed successfully. It aligns the frontend student-profile command and response contract with the bounded API email parser and adds malformed, overlength and adversarial-input tests.
+- PR #1033 remains draft. It adds the stricter dot-atom local-part validation to the API parser and tests; CodeQL, API image, dependency review, TypeScript/JavaScript analysis and governance passed at the latest observation, while workspace install/typecheck/build remained in progress. The frontend side already contains the same local-part logic through PR #1032. Do not claim API/frontend parity for this stricter refinement until PR #1033 passes and merges.
