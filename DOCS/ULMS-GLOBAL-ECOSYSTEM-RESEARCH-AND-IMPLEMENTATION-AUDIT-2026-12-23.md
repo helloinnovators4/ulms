@@ -144,3 +144,28 @@ The 2026-12-23 research refresh expands the standards crosswalk across current 1
 ### Programme status unchanged
 
 The development catalogue remains 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. The companion catalogue remains 75 In progress / 16 Planned / 0 fully accepted / 0 verified complete. All 91 live-acceptance states remain unverified. No module status is promoted by the above policy fixes or documentation updates.
+
+
+## Execution and research delta — 2026-12-23 07:30 +03:00
+
+### New verified repository changes
+
+- Development PR #1031 merged as `8dccd9a7da28c8e72993420e84d3a050658276a2`. It refreshes the global standards crosswalk and implementation audit with higher-education interoperability, EWP, EUDI, OAuth security, WCAG, GDPR/AI governance, PCI DSS, ISO 20022, library metadata, Open edX, OpenTelemetry and MongoDB change-stream implications.
+- The refreshed 22 December crosswalk and audit were mirrored into the original repository's existing `DOCS/` paths. Both pairs were fetched after writing and confirmed byte-for-byte identical.
+- Development PR #1030 merged as `ef9b3cff4e31828ef7237b9249c47e904099805f`. It replaces PPL-001's backtracking email regex with a deterministic bounded parser and adds valid/invalid/adversarial test cases. Review also corrected the date and phone regex patterns to preserve their original validation behavior.
+- Exact-head checks on PPL-001 commit `dab1aa03920c9b83c729bb12f930592c853ebb9c` all passed: CodeQL, production API image, repository governance, TypeScript/JavaScript analysis, workspace install/typecheck/build and dependency review.
+- The PPL-001 source change has not been mirrored into the original repository: a matching student-profile source path was not found in its current default-branch tree. Do not claim code parity for this slice.
+
+### Current implementation and acceptance boundary
+
+The canonical development catalogue still records 91 In progress / 0 Planned / 0 fully implemented and verified / 0 production-accepted. The 91 module rows and their acceptance criteria remain authoritative. PR #1030 is a PPL-001 security-hardening increment only; PR #1031 is documentation/research only. Neither changes module completion counts.
+
+The original repository retains its separate legacy 32-module/38-workspace delivery history and companion 16-workstream register. Its 75 In progress / 16 Planned counts are not interchangeable with the development repository's 91-module catalogue. Keep the inventories separate until each individual capability is reconciled and accepted.
+
+### Parallel execution priorities
+
+Continue whole-project frontend operationalization in parallel with platform/tenant lifecycle, identity/MFA/RBAC/ABAC, academic and learning lifecycle, student/staff records, finance/refunds/payments, library/communications, MAC/MAD, integrations/developer ecosystem, offline/device, operations/reliability and reporting/search/analytics. Prioritize API-backed role/domain workflows and real lifecycle integration over navigation-only coverage. Keep MAC-controlled configuration and Vercel synchronization, isolated non-production demo-data governance, MongoDB replica-set transaction tests, outbox/audit, accessibility and exact-head CI as shared acceptance constraints.
+
+### Reporting rule
+
+Merged commits and passing CI apply to their exact changed scope. They do not establish live authenticated deployment acceptance, provider certification, legal compliance, or whole-module completion. Preserve the above status until all module-specific acceptance evidence is present.
