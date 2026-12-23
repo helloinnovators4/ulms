@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createFirstPartyLearningEvent } = require("../dist/analytics/first-party-learning-event");
@@ -33,6 +34,9 @@ test("does not accept client-supplied tenant, actor, source or recording time", 
 test("accepts only the ULMS first-party event taxonomy and bounded identifiers", () => {
   assert.throws(() => createFirstPartyLearningEvent({ ...valid, eventType: "vendor.custom.event" }, trusted), TypeError);
   assert.throws(() => createFirstPartyLearningEvent({ ...valid, objectRef: "../foreign" }, trusted), TypeError);
+  assert.throws(() => createFirstPartyLearningEvent({ ...valid, eventId: "person@example.invalid" }, trusted), TypeError);
+  assert.throws(() => createFirstPartyLearningEvent({ ...valid, correlationId: "person@example.invalid" }, trusted), TypeError);
+  assert.throws(() => createFirstPartyLearningEvent({ ...valid, objectRef: "foreign/path" }, trusted), TypeError);
   assert.throws(() => createFirstPartyLearningEvent({ ...valid, unsupported: true }, trusted), TypeError);
 });
 
