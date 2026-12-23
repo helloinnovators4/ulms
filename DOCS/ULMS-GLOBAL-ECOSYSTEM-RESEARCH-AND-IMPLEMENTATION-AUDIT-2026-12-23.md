@@ -180,3 +180,10 @@ Merged commits and passing CI apply to their exact changed scope. They do not es
 ### Merge-state correction — 2026-12-23 07:24 +03:00
 
 A subsequent GitHub refresh shows PR #1029 has now merged to development main at `e517dc82751bf962efc87667e3e4cc912fa71166` (merged 2026-12-23 04:23:42 UTC). Its exact-head CodeQL, API image, governance, dependency review, workspace install/typecheck/build and TypeScript/JavaScript analysis checks had all completed successfully before merge. This is still only refund timestamp-ordering policy hardening; persisted refund reservations, provider adapter verification, idempotent webhook ingestion, ledger reversal/posting, reconciliation and end-to-end replica-set/browser acceptance remain outstanding. This correction supersedes the immediately preceding note that PR #1029 was unmerged.
+
+
+### Frontend/API validation parity follow-up — 2026-12-23 07:26 +03:00
+
+- PR #1032 now carries the frontend half of PPL-001 email-validation hardening: the student-profile command and response contract use the bounded deterministic parser, with malformed, overlength and adversarial-input tests. It also aligns the phone character-class pattern with the API. The PR remains draft while exact-head checks run.
+- PR #1033 adds a follow-up to both the API and frontend parser design: explicit dot-atom local-part validation, rejecting leading/trailing/consecutive dots and unsupported local-part characters. It is a deliberately constrained contact-email validator; quoted local parts and internationalized domain names are not accepted by this implementation. API and frontend changes are kept in separate PRs because they target different delivery scopes.
+- At this observation, PR #1032 checks were queued/in progress and PR #1033 checks were queued. No pass or merge is claimed for either PR. PPL-001 remains In progress.
