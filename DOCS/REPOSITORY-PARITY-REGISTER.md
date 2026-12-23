@@ -1387,3 +1387,14 @@ Maintain one ULMS product scope but separate repository-specific implementation 
 
 - The PPL-001 frontend contract branch advanced to exact head `344968ba63d4df0f2a23b26b252b971841f57df9`. In addition to bounded deterministic email validation, response validation now rejects unsupported phone values; command and response contracts are aligned with the API's phone rules.
 - The updated exact-head CI checks had not yet appeared at the latest verification. PR #1032 remains draft and unmerged. The original repository still has no equivalent frontend contract/workspace path, so no source mirror is applicable.
+
+
+## Superseding verification checkpoint — 2026-12-23 08:10 +03:00
+
+- PPL-001 frontend contract PR #1032 merged to `developulms/ulms` main at `d6df51dd67db22081121cf970ae317c0daa85e14`. Its exact-head CodeQL, ULMS CI, dependency review and repository governance checks passed. It aligns command/response email validation with the bounded API parser, adds response-side phone validation and regression coverage.
+- PPL-001 API local-part parity PR #1033 merged at `d86ef95435d7377e86c496e0695a271121db8fcc`. Exact-head CodeQL, API image, ULMS CI, dependency review and repository governance checks passed. Frontend and API now reject malformed dot-atom local parts consistently. Quoted local parts and internationalized domains remain unsupported by explicit validator scope.
+- The #1032 and #1033 changes are PPL-001 security/contract increments only. They do not complete identity provisioning, permissions/grants, privacy/consent, student lifecycle, full browser acceptance or production operations.
+- The new regional privacy/records/AI governance crosswalk at `docs/research/ULMS-regional-privacy-records-and-AI-governance-crosswalk-2026-12-23.md` is present in both repositories and has matching content. It covers Quebec Law 25, applicable Canadian PIPEDA obligations, U.S. FERPA, EU GDPR/AI Act and WCAG 2.2. This is engineering research, not a legal applicability decision or compliance certification.
+- Current primary catalogue remains 91 In progress / 0 Planned / 0 fully verified / 0 production-accepted. The original repository's catalogue remains independently governed; do not infer source or roadmap parity from the matching research document.
+- Current open PR inventory observed after these merges: 51 open, all 51 drafts, 0 ready-for-review. This is a timestamped snapshot; each draft still requires independent diff, dependency, exact-head CI and acceptance review.
+- No whole module, whole frontend, production deployment or ecosystem-wide authenticated acceptance is claimed by these merges.
