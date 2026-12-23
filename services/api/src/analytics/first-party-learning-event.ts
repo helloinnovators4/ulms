@@ -1,24 +1,24 @@
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const EVENT_TYPES = new Set([
-  "course.viewed",
-  "lesson.started",
-  "lesson.completed",
-  "resource.opened",
-  "resource.downloaded",
-  "assignment.started",
-  "assignment.submitted",
-  "assessment.started",
-  "assessment.submitted",
-  "discussion.created"
+  "course.viewed", "lesson.started", "lesson.completed", "resource.opened",
+  "resource.downloaded", "assignment.started", "assignment.submitted",
+  "assessment.started", "assessment.submitted", "discussion.created"
 ]);
 const ACTOR_TYPES = new Set(["learner", "instructor", "staff", "system"]);
 const SOURCES = new Set(["web", "pwa", "api", "worker", "device"]);
+const ATTRIBUTE_ENUMS: Readonly<Record<string, ReadonlySet<string>>> = Object.freeze({
+  resourceType: new Set(["document", "video", "audio", "image", "link", "interactive", "dataset", "other"]),
+  resultCategory: new Set(["pass", "fail", "partial", "not-graded", "not-applicable"]),
+  deliveryMode: new Set(["online", "offline", "hybrid", "downloaded"]),
+  deviceClass: new Set(["desktop", "tablet", "mobile", "assistive", "other"])
+});
+const REFERENCE_KEYS = new Set(["courseRef", "moduleRef", "activityRef", "attemptRef", "termRef"]);
 const ATTRIBUTE_KEYS = new Set([
-  "courseRef", "moduleRef", "activityRef", "attemptRef", "resourceType",
-  "durationSeconds", "completionPercent", "resultCategory", "deliveryMode",
-  "deviceClass", "termRef"
+  ...REFERENCE_KEYS, "resourceType", "durationSeconds", "completionPercent",
+  "resultCategory", "deliveryMode", "deviceClass"
 ]);
 const SENSITIVE_KEY = /(?:email|phone|mobile|address|birth|dob|name|password|token|credential|studentid|staffid|nationalid|passport|free.?text|comment|message)/i;
+const TRUSTED_KEYS = new Set(["tenantId", "actorId", "actorType", "source", "recordedAt"]);
 
 export interface TrustedLearningEventContext {
   readonly tenantId: string;
@@ -27,7 +27,6 @@ export interface TrustedLearningEventContext {
   readonly source: "web" | "pwa" | "api" | "worker" | "device";
   readonly recordedAt: string;
 }
-
 export interface FirstPartyLearningEvent {
   readonly schemaVersion: 1;
   readonly eventId: string;
@@ -42,7 +41,6 @@ export interface FirstPartyLearningEvent {
   readonly correlationId?: string;
   readonly attributes: Readonly<Record<string, string | number | boolean>>;
 }
-
 function plain(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
@@ -64,11 +62,10 @@ function timestamp(value: unknown, field: string): string {
   }
   return value;
 }
-
 /**
  * Creates ULMS's first-party learning telemetry event.
- * Tenant, actor, source and recording time are injected from trusted server context.
- * This is a contract validator, not persistence, authorization or analytics processing.
+ * Identity, tenant, source and recording time must come from trusted server context.
+ * This is a validated immutable contract, not persistence, authorization or analytics processing.
  */
 export function createFirstPartyLearningEvent(
   input: unknown,
@@ -79,7 +76,9 @@ export function createFirstPartyLearningEvent(
   if (Object.keys(input).some(key => !allowed.has(key))) {
     throw new TypeError("Learning event contains unsupported fields.");
   }
-  if (!plain(trusted)) throw new TypeError("Trusted learning event context is required.");
+  if (!plain(trusted) || Object.keys(trusted).some(key => !TRUSTED_KEYS.has(key))) {
+    throw new TypeError("Trusted learning event context is invalid.");
+  }
   const tenantId = identifier(trusted.tenantId, "trusted.tenantId");
   const actorId = identifier(trusted.actorId, "trusted.actorId");
   if (!ACTOR_TYPES.has(trusted.actorType)) throw new TypeError("Trusted actor type is invalid.");
@@ -91,6 +90,9 @@ export function createFirstPartyLearningEvent(
   }
   const objectRef = identifier(input.objectRef, "objectRef");
   const occurredAt = timestamp(input.occurredAt, "occurredAt");
+  if (Date.parse(occurredAt) > Date.parse(recordedAt)) {
+    throw new TypeError("occurredAt cannot be later than trusted recordedAt.");
+  }
   const correlationId = input.correlationId === undefined
     ? undefined
     : identifier(input.correlationId, "correlationId");
@@ -106,6 +108,15 @@ export function createFirstPartyLearningEvent(
     if (typeof value === "string") {
       if (value.length < 1 || value.length > 256 || [...value].some(character => { const code = character.charCodeAt(0); return code <= 0x1f || code === 0x7f; })) {
         throw new TypeError("Learning event string attributes must be bounded and control-character free.");
+      }
+      if (REFERENCE_KEYS.has(key)) {
+        identifier(value, "attributes." + key);
+        if (value.includes("@") || /(?:^|[._-])(email|phone|mobile|address|passport|nationalid)(?:$|[._-])/i.test(value)) {
+          throw new TypeError("Learning event references must not contain personal identifiers.");
+        }
+      }
+      if (ATTRIBUTE_ENUMS[key] && !ATTRIBUTE_ENUMS[key].has(value)) {
+        throw new TypeError("Learning event attribute has an unsupported enumerated value.");
       }
     } else if (typeof value === "number") {
       if (!Number.isFinite(value) || Math.abs(value) > 1000000000) {
@@ -123,16 +134,9 @@ export function createFirstPartyLearningEvent(
     attributes[key] = value;
   }
   return Object.freeze({
-    schemaVersion: 1 as const,
-    eventId,
-    eventType: input.eventType,
-    tenantId,
-    actorId,
+    schemaVersion: 1 as const, eventId, eventType: input.eventType, tenantId, actorId,
     actorType: trusted.actorType as TrustedLearningEventContext["actorType"],
-    source: trusted.source as TrustedLearningEventContext["source"],
-    objectRef,
-    occurredAt,
-    recordedAt,
+    source: trusted.source as TrustedLearningEventContext["source"], objectRef, occurredAt, recordedAt,
     ...(correlationId ? { correlationId } : {}),
     attributes: Object.freeze(attributes)
   });
