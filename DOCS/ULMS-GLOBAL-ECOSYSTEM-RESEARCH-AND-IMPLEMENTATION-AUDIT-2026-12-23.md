@@ -1,126 +1,246 @@
-# ULMS global ecosystem research and dual-repository status — 2026-12-23
+# ULMS global ecosystem research and implementation audit — 2026-12-23
 
-**Audit date:** 2026-12-23  
-**Primary repository:** https://github.com/developulms/ulms  
-**Companion repository:** https://github.com/helloinnovators4/ulms  
-**Audit type:** research and repository-backed status reconciliation; not a legal, production-readiness or standards-conformance certification.
+## Executive summary
 
-## Executive status
+ULMS is being developed as a university-wide, multi-tenant institutional platform, not merely a course-delivery LMS. Its 91 atomic product modules span 16 workstreams: platform/tenant foundations, identity/access, academic administration, learning, grades/records, people, finance, library, communications, MAC, MAD, integration, developer ecosystem, offline/device, operations, and analytics/search.
 
-ULMS is a university-wide, multi-tenant institutional platform, not only a learning-management system. The 91-module scope spans 16 workstreams: platform/tenant foundations; identity/access; academic administration; learning; grades/records; people; finance; library; communications; Master Admin Console (MAC); Master Admin Dashboard (MAD); integrations; developer ecosystem; offline/device; operations/reliability; analytics/search.
+**Primary mainline snapshot:** 91 modules; 91 In progress; 0 Planned; 0 fully accepted; 0 verified complete. These are roadmap labels. They do not mean 91 working products. Every module remains subject to its own acceptance criteria.
 
-### Repository status — keep the two baselines distinct
+**Latest implementation milestone:** PR #1012 merged as `c4052927e234fe981e7568a44bdf0e10ff88030`. It adds a PPL-001 tenant-scoped student-profile API/workspace vertical slice, migration 0055, service and HTTP tests, and frontend tests. The exact PR head passed CI, CodeQL, Dependency Review, API container build and repository governance. PPL-001 remains partial; the merge is not a full student-record lifecycle acceptance.
 
-| Repository | Total modules | In progress | Planned | Fully accepted / verified |
-|---|---:|---:|---:|---:|
-| developulms/ulms (primary) | 91 | 91 | 0 | 0 |
-| helloinnovators4/ulms (companion) | 91 | 75 | 16 | 0 |
+**Whole-frontend truth:** the React application contains broad route/navigation coverage and selected dedicated workspaces, but route presence is not API-backed implementation. The open programme work is tracked in issues #517 and #641. Generic domain workspace content remains a scope/governance surface where the real domain service is absent. Do not count static metadata, placeholder records, mock data or navigation as operational workflows.
 
-These are catalogue planning labels, not implementation percentages. The primary's current mainline has all modules labelled In progress, but many are partial foundations or incomplete vertical slices. The companion retains 16 Planned modules. Do not copy primary status labels into the companion without reconciling actual files, module contracts, tests and acceptance evidence.
+## 1. Whole-ecosystem research
 
-### Latest primary-repository milestone
+### 1.1 Higher-education interoperability
 
-Primary PR #1012 merged as `c4052927e234fe981e7568a44bdf0e10ff88030`, adding the PPL-001 tenant-scoped student-profile API/workspace vertical slice, migration 0055, service/HTTP/migration/frontend tests and docs. Its exact-head ULMS CI, CodeQL, Dependency Review, API container build and repository governance checks passed. This change is in the primary repository; it is not evidence that the companion has the same implementation. PPL-001 remains partial and unaccepted.
+The 1EdTech standards portfolio includes Edu-API for higher-education enterprise data exchange; LTI for secure learning-tool launch and service integration; QTI for portable assessment items/tests/results; CASE for competencies and academic standards; Caliper for learning activity analytics; Common Cartridge for content packaging; Open Badges for verifiable credentials; and CLR for portable learner records.
 
-## Global research findings
+Primary references:
+- 1EdTech standards portal: https://standards.1edtech.org/
+- Edu-API: https://www.1edtech.org/standards/edu-api
+- LTI: https://www.1edtech.org/standards/lti
+- QTI: https://www.1edtech.org/standards/qti
+- CASE: https://www.1edtech.org/standards/case
+- Caliper: https://www.1edtech.org/standards/caliper
+- Common Cartridge: https://www.1edtech.org/standards/common-cartridge
+- Open Badges: https://www.1edtech.org/standards/open-badges
+- Comprehensive Learner Record: https://www.1edtech.org/standards/clr
 
-### Higher-education interoperability
+**ULMS consequence:** maintain canonical ULMS identifiers and tenant ownership internally; implement external standards as versioned, validated adapters. Conformance must not be claimed without the applicable certification process.
 
-The 1EdTech standards ecosystem provides:
-- **Edu-API** for higher-education organizations, courses, enrollments and outcomes exchange.
-- **LTI 1.3 / Advantage** for secure tool launch and course/user context exchange.
-- **QTI** for assessment item, test and result portability.
-- **CASE** for competency and academic-standard frameworks.
-- **Caliper Analytics** for learning-activity event vocabulary.
-- **Common Cartridge** for content packaging and exchange.
-- **Open Badges 3.0** for verifiable achievement credentials.
-- **Comprehensive Learner Record (CLR 2.0)** for portable learner achievement records.
+### 1.2 European identity and data protection
 
-Primary sources: https://standards.1edtech.org/ ; https://www.1edtech.org/standards/edu-api ; https://www.1edtech.org/standards/lti ; https://www.1edtech.org/standards/qti ; https://www.1edtech.org/standards/case ; https://www.1edtech.org/standards/caliper ; https://www.1edtech.org/standards/common-cartridge ; https://www.1edtech.org/standards/open-badges ; https://www.1edtech.org/standards/clr
+The European Digital Identity framework is relevant to future wallet-based identity proofing, selective disclosure and portable attestations: https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation
 
-ULMS implication: keep ULMS domain IDs and trusted tenant ownership canonical; integrate external formats through versioned adapters. Do not claim certification without completing the relevant conformance process.
+GDPR principles include lawfulness, fairness and transparency; purpose limitation; data minimisation; accuracy; storage limitation; integrity/confidentiality; and accountability. Official reference: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
 
-### European identity and privacy
+**ULMS consequence:** student profiles, transcripts, financial data, analytics, exports, search indexes and audit records need purpose-aware access, data minimisation, retention/deletion policy, access logging and controlled disclosure. Do not expose personal or special-category information through general analytics or broad search.
 
-The European Digital Identity Regulation establishes the framework for EU Digital Identity Wallets, user-controlled data sharing and electronic attestations: https://digital-strategy.ec.europa.eu/en/policies/eudi-regulation
+### 1.3 Educational AI governance
 
-GDPR principles include lawfulness, fairness, transparency, purpose limitation, data minimisation, accuracy, storage limitation, integrity/confidentiality and accountability: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+The EU AI Act Annex III identifies certain education-related AI uses as high-risk, including specific admission/access decisions, evaluation of learning outcomes, educational placement/level assessment and monitoring prohibited behaviour during tests. Official resources:
+- https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
+- https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3
 
-ULMS implication: student/staff profiles, transcripts, financial data, analytics, search and exports require purpose-aware access, minimum necessary disclosure, retention/deletion rules, and auditable access. Wallet integration must support selective disclosure and never replace the ULMS tenant identity model.
+**ULMS consequence:** classify AI features by intended purpose and applicable law before enabling them. Admissions, grading, progression and exam-integrity assistance require documented risk assessment, human oversight, traceability and appropriate user notices where applicable. Do not assume every AI feature in education is automatically high-risk.
 
-### Educational AI governance
-
-EU AI Act Annex III identifies certain educational uses as high-risk, including specific admission/access decisions, learning-outcome evaluation, education-level placement and monitoring prohibited test behaviour: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3 and https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
-
-ULMS implication: classify each AI feature by intended purpose; require risk assessment, human oversight, traceability and appropriate user-facing governance for applicable high-risk systems. Not every educational AI feature is automatically high-risk.
-
-### Accessibility and interface
+### 1.4 Accessibility and inclusive design
 
 WCAG 2.2 is the current W3C Recommendation: https://www.w3.org/TR/WCAG22/
 
-ULMS implication: apply accessibility across all 91 modules, role workspaces, MAC/MAD, multi-tab interfaces, forms, tables, charts and PWA/offline journeys. Combine automated checks with keyboard and assistive-technology testing. Preserve the approved responsive multi-card/multi-tab design.
+**ULMS consequence:** apply WCAG 2.2 across every module and role journey, including MAC/MAD, multi-tab workspaces, forms, data tables, status changes, charts, PWA/offline workflows and administrative consoles. Automated checks must be supplemented by keyboard and assistive-technology testing.
 
-### MongoDB and reliable events
+### 1.5 Data persistence, events and reliability
 
-MongoDB transactions provide atomic multi-document operations on replica sets and sharded clusters: https://www.mongodb.com/docs/manual/core/transactions/ . Production considerations: https://www.mongodb.com/docs/manual/core/transactions-production-consideration/ . Change Streams provide collection/database/deployment change notifications on replica sets and sharded clusters: https://www.mongodb.com/docs/manual/changestreams/
+MongoDB multi-document transactions provide atomic multi-document operations on replica sets and sharded clusters: https://www.mongodb.com/docs/manual/core/transactions/
 
-ULMS implication: transaction-dependent finance, grades, identity, lifecycle and audit flows require replica-set integration tests. Use idempotent event consumers and durable outbox/inbox processing; a standalone database test is not transaction acceptance.
+Production transaction considerations: https://www.mongodb.com/docs/manual/core/transactions-production-consideration/
 
-### Observability and extensibility
+Change Streams support change notifications for collections, databases or deployments on replica sets and sharded clusters: https://www.mongodb.com/docs/manual/changestreams/
 
-OpenTelemetry is a vendor-neutral framework/toolkit for generating, collecting and exporting traces, metrics and logs; it is not the storage or visualization backend: https://opentelemetry.io/docs/what-is-opentelemetry/
+**ULMS consequence:** transaction-dependent workflows require replica-set integration tests; use idempotent event consumers and durable outbox/inbox patterns; do not treat standalone MongoDB tests as proof of transactional acceptance.
 
-Open edX provides useful architectural lessons on stable APIs, independently deployed applications and React micro-frontends: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html and https://docs.openedx.org/projects/edx-platform/en/latest/concepts/extension_points.html
+### 1.6 Observability
 
-ULMS implication: keep instrumentation separate from telemetry storage and MAD; use stable versioned domain APIs and extension boundaries without copying another platform's architecture or changing the approved ULMS design.
+OpenTelemetry is a vendor-neutral framework/toolkit for generating, collecting and exporting traces, metrics and logs; it is not itself the storage or visualization backend: https://opentelemetry.io/docs/what-is-opentelemetry/
 
-## Research mapped to the 16 workstreams
+**ULMS consequence:** separate instrumentation/collection from storage, alerting and MAD visualization. Correlate API requests, worker executions and event processing while redacting tokens, secrets and personal data.
 
-| Workstream | Required design implications |
+### 1.7 Extensible platform architecture
+
+Open edX documents stable API boundaries, independently deployed applications and React micro-frontends as ways to decompose a large learning platform:
+- https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+- https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- https://docs.openedx.org/projects/edx-platform/en/latest/concepts/extension_points.html
+
+**ULMS consequence:** preserve the approved ULMS modular architecture and user interface. Adopt stable versioned APIs, extension points and domain-owned workspaces without copying another platform's stack or reducing ULMS to a generic LMS.
+
+## 2. Research mapped to the 16 ULMS workstreams
+
+| Workstream | Global research and engineering implications |
 |---|---|
-| Platform and tenant foundations | Trusted tenant context, tenant lifecycle, configuration, policy, isolation and safe provisioning |
-| Identity and access | OIDC, MFA/step-up, RBAC/ABAC, EUDI adapters, credential lifecycle and audit |
+| Platform and tenant foundations | Tenant context, isolation, lifecycle, policy/configuration, tenant-scoped indexes and safe provisioning |
+| Identity and access | OIDC, MFA/step-up, RBAC/ABAC, EUDI interoperability, credential lifecycle and audit |
 | Academic administration | Edu-API, CASE, academic calendars, curricula, admissions, enrollment and timetable dependency integrity |
-| Learning operations | LTI, QTI, Common Cartridge, Caliper, content, assignments and assessment |
-| Grades and academic records | Moderation, immutable grade history, result release, transcripts, Open Badges and CLR |
-| People | Student/staff identity links, privacy, field-level access, consent/legal basis and retention |
-| Finance and payments | Provider adapters, idempotency, ledger/reversal invariants, settlement and reconciliation |
-| Library | Digital resources, circulation, reservations, entitlement and licensed-resource integration |
-| Communications | Audience resolution, independent approval, localization, delivery, preferences and audit |
-| MAC | Privileged platform control plane, tenant lifecycle, configuration, policies, environment/secret references and demo-data governance |
-| MAD | Evidence-backed health, tenant activity, performance, resources, finance and alerts |
-| Integration and orchestration | Versioned adapters, signed webhooks, durable events, retries and dead-letter handling |
-| Developer ecosystem | Versioned APIs, credentials, quotas, SDKs and extension registry |
-| Offline and devices | PWA, IndexedDB, tenant/user-isolated caches, durable sync, conflict handling and revocation |
+| Learning operations | LTI, QTI, Common Cartridge, Caliper, content lifecycle, assignments and assessment |
+| Grades and academic records | Moderation, immutable grade history, result release, transcript snapshots, Open Badges and CLR |
+| People | Student/staff identity links, privacy, field-level access, retention and lifecycle |
+| Finance and payments | Payment-provider adapters, idempotency, ledger/reversal invariants, settlement and reconciliation |
+| Library | Digital resource metadata, circulation, reservations, entitlement and licensed-resource integration |
+| Communications | Audience resolution, independent approvals, localization, delivery orchestration, preferences and audit |
+| MAC | Privileged platform control plane, tenant lifecycle, configuration, policy, environment/secret references and demo data governance |
+| MAD | Evidence-backed health, tenant activity, performance, resources, financial metrics and alerts |
+| Integration and orchestration | Versioned adapters, signed webhooks, durable events, retries, idempotency and dead-letter handling |
+| Developer ecosystem | Versioned APIs, OAuth/API credentials, quotas, SDKs, extension registry and conformance testing |
+| Offline and devices | PWA, IndexedDB, tenant/user-isolated caches, durable sync, conflict handling, revocation and device lifecycle |
 | Operations and reliability | OpenTelemetry, SLOs, workers, backup/restore, incident response, deployment and rollback |
 | Analytics, reporting and search | Privacy-aware event models, source-level authorization, secure exports, indexing and retention |
 
-## Cross-repository implementation and reconciliation rules
+## 3. Current implementation evidence
 
-1. Preserve unique implementation and test history in each repository. No blind mirror or force-overwrite.
-2. Compare module IDs, API contracts, migrations, tests, UI routes, permissions and acceptance evidence.
-3. Record per-repository status independently.
-4. Only promote a module when the relevant API/UI workflow, tenant isolation, authorization, persistence, audit/outbox, failure handling and tests are verified.
-5. MAC remains the platform control plane; MAD remains operational visibility.
-6. Keep both visual documentation collections distinct but interconnected: master ULMS visual architecture and the 91-module programme visuals, including MAC, MAD and PWA/offline/device capabilities.
+### 3.1 Merged primary-repository increments
 
-## Priority delivery lanes
+The following merged increments are evidence of partial implementation, not whole-module acceptance:
 
-- Whole-project frontend: replace generic API-pending shells with real domain-specific workflows, tied to trusted API and permission contracts.
-- Communications: implement COM-001 persistence/controller/service, audience verification, independent approval, transactional audit/outbox, scheduler and COM-003 delivery handoff; align the frontend controls with the policy.
-- People: extend PPL-001 privacy/consent/legal basis, authorized staff views, record lifecycle and browser acceptance; continue PPL-002/PPL-003.
-- Finance: complete transactional FIN-002 ledger/reversal, FIN-003 payment lifecycle and reconciliation.
-- MAC/MAD/Operations: finish environment/secret-reference orchestration and Vercel sync; add real telemetry ingestion, storage, alert state and MAD service/fleet views.
-- Offline/device: turn OFF-003 policy into durable IndexedDB queue/replay, tenant/user isolation, conflict resolution and revocation.
-- Analytics/search: connect ANA-004 to indexed tenant-authorized search and ANA-003 to durable export jobs/artifacts.
-- Academic calendar: finish downstream dependency adapters, cancellation compensation and replica-set race/rollback acceptance.
+- PR #940: COM-001, LIB-002, LRN-004, LRN-006, REC-001, REC-002, REC-003 and FIN-001 partial increments.
+- PRs #945/#948 and #964/#1010: FIN-002 ledger/reversal foundations and hardening.
+- PR #948: PPL-004 staff assignment/availability policy.
+- PR #950: REC-005 transcript snapshot foundation.
+- PR #951: PPL-005 people document governance foundation.
+- PR #952: FIN-003 payment provider event foundation.
+- PR #953: OFF-003 offline mutation/conflict policy.
+- PR #955: LIB-003 circulation lifecycle policy.
+- PR #958: MAC-001 tenant administration foundation.
+- PR #961: FIN-006 refund policy foundation.
+- PR #963: LIB-004 reservation/hold foundation.
+- PR #967: LRN-001 learning workspace vertical slice.
+- PR #968: MAC-003 security-policy command authorization foundation.
+- PR #970: LIB-005 fines/charges policy.
+- PRs #976/#989: MAD-001 health snapshot/aggregate policy foundations.
+- PRs #982/#986: DEV-002 credential scope and strict-input foundations.
+- PR #993: ANA-004 tenant-safe search policy foundation.
+- PR #997: ANA-003 secure-export request/approval/reauthorization policy foundation.
+- PR #1001: OPS-003/MAD-001 strict alert and metric input hardening.
+- PR #1007: OPS-002 privacy-safe metric sample policy.
+- PR #1010: FIN-002 linked compensating-reversal policy.
+- PR #1012: PPL-001 student profile API/workspace vertical slice.
 
-## Acceptance caveat
+### 3.2 PPL-001 latest verified milestone
 
-This audit is a research and repository-status record. It does not certify legal compliance, standards conformance, production deployment or full module completion. Current companion catalogue status remains 75 In progress / 16 Planned; all module acceptance states remain evidence-dependent.
+PR #1012 merged at `c4052927e234fe981e7568a44bdf0e10ff88030`. It registers PeopleModule, uses migration 0055 after the already-used 0053/0054 sequence, provides tenant-scoped student self-service profile reads/writes, optimistic version checks, request replay protection, transactional outbox events, and mounts the student profile workspace.
+
+All five reported exact-head workflows passed: ULMS CI, CodeQL, Dependency Review, API container build and repository governance.
+
+Still open: permission catalogue/grant lifecycle, field-level privacy/consent/legal-basis handling, broader student-record lifecycle, browser E2E and full operational/replica-set acceptance. PPL-001 remains partial and unaccepted.
+
+### 3.3 Frontend reality
+
+The React application includes the approved shell, role-aware navigation, a 91-module catalogue, selected dedicated academic/identity/MAC/MAD workspaces and API-backed vertical slices. However, the whole-project frontend issue #517 and whole-project authenticated lifecycle issue #641 remain open. The generic DomainWorkspace is not an operational domain service. Each module needs its own real API-backed workflow, authorization, tenant scope, audit/event behavior, error states, tests and acceptance evidence.
+
+### 3.4 COM-001 integration gap discovered
+
+The repository contains:
+- deterministic COM-001 publication policy and policy tests;
+- strict tenant-announcements collection migration 0056;
+- an AnnouncementWorkspace frontend component.
+
+But the module contract still requires the production persistence/service/controller layer, trusted audience resolution, independent approval workflow, transactional audit/outbox, scheduled publication worker and COM-003 delivery orchestration. The current workspace's direct publish/withdraw controls do not yet demonstrate the independent-approval and auditable-withdrawal-reason policy. The frontend and policy/API contract must be reconciled before treating COM-001 as operational.
+
+## 4. Programme status and acceptance rules
+
+- Primary canonical catalogue: 91 In progress / 0 Planned.
+- Fully implemented and accepted modules: 0.
+- Verified complete modules: 0.
+- All 91 modules remain subject to module-specific acceptance.
+- A merged policy, schema, screen, route, scaffold or passing generic CI does not by itself complete a module.
+- Required acceptance evidence includes server-side authorization, trusted tenant context, persisted state, transactional audit/outbox where required, failure/concurrency behavior, module tests, browser accessibility and operational evidence.
+
+## 5. Priority execution lanes
+
+1. **Whole-project frontend:** work issue #517/#641 from real API contracts; replace generic API-pending shells only as the backend slice is genuinely ready.
+2. **Communications:** implement COM-001 persistence/controller/service, audience verification, independent approval, reasoned withdrawal, scheduler and delivery handoff; align the workspace.
+3. **People:** extend PPL-001 privacy, consent/legal basis, authorized staff views, status lifecycle and browser acceptance; proceed with PPL-002/PPL-003.
+4. **Finance:** complete transactional FIN-002 ledger/reversal, FIN-003 payment lifecycle and reconciliation.
+5. **MAC/MAD/Operations:** finish MAC environment/configuration orchestration and Vercel secret-reference sync; deliver real telemetry ingestion, storage, alert state and MAD service/fleet views.
+6. **Offline/device:** evolve policy-only OFF-003 into durable IndexedDB queue, replay, tenant/user isolation, conflict resolution and revocation.
+7. **Analytics/search:** connect ANA-004 to indexed tenant-authorized queries and ANA-003 to durable export jobs/artifacts and access-controlled delivery.
+8. **Academic calendar:** finish automatic downstream dependency adapters, cancellation compensation and replica-set race/rollback acceptance.
+
+## 6. Repository and governance
+
+- Primary: https://github.com/developulms/ulms
+- Companion: https://github.com/helloinnovators4/ulms
+- Preserve unique work in both repositories and reconcile by commit/path/test evidence, not by blind mirroring.
+- The current canonical module catalogue and frontend traceability matrix are the source for primary programme accounting.
+- Main-branch protection and Dependency Graph configuration remain owner-level governance work; verify actual settings in both repositories before claiming enforcement.
+- No production deployment is claimed by this audit.
+
+## 7. Research sources and implementation caveat
+
+The standards and official documentation above are architecture and compliance inputs. They do not prove ULMS conformance, certification, legal compliance or production deployment. Each adoption must have an explicit ULMS module owner, versioned contract, implementation, test evidence and acceptance record.
 
 ---
-Audit prepared 2026-12-23.
+Audit prepared 2026-12-23 from current primary mainline and official standards/documentation references.
+
+
+## PPL-003 implementation evidence and acceptance boundary — 23 December 2026
+
+Current mainline includes a pure policy foundation for effective-dated academic responsibilities in `services/api/src/people/responsibility-assignments.mjs`, its declaration file and `services/api/test/responsibility-assignments.test.mjs`. The policy validates immutable responsibility assignments, inclusive date ranges, open-ended intervals, stable responsibility keys and deterministic overlap detection.
+
+PPL-003 remains partial and unaccepted. Outstanding work includes trusted tenant binding, staff and organizational-unit reference validation, versioned MongoDB persistence, concurrent overlap protection, authenticated RBAC/ABAC APIs, independent approvals, audit/outbox integration, Faculty workspace integration, and replica-set/browser acceptance. Historical PR #715 contains the same policy files already on mainline and must not be cherry-picked or reintroduced as duplicate code.
+
+
+## Standards research refresh — 23 December 2026
+
+This addendum records a fresh check of official standards sources. These standards are design and interoperability inputs; ULMS must not claim conformance or certification until the relevant implementation and formal conformance evidence exist.
+
+### Higher-education and learning interoperability
+
+- **1EdTech Edu-API:** use as the higher-education administrative data exchange reference for organizations, courses, enrollments and outcomes across SIS, LMS and campus applications. Official portal: https://standards.1edtech.org/ and https://www.1edtech.org/specifications
+- **LTI 1.3 / LTI Advantage:** use the OAuth 2.0/JWT security model and plan for Assignment and Grade Services (AGS), Names and Role Provisioning Services (NRPS), and Deep Linking. Official specification overview: https://www.1edtech.org/standards/lti
+- **QTI:** use for portable assessment items, tests and results; include accessible assessment content in the exchange design. Official portal: https://standards.1edtech.org/
+- **CASE:** use for machine-readable competency and academic-standard frameworks, stable identifiers and curriculum/assessment alignment. Official portal: https://www.1edtech.org/standards/details
+- **Caliper Analytics:** use a standard event vocabulary for learning activity instrumentation and cross-platform analytics, while keeping ULMS tenant authorization and data minimization rules authoritative. Official portal: https://www.1edtech.org/standards/details
+- **Open Badges 3.0 and Comprehensive Learner Record 2.0:** update the credential roadmap to support verifiable achievement assertions, learner-controlled portable records and alignment with W3C Verifiable Credentials. Official references: https://www.1edtech.org/standards/open-badges and https://standards.1edtech.org/clr/
+
+### Accessibility and regulatory engineering
+
+- **WCAG 2.2:** retain as the product accessibility target for all responsive web and PWA workflows, including focus visibility, target size, accessible authentication and keyboard operation. W3C Recommendation: https://www.w3.org/TR/WCAG22/
+- **ISO/IEC 40500:2025 and EN 301 549:2026:** include these references in the accessibility procurement and assurance crosswalk; verify the exact applicable edition and jurisdictional adoption before writing contractual claims. W3C WAI overview: https://www.w3.org/WAI/standards-guidelines/wcag/
+
+### Architecture consequences for ULMS
+
+1. Add versioned adapters and contract tests rather than coupling domain services directly to vendor-specific payloads.
+2. Keep Edu-API and LTI integration identities separate from end-user sessions; validate issuer, audience, nonce, deployment and tenant binding on every trust boundary.
+3. Preserve authoritative ULMS identifiers and map external identifiers explicitly; never infer tenant membership from an external roster payload alone.
+4. Treat Caliper events as governed telemetry: minimize personal data, apply tenant/retention policies and avoid using analytics events as a replacement for transactional audit records.
+5. Design credential issuance and learner records around verifiable claims, revocation/status checks, issuer trust and learner-controlled disclosure.
+6. Include WCAG 2.2 checks in component, browser and release acceptance—not only in design documentation.
+7. Maintain standards-version metadata and adapter conformance evidence per integration. Standards listing or a successful smoke test is not formal certification.
+
+### Fresh official references checked
+
+- 1EdTech Standards Portal: https://standards.1edtech.org/
+- 1EdTech LTI: https://www.1edtech.org/standards/lti
+- 1EdTech CLR: https://standards.1edtech.org/clr/
+- 1EdTech Open Badges: https://www.1edtech.org/standards/open-badges
+- W3C WCAG 2.2: https://www.w3.org/TR/WCAG22/
+- W3C WAI WCAG overview: https://www.w3.org/WAI/standards-guidelines/wcag/
+
+
+### Data platform and observability research refresh
+
+- **MongoDB transactions:** use multi-document ACID transactions only where the domain invariant spans documents/collections; keep single-document atomic operations and data modelling as the default where possible. Replica-set and sharded-cluster transaction semantics, read/write concerns and retry behaviour must be included in integration acceptance. Official manual: https://www.mongodb.com/docs/manual/core/transactions/
+- **MongoDB change streams:** use change streams on replica-set deployments for durable downstream reaction to committed database changes, with resume-token handling, idempotent consumers, tenant-aware filtering and operational monitoring. They are not a substitute for transactional outbox records when the application needs an explicit domain-event contract. Official manual: https://www.mongodb.com/docs/manual/changestreams/
+- **OpenTelemetry:** instrument traces, metrics and logs with shared context propagation; use the Collector to process/export signals to the selected observability backend. The Collector is not itself the storage or dashboard backend. Official references: https://opentelemetry.io/docs/concepts/signals/ and https://opentelemetry.io/docs/what-is-opentelemetry/
+
+### Additional official references checked
+
+- MongoDB Transactions: https://www.mongodb.com/docs/manual/core/transactions/
+- MongoDB Change Streams: https://www.mongodb.com/docs/manual/changestreams/
+- OpenTelemetry Signals: https://opentelemetry.io/docs/concepts/signals/
+- OpenTelemetry overview: https://opentelemetry.io/docs/what-is-opentelemetry/
 
 
 ## Execution and research delta — 2026-12-23 07:04 +03:00
@@ -242,3 +362,21 @@ Primary sources: https://docs.moodle.org/dev/Moodle_architecture ; https://docs.
 - Current primary catalogue remains 91 In progress / 0 Planned / 0 fully verified / 0 production-accepted. The original repository's catalogue remains independently governed; do not infer source or roadmap parity from the matching research document.
 - Current open PR inventory observed after these merges: 51 open, all 51 drafts, 0 ready-for-review. This is a timestamped snapshot; each draft still requires independent diff, dependency, exact-head CI and acceptance review.
 - No whole module, whole frontend, production deployment or ecosystem-wide authenticated acceptance is claimed by these merges.
+
+
+## New code-audit finding — PPL-001 response phone validation, 2026-12-23
+
+- A source review found the frontend student-profile response validator had an over-escaped whitespace token in its phone character class. As a result, valid phone strings containing spaces could be rejected even though the command validator accepted them.
+- PR #1035 (`fix(ppl-001): align response phone validation with command contract`) corrected the response regex and added regression tests for valid international formats and unsupported characters. It merged at `3ccc1ab121a6763f905843322e259d069f41c5d5` after exact-head CI, CodeQL, dependency review and repository governance passed.
+- This is a contract-parity defect, not a backend phone validation vulnerability and not a completed PPL-001 module. Keep command/response/API validators aligned and retain regression tests.
+
+
+## Acceptance checkpoint — 2026-12-23 08:20 +03:00
+
+- PPL-001 response-phone validation PR #1035 merged at `3ccc1ab121a6763f905843322e259d069f41c5d5`. Exact-head ULMS CI, CodeQL, dependency review and repository governance checks passed. The frontend response validator now correctly accepts supported whitespace in international phone formats and rejects unsupported characters.
+- Regional privacy and repository-parity documentation PR #1036 merged at `e890307e79524b75550c007cc9b3c76a6bb091e6`. Exact-head ULMS CI, CodeQL, dependency review and repository governance checks passed.
+- PR #1037 adds the Staff & Faculty Profiles destination to the faculty workspace, with capability status explicitly marked as API-pending. It is an interface discovery improvement only, not implementation of PPL-002–PPL-005. Exact-head checks are still running.
+- Current open PR inventory: 53 open, 53 drafts, 0 ready-for-review at this checkpoint. This count is time-bound and must be refreshed before any later decision.
+- Mainline primary catalogue remains 91 In progress / 0 Planned / 0 verified-complete / 0 production-accepted. Frontend matrix remains 91 route mappings / 0 verified acceptance / 91 not verified.
+- Do not retain the older statement that PR #1035 is open, nor the older 51-PR inventory, as current status. Those entries are superseded by this checkpoint.
+- No whole module, whole frontend, production deployment or ecosystem-wide authenticated acceptance is claimed.
