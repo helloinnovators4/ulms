@@ -190,7 +190,7 @@ The same run also exposed stale frontend test expectations for the newly added s
 6. **MAC/MAD/operations:** integrate environment configuration and secret references safely; build evidence-backed telemetry ingestion and real alert lifecycle.
 7. **Offline/device:** complete tenant/user-isolated IndexedDB, durable mutation replay, conflict resolution and revocation.
 8. **Analytics/search:** connect policy foundations to authorized indexed search, durable secure exports and reauthorization at delivery.
-9. **Integration/developer ecosystem:** prioritize Edu-API, LTI 1.3/Advantage, QTI, Caliper, OpenAPI contracts, webhook security and SDK generation.
+9. **Integration/developer ecosystem:** build ULMS-owned academic data models, secure tool delegation, assessment engines, learning-event pipelines, internal API contracts, webhook security and SDK generation; treat external standards as research inputs only.
 
 Work must continue in parallel without discarding existing in-progress modules. Each new slice must add tests, migration/schema evidence, API/workspace integration and documentation updates. Keep a single canonical status source and reconcile the module catalogue, frontend matrix and workstream register from actual merged evidence.
 
@@ -409,8 +409,8 @@ Section 17 of Québec's Act respecting the protection of personal information in
 ### ULMS implementation and acceptance crosswalk
 
 1. **Academic interoperability:** publish Edu-API-aligned resource models and mappings for organizations, courses, enrollments and outcomes; maintain explicit identity and tenant mapping; validate import/export round trips.
-2. **Learning interoperability:** implement LTI 1.3 launch validation, key rotation, nonce/state replay protection, role/context mapping and scoped grade services; add QTI package import/export validation and CASE competency mappings.
-3. **Credential portability:** model issuer, subject, achievement, evidence, validity, revocation and verification for Open Badges / CLR; protect learner consent and disclosure.
+2. **Learning interoperability:** build ULMS-owned secure tool registration and launch grants, key management, replay protection, scoped delegation, assessment authoring/runtime/scoring, and competency models. External LTI/QTI/CASE compatibility is optional and isolated; none is a core runtime dependency.
+3. **Credential portability:** build a first-party ULMS credential registry with issuer governance, subject binding, achievement criteria, evidence, validity, revocation and verification; external Open Badges/CLR compatibility is optional and isolated.
 4. **API governance:** pin OpenAPI contract versions; require breaking-change review, schema lint, generated-client builds, backward-compatibility tests and tenant-aware authorization tests.
 5. **Accessibility:** add WCAG 2.2 acceptance to every module workspace, not only the global shell; include manual assistive-technology checks and accessible authentication.
 6. **Security and privacy:** map ASVS controls to code/test evidence; maintain CSF 2.0 governance, risk ownership and incident response; make Québec PIA/transfer agreement workflows configurable by jurisdiction and institution type.
@@ -581,13 +581,13 @@ This refresh compares the extension and service-boundary patterns of Moodle, Ope
 2. Keep a shared platform kernel for identity, tenant context, authorization, audit, events, content, scheduling, secrets and observability.
 3. Make every module's API contract, authorization, audit behavior, event contract, lifecycle and UI state explicit and testable.
 4. Build plugin/provider adapters through versioned capability contracts and conformance suites; do not allow arbitrary modules to bypass platform governance.
-5. Use the correct interoperability standard for each data exchange and institution type, with conformance tests and versioned mappings.
+5. Keep ULMS-owned canonical contracts and domain engines authoritative. Research external interoperability specifications for design insights; implement optional import/export or protocol adapters only as isolated, replaceable edge components when explicitly required.
 6. Continue to treat global module completion as an evidence gate: a catalogue item, route, policy, API endpoint or isolated test is only a partial increment until the complete tenant-safe user and operational lifecycle passes acceptance.
 
 
 ### Standards and assurance delta — verified official-source refresh, 2026-12-23
 
-- **1EdTech standards selection:** the current standards portal explicitly identifies Edu-API for higher-education enterprise data, LTI for secure tool integration, OneRoster for K–12 roster/gradebook exchange, CASE for competencies, QTI for assessment exchange, Caliper for learning analytics, and CLR/Open Badges for portable credentials. ULMS should map these standards to separate bounded contexts and avoid using OneRoster as the primary university SIS contract. References: https://standards.1edtech.org/ ; https://www.1edtech.org/standards/edu-api ; https://www.1edtech.org/standards/lti
+- **1EdTech standards selection:** the current standards portal explicitly identifies Edu-API for higher-education enterprise data, LTI for secure tool integration, OneRoster for K–12 roster/gradebook exchange, CASE for competencies, QTI for assessment exchange, Caliper for learning analytics, and CLR/Open Badges for portable credentials. ULMS should use these specifications only to understand ecosystem capabilities and design risks. Build its own bounded contexts, canonical contracts and domain engines; do not make these standards, their APIs or hosted services core dependencies. References: https://standards.1edtech.org/ ; https://www.1edtech.org/standards/edu-api ; https://www.1edtech.org/standards/lti
 - **Open Badges 3.0:** the current final specification is version 3.0, document version 1.4.5, issued 2026-06-29. Credential services should plan for verifiable credentials and portable achievement records, with issuer identity, evidence, status/revocation and verification lifecycle. Reference: https://www.imsglobal.org/spec/ob/v3p0
 - **QTI 3.0:** use QTI 3.0/3.0.1 for exchange of assessment items, tests, usage data and results, including accessibility-related delivery features; it is an exchange format, not a substitute for ULMS's own assessment lifecycle and authorization. Reference: https://www.imsglobal.org/spec/qti/v3p0/impl/
 - **Accessibility:** use W3C WCAG 2.2 as the baseline for the responsive web, PWA and specialist consoles. Combine automated checks with manual keyboard, focus, screen-reader, zoom/reflow and cognitive-accessibility testing. Reference: https://www.w3.org/TR/wcag/
