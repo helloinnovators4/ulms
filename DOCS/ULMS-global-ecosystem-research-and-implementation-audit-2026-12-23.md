@@ -243,3 +243,64 @@ This addendum records a fresh check of official standards sources. These standar
 - MongoDB Change Streams: https://www.mongodb.com/docs/manual/changestreams/
 - OpenTelemetry Signals: https://opentelemetry.io/docs/concepts/signals/
 - OpenTelemetry overview: https://opentelemetry.io/docs/what-is-opentelemetry/
+
+
+## Global standards and regulatory research refresh — 2026-12-23
+
+This refresh uses current official standards-owner and regulator sources. It records design inputs and implementation obligations; it does not claim ULMS certification or legal compliance.
+
+### Learning interoperability and digital credentials
+- **Edu-API**: use the higher-education enterprise exchange model for organizations, courses, enrollments and outcomes. Keep it distinct from OneRoster, which is positioned for K–12 roster/gradebook exchange.
+- **LTI 1.3 / LTI Advantage**: plan secure tool launch, Assignment and Grade Services, Names and Role Provisioning, and Deep Linking. Apply OAuth 2.0/JWT security, issuer/audience validation, nonce/state, key rotation and tenant-specific tool registrations.
+- **QTI, CASE and Common Cartridge**: build versioned import/export adapters, validation reports and immutable source provenance rather than one-off format conversions.
+- **Caliper**: map learning events to a governed event vocabulary and consent-aware analytics pipeline.
+- **CLR 2.0 and Open Badges 3.0**: model portable learner records and verifiable achievement credentials; retain issuer, criteria, evidence, subject binding, status/revocation and verification metadata.
+
+Official references:
+- 1EdTech standards catalogue: https://standards.1edtech.org/
+- LTI: https://www.1edtech.org/standards/lti
+- Open Badges: https://www.1edtech.org/standards/open-badges
+- CLR 2.0: https://standards.1edtech.org/clr/
+
+### International mobility
+- Erasmus Without Paper is a system-to-system network; institutions retain their existing mobility systems and exchange approvals and records through APIs.
+- Model the lifecycle explicitly: inter-institutional agreement, nomination, tripartite learning agreement, changes, arrival/departure confirmations and transcript of records.
+- Use durable idempotent exchange, partner identity verification, signed approvals, version history, retry/dead-letter handling and reconciliation.
+
+Official reference: https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp/how-it-works
+
+### Privacy, identity, accessibility and AI governance
+- Québec Law 25 / section 17: before communicating personal information outside Québec or entrusting an outside-Québec provider with processing/storage, perform a privacy impact assessment; evaluate sensitivity, purpose, safeguards and foreign legal framework; ensure adequate protection and a written agreement reflecting mitigations.
+- GDPR: keep lawful basis, purpose limitation, minimization, retention, rights handling, processor contracts, transfer controls and security evidence as first-class data-governance workflows.
+- FERPA and PIPEDA must be treated as jurisdictional policy overlays, not as one universal consent flag.
+- WCAG 2.2 is the recommended accessibility baseline; test keyboard access, focus visibility, target size, authentication accessibility, error identification and assistive technology across every role workspace.
+- **EU AI Act date correction**: current European Commission guidance following the AI Omnibus states that Annex III high-risk use-case rules, including relevant education use cases, apply from **2 December 2027**; Annex I product-embedded high-risk rules apply from **2 August 2028**. Earlier draft/transition summaries that state a different Annex III date are superseded. ULMS should maintain an AI-system inventory, purpose and risk classification, human oversight, logging, data governance, transparency, monitoring and appeal paths where applicable.
+
+Official references:
+- Québec statutory text (section 17): https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/RecueilsAnnuels/fr/rla_en_2021.pdf
+- GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+- WCAG 2.2: https://www.w3.org/TR/wcag/
+- European Commission AI Act timeline: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- European Commission AI Act FAQ: https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act
+
+### Finance, data architecture and observability
+- ISO 20022: implement against the current approved message catalogue and message usage guides; version each payment adapter and preserve original message references for reconciliation.
+- MongoDB: replica sets support multi-document transactions; change streams are available on replica sets and sharded clusters and notify on majority-committed changes. Use the transactional outbox as the business-event source of truth; change streams are a delivery/notification mechanism, not a replacement for outbox durability or idempotent consumers.
+- OpenTelemetry: standardize traces, metrics and logs with correlated context across web, API, workers, integrations and infrastructure; dashboards and alert backends remain separate products.
+
+Official references:
+- ISO 20022 message catalogue: https://www.iso20022.org/catalogue-messages
+- MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/
+- MongoDB change streams: https://www.mongodb.com/docs/manual/changestreams/
+- OpenTelemetry signals: https://opentelemetry.io/docs/concepts/signals/
+
+### ULMS implementation implications
+1. Create a standards-version register and per-adapter conformance test suites; never imply certification merely because a format is supported.
+2. Add tenant-scoped partner registrations, key rotation, webhook signature verification, idempotency keys, replay protection and event delivery monitoring to INT/DEV.
+3. Extend records and privacy controls with classification, lawful-purpose metadata, retention schedules, legal holds, export/erasure workflows and cross-border transfer assessments.
+4. Make accessibility a release gate for every workspace and shared component, not a one-time audit.
+5. Add AI governance controls to MAC and expose operational inventory/risk status in MAD.
+6. Preserve MongoDB transaction/outbox atomicity and use OpenTelemetry trace context across asynchronous event boundaries.
+7. Revisit finance message versions and reconciliation mappings whenever the ISO 20022 catalogue changes.
+
+Research is not a substitute for jurisdiction-specific legal review, payment-provider certification, 1EdTech conformance testing or production acceptance.
