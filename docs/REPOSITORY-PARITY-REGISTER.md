@@ -278,3 +278,22 @@ This section supersedes the earlier tree counts and clarifies the two distinct c
 3. Compare shared paths by blob/content hashes and module ownership before selecting changes.
 4. Mirror research updates with source commit references, but do not imply source-code parity from documentation parity.
 5. Continue all 16 workstreams in parallel, including whole-project frontend integration; maintain a 91-row acceptance ledger with explicit verified evidence.
+
+
+### Blob-only comparison clarification
+
+The preceding 1,233 / 530 totals count all recursive tree entries, including directories. For direct comparison with the exhaustive blob inventory, the current mainline blob-only figures are:
+
+| Measure | Development repository | Original repository |
+|---|---:|---:|
+| Blob/file entries | 1,160 | 505 |
+| Shared blob paths | 93 | 93 |
+| Shared paths with identical blob SHA | 44 | 44 |
+| Shared paths with different blob SHA | 49 | 49 |
+| Development-only blob paths | 1,067 | 1,067 |
+| Original-only blob paths | 412 | 412 |
+| Blob-path Jaccard similarity | 5.92% | 5.92% |
+
+The exhaustive path inventory is preserved in development PR #1057. The 412 original-only paths and 49 differing shared paths must be reviewed semantically; matching names or path counts do not establish equivalent behavior.
+
+The catalogue-path correction above is also important: the original canonical catalogue is uppercase `DOCS/ULMS-91-Module-Catalog.md` (91 In progress / 0 Planned). The original lowercase `docs/modules/catalog.md` is a separate historical 75/16 delivery snapshot. Both repositories' canonical 91-row catalogues contain 85 identical module rows and six evidence differences (PPL-001, PPL-002, PPL-003, FIN-002, FIN-003 and FIN-006). All 91 remain In progress, with 0 whole modules verified complete.
