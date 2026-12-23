@@ -169,3 +169,9 @@ Continue whole-project frontend operationalization in parallel with platform/ten
 ### Reporting rule
 
 Merged commits and passing CI apply to their exact changed scope. They do not establish live authenticated deployment acceptance, provider certification, legal compliance, or whole-module completion. Preserve the above status until all module-specific acceptance evidence is present.
+
+
+### Follow-up finance policy review — 2026-12-23 07:25 +03:00
+
+- PR #1029 refund lifecycle timestamp-ordering hardening has been moved from draft to ready-for-review after its exact-head CodeQL, production API image, repository governance, dependency review, workspace install/typecheck/build and TypeScript/JavaScript analysis checks all completed successfully.
+- PR #1029 remains unmerged. Its body still identifies MongoDB replica-set HTTP/browser acceptance and the persisted refund lifecycle as outstanding; do not treat the policy-only helper and passing static/build checks as full refund acceptance. Merge remains gated on the stated review/acceptance requirements.
