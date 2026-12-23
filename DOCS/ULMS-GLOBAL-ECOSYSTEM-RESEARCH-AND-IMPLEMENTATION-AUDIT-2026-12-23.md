@@ -121,3 +121,26 @@ This audit is a research and repository-status record. It does not certify legal
 
 ---
 Audit prepared 2026-12-23.
+
+
+## Execution and research delta — 2026-12-23 07:04 +03:00
+
+### New merged delivery since the earlier audit snapshot
+
+- Development PR #1027 merged: COM-001 now rejects manual publication before the persisted scheduled `publishAt` instant while preserving optimistic concurrency, tenant-scoped persistence, transactional write and outbox behavior. This is a lifecycle correctness fix, not completion of COM-001; scheduled worker execution, audience resolution, end-to-end API/replica-set/browser tests and notification delivery remain open.
+- Development PR #1028 merged: verified payment-provider events must fall within the payment intent's persisted creation/expiry window. Legitimately delayed webhook delivery remains supported when the provider occurrence time is inside that window. This is payment-intent policy hardening, not payment orchestration acceptance; durable persistence, cryptographic adapter verification, idempotent ingestion, ledger posting, settlement and reconciliation remain open.
+- Development PR #1029 is an open draft for refund lifecycle timestamp ordering. It rejects reviews, provider submissions and verified outcomes that predate their required preceding state. It is not merged or verified; atomic reservations, adapter verification, webhook idempotency, ledger reversal/posting, reconciliation and replica-set HTTP/browser acceptance remain open.
+
+### Updated global research implications
+
+The 2026-12-23 research refresh expands the standards crosswalk across current 1EdTech interoperability, accessibility and procurement references, database transaction/change-stream guidance, observability and regional privacy/AI governance. Treat these as architecture and procurement inputs, not ULMS certification or legal-compliance claims. Keep WCAG 2.2 as the design/test baseline, and validate applicable jurisdictional accessibility requirements separately. Standards adapters require explicit version/profile mapping, schema and contract tests, security review and conformance evidence before any certification claim.
+
+### Exact-head CI observation
+
+- Development code head observed: `d4f7f96da603e183143cf8480f6594070039b4fe`. Its ULMS continuous-integration and API-container-image workflows completed successfully; repository governance completed successfully; CodeQL was still in progress at the observation time.
+- Original repository head observed: `894aa9597dd3892a3b147f1853ff1ef2e700c248`. ULMS CI, CodeQL, dependency vulnerability audit and repository governance completed successfully.
+- These workflow outcomes apply only to the named commits and configured checks. They do not constitute live deployment acceptance or whole-module completion.
+
+### Programme status unchanged
+
+The development catalogue remains 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. The companion catalogue remains 75 In progress / 16 Planned / 0 fully accepted / 0 verified complete. All 91 live-acceptance states remain unverified. No module status is promoted by the above policy fixes or documentation updates.
