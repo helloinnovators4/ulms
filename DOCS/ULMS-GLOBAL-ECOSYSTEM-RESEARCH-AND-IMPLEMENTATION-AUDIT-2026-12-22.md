@@ -1035,3 +1035,13 @@ At the 2026-12-23 recheck, 52 open development pull requests were returned and a
 ### Research refresh
 
 The 2026-12-23 global standards crosswalk delta records current primary-source checks for Edu-API/LTI, EWP, EUDI ARF, RFC 9700, WCAG 2.2/ISO status, GDPR principles, revised EU AI Act milestones, PCI DSS v4.0.1, ISO 20022:2026, MARC/BIBFRAME, Open edX and OpenTelemetry. It explicitly separates architecture guidance from certification, legal compliance and production acceptance.
+
+
+## Companion execution evidence update — 2026-12-23
+
+- Primary PR #1029 merged at `e517dc82751bf962efc87667e3e4cc912fa71166` with refund-policy timestamp chronology checks and regression tests. The companion has no corresponding refund-policy source/test path; no source-code port is claimed.
+- Primary PR #1030 merged at `ef9b3cff4e31828ef7237b9249c47e904099805f` with bounded deterministic backend student-profile email validation. The companion has no corresponding student-profile service/test path; no source-code port is claimed.
+- Primary PR #1031 merged at `8dccd9a7da28c8e72993420e84d3a050658276a2`. The refreshed global standards crosswalk and research/implementation audit were synchronized into the companion's existing research paths and verified byte-for-byte identical.
+- Primary PR #1032 remains a draft frontend student-profile validation follow-up; the companion has no equivalent frontend contract/workspace. No source parity is claimed.
+- Primary catalogue: 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. Companion catalogue remains independently governed at 75 In progress / 16 Planned. These are roadmap states, not acceptance counts.
+- Research/documentation synchronization does not imply source-code, runtime or production parity. No whole module or live deployment is declared accepted.
