@@ -1,20 +1,22 @@
 # Repository parity register
 
-**Baseline observed:** 2026-12-22 (latest repository status checkpoint)  
+**Baseline observed:** 2026-12-23 (permissions and repository sizes rechecked)  
 **Canonical product:** one ULMS ecosystem, represented in two GitHub repositories.
 
 ## Repositories
 
 | Repository | Default branch | Observed repository size | Access |
 |---|---|---:|---|
-| `helloinnovators4/ulms` | `main` | 4,136 KB | Admin / push |
-| `developulms/ulms` | `main` | 7,881 KB | Admin / push |
+| `helloinnovators4/ulms` | `main` | 9,447 KB (repository API observation, 2026-12-23) | Admin / maintain / push |
+| `developulms/ulms` | `main` | 15,503 KB (repository API observation, 2026-12-23) | Admin / maintain / push |
 
-Both repositories are reachable and writable through the connected GitHub accounts. This register records an inspection snapshot; it does not assert that the repositories are currently byte-for-byte synchronized.
+Both repositories are reachable. The connected GitHub accounts currently have admin/maintain/push access to both repositories. This was rechecked against the repository permission objects on 2026-12-23; the earlier pull-only statement is superseded. Repository sizes above are historical values, not remeasured in this permission check. This register does not assert byte-for-byte synchronization.
 
 ## Verified differences requiring reconciliation
 
-1. The original repository README describes a bounded Gradebook/security foundation and explicitly warns that the application is not production-ready. It uses `DOCS/` and records a legacy 32-module delivery register; the current original-frontend navigation catalogue contains 40 destinations.
+0. **Access correction (2026-12-21):** the prior permission row incorrectly described both repositories as writable. Current connected-account permissions show `developulms/ulms` admin/maintain/push and `helloinnovators4/ulms` pull-only. Restore authorized write access to the original repository before scheduling mirrored commits; until then, preserve its evidence and record development-repository changes without claiming cross-repository synchronization.
+
+1. The original repository README describes a bounded Gradebook/security foundation and explicitly warns that the application is not production-ready. It uses `DOCS/` and records a 32-module delivery register plus 38 workspace destinations.
 2. The development repository README describes the broader 91-module atomic catalogue, 16-workstream execution direction, and frontend coverage through Phase 122. It uses `docs/`.
 3. Root package manifests are not equivalent:
    - Original: pnpm 9.15.0, Node >=20.19.0, scripts include lint, docs:check, db:migrate and db:verify-audit-privileges.
@@ -54,7 +56,7 @@ This initial parity record is committed to both default branches. A full tree-le
 - Workstream 04 MAD session-safe authenticated dashboard hardening is merged in both repositories. The original repository records commit `5dbcbcaae4299d6295346bf33e13e6e465c0adbb`; the development repository records corresponding implementation/test work in commit `d809093591903d041d0debf45367e7dad4f8c6e5`. Authoritative operational metrics and live acceptance remain open.
 - Workstream 05 Admissions is merged in the original repository as PR #275 / commit `d84f7b91ae51d6e39fc56c3a375ad983e93f19e2`. Its tenant-scoped API/schema and UI slice is not the full admissions lifecycle; ABAC activation, outbox delivery and live acceptance remain open.
 - Workstream 06 Academic Administration UI is merged in the original repository as PR #276 / commit `de03cd9bbbae3d05ea0862bb64730baaff9dee0b`. Exact-head evidence recorded in its execution record: 464 API tests, 111 frontend tests across 18 files, API/web builds, production Vite/PWA checks, 8/8 three-member MongoDB replica-set transaction tests, dependency audit and governance. Backend/schema parity, ABAC, outbox, timetable/attendance and live acceptance remain open.
-- The original repository's 16-workstream register currently reports Workstreams 01–06 in progress or partial; Workstreams 07–16 remain partial or planned as detailed in that register. It records 12 roadmap labels in progress, 79 planned and 0 modules verified by live acceptance. The earlier 11/80 statement in this register was stale; the structured catalogue source and current tests establish 12/79 as of 2026-12-20. These are roadmap labels, not module-completion counts.
+- The original repository's 16-workstream register currently reports Workstreams 01–06 in progress or partial; Workstreams 07–16 remain partial or planned as detailed in that register. It records 11 roadmap labels in progress, 80 planned and 0 modules verified by live acceptance. These are roadmap labels, not module-completion counts.
 
 ### Latest parity-register commit verification
 
@@ -506,7 +508,7 @@ A fresh source-level comparison confirms that the two outbox implementations are
 
 ### Overall completion boundary
 
-These merged changes strengthen session lifecycle and catalog integrity. They do not complete the 91 modules, 16 workstreams, all 40 navigation destinations, the remaining frontend/API vertical slices, or the live authenticated ecosystem lifecycle. Keep all unaccepted modules/workstreams marked in progress or planned until their full UI/API/authorization/persistence/audit/test/live-acceptance gates pass.
+These merged changes strengthen session lifecycle and catalog integrity. They do not complete the 91 modules, 16 workstreams, all 39 navigation destinations, the remaining frontend/API vertical slices, or the live authenticated ecosystem lifecycle. Keep all unaccepted modules/workstreams marked in progress or planned until their full UI/API/authorization/persistence/audit/test/live-acceptance gates pass.
 
 
 ## Frontend navigation and catalog integrity follow-up — 2026-12-19 13:35 UTC
@@ -565,7 +567,7 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 
 ## Whole-project frontend traceability baseline — 2026-12-19
 
-- Added the 91-module frontend traceability matrix at `DOCS/91-Module-Frontend-Traceability-Matrix.md` (commit `94a4d7405c4f3781cbd3338b1bb7e8dadd266c5d`). The matrix maps every catalogue module to its workstream, explicit frontend route, roadmap label and declared dependencies.
+- Added the 91-module frontend traceability matrix at `docs/frontend/91-module-frontend-traceability-matrix.md` (commit `e1ca2e768cf13e15ae32ae78ef454161c3d5f4df`). The matrix maps every catalogue module to its workstream, explicit frontend route, roadmap label and declared dependencies.
 - The matrix was generated from the development repository's structured catalogue and 16-entry workstream route map, then the original repository's canonical 91-module catalogue was checked for the same 91 module IDs before mirroring.
 - All 91 acceptance states remain Not verified. The matrix explicitly distinguishes route presence from domain API integration, server authorization, tenant isolation, persistence, audit, end-to-end testing and deployed lifecycle acceptance.
 - The matrix is a traceability improvement, not a claim that generic workspace placeholders are operational or that either repository is production-ready.
@@ -613,7 +615,7 @@ These merged changes strengthen session lifecycle and catalog integrity. They do
 - Development repository PR [#682](https://github.com/developulms/ulms/pull/682) merged to `main` as `64535404e77e05cb202f723826f46aab00188213`.
 - Original repository PR [#285](https://github.com/helloinnovators4/ulms/pull/285) merged to `main` as `3e77917932bf87de2545150c26068a4728851453`.
 - Both changes reject malformed inbox metadata, oversized pages, malformed or duplicate notification IDs, invalid categories/timestamps and invalid cursor values before rendering API data. Regression tests cover invalid response handling. The original repository pagination fixture was corrected after CI exposed that its test data repeated an ID within a single page; the separate duplicate-ID rejection test remains.
-- Exact-head checks passed before merge in both repositories: CI/tests, MongoDB replica-set checks, CodeQL, dependency audit and canonical-register/governance validation.
+- Exact-head checks passed before merge in both repositories: CI/tests, MongoDB replica-set checks (original repository), CodeQL, dependency review/audit and governance/register validation.
 - Scope is defensive in-app inbox response validation. It does not activate external email/SMS/push delivery, delivery receipts/retries, or complete the communications workstream.
 
 ### Completion boundary
@@ -751,9 +753,9 @@ This recheck used GitHub repository metadata, recursive default-branch trees, pa
 
 - `apps/web/src/AuthenticatedNotificationsWorkspace.tsx` now requires a canonical UUID-shaped notification identifier in create responses; the previous permissive 36-character hex/hyphen pattern accepted malformed identifiers.
 - Inbox refresh clears the prior unread count while the new authoritative page is loading, preventing stale count display.
-- Component regression coverage added in `apps/web/src/AuthenticatedNotificationsWorkspace.test.tsx` for malformed identifiers returned by the create endpoint.
-- Source commit: `c2255c636a34bbfa9b8ea05b24bf6bf60b567620`; regression test commit: `631ac940bb588b608328ca79e8e5169fbcab8f12`.
-- Exact-head ULMS CI, CodeQL, dependency audit and repository governance were queued/in progress at the time of this register update; no passing result is claimed.
+- Regression coverage added in `apps/web/src/notifications-workspace.test.mjs` for strict identifier validation and refresh-state clearing.
+- Source commit: `c228f76658d7a658ae66ba0364335d2ab210e006`; regression test commit: `0df204791fca84ae4fb0d244354ab85f88a30552`.
+- Exact-head CI, CodeQL and repository governance were queued at the time of this register update; no passing result is claimed.
 
 
 ### 2026-12-19 Workstream 02 OIDC transaction expiry parity
@@ -898,13 +900,6 @@ Commits on original `main`:
 These were test expectation corrections only. The underlying workspace navigation and catalogue search behavior were not weakened or changed. The new exact-head CI run is required to establish whether further regressions remain. The development repository has a different frontend tree and should not receive these original-layout test files.
 
 
-### Navigation catalogue correction — 2026-12-20
-
-The original repository's current navigation catalogue contains 40 destinations, not the historical 38/39 values retained in earlier audit snapshots. Current source verification: `apps/web/src/WorkspaceNavigation.test.tsx` asserts 40 entries, unique IDs and resolvable metadata; `apps/web/src/App.spec.tsx` also asserts 40. Historical phase records that accurately describe earlier catalogue sizes are retained as historical evidence and are not rewritten. The development repository's 55-value view type is a different inventory and must be mapped by stable module/workspace identifiers rather than compared as an equivalent count.
-
-Exact-head original CI run `50579754846` is still running at this register update; governance and dependency audit for `110fea689f05666d25285cc70aed9257872ea25e` have succeeded. Do not treat pending typecheck/tests/build, MongoDB replica-set, or CodeQL jobs as passed.
-
-
 ### Module catalogue CI regression — 2026-12-20
 
 The original repository's exact-head CI run `50579972987` exposed a test-only defect in `apps/web/src/ModuleCatalogWorkspace.test.tsx`: the status matcher escaped regex metacharacters twice, so it expected literal backslashes and failed despite the UI rendering the correct filtered count. The matcher was corrected to use an explicit digit character class and literal punctuation in original commit `46b0063b8888b5b5f3dd00e4541680591acd06c0`. This is a test assertion correction, not a production UI behavior change. CI, CodeQL, dependency audit and governance for the fix commit were queued at the last verification; the fix is not considered accepted until exact-head CI completes. Development's frontend has a distinct test layout; no original test file was copied into it.
@@ -912,7 +907,7 @@ The original repository's exact-head CI run `50579972987` exposed a test-only de
 
 ## Exact-head verification and cross-repository frontend inventory — 2026-12-20
 
-The latest original `main` head is `c4ad83987b2f2787ef096d34f7b3acc6c4cf6007`. All four workflows for this exact SHA have completed successfully:
+The latest original repository `helloinnovators4/ulms` `main` head is `c4ad83987b2f2787ef096d34f7b3acc6c4cf6007`. All four workflows for that exact SHA have completed successfully:
 
 - ULMS CI: run `50580092823` — success; both `verify` and `mongo-replica-set` jobs passed.
 - CodeQL: run `50580092883` — success.
@@ -921,7 +916,7 @@ The latest original `main` head is `c4ad83987b2f2787ef096d34f7b3acc6c4cf6007`. A
 
 This closes the previously recorded original-head CI regression at the level of the current commit. It does not establish production deployment acceptance or completion of all module workflows.
 
-The current frontend source inventory was rechecked against both recursive Git trees. Original `apps/web/src/` contains 94 tracked files and 40 navigation destinations; development `apps/web/src/` contains 254 tracked files and its `App.tsx` declares a 55-value view type. These are different inventory measures, not directly comparable module-completion counts. Both applications have an `App.tsx`, but their navigation, auth/session, API contracts and component composition differ substantially. Preserve each architecture and reconcile by stable module IDs, user journeys, API contracts and tests; do not bulk-copy frontend files.
+The current frontend source inventory was rechecked against both recursive Git trees. Original `apps/web/src/` contains 94 tracked files and 40 navigation destinations; this development repository's `apps/web/src/` contains 254 tracked files and its `App.tsx` declares a 55-value view type. These are different inventory measures, not directly comparable module-completion counts. Both applications have an `App.tsx`, but their navigation, auth/session, API contracts and component composition differ substantially. Preserve each architecture and reconcile by stable module IDs, user journeys, API contracts and tests; do not bulk-copy frontend files.
 
 The latest development `main` head is `0cc5245e4ad7d969a9042efb2973d73a4617af00`. Its ULMS continuous integration (run `50580131001`) and repository governance (run `50580130983`) have succeeded. CodeQL (run `50580131000`) was still in progress at the time of this update. Development exact-head acceptance therefore remains partially pending.
 
@@ -989,14 +984,143 @@ The initial gap has now been addressed in the original application using its own
 Original commits: navigation `b72bc9c2ebfae391009222da3497f71f80e400db`; workspace `7856dda3d99d350fd7860adf2393a275dba3dded`; shell wiring `4fd7bf58001a33b351a78d7ca32913d356166001`; route tests `cc5d77cda2cc97fc768115efa286d9322b2c590e`. This is a separate implementation, not a copied component. The earlier statement that the original repository lacked this dedicated surface is superseded by these commits. The development implementation's declaration-file typecheck gap was identified from CI and corrected in commit `ed931c0d04de3fe2399e6325a05717a2418d6d1a`; exact-head CI remains pending.
 
 
-### Student portal CI corrections — 2026-12-20
+### Student portal regression-test corrections — 2026-12-20
 
-The first Student Portal CI run identified that `student-portal` had been added to the workspace list but not to the `WorkspaceId` union, and that the route test compared the branded union type directly with a generic string. Both were corrected. The final type registration is commit `23ede1474c73409a0a977fae90e7fe77af20213f`; the typed test correction is commit `94c46a4aecb2ec549c626b1b307ab085e87af5ec`. The current CI run for the corrected head is `50582917190`; typecheck has progressed past its earlier failure and the test job is running. Final CI success remains pending until the workflow completes.
+CI on the student-portal resolver identified two stale source-structure assertions in `student-released-results-lifecycle.test.mjs`: they asserted inline route conditionals after navigation had been centralized. The assertions now exercise `getStudentDestinationNavigation` directly for the assessment-to-Learning route and the records-to-released-results anchor. The correction is commit `e1e8337ac77aa0ffc6f03a28975a7763cd65e851`. An earlier run for `cc89edd2` failed the test stage; the corrected head's workflow `50583090971` is running. Do not mark the new test suite as passed until that run completes.
 
 
-### Student portal test and catalogue corrections — 2026-12-20
+## Exact-head parity checkpoint — 2026-12-20 04:58 UTC
 
-CI surfaced two follow-up test issues after the workspace was registered: older catalogue tests still expected 40 workspaces, and the shell integration test matched the released-results navigation button in both the sidebar and portal. The catalogue assertions now account for 41 registered workspaces, and the integration test scopes its destination assertion to the Student Portal region. The Student Portal regression suite also now renders the component and checks real navigation callbacks instead of reading TSX through a non-file URL. Commits: component/test contract `f6c0360501acafc521d99c7a00879925bc3b8ec2`, component tests `6353fc634baedda31494b09d4e07f187191f308e`, application catalogue count `56fab84a3f774eef619ba0cc4501ca0e3e93142c`, workspace catalogue tests `6a989e3cee0db6a4f193a5d787477c045577ce66`, count correction `b41645ef9d2139803587c74aa7919c03a8043847`, scoped shell test `9d9a4a7a72d77cd78dabbd09f732417b78724f9d`. The latest workflow is `50583144972`; final CI acceptance remains pending.
+This checkpoint supersedes older workflow observations above where their heads or run states differ.
+
+| Repository | Default branch head | Recursive tree entries | Latest exact-head CI/security/governance |
+|---|---|---:|---|
+| `developulms/ulms` | `62b9ed0a6c61b82fbfbaf5935238255c6ce769b0` | 888 | ULMS CI, CodeQL and repository governance: success |
+| `helloinnovators4/ulms` | `508385a2a6adee86a6df8859c837be91cb3c5b2e` | 506 | ULMS CI, CodeQL, dependency audit and repository governance: success |
+
+Both heads contain the student-portal CI regression correction checkpoint and the most recent CI run for each repository completed successfully. No open pull requests were returned by repository-scoped GitHub search at this inspection. This is exact-head workflow evidence, not live deployment acceptance.
+
+### Current parity facts
+
+- Both repositories are writable through their separately authorized GitHub connections and both default branches are `main`.
+- The recursive trees are not identical: development has 888 entries and original has 506. The difference in tree size is not a measure of delivered modules.
+- The development repository has the broader React/Vite/Tailwind/PWA frontend source and workspace test inventory. The original repository retains a distinct NestJS API, MongoDB-native persistence, migration, transaction and security implementation. Preserve both; do not mirror by wholesale copy.
+- The development repository contains the canonical parity register, 91-module catalogue and broad documentation hierarchy. The original repository's current `docs/` root did not contain this parity register at inspection, so this file is the original-repository mirror establishing the same checkpoint and synchronization rules.
+- Recent exact-head CI is green in both repositories. No claim is made that all 16 workstreams, all 91 modules, production deployment, or live authenticated acceptance are complete.
+
+### Next engineering sequence
+
+1. Continue path-level comparison of both recursive trees and classify every path as identical, divergent, original-only, development-only, obsolete or unresolved.
+2. Reconcile frontend capabilities by stable module IDs, user journeys, API contracts, authorization and regression tests; preserve each repository's native app shell and package toolchain.
+3. Map original-only API, MongoDB, migration and security capabilities into the development service architecture only through tested contract-level ports; retain original evidence until equivalent acceptance exists.
+4. Continue the 16 workstreams and 91-module catalogue with implementation, test, integration and acceptance evidence. Keep planned/partial/unverified distinct from complete.
+5. Re-run exact-head CI, CodeQL, dependency/security and governance checks after each batch; keep live authenticated deployment acceptance separate.
+
+### Verification boundary
+
+The latest observed workflow runs completed successfully at the inspected heads. GitHub Actions green does not verify external identity-provider configuration, real tenant provisioning, payment/hosting providers, operational metrics, or production authenticated user journeys. No production-readiness claim is made.
+
+
+## Post-update workflow verification — 2026-12-20
+
+The documentation parity commits themselves have now been checked by exact-commit workflow-run lookup and job-level inspection.
+
+### Development repository — `developulms/ulms`
+
+- Commit: `d51159862cf9914d2a39780b67bfeee9a3bc59b5`.
+- ULMS continuous integration run `50584637808`: success; workspace install, typecheck and build job succeeded.
+- CodeQL run `50584637745`: success; TypeScript/JavaScript analysis job succeeded.
+- Repository governance run `50584637752`: success; required governance documents job succeeded.
+- No separate dependency-audit workflow was returned for this commit; do not infer one from CI.
+
+### Original repository — `helloinnovators4/ulms`
+
+- Commit: `7c28f9ef20fa5f9af99d3f89816a27c1d1d47875`.
+- ULMS CI run `50584640859`: success; both `verify` and `mongo-replica-set` jobs succeeded.
+- CodeQL run `50584640810`: success.
+- Repository governance run `50584640796`: success.
+- Dependency vulnerability audit run `50584640793`: success; locked-dependency audit job succeeded.
+
+All seven returned workflow runs completed successfully, and all inspected jobs have successful conclusions with no failed steps. Repository-scoped open-PR searches returned zero open PRs for both repositories. This verifies the documentation commits and the configured checks only; it is not a full source-tree parity audit, production deployment acceptance, or completion of the 16 workstreams / 91 modules.
+
+### Next unresolved engineering work
+
+- Complete source-level path and API-contract parity mapping across the distinct repository architectures.
+- Continue whole-project frontend implementation against the 91 stable module IDs, preserving explicit partial/planned states and role/tenant boundaries.
+- Continue all 16 workstreams and record implementation/test/integration/acceptance evidence in both repositories.
+- Keep development dependency-audit coverage visible as a separately tracked verification gap until an equivalent workflow or other approved audit evidence is available.
+- Perform live authenticated deployment and tenant lifecycle acceptance only against explicitly configured environments; CI does not substitute for it.
+
+
+## Open delivery and governance issues — 2026-12-20
+
+The open-PR search returned zero pull requests in either repository; this must not be confused with zero outstanding work. A separate open-issue search found the following active development-repository trackers:
+
+- [#641 — Whole-project frontend: close 91-module live authenticated lifecycle gaps](https://github.com/developulms/ulms/issues/641). This is the current cross-cutting acceptance tracker. It requires real authenticated, tenant-safe domain workflows, full role journeys, MAC/MAD, PWA/device lifecycle, E2E tests and live deployment evidence. Its baseline records 12 In progress / 79 Planned roadmap labels and all 91 live-acceptance states Not verified.
+- [#517 — Operationalise the complete 91-module frontend against authenticated ecosystem services](https://github.com/developulms/ulms/issues/517). It documents the current generic domain workspace as an explicitly non-executable scope shell and sets the API/auth/tenant/domain lifecycle and acceptance requirements. Do not treat route presence or placeholder copy as implementation.
+- [#29 — Repository administration: enable Dependency Graph and protect main](https://github.com/developulms/ulms/issues/29). This includes owner-side branch-protection/ruleset and Dependency Graph verification actions. These settings are not verified by a passing CI run and must not be claimed as configured.
+
+The original repository's open-issue search returned no open issues at this inspection; cross-repository delivery blockers remain tracked in the development repository and mirrored here for visibility. No issue was closed or module status promoted by this documentation update.
+
+### Work performed in this execution
+
+- Updated the parity register in both repositories with exact workflow job-level evidence for the preceding documentation commits.
+- Verified both repositories' new parity-register commits exist on `main`; no workflow runs were returned for those newest commits at the time checked, so do not mark those newest commits CI-verified yet.
+- Reconfirmed the next substantive priority is implementation against #641/#517, not adding further placeholder navigation or documentation-only phase claims.
+
+
+## MAD aggregate query parity correction — 2026-12-20
+
+### Development repository implementation
+
+- Hardened `services/api/src/platform-admin/mad-overview.repository.ts` so MAD dashboard aggregate reads no longer use unbounded MongoDB aggregation pipelines for demo-dataset and platform-admin action counts.
+- Replaced those two aggregation pipelines with 10 bounded `countDocuments` queries: seven dataset totals/subtotals and three action outcomes. Every query is capped at 100,001 documents, uses a 5-second server execution limit, and carries the active transaction session.
+- Existing scalar limits remain: platform grants and pending approvals cap at 100,001; tenant memberships cap at 1,000,001. The service fails closed when any result exceeds its accepted ceiling or subtotal integrity checks fail.
+- Added `services/api/test/mad-overview.repository.test.cjs` to assert all 13 query calls are bounded, transaction-bound, correctly filtered, and avoid aggregation.
+- Source commit: `c60a20cb49682080a291f0ca37a8dd4bc5d9b391`; regression-test commit: `b08520a1d9fd08460023f9ef883c1b9383a29766`.
+
+### Original repository parity
+
+- The original repository already implements the equivalent bounded approach in `apps/api/src/database/mongo-database.service.ts#getMasterAdminDashboardCounts`: 13 individual `countDocuments` calls, each with a 5-second limit and result ceilings, followed by integrity validation.
+- No redundant original-repository code change was made; its implementation is the reference behavior now matched by the development service. This preserves the distinct repository architecture rather than copying files across incompatible paths.
+
+### Verification boundary
+
+- The regression test is committed and configured under the API package's `node --test test/*.test.cjs` script.
+- Exact-head GitHub Actions runs were not returned for the test commit at the time of this record. Do not mark the new implementation CI-verified until the workflow is observed and passes.
+- This is a bounded-query hardening increment for MAD, not completion of all MAD metrics, all modules, all workstreams, or live deployment acceptance.
+
+
+## Academic calendar policy response-contract hardening — 2026-12-20
+
+### Development frontend implementation
+
+- Strengthened `apps/web/src/calendar-policy-contract.mjs` so tenant policy list responses are rejected unless effective dates and timestamps are canonical ISO values, academic-year boundaries are real calendar dates, term-count/duration/gap ranges are internally consistent, registration/examination windows are bounded integers, and every holiday record has a valid code, name and ordered date range.
+- Strengthened audit-page validation for non-empty actor/policy identifiers, valid policy codes and versions, canonical occurrence timestamps, supported action names and optional string reasons.
+- Added regression coverage for malformed holiday records, impossible dates, invalid term/window ranges, malformed timestamps and audit actor/timestamp failures.
+- Implementation commit: `74eb170a0385b0eb077967dbd5acaf5c626dbe4b`; regression-test commit: `2343927c1bc97947c9889efeb2a1f3784fe636d4`.
+
+### Original repository parity and verification boundary
+
+- This is a development React frontend response-boundary correction. The original repository has a different frontend/API layout; no equivalent original frontend file was established in this change, so no cross-architecture source copy was made.
+- Both repository parity registers are updated to preserve the same cross-repository delivery record.
+- GitHub Actions for the latest frontend code/test commits must complete successfully before this increment is marked CI-verified. This change does not claim full academic calendar acceptance or completion of all 91 modules / 16 workstreams.
+
+
+### Academic calendar policy contract follow-up — 2026-12-20
+
+- Extended the frontend response validator to verify timezone identifiers using the runtime IANA timezone database and reject duplicate holiday codes in server-returned policy documents.
+- Added regression cases for unsupported timezone identifiers, valid IANA zones, duplicate holiday codes and invalid holiday codes.
+- Development commits: `7806aac77b640ca1fb583397664ed0262faac22f` (implementation) and `b96f40acc19c8733925d7570e53befe7ce94af69` (tests).
+- This is a continuation of the academic-calendar response-boundary work above; the original repository remains architecture-distinct and receives this parity record only. Exact-head CI and CodeQL must complete before verification is claimed.
+
+
+### Original repository implementation parity correction — 2026-12-20
+
+- Further tree inspection confirmed the original repository also contains `apps/web/src/calendar-policy-contract.mjs`; the same strict response-boundary rules were therefore implemented there rather than leaving this increment documentation-only on the original side.
+- Original implementation commit: `2e3609f06de91e4ac39895c21a2e00e210375396`; new original-repository regression tests: `e12a63946771cdeee2548ce6eba31f3d8233d668`.
+- Both codebases now reject unsupported IANA timezone identifiers, duplicate/invalid holiday codes and malformed holiday date ranges, invalid academic boundary dates, inconsistent term ranges, and non-canonical audit timestamps/actors. The development side additionally includes focused tests for the full policy contract.
+- Exact-head CI/CodeQL remains pending; this parity increment is not marked verified until checks finish in both repositories.
 
 
 ## Term dependency contract regression fix — 2026-12-20
@@ -1026,7 +1150,26 @@ CI surfaced two follow-up test issues after the workspace was registered: older 
 - These increments do not complete the academic workstream, establish repository-wide parity, or mark any of the 91 modules / 16 workstreams as live-accepted. Placeholder routes and green CI remain insufficient for module acceptance.
 
 
-## Verified tree comparison — 2026-12-21
+## Academic-term dependency validation — merged parity checkpoint (2026-12-20)
+
+- Development PR [#685](https://github.com/developulms/ulms/pull/685) merged successfully as `6fc74bd9e09254cce845b219125900ec4f4d7bc9`. Its exact PR-head commit `5bf4129c2f56921f8428b63f8d86a1ae33df3534` completed all five returned checks successfully: ULMS continuous integration, API container image, dependency review, CodeQL and repository governance.
+- The paired original-repository fix was already merged in PR [#290](https://github.com/helloinnovators4/ulms/pull/290) as `6eb0142570ac13b03c77cc9e8b766efd58b58f29`; all four required PR-head checks had passed before merge.
+- The regression tests now exercise a real tenant-scoped assessment linked to a course offering in the selected term, and assert that unsupported manual dependency types are rejected using the service's actual contract wording.
+- The original repository has no equivalent academic-calendar API service, so the backend enforcement is development-specific; the original's paired frontend/domain restriction remains in its own architecture. This is intentional contract-level parity, not wholesale source mirroring.
+- Development post-merge workflows were observed queued immediately after merge: ULMS CI run `50589208766`, API container image `50589208767`, CodeQL `50589208775`, and repository governance `50589208779`. Their final conclusions were not yet available at this checkpoint.
+- No catalogue module or workstream is promoted to live-accepted by this fix. The programme baseline remains 91 atomic modules across 16 workstreams, with 12 In progress / 79 Planned roadmap labels and all live-acceptance states unverified. Full authenticated domain lifecycle and production acceptance remain open under [issue #641](https://github.com/developulms/ulms/issues/641).
+
+
+## Post-merge workflow verification — 2026-12-20
+
+- Development academic-term dependency fix PR #685 is merged. Its post-merge ULMS CI run 50589208766, production API image run 50589208767 and CodeQL run 50589208775 completed successfully. The CI job completed workspace install, typecheck and build; the API image job completed the production image build; CodeQL analysis completed successfully.
+- Development parity-register documentation commit checks also completed successfully: workspace install/typecheck/build run 50589243615 and CodeQL run 50589243604.
+- Original parity-register documentation commit checks completed successfully: verify and three-member MongoDB replica-set jobs in run 50589247165; dependency audit run 50589247116; repository governance run 50589247167; and CodeQL run 50589247241.
+- These workflow results verify the named commits and checks only. They do not establish live deployment acceptance or complete any catalogue module by themselves. The programme target remains all 91 atomic modules across 16 workstreams; current roadmap labels (12 In progress / 79 Planned) are backlog classifications, not the desired final state. A module remains incomplete until its module-specific implementation, authenticated lifecycle, tenant/security controls, persistence, audit, failure handling, tests and live acceptance evidence pass.
+- Both repositories must continue to be updated and reconciled without erasing architecture-specific contracts or claiming byte-identical implementations where their service layers differ.
+
+
+## Verified tree comparison — 2026-12-21 (refreshed after PR #819)
 
 Recursive path comparison at development main `39bb048d37a7229e56fa5fb963a3ab57c36b00a6` and recovered main `1f8aa14d93cb2479e5b7c7d2cade7a4aca2ba17e`:
 
@@ -1039,316 +1182,132 @@ Recursive path comparison at development main `39bb048d37a7229e56fa5fb963a3ab57c
 - Recovered-only paths: **397**
 - Distinct paths: **1299**
 
-The full manifest is in [the tree path inventory](REPOSITORY-TREE-PATH-INVENTORY-2026-12-21.md). This is a path-only comparison. Matching paths do not prove content parity; different paths do not prove missing functionality. Uppercase `DOCS/` and lowercase `docs/` require semantic mapping. No unique path should be deleted or ignored without file-level review.
+The full manifest is in [the tree path inventory](engineering/repository-tree-path-inventory-2026-12-21.md). This is a path-only comparison. Matching paths do not prove content parity; different paths do not prove missing functionality. Uppercase `DOCS/` and lowercase `docs/` require semantic mapping. No unique path should be deleted or ignored without file-level review.
 
 **Parity remains incomplete:** shared-path content hashes, renamed-document mapping, code/API equivalence, workflow/toolchain compatibility, and cross-repository test/acceptance parity still require review.
 
 
-## Cross-repository checkpoint — 2026-12-21 (after development PR #819)
+### Follow-up observation — 2026-12-21 after PR #818
 
-- Development repository main: `d2a28f2377034f59d1ec2e4e17b34b5b05d5deb3`.
-- Recovered repository main at observation: `a5cd805025f1735bccd48c6c3723c15a9b83702d`.
-- Recursive path comparison: 902 development files, 488 recovered files, 91 shared paths, 811 development-only paths, 397 recovered-only paths, 1,299 distinct paths.
-- Development-only implementation paths now include IAM-005 privileged access policy and IAM-008 secret-reference policy foundations. These remain partial, and their absence from this original repository does not establish semantic absence of equivalent controls; source-level reconciliation is required.
-- The counts are path-only. They do not prove source parity, runtime equivalence, security equivalence or production acceptance. Preserve unique original implementation and test evidence during reconciliation.
+- Development main: `25100a371e7f2694b07cb28d72409c47234810b1`; recovered main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recomputed recursive tree counts: 899 development files, 488 recovered files, 91 shared paths, 808 development-only paths, 397 recovered-only paths and 1,296 distinct paths.
+- The IAM-005 implementation added three development-only paths: `docs/modules/IAM-005-privileged-access-management.md`, `services/api/src/platform-admin/privileged-access-policy.ts`, and `services/api/test/privileged-access-policy.test.cjs`.
+- This is path-level comparison only. Semantic equivalence, source parity, runtime behavior and production acceptance still require separate review.
+
+
+### Follow-up observation — 2026-12-21 after PR #819
+
+- Development main: `d2a28f2377034f59d1ec2e4e17b34b5b05d5deb3`; recovered main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recomputed recursive tree counts: 902 development files, 488 recovered files, 91 shared paths, 811 development-only paths, 397 recovered-only paths and 1,299 distinct paths.
+- IAM-008 added three development-only paths: `docs/modules/IAM-008-secret-and-credential-management.md`, `services/api/src/platform-admin/secret-reference-policy.ts`, and `services/api/test/secret-reference-policy.test.cjs`.
+- This remains path-level evidence only. Semantic equivalence, source parity, runtime behavior and production acceptance require separate review.
 
 
 ## Current cross-repository checkpoint — 2026-12-21 (post-PR #825)
 
-- Development main: `fba4246d85c89c680670239308c503103f23354c`.
-- Recovered/original main at the observation point: `c603c208431992dd5fcce644c4b0d056e8e1f5c0`.
-- Recursive tracked-file counts: 919 development, 488 original; 91 shared paths, 828 development-only paths, 397 original-only paths and 1,316 distinct paths.
-- Shared-path blob comparison: 44 identical Git blob hashes and 47 differing blobs among the 91 same-name paths.
-- Canonical 91-module register on development main: 36 In progress, 55 Planned, 0 fully accepted, 0 verified.
-- Development PRs #821–#825 added IAM-001 session lifecycle, INT-002 webhook verification, IAM-006 lifecycle policy, IAM-002 step-up acceptance documentation and European interoperability research. Their implementation and acceptance boundaries are recorded in the development repository's current audit.
-- This remains path-level evidence, not semantic or runtime parity. Preserve all original-only security, Gradebook, audit, replica-set and historical recovery evidence; reconcile by semantic mapping rather than wholesale copy/delete.
+- Development main: `598d1c4d089117738a3ec466473f852ba545d093`; recovered main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recursive tracked-file counts: 919 development, 488 recovered; 91 identical paths, 828 development-only paths, 397 recovered-only paths and 1,316 distinct paths.
+- Canonical programme: 91 modules, 39 In progress, 52 Planned, 0 accepted and 0 verified.
+- PRs #821–#825 added IAM-001 session lifecycle, INT-002 webhook verification, IAM-006 lifecycle policy, IAM-002 step-up acceptance documentation and European interoperability research. These new paths are listed in the path-level manifest.
+- The comparison is path-only. It does not prove semantic, behavioral or security parity; old-only material must be dispositioned through the reconciliation register before any deletion or replacement.
 
 
-## Follow-up cross-repository checkpoint — 2026-12-21 (post-OFF-002)
+## Current cross-repository checkpoint — 2026-12-21 (post-OPS-004)
 
-- Development main: `9ccc083be3a9c9a37a44a4403d963b320ecb7ba1`; original main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
-- Recursive tracked-file counts: 917 development, 488 original; 91 shared paths, 826 development-only paths, 397 original-only paths and 1,314 distinct paths.
-- Development main now includes OPS-004 backup/restore policy, IAM-007 security-audit acceptance record and OFF-002 IndexedDB persistence hardening. The five new development-only paths are recorded in the tree manifest.
-- Path-level counts do not prove semantic parity. Continue preserving and reconciling all unique original-only source, tests and documentation.
+- Development main: `598d1c4d089117738a3ec466473f852ba545d093`; recovered main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recursive tracked-file counts: 915 development, 488 recovered; 91 shared paths, 824 development-only paths, 397 recovered-only paths and 1,312 distinct paths.
+- Canonical programme: 91 modules, 37 In progress, 54 Planned, 0 accepted and 0 verified.
+- PR #828 adds the OPS-004 backup/restore policy foundation; its storage, KMS, scheduler, restore execution and drill requirements remain open.
+- This comparison remains path-level evidence, not semantic or runtime parity.
 
 
-## Follow-up cross-repository checkpoint — 2026-12-21 (post-IAM-007)
+## Current cross-repository checkpoint — 2026-12-21 (post-IAM-007 audit record)
 
-- Development main: `598d1c4d089117738a3ec466473f852ba545d093`; original main snapshot: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
-- Recursive tracked-file counts: 919 development, 488 original; 91 shared paths, 828 development-only paths, 397 original-only paths and 1,316 distinct paths.
-- Development IAM-007 now includes a versioned metadata-only audit envelope policy and focused tests. Shared transactional writer, full producer coverage, keyed/external tamper evidence and retention/legal hold remain outstanding.
-- Two new development-only paths are recorded in the tree manifest. This comparison remains path-level evidence, not semantic parity.
+- Development main: `598d1c4d089117738a3ec466473f852ba545d093`; recovered main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recursive tracked-file counts: 916 development, 488 recovered; 91 shared paths, 825 development-only paths, 397 recovered-only paths and 1,313 distinct paths.
+- Canonical programme remains 91 modules, 37 In progress, 54 Planned, 0 accepted and 0 verified. IAM-007 has a new acceptance record but remains Planned until implementation evidence exists.
+- The current open queue at this observation is 65 PRs (62 drafts, 3 ready); ready PRs include the current audit refresh and OFF-002 cache hardening.
 
 
-## Global ecosystem audit and cross-repository status — 2026-12-22
+## Current cross-repository checkpoint — 2026-12-21 (post-OFF-002)
 
-- Both repositories were rechecked through their separately authorized GitHub connections; both report admin and push permissions.
-- The canonical 91-module catalogue mirror in this repository records 74 In progress / 17 Planned / 0 fully implemented and verified. This is the shared programme planning baseline; it does not mean the companion repository itself contains all corresponding implementation.
-- The primary development repository contains open programme PRs #936 and #937 with overlapping, non-identical COM-001/catalogue changes, plus documentation audit PR #938. These PRs are not companion-repository acceptance evidence and must be reconciled on the primary repository before their code is treated as merged.
-- The current dated global ecosystem research and implementation audit is mirrored at DOCS/ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-22.md. It distinguishes the primary implementation baseline from the companion repository's architecture-specific code and test history.
-- Preserve the original repository's bounded Gradebook, OIDC, tenant-security, MongoDB migration, transactional audit/outbox and replica-set work. Do not overwrite these assets with the primary repository's frontend or service tree.
-- The audit is a point-in-time record. Recompute file-level parity, module status, PR state and exact-head CI evidence before making new synchronization or completion claims.
+- Development main: `598d1c4d089117738a3ec466473f852ba545d093`; recovered main: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recursive tracked-file counts: 917 development, 488 recovered; 91 shared paths, 826 development-only paths, 397 recovered-only paths and 1,314 distinct paths.
+- Canonical programme: 91 modules, 38 In progress, 53 Planned, 0 accepted and 0 verified.
+- PR #833 adds OFF-002 IndexedDB cache hardening; the cache remains read-only and browser E2E, quota/migration, cross-tab and durable sync/conflict work remain open.
 
 
-## Catalogue mirror correction — 22 December 2026
+## Current cross-repository checkpoint — 2026-12-21 (post-IAM-007)
 
-A direct row-level inspection found an additional stale lowercase duplicate in the recovered repository:
-- Canonical DOCS catalogue: 91 rows / 74 In progress / 17 Planned.
-- Lowercase docs/modules/catalog.md duplicate: 91 rows / 57 In progress / 34 Planned.
-- The duplicate is synchronized to the canonical DOCS catalogue on branch docs/dual-repo-global-research-reconcile-20261222. The resulting review PR must verify exact ordered row equality and ensure documentation links do not treat the duplicate as an independent source of truth.
+- Development main: `598d1c4d089117738a3ec466473f852ba545d093`; recovered main snapshot: `6f76a2c41564bff5e755f0b0fb1cdced1a372f9b`.
+- Recursive tracked-file counts: 919 development, 488 recovered; 91 shared paths, 828 development-only paths, 397 recovered-only paths and 1,316 distinct paths.
+- Canonical programme: 91 modules, 39 In progress, 52 Planned, 0 accepted and 0 verified.
+- PR #839 adds IAM-007 metadata-only audit envelope policy; shared transactional writer, complete producer coverage and keyed/external tamper evidence remain open.
 
-Development PR #940 has merged as `745f3ece5420e552f8f616846118c844a119060c` after all five exact-head workflows passed. Development main records 87 In progress / 4 Planned / 0 fully accepted / 0 verified after PR #970 merged as `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`. PR #945's first exact-head CI failed on stale catalogue assertions; PR #948 corrected them and passed exact-head CI, CodeQL, dependency review, API container and governance. This companion-repository update synchronizes the local 91-row catalogue and live-acceptance roadmap labels to 75/16 while preserving all 91 Not verified acceptance states. This is roadmap-label parity only; code parity and whole-module acceptance remain unverified.
 
+## Primary/companion checkpoint — post-PR #989 (22 December 2026)
 
-## Current cross-repository checkpoint — 2026-12-22 (post-primary PR #951)
+- Primary `developulms/ulms`: `0a9b7c33962aa29c273af46eed070fa94a8db0db`; 91-module catalogue **89 In progress / 2 Planned / 0 fully accepted / 0 verified complete**.
+- Companion `helloinnovators4/ulms`: local catalogue remains **75 In progress / 16 Planned**. PR #337 merged the documentation-only parity update after primary PR #982; no primary-only source code is claimed present in the companion.
+- Primary-only partial increments since the companion snapshot include PR #976 and PR #989 for MAD-001 and PR #982 for DEV-002. Companion implementation requires stable-ID crosswalk, architecture mapping, tenant-isolation/security tests and local acceptance.
+- The two remaining primary Planned modules are ANA-003 and ANA-004. Their design specifications are present in primary `docs/modules/`; this does not change companion status.
 
-### Mainline snapshots
 
-| Dimension | Primary development repository | Recovered companion repository |
-|---|---|---|
-| Main branch inspected | `developulms/ulms` | `helloinnovators4/ulms` |
-| Latest verified mainline commit | `814b380f976340e939defae849c599975c7d5f80` (PR #951) | `2c315e4e6daf27fcf09c9235fc1b329ad9011c26` (PR #330) |
-| 91-module catalogue status | 87 In progress / 4 Planned | 75 In progress / 16 Planned |
-| Whole modules fully accepted | 0 | 0 verified by live acceptance |
-| New primary-only partial increments | REC-005 transcript snapshot policy; PPL-005 document metadata lifecycle | Not yet ported to companion source tree |
+## Primary/companion checkpoint — post-PR #986 (22 December 2026)
 
-### Confirmed companion capabilities to preserve
+- Primary developulms/ulms mainline: `2095b8f5be329a43eb0cd05a9611fbf85dd32e9b`; 91-module catalogue **89 In progress / 2 Planned / 0 fully accepted / 0 verified complete**.
+- Companion helloinnovators4/ulms local catalogue remains **75 In progress / 16 Planned**.
+- PR #986 merged DEV-002 registered-scope and strict-input hardening. It remains a partial policy increment; durable registry, secret lifecycle, IAM-005 approval, atomic quotas and gateway enforcement remain open.
+- PR #976 and PR #989 remain partial MAD-001 increments; fleet-wide telemetry, worker/provider health, historical SLOs and alert lifecycle remain open.
+- PR #988's ANA-003/ANA-004 specifications do not change either repository's implementation status.
+- The whole-ecosystem standards crosswalk is present in primary `docs/research/`; it is not yet a companion source-code or standards-adapter implementation.
 
-The recovered repository remains a valuable implementation and acceptance source, not a disposable mirror. Its README and phase records document a bounded tenant-scoped Gradebook workflow; configurable OIDC/JWT verification and active tenant membership; deny-by-default authorization; trusted request-scoped tenant context; tenant/platform audit foundations; versioned MongoDB migrations and raw-driver boundaries; multi-member replica-set transaction/failover acceptance; MAC/MAD workspaces; and 38 navigation destinations. These are bounded slices with explicit limitations, not a production-ready full ULMS.
 
-### Reconciliation rules for the next batch
+## Companion documentation merge confirmation — PR #338 (22 December 2026)
 
-1. Keep the 91-module primary programme status distinct from the companion's local implementation status and its legacy 32-module register / 38 workspace destinations.
-2. Port REC-005 and PPL-005 only after a stable-ID crosswalk identifies the correct companion API/UI/data ownership, then preserve their primary tests and add companion-specific integration tests.
-3. Preserve the companion's stronger Gradebook/tenant-security/replica-set acceptance evidence; compare source and behavior before replacing anything with primary equivalents.
-4. Keep `DOCS/` and `docs/` case-sensitive roots intentional. The companion lowercase `docs/modules/catalog.md` is a duplicate of `DOCS/ULMS-91-Module-Catalog.md`; exact row-level synchronization is required.
-5. The historical recursive path comparison dated 2026-12-21 remains a snapshot only. Do not present it as a new 2026-12-22 full tree or semantic parity scan.
-6. Do not copy root package manifests or lockfiles between repos without reconciling Node/pnpm versions, workspace layouts, dependencies and CI.
+Companion PR #338 merged at `f8e3e356d23d7c2e1b428e4aeaa3ee34973547f7` after exact-head ULMS CI, CodeQL, dependency audit and repository governance all passed. It mirrors the whole-ecosystem standards crosswalk and updates the companion README, global research audit and parity register to the post-PR #986/#988/#989 primary checkpoint. The companion's local catalogue remains **75 In Progress / 16 Planned**; this is documentation parity only, not a source-code port or runtime parity claim.
 
 
-## Cross-repository checkpoint — post-PR #953, 2026-12-22
+## Primary mainline checkpoint — after PR #997 (22 December 2026)
 
-| Dimension | Primary development repository | Recovered companion repository |
-|---|---|---|
-| Latest inspected mainline commit | `10cb1bb9847c45ebab0583322443ec57c6d61212` (PR #953) | `d981b95ebc7bb886d07393a36ad37cba04b9af51` (PR #331) |
-| 91-module catalogue status | 80 In progress / 11 Planned | 75 In progress / 16 Planned |
-| Whole modules fully accepted | 0 | 0 verified |
-| Primary-only policy increments | REC-005, PPL-005, OFF-003 | Not yet ported to companion source |
-
-PR #953 merged OFF-003's tenant/device-bound offline mutation-envelope and conflict-outcome policy. It passed exact-head CI, CodeQL, dependency review, API container and repository governance. PR #955 is open for LIB-003 circulation/loan policy, proposing 81/10; it is not merged and its exact-head checks are pending.
-
-The companion's local catalogue remains 75/16 until a deliberate cross-repository module-status/code-parity batch is reviewed. Its uppercase `DOCS/ULMS-91-Module-Catalog.md` and lowercase `docs/modules/catalog.md` duplicate were verified byte-identical and synchronized in PR #331. Keep the companion's local 75/16 acceptance state separate from primary's 80/11 programme state.
-
-No full recursive tree comparison or runtime parity acceptance was run in this checkpoint. Preserve companion-specific Gradebook, tenant-security, OIDC/JWKS, MongoDB migration, replica-set, MAC/MAD and 38-workspace evidence; do not overwrite with primary files solely because module IDs match.
-
-
-## Cross-repository checkpoint — post-PR #958, 22 December 2026
-
-| Dimension | Primary development repository | Recovered companion repository |
-|---|---|---|
-| Latest inspected mainline commit | `b28e95a0f5e02e57dc13c3d0992685e16d244dd7` (PR #970) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
-| 91-module catalogue status | 87 In progress / 4 Planned | 75 In progress / 16 Planned |
-| Whole modules fully accepted | 0 | 0 verified |
-| Primary-only policy/workflow increments | FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LRN-001, MAC-003, LIB-005 | Not yet ported to companion source |
-
-PR #955 merged LIB-003 circulation/loan policy at `3a66296b889a1f9194c4bfa3de09556e792f3419`; all five exact-head workflows passed. PR #958 merged MAC-001 privileged tenant command authorization at `5c0cfe85c660ad25343b2c78bac1e84df0f0b83a`; all five exact-head workflows passed.
-
-The companion local catalogue remains 75/16 until an intentional cross-repository code/status synchronization is reviewed. The uppercase and lowercase catalogue duplicates remain byte-identical after PR #331. No recursive tree or runtime parity acceptance is claimed.
-
-
-## Cross-repository checkpoint — post-PR #967, 22 December 2026
-
-| Dimension | Primary development repository | Recovered companion repository |
-|---|---|---|
-| Latest inspected mainline commit | `dd8e8cf51f22f6d2b909edf541a19942a9a4bae9` (PR #967) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
-| 91-module catalogue status | 85 In progress / 6 Planned | 75 In progress / 16 Planned |
-| Whole modules fully accepted | 0 | 0 verified |
-| Latest proposal | PR #968 MAC-003, 86/5, checks pending | No source-code port of PR #968 |
-
-PR #967 merged the partial LRN-001 course-space API/UI increment after all five exact-head workflows passed. It remains partial and unaccepted. PR #968 proposes MAC-003 privileged security policy command authorization on the current primary mainline; it is not merged and must not be counted in primary mainline status.
-
-The companion local catalogue and architecture remain unchanged at 75/16. The PR #333 documentation merge recorded the earlier 82/9 primary checkpoint; this addendum supersedes that status for current comparison. This remains a documentation parity snapshot, not a full recursive file or runtime parity claim.
-
-
-## Cross-repository checkpoint — post-PR #967, 22 December 2026
-
-| Dimension | Primary development repository | Recovered companion repository |
-|---|---|---|
-| Latest inspected mainline commit | `dd8e8cf51f22f6d2b909edf541a19942a9a4bae9` (PR #967) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
-| 91-module catalogue status | 85 In progress / 6 Planned | 75 In progress / 16 Planned |
-| Whole modules fully accepted | 0 | 0 verified |
-| Latest proposal | PR #968 MAC-003, 86/5, checks pending | No source-code port of PR #968 |
-
-PR #967 merged the partial LRN-001 course-space API/UI increment after all five exact-head workflows passed. It remains partial and unaccepted. PR #968 proposes MAC-003 privileged security policy command authorization on the current primary mainline; it is not merged and must not be counted in primary mainline status.
-
-The companion local catalogue and architecture remain unchanged at 75/16. The PR #333 documentation merge recorded the earlier 82/9 primary checkpoint; this addendum supersedes that status for current comparison. This remains a documentation parity snapshot, not a full recursive file or runtime parity claim.
-
-
-## Cross-repository checkpoint — post-PR #968, 22 December 2026
-
-| Dimension | Primary development repository | Recovered companion repository |
-|---|---|---|
-| Latest inspected mainline commit | `50eac33621e1434a22269b26f20298f1d0eb9877` (PR #968) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333) |
-| 91-module catalogue status | 86 In progress / 5 Planned | 75 In progress / 16 Planned |
-| Whole modules fully accepted | 0 | 0 verified |
-| Latest merged partial increments | LRN-001 (PR #967), MAC-003 (PR #968) | No source-code port of these increments |
-
-PR #968 merged MAC-003 privileged security policy command authorization at `50eac33621e1434a22269b26f20298f1d0eb9877`; all five exact-head workflows passed. It remains a policy foundation, not a complete MAC security-policy administration workflow. PR #967 previously merged the partial LRN-001 student course-space API/UI increment.
-
-The companion local catalogue and architecture remain unchanged at 75/16. The PR #334 documentation update records the current primary status only; it does not port primary source code or claim file-level/runtime parity. Primary post-merge push workflows for PR #968 and the documentation follow-up PR #969 are tracked separately.
-
-
-## Current cross-repository status — 22 December 2026
-
-The primary development repository mainline is at PR #970 merge `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`, with 91 modules / 16 workstreams / 87 In progress / 4 Planned / 0 fully accepted / 0 verified complete. PR #967 (LRN-001 course-space slice), PR #968 (MAC-003 security-policy command foundation) and PR #970 (LIB-005 fine/charge assessment policy) all passed their five exact-head workflows and are partial, not complete modules.
-
-The recovered companion repository mainline includes PR #333 parity documentation merge `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0`. Its independent 91-row catalogue remains 75 In progress / 16 Planned. The companion's older 32-module delivery register, 40 frontend destinations and architecture-specific code are distinct evidence inventories and must not be collapsed into the primary 91-module status.
-
-PR #333's merge included the parity register and dual-repository audit checkpoint. Follow-up edits on its historical branch were not all included in that merge; this current-main update records the new primary status without assuming the two code trees are synchronized. Continue file-by-file and subsystem-by-subsystem reconciliation with explicit stable-ID mapping and separate tests.
-
-
-## Cross-repository checkpoint — post-PR #970, 22 December 2026
-
-| Field | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
-|---|---|---|
-| Latest inspected mainline commit | `b28e95a0f5e02e57dc13c3d0992685e16d244dd7` (PR #970) | `a7822a1e5bc67522e5980ec63a78bdff28fd4bb0` (PR #333 parity docs; latest code/mainline commit should be rechecked separately) |
-| 91-module catalogue status | 87 In progress / 4 Planned | 75 In progress / 16 Planned |
-| Latest merged partial increments | PR #967 LRN-001 course spaces; PR #968 MAC-003 security-policy command; PR #970 LIB-005 fines/charges | No source-code port of these primary-only increments |
-| Open proposal | PR #973 DEV-002 API credential policy; proposes 88/3, exact-head workflows not yet visible | No matching source-code proposal |
-
-PR #970 merged LIB-005 at `b28e95a0f5e02e57dc13c3d0992685e16d244dd7`. The current primary mainline records 87/4; PR #973 proposes DEV-002 at 88/3 but remains unmerged and must pass exact-head CI, CodeQL, dependency review, API container build and repository governance.
-
-The companion catalogue remains 75/16. This is not a failure or a claim that the companion is missing all primary capabilities: it is a separate repository baseline with legacy 32-module delivery history, 40 frontend destinations, distinct package/runtime configuration and architecture-specific security/Gradebook/replica-set evidence. Reconciliation must be stable-ID and subsystem based. Do not copy the primary catalogue status into the companion or port code without companion-specific design, migration, test and acceptance work.
-
-The primary and companion repositories remain non-identical. This checkpoint is documentation parity only; it is not a recursive tree comparison, deployment comparison or runtime parity certification.
-
-
-## Cross-repository checkpoint — post-PR #970 and active parallel proposals (22 December 2026)
-
-| Dimension | Primary developulms/ulms | Companion helloinnovators4/ulms |
-|---|---|---|
-| Latest primary mainline merge | PR #970 LIB-005 at b28e95a0f5e02e57dc13c3d0992685e16d244dd7 | PR #335 parity documentation merge (local source tree remains distinct) |
-| 91-module programme status | 87 In progress / 4 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
-| Active independent proposals | PR #975 DEV-002; PR #976 MAD-001 | No matching source-code ports |
-| Superseded proposals | PR #973 closed in favor of PR #975; PR #971 closed because LRN-001 was already merged in PR #967 | Not applicable |
-
-PR #975 proposes DEV-002 tenant-scoped API credential metadata, digest-only storage contracts, scope/environment/tenant/validity checks, quota-window evaluation and optimistic revocation policy. It is a policy foundation only: credential generation/secrets, durable registry, IAM-005 grant/approval integration, atomic distributed quota reservations, gateway enforcement, rotation, audit/outbox and developer portal remain open.
-
-PR #976 proposes MAD-001's first health-view slice: the existing authenticated MAD workspace reads the serving API instance's public liveness and readiness endpoints with no-store requests, no credentials and strict response validation. It does not report fleet-wide health, workers, queues/outbox, third-party providers, historical SLI/SLOs, capacity or incident lifecycle. OPS-002 and OPS-003 remain partial foundations.
-
-Both proposals were opened against the same primary mainline baseline (87/4) and independently propose 88/3. They are not additive until one is merged and the other is rebased/reconciled; if both are accepted in sequence, the canonical count must be recomputed from the row-level catalogue. Do not report either proposal as merged, accepted or companion-implemented. The companion local 75/16 catalogue remains unchanged.
-
-The primary and companion repositories remain distinct. This checkpoint is documentation parity only; it is not source-code synchronization, recursive tree equivalence, deployment comparison or runtime acceptance.
-
-
-## Current cross-repository checkpoint — post-PR #976 (22 December 2026)
-
-- Primary `developulms/ulms` mainline: `6b29dcc5894bc422a1ac73126a89b136f1c9ec46`, PR #976 merged MAD-001's partial live serving-API liveness/readiness view. Mainline catalogue: **91 modules / 16 workstreams / 88 In progress / 3 Planned / 0 fully accepted / 0 verified complete**.
-- Primary PR #979 proposes DEV-002 at **89/2** from a fresh current-main branch. It adds trusted-actor tenant/platform credential metadata, digest-only storage, environment/scope/quota evaluation and optimistic revocation; secure token generation/delivery, durable registry, atomic quota reservation, gateway integration, transactional audit/outbox and developer portal UI remain outstanding. Exact-head checks must pass before merge.
-- Primary PR #978 is a draft MAD-001 policy proposal. PR #975 and duplicate PR #977 were closed as superseded; PR #976 is merged. Do not count closed or draft branches as mainline delivery.
-- Companion `helloinnovators4/ulms` mainline remains `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` with its independent canonical catalogue at **75 In progress / 16 Planned**. Do not copy primary status counts into the companion catalogue.
-- Stable-ID parity remains incomplete: primary-only increments include FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005 and MAD-001. Each needs companion-specific mapping, implementation, tenant-isolation tests and acceptance before companion status changes.
-
-
-## Current cross-repository checkpoint — post-PR #982 (22 December 2026)
-
-| Field | Primary `developulms/ulms` | Companion `helloinnovators4/ulms` |
-|---|---|---|
-| Latest inspected mainline merge | PR #982 DEV-002 at `e079f0e6d9a6dc845cc19642a70efc1c9d47e43e` | PR #335 parity documentation at `b653c42fcc11bf6f8c35b210fc4f1220cd049b8c` |
-| 91-module catalogue status | 90 In progress / 1 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
-| Latest merged partial increments | PR #967 LRN-001 course spaces; PR #968 MAC-003 security-policy command; PR #970 LIB-005 fines/charges; PR #976 MAD-001 health view; PR #982 DEV-002 credential policy | Documentation-only parity update; no primary-only source-code ports |
-| Remaining Planned modules | ANA-003, ANA-004 | Independent local inventory remains 16 Planned |
-
-PR #982 merged after all five exact-head workflows passed: CI, CodeQL, dependency review, API container build and repository governance. It delivers a partial DEV-002 policy foundation only: digest-only credential metadata, strict stored-record validation, constant-time evaluation, tenant/platform/environment/scope checks, bounded quota-window evaluation and optimistic reasoned revocation. Secret generation/delivery, KMS/secret-manager integration, durable registry, IAM-005 grant/approval evidence, atomic distributed quota reservation, gateway enforcement, rotation/cache invalidation, usage analytics, transactional audit/outbox and developer portal UI remain outstanding.
-
-PR #976's partial MAD-001 serving-API liveness/readiness view remains partial; the separate PR #978 health-snapshot policy proposal was closed without merge. PR #979's stale DEV-002 proposal was closed and superseded by PR #982. Primary mainline now records 89/2; the companion local catalogue remains 75/16.
-
-The companion has not received primary-only source-code changes. FIN-003, REC-005, PPL-005, OFF-003, LIB-003, MAC-001, LIB-004, FIN-002/PPL-004 hardening, LRN-001, MAC-003, LIB-005, MAD-001 and DEV-002 require stable-ID crosswalk, companion-specific implementation, security/tenant-isolation tests and acceptance before its local catalogue changes. This checkpoint is documentation parity only, not code-tree, deployment or runtime parity.
-
-
-## Cross-repository checkpoint — post-PR #986, #988 and #989 (22 December 2026)
-
-| Dimension | Primary developulms/ulms | Companion helloinnovators4/ulms |
-|---|---|---|
-| Latest primary implementation baseline | PR #993 merge `1c35f3d76940603c34ce9ef8d1aa744fef47e8fe` | Local source and acceptance baseline remains independent |
-| 91-module catalogue | 90 In progress / 1 Planned / 0 fully accepted / 0 verified | 75 In progress / 16 Planned / 0 fully accepted / 0 verified |
-| Recent primary partial increments | PR #976/#989 MAD-001; PR #982/#986 DEV-002; PR #993 ANA-004 search policy; PR #988 ANA-003/ANA-004 specifications | No source-code ports of these increments |
-
-PR #986 merged the DEV-002 registered-scope and strict-input hardening. The final exact-head CI, CodeQL, dependency review, API container and governance workflows passed. It requires a server-owned DEV-001 registered-scope set, fails closed for removed/unknown scopes, rejects sparse/accessor-backed/extended/non-enumerable inputs and prevents revocation before issuance. It remains a pure policy increment; secret generation/delivery, durable credential registry, IAM-005 approval, atomic quotas, gateway enforcement, audit/outbox and developer portal remain open.
-
-PR #989 merged MAD-001 aggregate health-snapshot validation; PR #976's serving-instance liveness/readiness UI remains partial. Neither supplies telemetry ingestion, fleet-wide/worker/provider probes, historical SLI/SLO, durable alert state, capacity or incident lifecycle. PR #993 merged ANA-004's first pure tenant-safe search policy slice; it is now In progress but remains partial. ANA-003 remains the sole Planned module. PR #997 proposes its secure-export policy foundation on a clean-main branch; it is not merged.
-
-The detailed global standards crosswalk is now mirrored in `DOCS/ULMS-GLOBAL-ECOSYSTEM-STANDARDS-CROSSWALK-2026-12-22.md`. This is research/documentation parity only. The companion's local catalogue remains 75/16; no source-code, recursive-tree, deployment or runtime parity is claimed. Preserve companion-specific security, Gradebook, migration and replica-set acceptance evidence.
-
-
-## Primary proposal-stack checkpoint — 22 December 2026
-
-| Repository | Mainline checkpoint | Catalogue status | Open proposal notes |
+| Repository | Mainline head | Catalogue status | Evidence |
 |---|---|---:|---|
-| `developulms/ulms` | `0857a0be37c775da58ead56c0257d64faa72702c` after PR #992 documentation reconciliation | 89 In progress / 2 Planned | PR #993 ANA-004 proposes 90/1; stacked PR #994 ANA-003 proposes 91/0. Neither is merged or accepted. |
-| `helloinnovators4/ulms` | `f8e3e356d23d7c2e1b428e4aeaa3ee34973547f7` after PR #338 documentation parity | 75 In progress / 16 Planned | No source-code port of PR #993/#994; local catalogue remains independent. |
+| `developulms/ulms` | `3c0d3e202bc1119cc73ded118ba6941b08d1d758` | 91 In progress / 0 Planned / 0 fully accepted / 0 verified | PR #993 ANA-004 and PR #997 ANA-003 merged after all five exact-head workflows passed; both are partial policy foundations only. |
+| `helloinnovators4/ulms` | independent mainline | 75 In progress / 16 Planned / 0 fully accepted / 0 verified | PR #338/#339 documentation parity only; no primary source-code port or catalogue status copy. |
 
-The ANA-004 and ANA-003 branches are policy-only proposal slices. No search engine, durable index/worker, export-job persistence, encrypted artifact store, COM-003 delivery, API/UI or production acceptance is implied. Reconcile only after exact-head checks and stable-ID mapping; do not copy primary status counts into the companion catalogue.
-
-
-## Primary/companion checkpoint — post-PR #993 (22 December 2026)
-
-- Primary `developulms/ulms`: `1c35f3d76940603c34ce9ef8d1aa744fef47e8fe`; 91-module catalogue **90 In progress / 1 Planned / 0 fully accepted / 0 verified complete**.
-- Companion `helloinnovators4/ulms`: local catalogue remains **75 In Progress / 16 Planned**. Do not copy primary status counts into the companion catalogue without stable-ID reconciliation and companion-specific tests.
-- PR #993 merged ANA-004's bounded tenant-safe query/index policy after all five exact-head workflows passed. It remains partial: no search backend, durable index worker, IAM-004 adapter, API/UI or production SLO.
-- PR #997 proposes ANA-003 secure-export policy on a clean-main branch; it is unmerged and unaccepted. PR #994 (stacked) and PR #995 (stale documentation branch) were closed as superseded; no merge is claimed for either.
-- The standards crosswalk includes the current EU AI Act and EUDI Wallet implementation checkpoints. This is research/documentation parity only, not implementation or legal-conformance evidence.
-
-
-## Final primary/companion checkpoint — post-PR #997 (22 December 2026)
-
-| Repository | Mainline head | 91-module programme status | Evidence and scope |
-|---|---|---:|---|
-| `developulms/ulms` | `3c0d3e202bc1119cc73ded118ba6941b08d1d758` | 91 In progress / 0 Planned / 0 fully accepted / 0 verified | PR #993 ANA-004 and PR #997 ANA-003 merged after all five exact-head workflows passed; both are partial policy foundations. |
-| `helloinnovators4/ulms` | `41188f5f84eead7da4fa07b351386b9925a6db77` | 75 In progress / 16 Planned / 0 fully accepted / 0 verified | PR #339 refreshed research/parity documentation; no primary source-code port or catalogue status copy. |
-
-Do not treat the primary 91/0 split as complete modules. ANA-003 and ANA-004 require the remaining persistence, services, integrations, API/UI and operational acceptance described in the primary audit. The companion's catalogue and architecture remain independently governed.
+No whole module is accepted or verified complete. ANA-003 still needs durable jobs, outbox, worker, encrypted artifact storage, COM-003 delivery, API/UI and operational acceptance. ANA-004 still needs a search backend, durable indexing, IAM-004 adapter, source hydration, API/UI and operational acceptance. Preserve the companion's independent catalogue and architecture-specific evidence.
 
 
 ## Primary/companion checkpoint — post-PR #1001 (22 December 2026)
 
-- Primary `developulms/ulms`: PR #1001 merged at `e401e9be8f2ea9641183f4c30b5a881cc3d44246` after exact-head CI, CodeQL, dependency review, API container build and repository governance all passed. It hardens OPS-003 alert rule/sample validation against symbol keys, non-enumerable fields and accessor-backed getters without invoking getters.
-- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. ANA-003 and ANA-004 remain partial policy foundations; OPS-003/MAD-001 remain partial alert/health foundations.
-- Companion catalogue remains **75 In progress / 16 Planned**. No source-code port of PR #1001 is claimed.
-
-
-## Primary/companion checkpoint — post-PR #1007 (22 December 2026)
-
-- Primary `developulms/ulms` code baseline: `5f9580760c96e2f3bb6345fe4646c50c967e8666`. PR #1007 merged OPS-002 privacy-safe metric sample policy after exact-head CI, CodeQL, dependency review, API container build and governance all passed. PR #1006 merged OPS-003 strict-input research documentation after exact-head CI, CodeQL, dependency review and governance passed.
-- OPS-002 policy validates finite metric definitions, producer/service and environment allowlists, bounded values and canonical observation windows, low-cardinality dimensions, opaque source provenance, strict data-only objects, immutable samples and homogeneous duplicate-free batches. It does not add OTLP instrumentation/collector, durable metrics, ingestion route, alert delivery or MAD integration.
+- Primary `developulms/ulms`: PR #1001 merged at `e401e9be8f2ea9641183f4c30b5a881cc3d44246` after exact-head CI, CodeQL, dependency review, API container build and repository governance all passed. It hardens the OPS-003 health-alert rule/sample parser to reject symbol, non-enumerable and accessor-backed fields without invoking getters. OPS-003/MAD-001 remain partial; no telemetry collection, durable alert-state store, notification delivery or incident lifecycle is added.
 - Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
-- Companion catalogue remains **75 In progress / 16 Planned**. This PR updates documentation parity only; no OPS-002 source-code port or runtime parity is claimed.
+- Companion catalogue remains **75 In progress / 16 Planned**; no OPS-003 source-code port is claimed.
 
 
-## Primary/companion checkpoint — post-PR #1009 (22 December 2026)
+## Live repository and execution checkpoint — 2026-12-23 07:04 +03:00
 
-- Primary mainline baseline: `9dd518e02d35ec9c695affef1be3af895ed74ae9`. PR #1008 merged the refreshed 16-workstream global ecosystem research crosswalk and synchronized README/catalogue/roadmap. PR #1009 merged PPL-004 and FIN-002 module specifications and architecture/acceptance documentation after exact-head CI, CodeQL, dependency review and governance passed.
-- The primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. PPL-004 staff assignment/availability and FIN-002 balanced-ledger policies already exist on primary mainline as partial policy foundations; PR #1009 documents their boundaries and acceptance work. Neither is a production workflow.
-- The companion catalogue remains **75 In progress / 16 Planned**. This update is documentation parity only; no primary source-code port or runtime parity is claimed.
-- PR #344 merged the preceding OPS-002/OPS-003 parity checkpoint at `f3f8f52e65f6a206746b6ad2bd6ce3f4bbb346fc`.
+### Corrected access and repository measurements
 
+The connected GitHub account for each owner was queried directly on 2026-12-23. Both `developulms/ulms` and `helloinnovators4/ulms` report admin, maintain, pull and push permissions; both default branches are `main`. The prior statement that the original repository was pull-only is stale and is superseded. Repository API sizes at this observation were 15,503 KB for development and 9,447 KB for original; sizes are not measures of implementation completeness.
 
-## Primary/companion checkpoint — post-PR #1010 (22 December 2026)
+### Latest observed mainline commits
 
-- Primary mainline baseline: `ca23926dfee6f46698c787c6d4f8a80d528a4c43`. PR #1010 merged FIN-002's linked compensating-reversal policy after exact-head ULMS CI, CodeQL, dependency review, API container build and repository governance all passed.
-- The policy reconstructs and revalidates the original tenant-bound balanced journal, reverses every debit/credit side while preserving account, amount, currency and memo, requires a distinct idempotency key and reason, and returns immutable linked output. It does not enforce persisted posted-state or one-time reversal; MongoDB transaction, audit/outbox and Finance API/UI remain open.
-- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**.
-- Companion catalogue remains **75 In progress / 16 Planned**. This is a documentation parity update only; no FIN-002 source-code port or runtime parity is claimed.
+- Development `developulms/ulms`: latest observed commit `d4f7f96da603e183143cf8480f6594070039b4fe` — payment-provider event lifetime validation. Recent merged increments include PR #1027 (COM-001 scheduled publication guard) and PR #1028 (payment-intent validity-window guard). PR #1029 (refund lifecycle timestamp ordering) is an open draft and must not be represented as merged.
+- Original `helloinnovators4/ulms`: latest observed commit `894aa9597dd3892a3b147f1853ff1ef2e700c248` — mirrored whole-ecosystem research audit. Its exact-head push workflows observed at this checkpoint: ULMS CI, CodeQL, dependency vulnerability audit and repository governance all completed successfully.
+- Development exact-head push workflows for `d4f7f96da603e183143cf8480f6594070039b4fe`: repository governance and API container image completed successfully; ULMS continuous integration and CodeQL were still in progress. Recheck before declaring the head fully green.
 
+### Canonical programme and acceptance status
 
-## Primary/companion checkpoint — post-PR #1012 and #1014 (22 December 2026)
+- Development canonical catalogue: 91 atomic modules, 91 In progress, 0 Planned, 0 fully accepted and 0 verified complete.
+- Original companion catalogue: 91 atomic modules, 75 In progress, 16 Planned, 0 fully accepted and 0 verified complete.
+- These are separate dated roadmap classifications, not completion percentages. All 91 live-acceptance states remain unverified; no module is promoted to complete by this checkpoint.
+- Cross-cutting frontend acceptance remains open under development issue #641. Its required gates include real authenticated tenant-safe domain workflows, role journeys, MAC/MAD, PWA/device lifecycle, E2E tests and live deployment evidence.
+- The development refund hardening draft PR #1029 remains open; its own scope states that persistence, adapter verification, idempotent webhook ingestion, ledger reversal/posting, reconciliation and replica-set HTTP/browser acceptance remain outstanding.
 
-- Primary mainline baseline: `5301c5105bce8ab647c4eb0b111004b6309ac917` after PR #1012 merged PPL-001 and PR #1014 merged the expanded global standards/regulatory crosswalk.
-- Primary PPL-001 now includes a tenant-scoped student profile API, migration 0055, authenticated student self-service workspace, optimistic/idempotent updates and transactional outbox events. Exact-head CI completed the API build/typecheck and 1,180 passing tests with zero failures and zero skips, including the three-member MongoDB replica-set HTTP acceptance test; CodeQL, dependency review, API image build and governance passed.
-- PPL-001 remains partial: browser E2E, canonical permission catalogue/grant lifecycle, field-level privacy, consent/legal-basis controls, retention and full records lifecycle remain outstanding.
-- Primary global research now covers Edu-API, LTI, QTI 3.0/3.0.1, CASE, Caliper, Common Cartridge, Open Badges 3.0, CLR, OIDC, EUDI Wallet, GDPR, WCAG 2.2, EU AI Act education high-risk use cases, PCI DSS, MongoDB transactions/change streams and OpenTelemetry.
-- Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. Companion catalogue remains **75 In progress / 16 Planned**.
-- This companion update is documentation parity only. PPL-001 source code, migration 0055 and its tests have **not** been ported here. Do not claim source-code or runtime parity.
+### Reconciliation and safety rules
+
+Keep the two repositories independently governed. Preserve the original MongoDB-native API/security/Gradebook/migration/replica-set evidence and the development repository's broader 91-module frontend/domain work. Reconcile by stable module ID, domain contract and test evidence; do not wholesale-copy files, manifests or toolchains. A green workflow is commit-scoped and does not establish live acceptance or production readiness.
 
 
 ## Correction and execution update — 2026-12-23
@@ -1373,14 +1332,14 @@ Both default branches are `main`. This confirms write access; it does not imply 
 Maintain one ULMS product scope but separate repository-specific implementation histories. Reconcile file-by-file and subsystem-by-subsystem, preserve unique original security/API/test evidence, and verify each mirror by fetching both paths. Do not infer parity from matching research documents, branch names, repository permissions or module counts.
 
 
-## Companion parity checkpoint — 2026-12-23 (latest primary increments)
+## Execution checkpoint — 2026-12-23 (latest verified increments)
 
-- Primary `developulms/ulms` merged PR #1029 at `e517dc82751bf962efc87667e3e4cc912fa71166` for refund-policy timestamp chronology checks and regression tests. The companion tree contains no matching `refund-policy` source or test path; this is not a source-code port or runtime parity claim. The primary increment remains a policy slice, not complete refund orchestration.
-- Primary PPL-001 backend email-validation hardening PR #1030 merged at `ef9b3cff4e31828ef7237b9249c47e904099805f`. The companion tree contains no matching student-profile service/test path; no source-code parity is claimed.
-- Primary research refresh PR #1031 merged at `8dccd9a7da28c8e72993420e84d3a050658276a2`. The global standards crosswalk and implementation audit were mirrored to the existing companion research paths and verified byte-for-byte identical. This is documentation parity only.
-- Primary frontend contract follow-up PR #1032 remains draft and checks are running. The companion tree contains no matching student-profile frontend contract/workspace, so no source mirror is applicable.
-- Primary catalogue status is 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. Companion catalogue remains independently governed at 75 In progress / 16 Planned. Neither count is a module-completion count; all live-acceptance states remain unverified.
-- Preserve separate source histories and acceptance evidence. Do not copy primary status labels or claim code/runtime parity from research-document synchronization.
+- Primary `developulms/ulms`: PR #1029 merged at `e517dc82751bf962efc87667e3e4cc912fa71166` after exact-head CodeQL, API image, governance, dependency review, workspace install/typecheck/build and TypeScript/JavaScript analysis all passed. It adds strict chronology checks to the refund policy and regression tests. It is a policy-hardening slice only; refund persistence/reservation, provider adapter and webhook verification, ledger posting/reversal, reconciliation and replica-set HTTP/browser acceptance remain open.
+- Primary PPL-001 backend email validation PR #1030 merged at `ef9b3cff4e31828ef7237b9249c47e904099805f`; all five exact-head checks passed. This closes the identified backend regex weakness, not the PPL-001 module.
+- Primary research refresh PR #1031 merged at `8dccd9a7da28c8e72993420e84d3a050658276a2`. The global standards crosswalk and implementation audit were copied into corresponding companion paths and verified byte-for-byte identical.
+- Primary frontend student-profile contract follow-up PR #1032 is open draft at head `b1a3aa698c3381daeed41dc6bafce412569f0fd2`; its four current checks are still running. It replaces the same unbounded email pattern in frontend command/response validation with a bounded deterministic parser. It is primary-only because no matching frontend contract/workspace exists in the companion tree.
+- Canonical primary catalogue remains 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. These labels represent partial/active work, not complete modules. The companion retains its independently governed 75 In progress / 16 Planned catalogue; do not copy primary roadmap labels into it without a stable-ID reconciliation.
+- No production deployment, full live authenticated acceptance or whole-module completion is claimed.
 
 
 ### PR #1032 frontend contract validation update — 2026-12-23
@@ -1398,3 +1357,25 @@ Maintain one ULMS product scope but separate repository-specific implementation 
 - Current primary catalogue remains 91 In progress / 0 Planned / 0 fully verified / 0 production-accepted. The original repository's catalogue remains independently governed; do not infer source or roadmap parity from the matching research document.
 - Current open PR inventory observed after these merges: 51 open, all 51 drafts, 0 ready-for-review. This is a timestamped snapshot; each draft still requires independent diff, dependency, exact-head CI and acceptance review.
 - No whole module, whole frontend, production deployment or ecosystem-wide authenticated acceptance is claimed by these merges.
+
+
+## Repository permission and roadmap correction — 2026-12-23
+
+This dated correction supersedes the contradictory historical access statements in earlier sections; those statements are retained as history only.
+
+- The connected GitHub integration can read and write both `developulms/ulms` and `helloinnovators4/ulms`. The earlier note stating that the original repository is pull-only is stale and must not be used for current planning.
+- The primary `developulms/ulms` catalogue is independently governed at 91 modules / 16 workstreams. The companion `helloinnovators4/ulms` catalogue remains independently governed at 75 In progress / 16 Planned in the last recorded snapshot. A matching document does not imply matching source, tests, workflows or module status.
+- Global research documents and the regional privacy/records/AI crosswalk have been mirrored and fetched from both repositories for content comparison. This is documentation parity only.
+- Primary PPL-001 increments #1030, #1032 and #1033 are merged. PR #1035 addresses a further frontend response-phone validation defect; it is open draft pending exact-head checks. No source-code mirror is applicable unless the companion repository gains the matching student-profile frontend contract.
+- Preserve historical repository observations, but use this correction and fresh GitHub permission/API evidence for current access and status decisions.
+
+
+## Acceptance checkpoint — 2026-12-23 08:20 +03:00
+
+- PPL-001 response-phone validation PR #1035 merged at `3ccc1ab121a6763f905843322e259d069f41c5d5`. Exact-head ULMS CI, CodeQL, dependency review and repository governance checks passed. The frontend response validator now correctly accepts supported whitespace in international phone formats and rejects unsupported characters.
+- Regional privacy and repository-parity documentation PR #1036 merged at `e890307e79524b75550c007cc9b3c76a6bb091e6`. Exact-head ULMS CI, CodeQL, dependency review and repository governance checks passed.
+- PR #1037 adds the Staff & Faculty Profiles destination to the faculty workspace, with capability status explicitly marked as API-pending. It is an interface discovery improvement only, not implementation of PPL-002–PPL-005. Exact-head checks are still running.
+- Current open PR inventory: 53 open, 53 drafts, 0 ready-for-review at this checkpoint. This count is time-bound and must be refreshed before any later decision.
+- Mainline primary catalogue remains 91 In progress / 0 Planned / 0 verified-complete / 0 production-accepted. Frontend matrix remains 91 route mappings / 0 verified acceptance / 91 not verified.
+- Do not retain the older statement that PR #1035 is open, nor the older 51-PR inventory, as current status. Those entries are superseded by this checkpoint.
+- No whole module, whole frontend, production deployment or ecosystem-wide authenticated acceptance is claimed.
