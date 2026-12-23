@@ -1045,3 +1045,9 @@ The 2026-12-23 global standards crosswalk delta records current primary-source c
 - Primary PR #1032 remains a draft frontend student-profile validation follow-up; the companion has no equivalent frontend contract/workspace. No source parity is claimed.
 - Primary catalogue: 91 In progress / 0 Planned / 0 fully accepted / 0 verified complete. Companion catalogue remains independently governed at 75 In progress / 16 Planned. These are roadmap states, not acceptance counts.
 - Research/documentation synchronization does not imply source-code, runtime or production parity. No whole module or live deployment is declared accepted.
+
+
+### PR #1032 frontend contract validation update — 2026-12-23
+
+- The PPL-001 frontend contract branch advanced to exact head `344968ba63d4df0f2a23b26b252b971841f57df9`. In addition to bounded deterministic email validation, response validation now rejects unsupported phone values; command and response contracts are aligned with the API's phone rules.
+- The updated exact-head CI checks had not yet appeared at the latest verification. PR #1032 remains draft and unmerged. The original repository still has no equivalent frontend contract/workspace path, so no source mirror is applicable.
