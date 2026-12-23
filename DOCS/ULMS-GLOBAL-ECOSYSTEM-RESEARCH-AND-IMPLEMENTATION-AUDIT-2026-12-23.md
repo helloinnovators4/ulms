@@ -187,3 +187,13 @@ A subsequent GitHub refresh shows PR #1029 has now merged to development main at
 - PR #1032 now carries the frontend half of PPL-001 email-validation hardening: the student-profile command and response contract use the bounded deterministic parser, with malformed, overlength and adversarial-input tests. It also aligns the phone character-class pattern with the API. The PR remains draft while exact-head checks run.
 - PR #1033 adds a follow-up to both the API and frontend parser design: explicit dot-atom local-part validation, rejecting leading/trailing/consecutive dots and unsupported local-part characters. It is a deliberately constrained contact-email validator; quoted local parts and internationalized domain names are not accepted by this implementation. API and frontend changes are kept in separate PRs because they target different delivery scopes.
 - At this observation, PR #1032 checks were queued/in progress and PR #1033 checks were queued. No pass or merge is claimed for either PR. PPL-001 remains In progress.
+
+
+### Frontend catalogue reconciliation and PPL-001 follow-ups — 2026-12-23 07:28 +03:00
+
+- Development mainline frontend coverage matrix and Phase 122 checkpoint were refreshed to state the current canonical 91 In progress / 0 Planned / 0 fully verified baseline, preserving older counts as historical snapshots. The 91-module catalogue guard already verifies 91 unique IDs, 16 workstreams, resolved acyclic dependencies and the current status split.
+- The canonical module catalogue and frontend module data were updated to record the merged PPL-001 email-validation hardening (PR #1030), payment-intent chronology (PR #1028) and refund chronology (PR #1029), without changing any module status. A duplicated FIN-002 acceptance sentence was removed while updating its ledger acceptance notes.
+- PR #1032 aligns the frontend student-profile command/response contract with the bounded API email parser; exact-head dependency review and governance passed at observation, while TypeScript/JavaScript analysis and workspace install/typecheck/build were still in progress.
+- PR #1033 adds API-side dot-atom local-part validation and regression tests; dependency review and governance passed at observation, while API image, TypeScript/JavaScript analysis and workspace install/typecheck/build were still in progress.
+- API and frontend parser implementations were fetched from their PR branches and their validation logic was compared; both currently use the same bounded local-part/domain rules. No test result or merge is claimed for PRs #1032/#1033 until their exact-head checks complete.
+- Open PR inventory at the latest observation: 53 open, all 53 draft. No PR was eligible for automatic merge at that observation.
