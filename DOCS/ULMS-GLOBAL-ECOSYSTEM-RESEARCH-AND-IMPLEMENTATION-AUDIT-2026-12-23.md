@@ -197,3 +197,15 @@ A subsequent GitHub refresh shows PR #1029 has now merged to development main at
 - PR #1033 adds API-side dot-atom local-part validation and regression tests; dependency review and governance passed at observation, while API image, TypeScript/JavaScript analysis and workspace install/typecheck/build were still in progress.
 - API and frontend parser implementations were fetched from their PR branches and their validation logic was compared; both currently use the same bounded local-part/domain rules. No test result or merge is claimed for PRs #1032/#1033 until their exact-head checks complete.
 - Open PR inventory at the latest observation: 53 open, all 53 draft. No PR was eligible for automatic merge at that observation.
+
+
+### Comparative LMS architecture findings — 2026-12-23
+
+The refreshed standards crosswalk now includes a comparative platform-pattern section based on current official documentation:
+
+- Moodle's plugin architecture separates plugin types and shared install/upgrade/permission/configuration conventions; reuse the stable extension-governance pattern, not its PHP implementation.
+- Canvas documents REST APIs, OAuth 2.0, OpenAPI generation, scoped developer keys and LTI tool placements; apply least-privilege API scopes, versioning, revocation and audit to ULMS developer integrations.
+- Open edX documents stable APIs, independently deployed applications and React micro-frontends; use these patterns to guide independently extensible ULMS workspaces without abandoning the approved architecture.
+- The 1EdTech portal groups Edu-API, LTI, QTI, Caliper, CASE, Common Cartridge, learner records and credential standards; implement versioned adapters by use case and do not claim certification without formal conformance.
+
+Primary sources: https://docs.moodle.org/dev/Moodle_architecture ; https://docs.moodle.org/dev/Web_services ; https://developerdocs.instructure.com/services/canvas ; https://www.sso.canvaslms.com/doc/api/file.developer_keys.html ; https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html ; https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html ; https://standards.1edtech.org/ ; https://www.1edtech.org/specifications .
