@@ -175,3 +175,8 @@ Merged commits and passing CI apply to their exact changed scope. They do not es
 
 - PR #1029 refund lifecycle timestamp-ordering hardening has been moved from draft to ready-for-review after its exact-head CodeQL, production API image, repository governance, dependency review, workspace install/typecheck/build and TypeScript/JavaScript analysis checks all completed successfully.
 - PR #1029 remains unmerged. Its body still identifies MongoDB replica-set HTTP/browser acceptance and the persisted refund lifecycle as outstanding; do not treat the policy-only helper and passing static/build checks as full refund acceptance. Merge remains gated on the stated review/acceptance requirements.
+
+
+### Merge-state correction — 2026-12-23 07:24 +03:00
+
+A subsequent GitHub refresh shows PR #1029 has now merged to development main at `e517dc82751bf962efc87667e3e4cc912fa71166` (merged 2026-12-23 04:23:42 UTC). Its exact-head CodeQL, API image, governance, dependency review, workspace install/typecheck/build and TypeScript/JavaScript analysis checks had all completed successfully before merge. This is still only refund timestamp-ordering policy hardening; persisted refund reservations, provider adapter verification, idempotent webhook ingestion, ledger reversal/posting, reconciliation and end-to-end replica-set/browser acceptance remain outstanding. This correction supersedes the immediately preceding note that PR #1029 was unmerged.
