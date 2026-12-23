@@ -412,3 +412,21 @@ This scan compares mature open-source projects by bounded domain capability. ULM
 7. Separate operational MAD metrics from institution-level BI and learning analytics. Use governed, tenant-aware data products for analytics tools.
 8. Treat search indexes and vector stores as derived sensitive data stores with authorization, retention, deletion, audit and tenant-isolation acceptance.
 9. Record source project license, dependency health, release cadence, security policy and maintenance status before any code reuse. Prefer architectural learning over copying code unless license and compatibility review pass.
+
+### Comparative platform architecture research — official documentation refresh, 2026-12-23
+
+This refresh compares extension and service-boundary patterns from Moodle, Open edX and Sakai. These are references, not replacements for ULMS's approved React/TypeScript + NestJS/Fastify + MongoDB architecture.
+
+- **Moodle:** its official architecture describes a core surrounded by typed plugins with consistent installation, upgrade, permission and configuration behavior. Its External Services framework supports external systems and Moodle's own AJAX/mobile clients. ULMS should keep extensions behind versioned domain contracts and make OpenAPI APIs the supported surface for web, PWA, mobile and partner clients. References: https://docs.moodle.org/dev/Moodle_architecture and https://docs.moodle.org/dev/Web_services
+- **Open edX:** current documentation describes a central LMS/Studio platform supplemented by independently deployed applications and React micro-frontends, with stable documented APIs where possible. ULMS should use bounded domains and extract services/workers only when ownership, scale, security or release needs justify it—not make every screen a microservice. References: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html and https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- **Sakai:** current developer guidance emphasizes shared kernel services for user management, authorization, content, session and scheduling; business rules belong in services; request-specific state must not leak through singleton fields or ThreadLocal. ULMS should use shared platform services and explicit immutable tenant/actor/request context across HTTP, workers and events. References: https://github.com/sakaiproject/sakai/blob/master/AGENTS.md and https://github.com/sakaiproject/sakai
+- **1EdTech:** the standards portal identifies Edu-API for higher-education academic enterprise data; LTI for secure tool launch; QTI for assessment portability; CASE for competencies; Caliper for learning analytics events; CLR/Open Badges for credentials; Common Cartridge for content packaging; and OneRoster mainly for K–12 roster/gradebook interchange. ULMS should prioritize Edu-API for university SIS/LMS/campus integration, LTI 1.3/Advantage for external tools, QTI for assessments, CASE for competency alignment, Caliper for analytics and CLR/Open Badges for learner records. Do not substitute OneRoster for higher-ed Edu-API. References: https://standards.1edtech.org/ , https://www.1edtech.org/standards/lti , https://www.1edtech.org/standards/qti and https://www.1edtech.org/workstream/analytics
+
+#### Cross-platform architecture decisions
+
+1. Preserve ULMS's approved technology choices; import proven boundaries and patterns, not upstream stacks or framework dependencies.
+2. Keep shared platform services for identity, tenant context, authorization, audit, events, content, scheduling, secrets and observability.
+3. Make every module's API contract, authorization, audit behavior, event contract, lifecycle and UI state explicit and testable.
+4. Build plugin/provider adapters through versioned capability contracts and conformance suites; do not allow arbitrary modules to bypass platform governance.
+5. Select interoperability standards by institutional context and data exchange; require conformance tests and versioned mappings.
+6. A catalogue item, route, policy, API endpoint or isolated test is a partial increment until the complete tenant-safe user and operational lifecycle passes acceptance.
