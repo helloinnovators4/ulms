@@ -337,3 +337,23 @@ Open edX documents stable API communication among platform components and indepe
 - Open edX architecture: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
 - OpenTelemetry: https://opentelemetry.io/docs/what-is-opentelemetry/
 - MongoDB change streams: https://www.mongodb.com/docs/manual/changestreams/
+
+
+## Comparative LMS and ecosystem research delta — 2026-12-23
+
+### Open-source and commercial platform reference patterns
+
+- **Moodle:** its official architecture documents a plugin-oriented core with plugin-type-specific APIs and shared installation/upgrade/permission/configuration conventions. ULMS should preserve stable extension contracts and lifecycle governance; do not copy Moodle's PHP implementation or plugin assumptions into the approved NestJS/React stack. Reference: https://docs.moodle.org/dev/Moodle_architecture and https://docs.moodle.org/dev/Web_services
+- **Canvas LMS:** its developer documentation exposes REST APIs, OAuth 2.0 authorization, OpenAPI generation and scoped developer keys; LTI placements provide controlled external-tool integration. ULMS should apply least-privilege developer credentials, scopes, versioned API contracts, audit and revocation. Reference: https://developerdocs.instructure.com/services/canvas and https://www.sso.canvaslms.com/doc/api/file.developer_keys.html
+- **Open edX:** current architecture uses stable documented APIs, independently deployed applications and React micro-frontends around a modular platform core. ULMS should preserve domain ownership and independently extensible frontend workspaces while keeping the approved modular monolith/service boundaries and shared security context. Reference: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html and https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- **1EdTech standards ecosystem:** the current standards portal groups higher-education enterprise exchange (Edu-API), secure tool launch (LTI), assessments (QTI), activity analytics (Caliper), competency exchange (CASE), content packages, learner records and verifiable credentials. Select standards per bounded use case; use versioned adapters and certification evidence where conformance is claimed. Reference: https://standards.1edtech.org/ and https://www.1edtech.org/specifications
+
+### Architecture decisions for ULMS
+
+1. Keep internal domain models canonical; external standards are mapped at adapter boundaries with explicit schema/profile versions.
+2. Make extension points permissioned, scoped, auditable, rate-limited and revocable; never allow plugins or third-party tools to bypass tenant context or domain authorization.
+3. Maintain separate API and UI lifecycle ownership for academic administration, teaching/learning, finance, records, library and platform operations; shared navigation must not imply shared permissions.
+4. Use OpenAPI contracts and generated SDKs where appropriate, but test authorization, tenant isolation, idempotency, versioning and error semantics beyond schema validity.
+5. Keep MAC-controlled integration/developer credentials in a secret-reference model; never expose client secrets in browser bundles or VITE_* variables.
+
+These comparisons are architectural research inputs, not a claim that ULMS is certified, feature-equivalent to Moodle/Canvas/Open edX, or production-ready.
