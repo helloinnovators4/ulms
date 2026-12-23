@@ -233,8 +233,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-005",
       "IAM-003"
     ],
-    "status": "Planned",
-    "acceptance": "Authorized learners and instructors access the correct course workspace."
+    "status": "In progress",
+    "acceptance": "Student course-space API resolves the authenticated student's active tenant membership and exactly-one active identity link, filters active enrolments, and returns tenant-matched academic course offerings/course records in a bounded transaction. LearningWorkspace renders strictly validated course cards and filters student assignments by offering. Service and contract tests cover permission denial, foreign-tenant enrolments, missing/mismatched records, deduplication and empty results. Remaining: instructor-facing course home, learning content/materials, lessons/resources, attendance, discussions, assessment, gradebook integration, file delivery, timetable/calendar, progress tracking, messaging, LTI, browser E2E and replica-set acceptance."
   },
   {
     "id": "LRN-002",
@@ -265,7 +265,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-002"
     ],
     "status": "In progress",
-    "acceptance": "Assignments support deadlines, submissions, resubmissions and feedback."
+    "acceptance": "Tenant-scoped assignment APIs and LearningWorkspace support draft creation, publication, closure, student submission/resubmission, instructor review/return, deadline checks, identity-bound enrollment and transactional outbox events. File/rubric integrations, complete course workspace linkage, richer grading integration and replica-set/browser/accessibility acceptance remain open."
   },
   {
     "id": "LRN-005",
@@ -287,7 +287,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LRN-005"
     ],
     "status": "In progress",
-    "acceptance": "Assessment outcomes are aggregated using documented grading rules."
+    "acceptance": "Authenticated Gradebook workspace and API provide course-offering/roster selection, assessment registers, grading schemes, draft score entry, assessment submission, moderation, immutable result snapshots and release lifecycle. End-to-end grading policy, institutional configuration, integration coverage, replica-set/browser/accessibility and production acceptance remain open."
   },
   {
     "id": "LRN-007",
@@ -320,7 +320,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003"
     ],
     "status": "In progress",
-    "acceptance": "Authorized staff enter grades with validation, attribution and change history."
+    "acceptance": "Gradebook APIs and workspace support tenant-scoped draft score entry/revision for active enrollments, bounded roster projections, identity-link separation, optimistic concurrency and transactional outbox events. Full institutional grading configuration, audit review, replica-set/browser and production acceptance remain open."
   },
   {
     "id": "REC-002",
@@ -331,7 +331,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-004"
     ],
     "status": "In progress",
-    "acceptance": "Configurable review/approval gates prevent unauthorized grade release."
+    "acceptance": "Gradebook APIs and workspace support submitted-assessment moderation, independent approve/return decisions, reasoned immutable moderation history, controlled reopen by original submitter and optimistic lifecycle checks. Institutional moderation policy, appeals, full audit/replica-set/browser/accessibility and production acceptance remain open."
   },
   {
     "id": "REC-003",
@@ -341,7 +341,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "REC-002"
     ],
     "status": "In progress",
-    "acceptance": "Approved results are released to intended learners with publication audit."
+    "acceptance": "Gradebook APIs and workspace create integrity-protected weighted result snapshots and idempotent RELEASE/SUPERSEDE/REVOKE events; student workspace exposes released-results history and export. Transcript integration, institutional policy, communication delivery, revocation propagation, replica-set/browser/accessibility and production acceptance remain open."
   },
   {
     "id": "REC-004",
@@ -361,8 +361,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "REC-004"
     ],
-    "status": "Planned",
-    "acceptance": "Official transcripts are generated from verified records with integrity controls."
+    "status": "In progress",
+    "acceptance": "Deterministic immutable transcript snapshot policy validates trusted tenant binding, finalized-result identifiers, course offering/attempt uniqueness, bounded credit precision, timezone-aware timestamps, strict input shape and canonical SHA-256 integrity checks; transactional storage, issuer authorization/signing, revocation/reissue, official rendering, student/registrar workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "PPL-001",
@@ -404,8 +404,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "dependencies": [
       "PPL-002"
     ],
-    "status": "Planned",
-    "acceptance": "Work assignments and availability are recorded with conflict validation."
+    "status": "In progress",
+    "acceptance": "UTC staff scheduling plus trusted-tenant effective-dated employment and IANA-timezone recurring availability policies; persistence, authorization, concurrency-safe booking, audit/outbox, timetable integration and staff workspace remain outstanding."
   },
   {
     "id": "PPL-005",
@@ -415,8 +415,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-001",
       "PPL-002"
     ],
-    "status": "Planned",
-    "acceptance": "Documents have access controls, metadata, retention and audit history."
+    "status": "In progress",
+    "acceptance": "Tenant-bound document metadata policy validates strict payload shape, opaque storage references, allowlisted media types, bounded size, SHA-256 checksum, canonical dates, classification and retention references; records begin quarantined, release requires a clean scan assertion and independent reviewer, and revocation is attributable and terminal. Encrypted storage, scanning, authenticated authorization, durable persistence, retention enforcement, issuer-signed credential verification, user workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "FIN-001",
@@ -427,7 +427,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-006"
     ],
     "status": "In progress",
-    "acceptance": "Fee schedules are versioned by program, cohort, term and applicable conditions."
+    "acceptance": "Tenant/program/cohort/term-scoped fee schedules use explicit ISO currency and integer minor units, effective dates, immutable fee lines, independent versioned publication and retirement; persistent authenticated billing integration and acceptance remain required."
   },
   {
     "id": "FIN-002",
@@ -438,7 +438,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-001"
     ],
     "status": "In progress",
-    "acceptance": "Append-only student account ledger policy validates immutable tenant/account/currency scope, positive integer-minor-unit debit/credit entries, canonical effective/recorded timestamps, source and idempotency identifiers, safe balance arithmetic and exact one-time compensating reversals; authenticated tenant reference resolution, MongoDB persistence/unique indexes, transactional audit/outbox, fee/payment integration, Finance workspace and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Append-only student account policy plus balanced double-entry journal policy; durable tenant-scoped posting, unique idempotency, audit/outbox, authenticated APIs, fee/payment integration and Finance workspace remain outstanding."
   },
   {
     "id": "FIN-003",
@@ -449,7 +449,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "INT-001",
       "INT-004"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Payments use provider adapters, idempotency, secure status handling and reconciliation."
   },
   {
@@ -460,7 +460,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-003"
     ],
     "status": "In progress",
-    "acceptance": "Every tenant request and async task is bound to trusted tenant context; cross-tenant negative tests pass."
+    "acceptance": "A pure policy creates immutable tenant/invoice/attempt-bound receipts only from successful settlement evidence with provider event and verification provenance. Remaining: trusted callback and settlement integration, tenant-scoped receipt persistence, unique indexes, atomic audit/outbox, authenticated issuance/retrieval, ledger reconciliation and replica-set/browser acceptance."
   },
   {
     "id": "FIN-005",
@@ -481,8 +481,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-002",
       "FIN-003"
     ],
-    "status": "Planned",
-    "acceptance": "Refunds/adjustments require authorization, reason codes and ledger consistency."
+    "status": "In progress",
+    "acceptance": "Refund request policy binds a request to a captured tenant-owned payment and matching original FIN-002 ledger credit; reserves requested/approved/submitted/settled amounts to prevent over-refund; enforces maker-checker separation, provider-reference binding and matching trusted-adapter verification. Durable reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "FIN-007",
@@ -515,7 +515,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003"
     ],
     "status": "In progress",
-    "acceptance": "Licensed digital content is discoverable and access-controlled."
+    "acceptance": "A deterministic tenant-bound digital-resource license policy validates resource ownership, license status/window, permitted view/download/offline actions, audience roles and concurrency limits with focused unit tests. Persistent license registry, trusted entitlement resolution, atomic session leases, secure content delivery, MAC/MAD, offline enforcement and provider/browser/replica-set acceptance remain open."
   },
   {
     "id": "LIB-003",
@@ -525,8 +525,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LIB-001",
       "PPL-001"
     ],
-    "status": "Planned",
-    "acceptance": "Check-out, return, renewal and loan rules update item availability correctly."
+    "status": "In progress",
+    "acceptance": "Trusted-context circulation policy creates immutable tenant-scoped loans only for eligible members and available copies; validates loan-duration limits, versioned renewals with no pending hold, attributable returns and terminal lost-item transitions. Persistent copy/loan inventory, one-active-loan concurrency indexes, holds/reservations, fines/FIN-002 posting, notifications, librarian/student workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "LIB-004",
@@ -536,8 +536,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LIB-001",
       "LIB-003"
     ],
-    "status": "Planned",
-    "acceptance": "Eligible users can place, queue and cancel holds consistently."
+    "status": "In progress",
+    "acceptance": "Trusted tenant/member/actor policy creates FIFO hold requests from verified eligibility and holdable-item policy, enforces active-hold limits/idempotency and queue expiry; assigns available copies only to the oldest queued hold, binds a pickup deadline, links fulfilment to the exact LIB-003 loan, and supports terminal versioned cancellation/expiry. Durable queue sequencing, copy/loan transactions, APIs, audit/outbox, notices, workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "LIB-005",
@@ -547,8 +547,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "LIB-003",
       "FIN-002"
     ],
-    "status": "Planned",
-    "acceptance": "Overdue charges follow policy and reconcile to financial accounts."
+    "status": "In progress",
+    "acceptance": "Deterministic tenant-bound assessment policy derives overdue charges from authoritative LIB-003 loan events, applies UTC elapsed-day/grace/daily-rate/cap rules, and adds lost-item replacement or trusted post-return damage charges. Validates tenant, loan, member, copy, policy version/effectivity, terminal-event version, ISO currency shape, integer minor units, idempotency and safe arithmetic. Durable policy registry, currency resolution, APIs, persistence, FIN-002 journal posting, audit/outbox, scheduled assessment, waivers/disputes, workspaces, replica-set and browser acceptance remain outstanding."
   },
   {
     "id": "COM-001",
@@ -558,7 +558,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003"
     ],
     "status": "In progress",
-    "acceptance": "Authorized publishers create, schedule, update and withdraw notices."
+    "acceptance": "Tenant-scoped immutable policy supports draft, independent approval, scheduled/immediate publication and audited withdrawal. Persistence, authenticated APIs, audience validation, audit/outbox, delivery integration and production acceptance remain open."
   },
   {
     "id": "COM-002",
@@ -610,8 +610,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-002",
       "IAM-005"
     ],
-    "status": "Planned",
-    "acceptance": "Privileged operators provision and manage tenants with auditable controls."
+    "status": "In progress",
+    "acceptance": "Privileged tenant-command policy requires platform-scoped tenant-management grant, fresh phishing-resistant MFA for requester and independent approver, exact approval scope, expected tenant version, reason, idempotency and ten-minute expiry. Tenant registry, lifecycle execution/provisioning saga, authenticated MAC APIs/workspace, durable approval/audit/outbox, infrastructure orchestration and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "MAC-002",
@@ -633,8 +633,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-004",
       "IAM-005"
     ],
-    "status": "Planned",
-    "acceptance": "Privileged security policies can be managed with approval and audit controls."
+    "status": "In progress",
+    "acceptance": "Pure fail-closed privileged command policy for RBAC, ABAC, MFA, session, tenant-isolation and API-access policy create/update/retire. Requires platform-scoped policy-management grant and fresh phishing-resistant MFA; independent approver(s) with separate grants and fresh MFA; one approval for restrictive/neutral changes and two for weakening; exact policy, scope, action, version, revision and payload-digest binding; reason, idempotency, 15-minute command expiry and execution-time version/digest recheck. Durable policy registry, signed IAM grant/session/MFA verification, approval persistence/quorum, transactional audit/outbox, enforcement propagation, simulation/rollback, MAC workspace and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "MAC-004",
@@ -666,8 +666,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OPS-002",
       "OPS-003"
     ],
-    "status": "Planned",
-    "acceptance": "Dashboard presents authoritative health state and operational status."
+    "status": "In progress",
+    "acceptance": "PR #976 adds validated no-store liveness/readiness checks for the serving API instance to the authenticated MAD workspace. This increment adds an immutable aggregate snapshot policy for 1–100 component observations, unique service IDs, UTC timestamps, opaque source references, bounded P95/error/availability metrics, stale-to-unknown semantics and worst-case status/counts. The policy validates supplied observations only; telemetry ingestion, dependency probes, durable history, authenticated fleet-wide aggregation, alerts and complete dashboard acceptance remain outstanding."
   },
   {
     "id": "MAD-002",
@@ -783,8 +783,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-005",
       "DEV-001"
     ],
-    "status": "Planned",
-    "acceptance": "Credentials are scoped, revocable, rotated and usage-limited."
+    "status": "In progress",
+    "acceptance": "Tenant/platform-scoped API credential metadata policy validates one-way SHA-256 digest and non-secret environment-bound prefix, explicit unique scopes, bounded quota, idempotency and expiry; request evaluation uses constant-time digest comparison and checks trusted tenant/platform context, environment, scope, status, validity and quota snapshot; optimistic revocation is attributable and reasoned. Durable registry, KMS/secret generation and one-time delivery, IAM-005 grant/approval integration, atomic distributed quota reservation, gateway middleware, rotation/cache invalidation, usage analytics, audit/outbox and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "DEV-003",
@@ -836,7 +836,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OFF-002",
       "INT-003"
     ],
-    "status": "Planned",
+    "status": "In progress",
     "acceptance": "Queued changes synchronize reliably with retry and observability."
   },
   {
@@ -858,7 +858,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "OFF-001"
     ],
     "status": "In progress",
-    "acceptance": "Every tenant request and async task is bound to trusted tenant context; cross-tenant negative tests pass."
+    "acceptance": "Pure policies support pending tenant/subject-bound device registration, independent approve/suspend/reactivate/revoke transitions with optimistic versions, and Ed25519 proof-of-possession challenges. Remaining: trusted challenge persistence and one-time consumption, device registry/key lifecycle, authenticated APIs, device-bound sessions, MAC/MAD inventory, SDK interfaces and replica-set/browser acceptance."
   },
   {
     "id": "OPS-001",
@@ -951,8 +951,8 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ANA-001",
       "COM-003"
     ],
-    "status": "Planned",
-    "acceptance": "Exports are authorized, logged, scoped and securely delivered."
+    "status": "In progress",
+    "acceptance": "Pure export request policy validates trusted tenant/report permissions, output formats, opaque recipients, approval, retention/schedules and execution reauthorization; persistence, worker, artifact storage, COM-003 delivery and API/UI remain open."
   },
   {
     "id": "ANA-004",
@@ -962,7 +962,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-004",
       "PLT-001"
     ],
-    "status": "Planned",
-    "acceptance": "Search results respect tenant boundaries and record-level permissions."
+    "status": "In progress",
+    "acceptance": "Policy foundation builds bounded literal query plans from trusted tenant/IAM context, validates tenant-bound safe index projections, restricts resource/classification scope, enforces source-version ordering and requires source reauthorization. Search backend, ingestion worker, API/UI, IAM-004 adapter and durable synchronization remain outstanding."
   }
 ];
