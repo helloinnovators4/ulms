@@ -358,3 +358,57 @@ Section 17 of Québec's Act respecting the protection of personal information in
 9. **Educational quality:** map institutional policy, learner/stakeholder needs, outcome measurement, corrective action and continual improvement to ISO 21001:2025 concepts where adopted.
 
 Every standards-to-delivery row must record publisher, canonical URL, version/date, maturity, applicability assumptions, affected module IDs, implementation owner, acceptance tests/evidence and next review date. Standards and legislation must not be described as implemented merely because a link or policy document exists.
+
+
+## 3.20 Global open-source reference architecture scan — 23 December 2026
+
+This scan compares mature open-source projects by bounded domain capability. ULMS should reuse proven standards, patterns and compatible components where they fit; it should not transplant another product's entire architecture or weaken the established React/TypeScript, NestJS/Fastify and MongoDB-native direction.
+
+### Learning and academic delivery
+
+- **Open edX:** its current architecture describes a modular monolith supported by independently deployed applications and React micro-frontends. Its LMS and Studio separate course delivery from authoring. Apply the lessons to LRN course authoring/delivery boundaries, independent assessment and discussion workspaces, stable APIs and shared frontend platform primitives. Do not import its Python/Django runtime into ULMS merely to copy a feature.
+- **Moodle:** its architecture uses a core surrounded by plugin types with consistent installation, upgrade, permission and configuration APIs. Apply the extension-governance lesson to ULMS's developer ecosystem: versioned extension contracts, capability scopes, compatibility declarations, migrations, review and lifecycle controls. Avoid uncontrolled direct edits to core modules.
+- **Sakai:** a university-oriented open-source platform emphasizes course design, assessment feedback, messaging/discussions, campus integrations and LTI. Use it as a reference for faculty collaboration and teaching workflows, not as a replacement for ULMS's broader institutional scope.
+
+### Library, research and records
+
+- **Koha:** a full integrated library system covers acquisitions, circulation, cataloguing, serials, authorities, reporting and offline circulation. Its documented interoperability protocols include MARC 21, UNIMARC, Z39.50, SRU/SW and SIP2/NCIP. Apply these to LIB cataloguing, holdings, lending, acquisitions and inter-library integrations; do not invent proprietary formats where established library protocols fit.
+- **DSpace:** an institutional repository provides durable digital-resource access, preservation and interfaces including REST, OAI-PMH and SWORD. Apply this to institutional repositories, research outputs, digital records, metadata harvesting, preservation policies and durable export. Distinguish an institutional repository from operational records management and library circulation.
+
+### Identity, authorization and workflow reliability
+
+- **Keycloak:** reference for standards-based SSO, identity brokering, federation and fine-grained authorization. Its authorization services document RBAC, ABAC, user-, context-, rule- and time-based policies. Apply the interoperability lessons to OIDC/SAML provider adapters and policy boundaries; keep ULMS tenant membership, academic resource ownership and privileged governance authoritative in ULMS.
+- **Open Policy Agent (OPA):** a general-purpose policy-as-code engine separates policy decisions from enforcement points. Evaluate for shared policy distribution and testable cross-service policy bundles only if it complements the existing authorization provider; avoid a second competing source of truth.
+- **Temporal:** durable execution preserves workflow progress across process/network failures and retries activities. Evaluate against ULMS's existing outbox and background-job design for long-running tenant provisioning, payment settlement, admissions and records workflows. Do not introduce a second orchestration runtime unless operational ownership, idempotency, visibility and failure semantics justify it.
+
+### Search, analytics and operational insight
+
+- **OpenSearch:** distributed full-text, vector and analytics engine with dashboards, security and observability integrations. Evaluate for tenant-filtered search, research/records discovery and selected observability use cases. Enforce tenant and record-level authorization before indexing and at query time; support deletion/retention propagation and prevent cross-tenant embedding leakage.
+- **Apache Superset:** open-source BI with SQL exploration, semantic metrics, charts, dashboards, API and security roles. Evaluate as an optional analyst-facing surface over governed reporting marts or warehouse views, not as a direct unrestricted connection to operational MongoDB collections. MAD remains the operational platform dashboard; institutional analytics remains separately permissioned.
+
+### Primary references checked
+
+- Open edX architecture: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+- Open edX platform overview: https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- Moodle architecture: https://docs.moodle.org/dev/Moodle_architecture
+- Sakai: https://www.sakailms.org/
+- Koha capabilities and library protocols: https://koha-community.org/about/
+- DSpace repository and interoperability: https://dspace.org/ and https://github.com/DSpace/DSpace
+- Keycloak IAM: https://www.keycloak.org/
+- Keycloak authorization services: https://www.keycloak.org/docs/latest/authorization_services/
+- Open Policy Agent: https://www.openpolicyagent.org/docs
+- Temporal durable execution: https://docs.temporal.io/durable-execution
+- OpenSearch: https://docs.opensearch.org/latest/about/
+- Apache Superset: https://superset.apache.org/docs/
+
+### ULMS decisions from this scan
+
+1. Keep the core platform and domain boundaries ULMS-native; use adapter/extension boundaries for external tools.
+2. Create an extension certification checklist: declared capabilities, permissions, tenant-safety, event/API versioning, migration/rollback, audit, rate limits, compatibility and security review.
+3. Add library interoperability requirements for MARC 21/UNIMARC and Z39.50/SRU/SIP2/NCIP where required by institutional workflows.
+4. Add repository interoperability requirements for OAI-PMH/SWORD and durable metadata/bitstream preservation where research repository scope applies.
+5. Keep OIDC/SAML identity-provider adapters separate from ULMS tenant membership and institutional authorization.
+6. Compare OPA/Temporal with current policy and job infrastructure before adopting; document duplication and operational cost.
+7. Separate operational MAD metrics from institution-level BI and learning analytics. Use governed, tenant-aware data products for analytics tools.
+8. Treat search indexes and vector stores as derived sensitive data stores with authorization, retention, deletion, audit and tenant-isolation acceptance.
+9. Record source project license, dependency health, release cadence, security policy and maintenance status before any code reuse. Prefer architectural learning over copying code unless license and compatibility review pass.
