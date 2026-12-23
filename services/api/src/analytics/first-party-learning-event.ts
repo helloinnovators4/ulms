@@ -1,4 +1,4 @@
-const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,127}$/;
+const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const EVENT_TYPES = new Set([
   "course.viewed",
   "lesson.started",
@@ -104,7 +104,7 @@ export function createFirstPartyLearningEvent(
       throw new TypeError("Learning event attribute is not in the approved first-party allowlist.");
     }
     if (typeof value === "string") {
-      if (value.length < 1 || value.length > 256 || /[\u0000-\u001f\u007f]/.test(value)) {
+      if (value.length < 1 || value.length > 256 || [...value].some(character => { const code = character.charCodeAt(0); return code <= 0x1f || code === 0x7f; })) {
         throw new TypeError("Learning event string attributes must be bounded and control-character free.");
       }
     } else if (typeof value === "number") {
