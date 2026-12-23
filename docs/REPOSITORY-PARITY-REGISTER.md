@@ -203,3 +203,36 @@ The tree counts are file counts, not module counts or a measure of code quality.
 ### Current engineering rule
 
 Continue path-level reconciliation using stable module IDs and explicit evidence. Preserve original-only implementations until the development repository has equivalent tests and acceptance. Reconcile the two catalogue snapshots through reviewed row-level decisions; do not bulk-copy the 91-row development catalogue over the original's 75/16 snapshot.
+
+
+## Post-mirror exact-head checkpoint — 2026-12-23
+
+This section supersedes the earlier "documentation mirror in progress" status for PR #354.
+
+| Measure | Development repository | Original repository |
+|---|---:|---:|
+| Default branch head | `4d0e42a410c8564b4e933bea5b14add7bdb3800d` | `85db1bcd1f0e051bd49ed21b1ad7f7f09cb57da7` |
+| Recursive tree files | 1,160 | 505 |
+| Catalogue rows | 91 | 91 |
+| Catalogue status | 91 In progress / 0 Planned | 75 In progress / 16 Planned |
+| Whole modules verified complete | 0 | 0 in inspected catalogue snapshot |
+
+### PR #354 result
+
+- Original repository PR #354 is **merged** at `85db1bcd1f0e051bd49ed21b1ad7f7f09cb57da7`.
+- It mirrors the 2026-12-23 global ecosystem research audit and adds a separately named development-mainline catalogue snapshot.
+- Its exact-head CodeQL, canonical-register verification, dependency audit, TypeScript/JavaScript analysis, repository verification and MongoDB replica-set workflows completed successfully.
+- The original repository's own `docs/modules/catalog.md` remains unchanged as the historical 75 In progress / 16 Planned snapshot. The development catalogue is preserved separately for comparison.
+- Documentation parity has improved; source-code, API, frontend, migration, release and production parity are not established.
+
+### Newer development-only work after this mirror
+
+The development repository has since merged PR #1048 (regional privacy/cross-border/AI governance) and PR #1049 (PPL-005 document-policy boundary hardening). PR #1051, #1052 and #1053 are separate development branches under validation and are not represented as merged in this original-repository snapshot.
+
+### Reconciliation rules
+
+1. Do not overwrite the original 75/16 catalogue snapshot with the development 91/0 status.
+2. Compare module rows by stable ID and acceptance evidence; preserve original-only code until equivalent tests and acceptance exist.
+3. Mirror research and governance docs with source commit references and exact-head CI evidence.
+4. Continue path-level source comparison; tree counts are not module counts or quality measures.
+5. Report production acceptance separately from CI success and code presence.
