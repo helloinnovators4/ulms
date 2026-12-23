@@ -223,3 +223,11 @@ Primary sources: https://docs.moodle.org/dev/Moodle_architecture ; https://docs.
 - The merged API and frontend validators now share the bounded deterministic email rules, including dot-atom local-part syntax, domain-label constraints, separator and length limits, and rejection of control/whitespace characters. Regression tests cover malformed leading/trailing/consecutive local-part dots and adversarial input.
 - This parser is intentionally constrained: quoted local parts and internationalized domain names are not accepted. Any future support must be explicitly designed and tested consistently in API and frontend.
 - PR #1030, #1032 and #1033 are merged security/contract-hardening increments. PPL-001 remains In progress: identity provisioning, permission catalogue/grant lifecycle, privacy/consent and records lifecycle, complete browser E2E and production operational acceptance remain outstanding.
+
+
+### Latest mainline and pull-request inventory — 2026-12-23 07:32 +03:00
+
+- PR #1032 merged at `d6df51dd67db22081121cf970ae317c0daa85e14`; PR #1033 merged at `d86ef95435d7377e86c496e0695a271121db8fcc`. Their exact-head configured checks passed before merge.
+- The current open PR inventory is **51 open / 51 draft / 0 ready-for-review**. This is a point-in-time inventory, not a statement that all drafts are mergeable; each requires current-head review and acceptance evidence.
+- Current canonical catalogue remains **91 In progress / 0 Planned / 0 fully verified / 0 production-accepted**.
+- Latest documentation/catalogue updates have been committed on main. Their own follow-on governance/typecheck/build workflows were queued at the latest observation; do not report those documentation commits as fully CI-verified until those workflows complete.
