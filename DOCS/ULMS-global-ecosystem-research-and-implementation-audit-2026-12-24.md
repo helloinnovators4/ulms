@@ -293,7 +293,8 @@ The following changes merged after all five exact-head workflows passed:
 
 #### Current parallel work and validation boundary
 
-- **LRN-003 — development PR #1131:** draft implementation adds descriptor-based snapshots for learning-activity creation and completion inputs, rejects accessors/hidden/symbol/unknown properties and hostile reflection, clones Date inputs and adds regression tests. At the checkpoint, governance and dependency-review checks passed; workspace install/typecheck/build, CodeQL and API container checks were still running. No test pass or merge is claimed.
+- **LRN-003 — PR #1131:** merged after all six exact-head workflows passed. It adds descriptor-based snapshots for learning-activity creation and completion inputs, rejects accessors/hidden/symbol/unknown properties and hostile reflection, clones Date inputs and adds regression tests. Merge commit: b5cd1b76daef7f771c4a8cd45c0fc7db7b9752c7. This is a policy-boundary hardening increment, not full module acceptance.
+- **LRN-003 — recovered-repository PR #377:** a matching native policy foundation and Jest regression suite are now open as a draft. Exact-head validation is pending; do not claim parity or merge until all required checks pass.
 - **OFF-002 — development PR #724** and **OPS-001 — development PR #721** remain separate draft streams; persistence, synchronization/worker lifecycle and end-to-end acceptance gates remain open.
 - **COM-001 — development PR #1128** remains a draft strict-input hardening increment.
 - **Development catalogue/research PRs #1126 and #1127** remain drafts. The five checks observed on #1126 passed, but draft state is not treated as merge authorization.
