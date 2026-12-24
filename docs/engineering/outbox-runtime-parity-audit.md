@@ -64,3 +64,17 @@ Primary-repository PR #1103 has now been merged after all five exact-head workfl
 ### Cross-repository student profile security checkpoint — 24 December
 
 Primary repository PR #1104 introduces descriptor-based student profile command snapshots and trusted route identity enforcement. It remains draft/unmerged while five exact-head workflows are queued. This checkpoint records a primary-repository increment only; it is not evidence that the original repository has equivalent student-profile code or that cross-repository feature parity is complete. Compare the original repository's own people/profile architecture before porting changes.
+
+
+### Primary repository late checkpoint — 24 December 2026
+
+This checkpoint updates earlier pending statements for primary repository changes. It does not establish source-code parity or claim completion in this original repository.
+
+- Primary mainline at inspection: `fb7b4f1b3e63c850c897beea7373feb2eccb49ea`; original mainline at inspection: `0ae7f45e1af677971f67b368e6599e047244dbdf`.
+- Primary OPS-001 PR #1110 merged after five exact-head workflows passed, extending descriptor-safe snapshots to the complete job envelope, retry policy and nested payload. PR #1114 merged worker identity permission-array/proxy hardening. PR #1115 merged after all five exact-head workflows passed; it narrows agent execution privilege to agent-message processing, leaving generic webhook dispatch with only outbox-dispatch and audit-write permissions. None completes durable worker queue/runtime acceptance.
+- Primary OFF-002 PR #1112 merged after four exact-head workflows passed. It hardens offline cache payloads, stored entries and trusted tenant/subject scope snapshots. It does not establish an equivalent implementation here.
+- Primary PPL-001 PR #1104 merged after five exact-head workflows passed, but its source and route identity model must be compared with this repository's people/profile service before any port.
+- The primary 91-module catalogue remains 91 In progress and 0 verified complete. PR #1118 is the current-mainline open/draft catalogue refresh at checkpoint; it records merged #1115.
+- Earlier PR #1103 and #1104 checkpoint language in this file is historical and superseded by the merged states above.
+
+**Parity remains incomplete.** The next safe step is a deliberate original-repository architecture assessment and versioned event contract, followed by an independently implemented tenant-authorized worker and replica-set acceptance tests. Never copy the primary worker or reuse its collection names without schema and authorization compatibility review.
