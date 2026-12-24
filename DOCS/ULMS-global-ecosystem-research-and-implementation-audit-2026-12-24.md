@@ -258,3 +258,10 @@ The original `helloinnovators4/ulms` has its own open PR stream (#363–#371) an
 6. Keep both repository catalogues and frontend module traceability aligned; compare semantics and test coverage rather than file names.
 
 This checkpoint records observed GitHub metadata at inspection time only. PR states and workflow conclusions are mutable and must be re-fetched immediately before merging.
+
+
+### 13. Further official standards and security-source findings
+
+The current 1EdTech standards portal groups its ecosystem into integration (Edu-API, LTI, OneRoster), digital credentials (CLR, Open Badges), competencies (CASE), content/assessment (Common Cartridge, QTI) and learning analytics (Caliper): https://standards.1edtech.org/. Its specifications page states that documents are free to download/use, but conformance claims require 1EdTech membership and completion of the applicable certification process: https://www.1edtech.org/specifications. Therefore ULMS must not claim 1EdTech certification merely because it implements compatible data models or protocols. LTI describes secure tool launch and exchange; QTI covers assessment item/test/result exchange; CLR/Open Badges support portable achievements and credentials. See https://www.1edtech.org/standards/lti, https://www.imsglobal.org/spec/qti/v3p0/impl and https://www.imsglobal.org/spec/ob/v3p0.
+
+Security and platform design sources rechecked: OWASP ASVS 5.0 is a requirements catalogue for web applications/services (https://github.com/OWASP/ASVS/); NIST's 2025 SP 1800-35 implementation guide provides 19 example Zero Trust implementations (https://pages.nist.gov/zero-trust-architecture/); MongoDB documents replica-set transactions, replication and change streams (https://www.mongodb.com/docs/manual/core/transactions/, https://www.mongodb.com/docs/manual/replication/, https://www.mongodb.com/docs/manual/changestreams/). Use these as design/test baselines, not compliance certifications or substitutes for ULMS-specific threat modelling and failure testing.
