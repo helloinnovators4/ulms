@@ -1379,3 +1379,28 @@ This dated correction supersedes the contradictory historical access statements 
 - Mainline primary catalogue remains 91 In progress / 0 Planned / 0 verified-complete / 0 production-accepted. Frontend matrix remains 91 route mappings / 0 verified acceptance / 91 not verified.
 - Do not retain the older statement that PR #1035 is open, nor the older 51-PR inventory, as current status. Those entries are superseded by this checkpoint.
 - No whole module, whole frontend, production deployment or ecosystem-wide authenticated acceptance is claimed.
+
+## Execution update — 2026-12-24 (current)
+
+### Current repository and programme baseline
+
+- Both repositories are reachable and have admin/maintain/push access through their respective connected GitHub accounts.
+- Repository API sizes observed 2026-12-24: `helloinnovators4/ulms` 5,864 KB; `developulms/ulms` 15,496 KB. Size is not a parity measure.
+- Both canonical catalogue mirrors and both frontend module-catalogue datasets contain the same 91 unique module IDs, all labelled In progress; 0 Planned and 0 whole modules verified. The companion 91-module live-acceptance register records 0 verified. These labels track the programme; source-code implementation and acceptance remain repository-specific.
+- Both repositories now contain whole-ecosystem global research and implementation audit documentation, including the 16 workstreams and ULMS-owned technology decision.
+
+### COM-005 recipient preference capability now merged in both repositories
+
+- Primary `developulms/ulms`: PR #1088 merged as `93ffe39f19ace03fb1ed9950222e28122d544a5a` after exact-head CI, CodeQL, dependency review, API-container and repository-governance checks passed.
+- Companion `helloinnovators4/ulms`: PR #362 merged as `a0675e80893942a0b86c1666d8afad03b0b8c5e1` after exact-head ULMS CI (including browser/unit tests and three-member MongoDB replica-set transactional rollback), CodeQL, dependency audit and governance passed.
+- Both implementations provide tenant-scoped recipient preferences, mandatory system notices, optimistic concurrency, audit/outbox and suppression of opted-out optional in-app notifications. They are separate code implementations in separate application architectures; this is capability parity for the current slice, not identical code.
+- Still outstanding in both: consent/version history, email/push/SMS delivery adapters, provider privacy controls, delivery receipts/retries/dead-letter handling, full browser/replica-set acceptance and production acceptance.
+
+### Additional primary-only partial increments
+
+- Primary PR #1085 merged as `aabf1aae2b999483930ac8c66e2696a65b65a719`: HTTP tenant-membership claim hardening for PLT-001. It is not complete tenant lifecycle or full cross-layer isolation.
+- Primary PR #1090 merged as `45913fa5b4bcaa2fec864e68610b744702d2fbc0`: ANA-002 metric input and sensitive-field hardening. It is not complete analytics execution or reporting.
+
+### Remaining reconciliation backlog
+
+The primary repository still has 64 open draft PRs and the companion repository 7 open draft PRs at this checkpoint. The latest primary sequence includes the MAC privileged queue/lease, credential-broker, worker-identity/audit and recovery-policy chain (#1075–#1084). The companion still has separate regional-settings, catalogue/reconciliation and broader workstream branches. Each branch must be reviewed for base drift, dependencies, exact-head CI and acceptance before merge. Do not bulk-merge drafts or treat the open count as completed work.
