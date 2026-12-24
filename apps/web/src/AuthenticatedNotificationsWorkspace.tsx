@@ -11,14 +11,15 @@ type NotificationItem = {
   readAt: string | null;
 };
 type InboxResponse = { items: NotificationItem[]; unreadCount: number; limit: number; nextCursor: string | null };
-type CreateNotificationResponse = { notificationId: string; createdAt: string; deliveryState: "in-app-persisted" };
+type CreateNotificationResponse = { notificationId: string; createdAt: string; deliveryState: "in-app-persisted" | "suppressed-by-recipient-preference" };
+type CommunicationPreferences = { version: number; inApp: { academic: boolean; finance: boolean; service: boolean; system: true }; updatedAt: string | null };
 function isCreatedNotification(value: unknown): value is CreateNotificationResponse {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   return typeof record.notificationId === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.notificationId) &&
     typeof record.createdAt === "string" && isIsoTimestamp(record.createdAt) &&
-    record.deliveryState === "in-app-persisted";
+    (record.deliveryState === "in-app-persisted" || record.deliveryState === "suppressed-by-recipient-preference");
 }
 
 function isIsoTimestamp(value: unknown): value is string {
@@ -67,7 +68,55 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
   const [category, setCategory] = useState<NotificationItem["category"]>("academic");
   const [sending, setSending] = useState(false);
   const [markingIds, setMarkingIds] = useState<Set<string>>(() => new Set());
+  const [preferences, setPreferences] = useState<CommunicationPreferences>({ version: 0, inApp: { academic: true, finance: true, service: true, system: true }, updatedAt: null });
+  const [preferencesState, setPreferencesState] = useState<"loading" | "ready" | "saving" | "unavailable">("loading");
+  const [preferencesMessage, setPreferencesMessage] = useState("");
   const requestEpoch = useRef(0);
+
+  const loadPreferences = useCallback(async () => {
+    setPreferencesState("loading");
+    setPreferencesMessage("");
+    try {
+      const result: unknown = await request("/communication-preferences/me");
+      if (!result || typeof result !== "object") throw new Error("The communication preference response is invalid.");
+      const value = result as Record<string, unknown>;
+      const matrix = value.inApp as Record<string, unknown> | undefined;
+      if (!Number.isSafeInteger(value.version) || (value.version as number) < 0 || !matrix ||
+          ["academic", "finance", "service"].some(key => typeof matrix[key] !== "boolean") || matrix.system !== true ||
+          !(value.updatedAt === null || (typeof value.updatedAt === "string" && isIsoTimestamp(value.updatedAt)))) {
+        throw new Error("The communication preference response failed validation.");
+      }
+      setPreferences({ version: value.version as number, inApp: { academic: matrix.academic as boolean, finance: matrix.finance as boolean, service: matrix.service as boolean, system: true }, updatedAt: value.updatedAt as string | null });
+      setPreferencesState("ready");
+    } catch (error) {
+      setPreferencesState("unavailable");
+      setPreferencesMessage(error instanceof Error ? error.message : "Communication preferences are unavailable.");
+    }
+  }, [request]);
+
+  const savePreferences = async () => {
+    if (preferencesState !== "ready") return;
+    setPreferencesState("saving");
+    setPreferencesMessage("");
+    try {
+      const result: unknown = await request("/communication-preferences/me", {
+        method: "PUT", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ expectedVersion: preferences.version, inApp: preferences.inApp }),
+      });
+      if (!result || typeof result !== "object") throw new Error("The saved preference response is invalid.");
+      const value = result as Record<string, unknown>;
+      const matrix = value.inApp as Record<string, unknown> | undefined;
+      if (!Number.isSafeInteger(value.version) || (value.version as number) !== preferences.version + 1 || !matrix ||
+          ["academic", "finance", "service"].some(key => typeof matrix[key] !== "boolean") || matrix.system !== true ||
+          typeof value.updatedAt !== "string" || !isIsoTimestamp(value.updatedAt)) throw new Error("The saved preference response failed validation.");
+      setPreferences({ version: value.version as number, inApp: { academic: matrix.academic as boolean, finance: matrix.finance as boolean, service: matrix.service as boolean, system: true }, updatedAt: value.updatedAt });
+      setPreferencesState("ready");
+      setPreferencesMessage("Your in-app notification preferences were saved.");
+    } catch (error) {
+      setPreferencesState("unavailable");
+      setPreferencesMessage(error instanceof Error ? error.message : "Preferences could not be saved.");
+    }
+  };
 
   const refresh = useCallback(async () => {
     const epoch = ++requestEpoch.current;
@@ -127,6 +176,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
 
   useEffect(() => {
     void refresh();
+    void loadPreferences();
     const tenantChanged = () => {
       setItems([]);
       setUnreadCount(0);
@@ -136,6 +186,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setBody("");
       setSendMessage("");
       void refresh();
+      void loadPreferences();
     };
     const sessionExpired = () => {
       requestEpoch.current += 1;
@@ -149,6 +200,8 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setItems([]);
       setUnreadCount(0);
       setNextCursor(null);
+      setPreferencesState("unavailable");
+      setPreferencesMessage("Your session has expired. Sign in again to manage preferences.");
       setInboxMessage("Your session has expired. Sign in again to view notifications.");
       setState("unavailable");
     };
@@ -159,7 +212,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       window.removeEventListener("ulms:tenant-context-changed", tenantChanged);
       window.removeEventListener("ulms:session-expired", sessionExpired);
     };
-  }, [refresh]);
+  }, [refresh, loadPreferences]);
 
   const markRead = async (item: NotificationItem) => {
     if (markingIds.has(item.notificationId)) return;
@@ -211,7 +264,9 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setRecipientActorId("");
       setTitle("");
       setBody("");
-      setSendMessage("Notification saved to the recipient's in-app inbox. External delivery is not implied.");
+      setSendMessage((result as CreateNotificationResponse).deliveryState === "suppressed-by-recipient-preference"
+        ? "The recipient opted out of this optional in-app category. No inbox item was created."
+        : "Notification saved to the recipient's in-app inbox. External delivery is not implied.");
     } catch (error) {
       if (epoch !== requestEpoch.current) return;
       setSendMessage(error instanceof Error ? error.message : "The notification could not be created.");
@@ -244,6 +299,16 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
     <CommunicationPreferencesPanel request={request} />
+    <section className="notifications-panel">
+      <div className="notifications-panel-head"><div><h2>Your communication preferences</h2><p>Choose optional in-app notification categories. Mandatory system notices cannot be disabled.</p></div></div>
+      {preferencesState === "loading" && <p role="status">Loading preferences…</p>}
+      {preferencesState !== "loading" && <div className="notifications-form">
+        {(["academic", "finance", "service"] as const).map(key => <label key={key} className="notifications-preference"><span>{key[0].toUpperCase() + key.slice(1)} notifications</span><input type="checkbox" checked={preferences.inApp[key]} disabled={preferencesState !== "ready"} onChange={event => setPreferences(current => ({ ...current, inApp: { ...current.inApp, [key]: event.target.checked } }))}/></label>)}
+        <label className="notifications-preference"><span>System notices (mandatory)</span><input type="checkbox" checked disabled aria-label="System notices are mandatory"/></label>
+        <div className="notifications-panel-actions"><button type="button" className="notifications-button primary" onClick={() => void savePreferences()} disabled={preferencesState !== "ready"}>Save preferences</button><button type="button" className="notifications-button secondary" onClick={() => void loadPreferences()} disabled={preferencesState === "loading" || preferencesState === "saving"}>Reload</button></div>
+      </div>}
+      {preferencesMessage && <p className="notifications-alert" role="status">{preferencesMessage}</p>}
+    </section>
     <section className="notifications-panel">
       <div className="notifications-panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
       <form className="notifications-form" onSubmit={send}>
