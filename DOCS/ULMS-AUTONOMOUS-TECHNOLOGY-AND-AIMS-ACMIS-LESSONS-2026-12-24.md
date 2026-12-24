@@ -181,9 +181,9 @@ The recovered repository has distinct legacy source, tests, migration and accept
 - ISO 20022: https://www.iso.org/standard/20022-1
 - NISO NCIP: https://www.niso.org/standards-committees/ncip
 - ISO 28560: https://www.iso.org/standard/85148.html
-- Makerere DICTS AIMS-to-ACMIS transition notice (1 Sep 2021): https://dicts.mak.ac.ug/transitioning-from-aims-to-acmis/
+- Makerere DICTS AIMS-to-ACMIS transition notice (1 Sep 2021): https://dicts.mak.ac.ug/articles/transitioning-aims-acmis
 - Makerere ACMIS announcement (20 Dec 2021): https://dicts.mak.ac.ug/acmis/
-- Uganda Office of the Auditor General AIMS Information Systems Audit (Dec 2021): https://www.oag.go.ug/
+- Uganda Office of the Auditor General AIMS Information Systems Audit (Dec 2021): https://www.oag.go.ug/storage/reports/EDU_FIIT_PJCT_2020_21_1656574371.pdf
 
 ## 9. Research limitations and next evidence
 
