@@ -379,3 +379,9 @@ Continue MAC worker/queue/credential work and independent FIN-006, academic, lib
 - **LIB-003 PR #1092** (`713821b6e5454682095369e03496cb587f0b1efb`): separate parallel hardening branch applies the same fail-closed own-enumerable-data snapshot pattern to circulation policy inputs, with tests for hidden checkout fields and throwing proxy reflection traps. At this checkpoint, repository governance and dependency review passed; ULMS CI, CodeQL and API container checks were still in progress. It remains a draft; no passing result is claimed for the outstanding checks.
 - Companion code-path search did not find `services/api/src/finance/refund-policy.ts` or `services/api/src/library/circulation-policy.ts`. Both code increments are therefore recorded as primary-only, not falsely mirrored into guessed paths. The two module catalogues and both frontend module data registers disclose this asymmetry.
 - The 91-module catalogue remains 91 In progress, 0 Planned, 0 verified complete and 0 production accepted. FIN-006 and LIB-003 remain In progress.
+
+
+### LIB-003 exact-head workflow update — 24 December 2026
+
+- PR #1092 remains draft at head `713821b6e5454682095369e03496cb587f0b1efb`. API container, dependency review and repository governance have passed; ULMS CI and CodeQL remain in progress at the latest observation. The module remains In progress.
+- PR #1091 FIN-006 remains draft/unmerged with all five exact-head workflows passed. It is not a module completion or production acceptance.
