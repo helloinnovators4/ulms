@@ -9,6 +9,10 @@ import { TenantRequestContext } from "../security/tenant-request-context";
 import { NotificationsOutboxWriter } from "./notifications-outbox-writer";
 import { CreateNotificationInput, NotificationCategory, TenantNotification } from "./notifications.types";
 
+interface TenantCommunicationPreference extends TenantDocument {
+  actorId: string;
+  inApp: { academic: boolean; finance: boolean; service: boolean; system: true };
+}
 interface ActiveMembership extends TenantDocument {
   actorId: string;
   membershipId: string;
@@ -124,6 +128,18 @@ export class NotificationsService {
       const recipients = await memberships.find({ actorId: input.recipientActorId, status: "ACTIVE" }, { session }).limit(2).toArray();
       if (recipients.length !== 1 || recipients[0].tenantId !== tenantId) {
         throw new NotFoundException("A single active recipient membership was not found in this institution.");
+      }
+      const preference = await this.mongo.tenantCollection<TenantCommunicationPreference>(
+        "tenant_communication_preferences", this.tenant,
+      ).findOne({ actorId: input.recipientActorId }, { session });
+      if (input.category !== "system" && preference?.inApp?.[input.category] === false) {
+        const suppressionId = randomUUID();
+        await this.outbox.append({
+          eventType: "communications.notification.suppressed",
+          aggregateId: suppressionId,
+          payload: { recipientActorId: input.recipientActorId, category: input.category, reason: "recipient-opted-out" },
+        }, session);
+        return { notificationId: null, deliveryState: "suppressed-by-recipient-preference" as const };
       }
       const now = new Date();
       const item: TenantNotification = {
