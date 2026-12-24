@@ -334,3 +334,15 @@ A module remains In progress until its actual user journey, authenticated API, t
 - **CI workflow correction:** the MAC dependency chain now carries pull-request workflow triggers without a main-only target filter. This enables stacked PRs to receive checks when their base branch contains the updated workflows. Exact-head status still must be checked per PR; the change does not retroactively guarantee checks on every historical stack.
 
 All listed PRs remain draft. Passing CI does not authorize merging a draft, replace human review, complete a module, or establish production acceptance.
+
+
+## Parallel execution checkpoint — 24 December 2026
+
+- Maintained the 91-module / 16-workstream programme as active scope; no module status is promoted to complete on the basis of a policy helper, UI slice, PR or CI alone.
+- Added a global architecture research extension to the ecosystem audit in both repositories, covering Moodle plugin governance, Open edX modular/MFE/event-bus decomposition, Sakai and Canvas product comparisons, MongoDB tenant-model/transaction trade-offs, OWASP tenant-aware asynchronous work, OAuth 2.0 RFC 9700, WCAG 2.2, OpenTelemetry, optional 1EdTech exchange formats, library RFID and EU AI Act education-use classification.
+- Extended analytics privacy hardening in primary draft PR #1082 to cover additional student/learner/staff/employee/person/user identifiers and number fields, national identifiers, passport numbers and birth-date variants. Mirrored the first-party event source/tests to the companion repository where those exact paths exist.
+- Rebased PR #1082 onto the latest primary mainline after the audit-document commits. Current branch head: `f351f09e68aca73a9646a6dfa6757133ca9ef822`; compare is one commit ahead and zero behind main; PR is still draft and mergeable. Five exact-head workflows have been queued; no success is claimed until all finish.
+- Companion parity remains partial at file level: the first-party event source/tests exist and were mirrored; metric-definition policy source/tests do not currently exist in that repository.
+- Continue parallel lanes: (A) tenant/auth/security foundations, (B) academic/learning lifecycle, (C) finance/library/communications, (D) MAC/MAD and deployment orchestration, (E) integrations/developer/offline/device, (F) analytics/search/reporting and reliability. Prioritize cross-tenant authorization, durable persistence/outbox, failure recovery and end-to-end acceptance over adding scaffolds.
+
+No production deployment, external certification or live production acceptance was performed in this checkpoint.
