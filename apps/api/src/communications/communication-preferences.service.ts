@@ -20,6 +20,29 @@ interface PreferenceInput {
 const DEFAULTS = Object.freeze({ academic: true, finance: true, service: true, system: true as const });
 const CATEGORIES = ["academic", "finance", "service", "system"] as const;
 
+
+function strictRecord(value: unknown, allowed: readonly string[], field: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new BadRequestException(field + " must be a plain object.");
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) throw new BadRequestException(field + " must be a plain object.");
+    const keys = Reflect.ownKeys(value);
+    const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    for (const key of keys) {
+      if (typeof key !== "string" || !allowed.includes(key)) throw new BadRequestException(field + " contains unsupported fields.");
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new BadRequestException(field + " cannot contain accessor or non-enumerable properties.");
+      }
+      snapshot[key] = descriptor.value;
+    }
+    return snapshot;
+  } catch (error) {
+    if (error instanceof BadRequestException) throw error;
+    throw new BadRequestException(field + " must be a safely readable plain object.");
+  }
+}
+
 @Injectable()
 export class CommunicationPreferencesService {
   constructor(
@@ -39,19 +62,16 @@ export class CommunicationPreferencesService {
     return { tenantId: this.tenant.tenantId, actorId: this.tenant.actorId };
   }
   private validate(input: unknown): PreferenceInput {
-    if (!input || typeof input !== "object" || Array.isArray(input)) throw new BadRequestException("Preference update is invalid.");
-    const value = input as Record<string, unknown>;
-    if (Object.keys(value).sort().join(",") !== "expectedVersion,inApp" ||
-      !Number.isSafeInteger(value.expectedVersion) || (value.expectedVersion as number) < 0 ||
-      !value.inApp || typeof value.inApp !== "object" || Array.isArray(value.inApp)) {
-      throw new BadRequestException("Preference update must include an expected version and a complete in-app preference matrix.");
+    const value = strictRecord(input, ["expectedVersion", "inApp"], "Preference update");
+    const expectedVersion = value.expectedVersion;
+    if (typeof expectedVersion !== "number" || !Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+      throw new BadRequestException("Preference update must include a nonnegative safe expected version.");
     }
-    const matrix = value.inApp as Record<string, unknown>;
-    if (Object.keys(matrix).sort().join(",") !== CATEGORIES.join(",") ||
-      CATEGORIES.some(category => typeof matrix[category] !== "boolean") || matrix.system !== true) {
+    const matrix = strictRecord(value.inApp, CATEGORIES, "Preference matrix");
+    if (CATEGORIES.some(category => typeof matrix[category] !== "boolean") || matrix.system !== true) {
       throw new BadRequestException("Preference categories must be explicit booleans; mandatory system notices cannot be disabled.");
     }
-    return { expectedVersion: value.expectedVersion as number, inApp: { academic: matrix.academic as boolean,
+    return { expectedVersion, inApp: { academic: matrix.academic as boolean,
       finance: matrix.finance as boolean, service: matrix.service as boolean, system: true } };
   }
 
