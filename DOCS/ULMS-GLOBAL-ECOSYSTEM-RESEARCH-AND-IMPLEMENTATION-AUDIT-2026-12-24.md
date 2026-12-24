@@ -238,3 +238,8 @@ These changes are partial security hardening increments. They do not complete PL
 ## CI completion update — 24 December 2026
 - Correction to the earlier PR #1082 pending-status note: exact-head workflows for head f351f09e68aca73a9646a6dfa6757133ca9ef822 subsequently completed successfully across all five required checks: ULMS continuous integration, CodeQL, dependency review, API container image and repository governance. PR #1082 remains a draft and unmerged.
 - PR #1085 was rebased onto the current mainline after the catalog and audit documentation commits. Its rebased head is 5e1d5e167412b0e55e7c6a33e21a4eea9f325b46, one commit ahead and zero behind main at the time of rebasing. Its exact-head workflows must be rechecked; previous workflow results belong to the superseded head and are not validation evidence for the rebased commit.
+
+## Final branch-head correction — 24 December 2026
+- PR #1085 was rebased after the catalogue and audit documentation commits. The current head at this checkpoint is ff7afbd8b194531af44285fd1143f431bf63c2ad, one commit ahead and zero behind main.
+- On this exact head, API container image, dependency review and repository governance have passed. ULMS CI and CodeQL remain in progress; the MongoDB replica-set setup completed in CI and the workspace setup is underway. No full exact-head validation is claimed yet.
+- PR #1082's five required checks have all passed on head f351f09e68aca73a9646a6dfa6757133ca9ef822; it remains a draft and unmerged.
