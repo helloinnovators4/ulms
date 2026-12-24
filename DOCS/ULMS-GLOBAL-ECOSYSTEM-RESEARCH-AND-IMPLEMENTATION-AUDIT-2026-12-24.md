@@ -432,3 +432,8 @@ The following official references were rechecked during this checkpoint. They ar
 10. **Accessibility:** WCAG 2.2 is the current W3C recommendation baseline for accessible web and PWA journeys; include manual keyboard, assistive-technology, zoom/reflow and authentication testing. https://www.w3.org/TR/WCAG22/
 
 **Research conclusion:** ULMS's defensible independence is ownership of domain models, service implementations, security enforcement, data, events, developer contracts and operations. External standards may inform terminology or optional import/export adapters; they must not be required for core runtime operation. Respect third-party copyright, licensing and patent terms; do not reproduce protected specification text or diagrams as ULMS-owned assets.
+
+
+### COM-001 final exact-head workflow result — 24 December 2026
+
+The prior note that ULMS CI and CodeQL were still running is superseded. The latest exact-head run for primary PR #1093 completed all five workflows successfully: ULMS CI, CodeQL, API container, dependency review and repository governance. PR #1093 remains draft and unmerged. COM-001 remains In progress; passing PR workflows do not establish module completion or production acceptance.
