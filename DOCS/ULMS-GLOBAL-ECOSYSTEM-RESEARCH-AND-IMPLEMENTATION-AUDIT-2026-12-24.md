@@ -459,3 +459,12 @@ A 2024 Auditor General report, as summarized by Daily Monitor, reports that Make
 ### 91-module frontend data parity reconciliation — 24 December 2026
 
 A row-by-row comparison found eight stale/different module entries between the two `apps/web/src/module-catalog-data.ts` files: PPL-001 through PPL-005, FIN-003, COM-001 and COM-005. The primary dataset was used as the canonical module-status source; COM-005 was corrected to record both merged increments (primary PR #1088 and companion PR #362), and stale PPL-005 wording about pending checks was removed. The complete canonical 91-row frontend module dataset was then mirrored to the companion repository and fetched back. Both files now have identical blob SHA `c76fd07c42d5d187fb8ec2b669820035dad68980`. This verifies 91-module frontend catalogue-data parity only; it does not prove source-code, API, runtime, configuration or deployment parity.
+
+
+### PPL-002 staff-profile record hardening — 24 December 2026
+
+- Primary PR #1094: https://github.com/developulms/ulms/pull/1094. A new PPL-002 hardening increment replaces returning the caller-owned input with a fresh null-prototype snapshot built from own enumerable data-property descriptors.
+- Unsupported/inherited/symbol/non-enumerable/accessor fields are rejected; proxy reflection failures are converted into fail-closed validation errors. Tests cover hidden fields, accessors without invoking getters, a throwing ownKeys proxy and a proxy get trap that must not be invoked.
+- PR #1050 (staff-profile API foundation) and PR #1061 (idempotency replay bound to expected version) are merged. PR #1055 was closed/superseded; the current canonical history is PR #1061.
+- Latest exact-head PR #1094 workflows: API container, dependency review and repository governance passed; CodeQL and ULMS CI were still in progress. PR remains draft/unmerged. Do not mark PPL-002 complete.
+- Companion repository API source has no mapped `people` directory. Its 91-module catalogue and frontend module-data file were updated to mirror the primary PPL-002 status, but no companion source implementation was fabricated. This is documentation parity, not source/runtime parity.
