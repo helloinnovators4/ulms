@@ -1436,3 +1436,8 @@ The primary repository still has 64 open draft PRs and the companion repository 
 - LIB-003 PR #1092: all five exact-head workflows passed; remains draft and unmerged.
 - MAC PR #1084: all five exact-head workflows passed; remains draft and unmerged in its dependency stack.
 - These are partial code/test increments, not whole-module completion or production acceptance. The primary repository has 66 open PRs, all drafts; the companion has 7 open PRs, all drafts, at the latest search checkpoint. Do not bulk-merge or promote draft stacks without dependency and acceptance review.
+
+
+### Superseding workflow result — 24 December 2026
+
+The earlier note that LIB-003 PR #1092 still had CI/CodeQL running is superseded. All five exact-head workflows have now passed for `713821b6e5454682095369e03496cb587f0b1efb`. PR #1092 remains draft and unmerged; LIB-003 remains In progress.
