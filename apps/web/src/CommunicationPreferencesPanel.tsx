@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 type Matrix = { academic: boolean; finance: boolean; service: boolean; system: true };
@@ -25,34 +25,43 @@ export function CommunicationPreferencesPanel({ request }: { request: ApiRequest
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [unavailable, setUnavailable] = useState(false);
+  const requestEpoch = useRef(0);
 
   const load = useCallback(async () => {
+    const epoch = ++requestEpoch.current;
     setLoading(true);
     setMessage("");
     try {
       const result: unknown = await request("/communication-preferences/me");
+      if (epoch !== requestEpoch.current) return;
       if (!isPreferenceResponse(result)) throw new Error("The communication preference response failed validation.");
       setVersion(result.version);
       setValues(result.inApp);
       setSavedValues(result.inApp);
       setUnavailable(false);
     } catch (error) {
+      if (epoch !== requestEpoch.current) return;
       setUnavailable(true);
       setMessage(error instanceof Error ? error.message : "Communication preferences are unavailable.");
     } finally {
-      setLoading(false);
+      if (epoch === requestEpoch.current) setLoading(false);
     }
   }, [request]);
 
   useEffect(() => {
     void load();
     const reset = () => {
+      requestEpoch.current += 1;
+      setSaving(false);
       setValues(DEFAULTS);
       setSavedValues(DEFAULTS);
       setVersion(0);
       void load();
     };
     const expired = () => {
+      requestEpoch.current += 1;
+      setLoading(false);
+      setSaving(false);
       setValues(DEFAULTS);
       setSavedValues(DEFAULTS);
       setVersion(0);
@@ -62,6 +71,7 @@ export function CommunicationPreferencesPanel({ request }: { request: ApiRequest
     window.addEventListener("ulms:tenant-context-changed", reset);
     window.addEventListener("ulms:session-expired", expired);
     return () => {
+      requestEpoch.current += 1;
       window.removeEventListener("ulms:tenant-context-changed", reset);
       window.removeEventListener("ulms:session-expired", expired);
     };
@@ -75,6 +85,7 @@ export function CommunicationPreferencesPanel({ request }: { request: ApiRequest
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving || loading || unavailable) return;
+    const epoch = requestEpoch.current;
     setSaving(true);
     setMessage("");
     try {
@@ -83,6 +94,7 @@ export function CommunicationPreferencesPanel({ request }: { request: ApiRequest
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ expectedVersion: version, inApp: values }),
       });
+      if (epoch !== requestEpoch.current) return;
       if (!isPreferenceResponse(result) || result.version !== version + 1 ||
           result.inApp.academic !== values.academic || result.inApp.finance !== values.finance ||
           result.inApp.service !== values.service) {
@@ -93,9 +105,10 @@ export function CommunicationPreferencesPanel({ request }: { request: ApiRequest
       setSavedValues(result.inApp);
       setMessage("Your in-app notification preferences have been saved.");
     } catch (error) {
+      if (epoch !== requestEpoch.current) return;
       setMessage(error instanceof Error ? error.message : "Preferences could not be saved. Reload and try again.");
     } finally {
-      setSaving(false);
+      if (epoch === requestEpoch.current) setSaving(false);
     }
   };
 
