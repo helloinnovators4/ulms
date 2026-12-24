@@ -407,3 +407,10 @@ The earlier note that LIB-003 PR #1092 still had CI/CodeQL running is superseded
 - Regression tests cover hidden properties, accessors without invoking getters, inherited properties and hostile proxy reflection.
 - At the latest exact-head check, dependency review and repository governance passed; ULMS CI, CodeQL and API container workflows were still in progress. PR remains draft/unmerged; no test-suite pass or module completion is claimed.
 - The companion repository's API source tree currently exposes only an `analytics` directory at `services/api/src`; it has no verified communications policy path. This code change is primary-only. The canonical module catalogue mirror was synchronized from primary after this update; that proves catalogue-file parity only, not source-code parity.
+
+
+### COM-001 latest workflow observation and queue snapshot — 24 December 2026
+
+- Primary PR #1093 remains draft/unmerged. At the latest exact-head observation, API container, dependency review and repository governance completed successfully; ULMS CI and CodeQL were still in progress. Do not describe the PR as fully green until those exact-head checks complete.
+- The current open PR queue is 67/67 drafts in `developulms/ulms` and 7/7 drafts in `helloinnovators4/ulms`. No open PR is currently non-draft, so there is no eligible ready-for-review merge queue. Do not bulk-merge draft stacks.
+- Primary and companion canonical module catalogue files were synchronized again after the COM-001 status update. The latest mirror operation completed; verify the blob SHA before asserting parity in a later checkpoint. The companion API source directory has no mapped communications policy path, and the companion module-data file does not currently contain a COM-001 entry; these are documented mapping gaps, not proof of implementation parity.
