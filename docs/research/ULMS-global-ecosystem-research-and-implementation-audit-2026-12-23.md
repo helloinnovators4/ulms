@@ -441,3 +441,72 @@ Official references:
 7. Revisit finance message versions and reconciliation mappings whenever the ISO 20022 catalogue changes.
 
 Research is not a substitute for jurisdiction-specific legal review, payment-provider certification, 1EdTech conformance testing or production acceptance.
+
+### Comparative platform architecture research — official documentation refresh, 2026-12-23
+
+This refresh compares extension and service-boundary patterns from Moodle, Open edX and Sakai. These are references, not replacements for ULMS's approved React/TypeScript + NestJS/Fastify + MongoDB architecture.
+
+- **Moodle:** its official architecture describes a core surrounded by typed plugins with consistent installation, upgrade, permission and configuration behavior. Its External Services framework supports external systems and Moodle's own AJAX/mobile clients. ULMS should keep extensions behind versioned domain contracts and make OpenAPI APIs the supported surface for web, PWA, mobile and partner clients. References: https://docs.moodle.org/dev/Moodle_architecture and https://docs.moodle.org/dev/Web_services
+- **Open edX:** current documentation describes a central LMS/Studio platform supplemented by independently deployed applications and React micro-frontends, with stable documented APIs where possible. ULMS should use bounded domains and extract services/workers only when ownership, scale, security or release needs justify it—not make every screen a microservice. References: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html and https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- **Sakai:** current developer guidance emphasizes shared kernel services for user management, authorization, content, session and scheduling; business rules belong in services; request-specific state must not leak through singleton fields or ThreadLocal. ULMS should use shared platform services and explicit immutable tenant/actor/request context across HTTP, workers and events. References: https://github.com/sakaiproject/sakai/blob/master/AGENTS.md and https://github.com/sakaiproject/sakai
+- **1EdTech:** the standards portal identifies Edu-API for higher-education academic enterprise data; LTI for secure tool launch; QTI for assessment portability; CASE for competencies; Caliper for learning analytics events; CLR/Open Badges for credentials; Common Cartridge for content packaging; and OneRoster mainly for K–12 roster/gradebook interchange. ULMS should prioritize Edu-API for university SIS/LMS/campus integration, LTI 1.3/Advantage for external tools, QTI for assessments, CASE for competency alignment, Caliper for analytics and CLR/Open Badges for learner records. Do not substitute OneRoster for higher-ed Edu-API. References: https://standards.1edtech.org/ , https://www.1edtech.org/standards/lti , https://www.1edtech.org/standards/qti and https://www.1edtech.org/workstream/analytics
+
+#### Cross-platform architecture decisions
+
+1. Preserve ULMS's approved technology choices; import proven boundaries and patterns, not upstream stacks or framework dependencies.
+2. Keep shared platform services for identity, tenant context, authorization, audit, events, content, scheduling, secrets and observability.
+3. Make every module's API contract, authorization, audit behavior, event contract, lifecycle and UI state explicit and testable.
+4. Build plugin/provider adapters through versioned capability contracts and conformance suites; do not allow arbitrary modules to bypass platform governance.
+5. Select interoperability standards by institutional context and data exchange; require conformance tests and versioned mappings.
+6. A catalogue item, route, policy, API endpoint or isolated test is a partial increment until the complete tenant-safe user and operational lifecycle passes acceptance.
+
+
+## Independent native-technology ownership and 24 December 2026 execution refresh
+
+### Binding architecture decision
+
+ULMS core capabilities are to be designed, implemented, operated and governed as first-party ULMS technology. ULMS must not require a 1EdTech, vendor, competitor or external education-platform API to run its core academic, learning, assessment, analytics, credentials, identity, integration, device or institutional workflows.
+
+External specifications and products are research references. ULMS develops its own domain models, services, protocols, event pipelines, assessment runtime, credential issuer/verifier, identity and authorization platform, extension framework, device SDK and operations control plane. Compatibility import/export or protocol adapters may be added only as optional, replaceable boundary modules when an institution explicitly needs interoperability. They must not become core dependencies, authorities for tenant membership, or sources of truth. Native ULMS workflows must remain fully functional with all external adapters disabled.
+
+This decision is recorded in the architecture ownership document and merged in both repositories on 23 December 2026:
+- https://github.com/developulms/ulms/pull/1072
+- https://github.com/helloinnovators4/ulms/pull/359
+
+### Updated standards research (official sources checked 24 December 2026)
+
+- 1EdTech's current standards portal groups Edu-API (higher-education administrative data), LTI (tool launch/integration), QTI (assessment interchange), CASE (competency frameworks), Caliper (learning activity analytics), CLR/Open Badges (credentials/learner records), and Common Cartridge (content packaging). These are useful capability maps; ULMS owns its own native implementations and may provide optional compatibility only. https://standards.1edtech.org/ and https://www.1edtech.org/specifications
+- LTI Core 1.3 is listed as Final and describes secure launches and service integrations. ULMS native tool execution and authorization must not depend on LTI; an optional LTI adapter can be considered separately. https://standards.1edtech.org/lti/ and https://www.1edtech.org/standards/lti
+- QTI 3.0 is a final public specification for exchange of assessment items, tests and results, including accessible delivery options. ULMS must own its assessment item model, authoring, scheduling, delivery, scoring and results engine; any QTI import/export is optional. https://www.1edtech.org/standards/qti/index and https://www.imsglobal.org/spec/qti/v3p0/oview/
+- Open Badges 3.0 and CLR 2.0 use JSON/JSON-LD achievement assertions and verifiable credential techniques. ULMS must own credential issuance, signing, key lifecycle, verification, status/revocation, evidence and learner disclosure; optional format compatibility must not outsource trust decisions. https://www.1edtech.org/standards/open-badges
+- Caliper describes a shared vocabulary for learning activity measurement. ULMS's first-party event contract is already merged, but durable source authorization, persistence, processing, retention and MAD analytics remain outstanding. https://www.1edtech.org/standards/details
+- MongoDB multi-document transactions provide atomic multi-document operations; transactions are available on replica sets and sharded clusters. ULMS acceptance must run against a replica-set environment and verify rollback, retries and isolation. https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/replication/
+- WCAG 2.2 remains the W3C-recommended current accessibility target for product development. https://www.w3.org/TR/WCAG22/
+
+### New verified repository activity
+
+- Primary repository PR #1072 merged the independent native-technology ownership decision; companion repository PR #359 merged the corresponding decision. The architecture document and canonical 91-module catalogue were verified byte-identical across the two repositories at the last parity check. This does not establish full source-tree parity.
+- Primary PR #1067 merged on 24 December 2026 at 117ea0b1f290f891c379e6cd919dd0c142bfc5da7. It adds focused current-main LRN-004 submission lifecycle service tests and acceptance documentation. Its exact-head CI, CodeQL, Dependency Review, API container image and repository governance workflows all completed successfully. LRN-004 remains partial: replica-set HTTP concurrency/tenant-isolation/rollback tests, verified unique-index race coverage, secure attachment scanning/storage, late-policy extensions, gradebook/notification integration and browser acceptance remain outstanding.
+- Primary PR #1069 established the first-party learning telemetry event contract; #1070 hardened opaque identifier boundaries. These are contract/security foundations, not a persisted analytics pipeline or dashboard.
+
+### Current programme accounting and repository boundary
+
+The primary mainline catalogue contains 91 atomic modules across 16 workstreams, currently labelled 91 In progress, 0 Planned, 0 fully accepted. These are programme labels, not implementation completion. No module is to be promoted to complete without its full module-specific acceptance evidence. The two repositories' 91-module catalogue blob hashes match; their entire codebases are not thereby synchronized. Reconcile source by source, preserve unique work, and do not blindly mirror or cherry-pick duplicate commits.
+
+At this 24 December check, the connected GitHub listing returned 55 open PRs in developulms/ulms and 7 in helloinnovators4/ulms. Most are drafts or stacked branches; each requires current-head CI, base/mergeability and diff review. Do not equate open PR count with completed modules.
+
+### Execution order (parallel workstreams, shared gates)
+
+1. Platform/tenant + identity/security + MongoDB replica-set foundations.
+2. MAC deployment operation lifecycle, provider registry and secret-reference boundaries; then provider-specific execution adapters and verified deployment/rollback.
+3. Whole-project frontend #517/#641, replacing generic placeholders only when the matching authenticated API workflow exists.
+4. Academic and People lifecycles; preserve PPL-001/PPL-002/PPL-003/PPL-005 as partial until full privacy, authorization, audit and browser acceptance.
+5. Learning, assessment and records: assignment/submission, content runtime, examination, gradebook, moderation, transcript and credential lifecycles.
+6. Finance, library and communications: transactional ledger/reversals, payment reconciliation, circulation, approval-based announcements and delivery orchestration.
+7. First-party integration/developer platform, offline/device synchronization, durable analytics/search and MAD.
+8. Operations: observability, SLOs, backup/restore drills, incident recovery and deployment acceptance.
+
+Every lane must preserve trusted tenant context, authorization, privacy, audit/outbox, idempotency, concurrency behavior, accessibility, API/UI parity, tests and operational evidence. No external education API is a prerequisite for native ULMS functionality.
+
+---
+Refresh prepared 2026-12-24. Research references are not certification, conformance, legal-compliance or production-deployment claims.
