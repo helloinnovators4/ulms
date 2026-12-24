@@ -1463,3 +1463,8 @@ The prior note that ULMS CI and CodeQL were still running is superseded. The lat
 ### 91-module frontend data parity reconciliation — 24 December 2026
 
 A row-by-row comparison found eight stale/different module entries between the two `apps/web/src/module-catalog-data.ts` files: PPL-001 through PPL-005, FIN-003, COM-001 and COM-005. The primary dataset was used as the canonical module-status source; COM-005 was corrected to record both merged increments (primary PR #1088 and companion PR #362), and stale PPL-005 wording about pending checks was removed. The complete canonical 91-row frontend module dataset was then mirrored to the companion repository and fetched back. Both files now have identical blob SHA `c76fd07c42d5d187fb8ec2b669820035dad68980`. This verifies 91-module frontend catalogue-data parity only; it does not prove source-code, API, runtime, configuration or deployment parity.
+
+
+### PPL-002 source mapping — 24 December 2026
+
+Primary PR #1094 hardens `services/api/src/people/staff-profile-record-policy.ts` with descriptor-based immutable snapshots and hostile-proxy regression tests. API container, dependency review and repository governance passed; CodeQL and ULMS CI were in progress at last exact-head check. PR remains draft/unmerged. PR #1050 and PR #1061 are merged; PR #1055 was superseded/closed. The companion API source directory currently contains only `analytics`, with no verified `people` implementation path. Catalogue and frontend module-data records are mirrored, but source/runtime parity is not established. PPL-002 remains In Progress.
