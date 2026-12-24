@@ -543,3 +543,46 @@ A recursive Git tree comparison was performed against each repository's `main` b
 ### FIN-002 CI correction — 24 December 2026
 
 The first PR #1096 run failed because the adversarial test block was inadvertently appended to the TypeScript production policy instead of only the .test.cjs file. The job logs pinpointed TypeScript errors (test, entry and assert undefined in production source). The production source was corrected, the test cases remain in the test file, and the branch head advanced to 3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a. All five workflows restarted and were queued at the latest observation. The failure is disclosed rather than overwritten as a pass.
+
+
+## Global research refresh — cross-cutting architecture, governance and security (24 December 2026)
+
+This refresh adds current primary-source findings to the existing global research crosswalk. These are design references, not permission to import third-party code or make ULMS dependent on another platform's API.
+
+### Whole-university enterprise architecture
+
+UCISA's Higher Education Reference Models (HERM) provide standardized business and data architecture views of higher education institutions and a whole-of-institution perspective. ULMS should use this kind of capability mapping as a completeness check across academic, research, finance, people, facilities, governance, student support and institutional operations; the ULMS domain model and module boundaries remain independently designed. Source: https://www.ucisa.ac.uk/Communities/Enterprise-Architecture/HERM
+
+### Modular learning-platform architecture
+
+Open edX documents a platform with a central platform component supported by independently deployed applications and React micro-frontends, using stable documented interfaces where appropriate. ULMS can learn from bounded services and independently deployable workspaces without reproducing another project's technology stack or adopting its APIs. Source: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+
+### Multi-tenant security and identity
+
+OWASP's multi-tenant guidance identifies tenant-context injection, cross-tenant leakage, IDOR, noisy-neighbour risks, tenant-aware asynchronous work and onboarding/offboarding as material threat areas. ULMS should derive tenant context from server-verified identity and membership, enforce tenant scope in every data/cache/storage/queue path, isolate cross-tenant operations behind explicit least-privileged service identities, and audit those operations. Client-supplied tenant identifiers are selectors, never proof of authority. Source: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+
+IETF RFC 9700 is the January 2025 OAuth 2.0 Security Best Current Practice. ULMS identity and delegated authorization designs should be threat-modelled against it, including removing deprecated insecure flows and hardening token and redirect handling. Source: https://www.ietf.org/rfc/rfc9700.html
+
+NIST SP 1800-35 (June 2025) provides implementation patterns for zero-trust architectures across on-premises and multi-cloud environments. ULMS should continuously authorize access to resources, not infer trust from network location; apply this to MAC, service identities, deployment agents, devices and institutional administrators. Source: https://pages.nist.gov/zero-trust-architecture/
+
+### Data consistency, eventing and observability
+
+MongoDB documents multi-document ACID transactions for replica sets and sharded clusters, while cautioning that transaction overhead does not replace effective schema design. ULMS should use native MongoDB transactions where multi-document atomicity is necessary, backed by integration tests against a replica set, explicit transaction boundaries and tenant-scoped unique indexes. Source: https://www.mongodb.com/docs/manual/core/transactions/
+
+MongoDB Change Streams provide database change notifications on replica sets and sharded clusters. They can support downstream observation and processing, but must not be mistaken for a durable business-event contract or a replacement for ULMS's transactional outbox, idempotent consumers, replay controls and audit trail. Source: https://www.mongodb.com/docs/manual/changestreams/
+
+OpenTelemetry is a vendor- and tool-neutral framework for generating, collecting and exporting traces, metrics and logs; it is not itself a storage/visualization backend. ULMS should own the telemetry schemas, tenant privacy, retention and MAD experience, while preserving the ability to select or replace backends. Source: https://opentelemetry.io/docs/what-is-opentelemetry/
+
+### Accessibility and portable credentials
+
+WCAG 2.2 is a W3C Recommendation (12 December 2024) and should be the accessibility baseline for responsive web, PWA, administrative consoles and student workflows. Build automated checks and manual keyboard/screen-reader acceptance into each module rather than postponing accessibility to a final audit. Source: https://www.w3.org/TR/WCAG22/
+
+W3C Verifiable Credentials Data Model v2.0 is a Recommendation (15 May 2025), describing issuer/holder/verifier roles and tamper-evident credential claims. ULMS should build its own credential issuance, key management, status/revocation, presentation and verification services; compatibility formats can be optional edge adapters. Source: https://www.w3.org/TR/vc-data-model/
+
+1EdTech Open Badges 3.0's June 29, 2026 final release aligns achievement/skill claims with the VC Data Model v2.0. Treat it as a portability benchmark only. Before implementing any compatibility profile, review the applicable specification distribution, patent/IP notices and licensing; do not copy specification text, diagrams or reference implementation code into ULMS. Sources: https://www.imsglobal.org/spec/ob/v3p0 and https://www.1edtech.org/standards/open-badges
+
+### Uganda AIMS/ACMIS governance evidence
+
+The Office of the Auditor General's 2021 report records AIMS concerns around unclear system/data ownership, software source-code escrow not being kept current and the lack of adequate contractual audit provisions. Makerere DICTS publicly recorded the vendor disabling the AIMS student portal in September 2021 while the university retained restricted access to complete outstanding data downloads. These sources reinforce the requirement for institution-owned data, continuous source-code escrow/version custody, independent audit rights, tested export/restore, contractual exit assistance and continuity that cannot be disabled by a vendor dispute. Sources: https://www.oag.go.ug/storage/megareports/AGRPT%40CON2021.pdf and https://dicts.mak.ac.ug/index.php/articles/transitioning-aims-acmis
+
+**Architecture decisions carried into ULMS:** own the core; use standards as non-binding research/optional adapters; establish whole-university capability traceability; enforce server-derived tenant identity; design explicit and auditable cross-tenant system identities; make financial and academic records immutable/auditable; use transactions plus outbox and idempotency; provide backend-neutral telemetry; build WCAG 2.2 into delivery; and guarantee university data portability, backup/restore and vendor-independent continuity.
