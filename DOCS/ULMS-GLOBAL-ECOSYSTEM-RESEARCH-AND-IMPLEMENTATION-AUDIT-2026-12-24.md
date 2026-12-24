@@ -635,3 +635,57 @@ Continue the 16 workstreams in parallel while maintaining one controlled shared-
 For each module, retain implementation commit, exact-head CI, authenticated HTTP evidence, tenant/role negative tests, replica-set transaction/concurrency/rollback evidence where applicable, audit/outbox evidence, browser/PWA accessibility tests and operational recovery evidence. Keep catalogue status at In progress until that module's own acceptance gates pass. No production deployment or legal/standards certification is inferred.
 
 No continuous background execution is implied. Tool-enabled work occurs during active execution sessions only.
+
+
+## 14. Expanded global research register — 24 December 2026
+
+### Comparative systems and transferable design lessons
+
+| Research domain | Reference systems / practices | ULMS-native development outcome |
+|---|---|---|
+| University administration | AIMS/ACMIS comparative study, higher-education SIS patterns | Institution lifecycle, governance, academic structure and registrar workflows |
+| Learning management | Moodle, Open edX, Sakai | Native course runtime, authoring, activity, assessment and collaboration engines |
+| Academic records | Registrar, examination, transcript and progression systems | Authoritative, versioned, auditable student record ledger |
+| Enterprise operations | ERPNext, Frappe Education and ERP patterns | Integrated finance, procurement, HR, inventory and institutional administration |
+| Identity and trust | OIDC/OAuth concepts, NIST Zero Trust, OWASP guidance | ULMS identity, MFA, tenant-aware authorization, workload identity and policy evaluation |
+| Data platform | MongoDB document modelling, replica sets, transactions, indexes and migrations | Native persistence contracts, tenant isolation profiles, transactional domain writes |
+| Event architecture | Transactional outbox/inbox, durable delivery, idempotency and saga patterns | ULMS-owned event fabric and workflow orchestration |
+| Integration | Webhooks, adapters, SDKs, schema/version governance | Independent integration runtime and developer ecosystem |
+| Analytics | Institutional BI, learning analytics, event modelling | Native operational and academic intelligence with privacy controls |
+| Search | Full-text, faceted, vector and hybrid retrieval | Unified, tenant-authorized search and discovery |
+| Credentials | Credential lifecycle, signing, verification and revocation patterns | Native credential issuer, verifier and institutional trust registry |
+| Offline and devices | PWA, IndexedDB, Service Workers, background sync | Durable local operation, conflict policy, device trust and revocation |
+| Infrastructure | Cloud hosting, self-hosting, infrastructure as code, deployment pipelines | MAC-managed provider-neutral deployment and recovery |
+| Security engineering | OWASP, NIST, secure SDLC, policy-as-code | Continuous threat controls, audit, supply-chain and runtime security |
+| Observability | OpenTelemetry traces, metrics and logs | Platform telemetry, tenant-aware diagnostics and alerting |
+| Accessibility | WCAG 2.2, keyboard and assistive-technology testing | Accessible UI acceptance across all institutional workspaces |
+
+### Research conclusions that affect implementation
+
+1. Prefer a modular core with explicit module contracts and upgrade-safe extension points. Avoid both a tightly coupled monolith and premature fragmentation into many independently operated services.
+2. Separate learner-facing course delivery, course authoring and specialist workflows where their release and access requirements differ.
+3. Choose tenant data isolation per institutional risk and workload. Support shared collections with strict tenant scoping where appropriate, and isolated databases or clusters where stronger separation is required. Do not use one collection per tenant in a shared database as a default pattern.
+4. Treat tenant identity as a security boundary across HTTP, workers, scheduled jobs, queues, caches, object storage, analytics and search.
+5. For multi-document business invariants, use replica-set transaction boundaries with explicit retry, idempotency and rollback semantics. Keep external provider calls outside database transactions; coordinate them through durable workflow state and reconciliation.
+6. Make audit, outbox, idempotency and correlation first-class domain infrastructure rather than optional module features.
+7. Design native interoperability formats and adapters as optional edge capabilities. Standards such as LTI, QTI, Caliper, CASE, Edu-API and Open Badges may inform compatibility profiles, but core ULMS operation must not require external APIs or vendor-hosted runtimes.
+8. Keep MAC as the privileged control plane and MAD as the operational visibility plane. Separate institutional administration from platform-wide infrastructure privileges.
+9. Treat offline writes as durable commands with device identity, tenant binding, version checks, conflict resolution and revocation; a cached read-only screen is not offline acceptance.
+10. Make portability, backups, restore drills, export formats and provider exit procedures explicit requirements for institutional sovereignty.
+
+### Primary research sources
+
+- Moodle architecture and plugin governance: https://docs.moodle.org/dev/Moodle_architecture
+- Open edX architecture: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+- Sakai project: https://www.sakailms.org/
+- Frappe Education: https://docs.frappe.io/education/introduction
+- MongoDB multi-tenant architecture: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/
+- MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/
+- OWASP Multi-Tenant Security: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP Zero Trust: https://cheatsheetseries.owasp.org/cheatsheets/Zero_Trust_Architecture_Cheat_Sheet.html
+- OpenTelemetry: https://opentelemetry.io/docs/what-is-opentelemetry/
+- WCAG 2.2: https://www.w3.org/TR/WCAG22/
+
+### Research boundary
+
+These are comparative research findings and architectural recommendations, not claims that ULMS has implemented or certified every capability. AIMS and ACMIS must be evaluated against the user's intended institutional workflows and available evidence; do not infer their exact product capabilities from the acronyms alone.
