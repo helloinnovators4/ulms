@@ -42,7 +42,7 @@ test("accepts only the ULMS first-party event taxonomy and bounded identifiers",
 
 test("rejects sensitive, unapproved, free-text and oversized attributes", () => {
   for (const attributes of [
-    { email: "person@example.invalid" }, { studentId: "private-id" }, { comment: "free text" },
+    { email: "person@example.invalid" }, { studentId: "private-id" }, { student_id: "private-id" }, { staff_id: "private-id" }, { national_id: "private-id" }, { passport_number: "private-id" }, { comment: "free text" },
     { vendorPayload: { nested: true } },
     { courseRef: "x", moduleRef: "x", activityRef: "x", attemptRef: "x", resourceType: "x",
       durationSeconds: 1, completionPercent: 1, resultCategory: "x", deliveryMode: "x", deviceClass: "x", termRef: "x", extra: "x" },
