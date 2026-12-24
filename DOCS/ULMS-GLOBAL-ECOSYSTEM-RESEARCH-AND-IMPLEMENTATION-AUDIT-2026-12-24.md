@@ -697,3 +697,27 @@ These are comparative research findings and architectural recommendations, not c
 - Companion PR #365 latest research commit: 281220b0efdc850c4fb6d7226c23f94e4eb93f59.
 - The latest exact-head checks for both research commits were still running or queued at the last poll. Earlier successful checks on older commit heads do not validate these newer commits.
 - Latest open PR search returned 71 open drafts in developulms/ulms and 10 open drafts in helloinnovators4/ulms. Search results are point-in-time snapshots and must be refreshed before merge decisions.
+
+
+## Session delta — live repository follow-up, 24 December 2026 (12:25 UTC)
+
+This section supersedes earlier open-PR counts and workflow observations above where they conflict.
+
+### Live programme and repositories
+- Canonical catalogue remains 91 atomic modules across 16 workstreams: 91 In progress, 0 Planned, 0 fully implemented and verified. This is a tracking state, not a completion claim.
+- Current open PR search returned 71 open PRs in developulms/ulms and 10 in helloinnovators4/ulms. They are primarily draft increments; do not merge on existence or stale CI alone.
+- Three partial increments are merged on primary mainline: PLT-001 tenant-membership claim hardening (#1085), COM-005 in-app preference enforcement (#1088), and ANA-002 analytics input/sensitive-field hardening (#1090). None completes its module.
+- Research PR #1073 (primary) and #365 (companion) remain draft/unmerged; their observed exact-head CI checks passed at this checkpoint.
+
+### Parallel implementation updates
+- Primary OPS-001: PR #721 head `7c46ea20959b8d5ec6fe2b6de5f4fec6864a85fd` adds strict own-descriptor snapshots for job envelopes and JSON payloads, rejects accessors/inherited/symbol/hidden fields, sparse/extended arrays and hostile proxy reflection, freezes the accepted snapshot, bounds payload size/depth and retry policy, and adds adversarial tests. Typecheck and build passed; test step failed in the web test suite with Vite dependency-scan errors reporting that the server was restarting/closed while resolving existing GradebookWorkspace contract imports. CodeQL, governance and dependency review passed. This failure is not attributed to the OPS policy without evidence; failed workflow jobs were rerun for diagnosis. PR remains draft and OPS-001 is incomplete: durable MongoDB job state, tenant/idempotency indexes, lease/heartbeat execution, authorized handlers, retry/dead-letter lifecycle and replica-set crash/concurrency acceptance remain open.
+- Companion COM-003: PR #363 head `38edd24b7deb3d8a8bb82810d993a22e4149b78b` adds adversarial tests for proxy descriptor and prototype-inspection traps; it verifies authorization and persistence are not reached after failed reflection. Exact-head companion CI was queued/in progress at the last observation. PR remains draft and notification delivery lifecycle/provider adapters/receipt/retry acceptance remain open.
+- Primary FIN-002 PR #1096 and LIB-003 PR #1097 remain separate strict-input hardening increments. Their code changes are not equivalent to durable finance posting or full circulation lifecycle acceptance.
+
+### Architecture and sovereignty research reinforcement
+- Current MongoDB guidance supports selecting tenant isolation by workload and risk: shared collections with strict tenant filtering for many structurally similar tenants; separate databases for smaller or more varied populations requiring stronger isolation; avoid collection-per-tenant as the default. Source: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/ and https://www.mongodb.com/docs/v8.0/core/moveable-collections/multi-tenant/
+- Comparative university software engineering research highlights source-code inspectability, institutional ownership, local rule adaptability, auditability and internal operational capacity as important procurement/build considerations. Source: https://www.mdpi.com/2079-8954/14/8/992
+- Open edX's current project description documents a modular monolith with independently deployable applications and React micro-frontends. This is a decomposition reference only; ULMS must keep its own runtime, domain contracts and data authority. Source: https://github.com/edx/edx-platform
+
+### Acceptance boundary
+All changes described here are partial implementation increments. No claim is made that any of the 91 modules is fully accepted, that the two source trees are identical, or that production deployment has occurred. Update module status only against exact-head CI and module-specific authenticated, tenant-isolation, persistence, browser and operational evidence.
