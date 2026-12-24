@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { CommunicationPreferencesPanel } from "./CommunicationPreferencesPanel";
 
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 type NotificationItem = {
@@ -10,14 +11,14 @@ type NotificationItem = {
   readAt: string | null;
 };
 type InboxResponse = { items: NotificationItem[]; unreadCount: number; limit: number; nextCursor: string | null };
-type CreateNotificationResponse = { notificationId: string; createdAt: string; deliveryState: "in-app-persisted" };
+type CreateNotificationResponse = { notificationId: string; createdAt: string; deliveryState: "in-app-persisted" | "suppressed-by-recipient-preference" };
 function isCreatedNotification(value: unknown): value is CreateNotificationResponse {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   return typeof record.notificationId === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(record.notificationId) &&
     typeof record.createdAt === "string" && isIsoTimestamp(record.createdAt) &&
-    record.deliveryState === "in-app-persisted";
+    (record.deliveryState === "in-app-persisted" || record.deliveryState === "suppressed-by-recipient-preference");
 }
 
 function isIsoTimestamp(value: unknown): value is string {
@@ -210,7 +211,9 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       setRecipientActorId("");
       setTitle("");
       setBody("");
-      setSendMessage("Notification saved to the recipient's in-app inbox. External delivery is not implied.");
+      setSendMessage((result as CreateNotificationResponse).deliveryState === "suppressed-by-recipient-preference"
+        ? "The recipient opted out of this optional in-app category. No inbox item was created."
+        : "Notification saved to the recipient's in-app inbox. External delivery is not implied.");
     } catch (error) {
       if (epoch !== requestEpoch.current) return;
       setSendMessage(error instanceof Error ? error.message : "The notification could not be created.");
@@ -220,9 +223,9 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
   };
 
   return <div className="notifications-workspace">
-    <section className="notifications-panel">
+    <section className="notifications-panel" aria-labelledby="institution-inbox-title">
       <div className="notifications-panel-head">
-        <div><h2>Institution inbox</h2><p>Private notifications addressed to your account in the active institution.</p></div>
+        <div><h2 id="institution-inbox-title">Institution inbox</h2><p>Private notifications addressed to your account in the active institution.</p></div>
         <div><strong>{unreadCount}</strong><span> unread</span></div>
       </div>
       {state === "loading" && <p role="status">Loading notifications…</p>}
@@ -242,6 +245,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       </div>
       {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
+    <CommunicationPreferencesPanel request={request} />
     <section className="notifications-panel">
       <div className="notifications-panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
       <form className="notifications-form" onSubmit={send}>
@@ -252,7 +256,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
         <div className="notifications-panel-actions"><button className="notifications-button primary" type="submit" disabled={sending}>{sending ? "Saving…" : "Send notification"}</button></div>
       </form>
       {sendMessage && <p className="notifications-alert" role="status">{sendMessage}</p>}
-      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, user preferences, receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
+      <p className="notifications-muted">This workspace persists in-app inbox messages and tenant-scoped in-app preference settings. Email, SMS and push delivery, delivery receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
     </section>
   </div>;
 }

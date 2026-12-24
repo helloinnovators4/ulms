@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { findWorkspace, workspaceGroups } from './WorkspaceNavigation';
@@ -99,7 +99,7 @@ describe('ULMS application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
     expect(await screen.findByRole('heading', { name: 'Institution inbox' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Send an in-app notification' })).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/authenticated session and active institution/i));
+    await waitFor(() => expect(within(screen.getByRole('region', { name: 'Institution inbox' })).getByRole('alert').textContent).toMatch(/authenticated session and active institution/i));
     expect(screen.getByRole('button', { name: 'Send notification' })).toBeTruthy();
   });
 

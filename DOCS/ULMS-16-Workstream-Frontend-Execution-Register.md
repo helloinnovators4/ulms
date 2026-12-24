@@ -394,3 +394,13 @@ No production deployment or production acceptance was performed in this checkpoi
 - PR #1085 head 03b0c15323fb0a8d3e8901fc6572816c6955f720: all six observed checks passed; draft/unmerged.
 - PR #1086 head 0309ab7c071338df05e0191345dec04f3d36e084: all six observed checks passed; draft/unmerged.
 - Neither change marks its full module complete or constitutes production acceptance.
+
+
+## COM-005 companion preference API increment — 24 December 2026
+
+- Added authenticated tenant-context-bound self-service preference endpoints: `GET /communication-preferences/me` and `PUT /communication-preferences/me`.
+- Added strict MongoDB schema migration for `tenant_communication_preferences`, including a unique `(tenantId, actorId)` index and mandatory system in-app preference.
+- Updates require a complete preference matrix and expected version; persistence, audit and transactional outbox metadata share the tenant transaction.
+- Notification creation now checks the recipient's persisted in-app category preference inside the same transaction. Optional categories opted out by the recipient are suppressed and produce a durable suppression event; mandatory system notifications remain deliverable.
+- Added service tests for defaults, malformed/system opt-out rejection, persistence/audit/outbox, stale versions, optional suppression and mandatory system delivery.
+- This is a draft PR branch and has not passed CI at the time of this note. The companion authenticated preference UI, consent/version history, external channel adapters, real replica-set acceptance and authenticated browser acceptance remain open. No email, push or SMS delivery is claimed.
