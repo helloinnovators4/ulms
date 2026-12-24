@@ -1096,3 +1096,24 @@ For integrations, the native webhook boundary must authenticate exact raw-body s
 ### Evidence and acceptance discipline
 
 No module is marked complete or production accepted by this addendum. CI passing validates the tested commit and workflows only; it does not prove complete module scope, live provider connectivity, deployment readiness, institutional acceptance, backup restoration or disaster-recovery objectives. Continue to reconcile implementation and tests independently in both repositories.
+
+
+## Exact-head verification refresh — 24 December 2026
+
+### Primary repository
+- PR #370 (PLT-001 tenant-context membership snapshots), exact head `7a18932861a0aba670f42df954d4d5aa599c84e5`: ULMS CI, CodeQL, dependency vulnerability audit and repository governance all completed successfully. The follow-up tests cover non-enumerable membership fields and extended role arrays. PR remains draft/unmerged; this is a security increment, not full tenant-isolation acceptance.
+- PR #367 (ACA-006 admissions input snapshots), #368 (IAM authorization policy snapshots) and #369 (COM-003 notification outbox payload snapshots) retain their previously verified exact-head workflow results. All remain draft/unmerged and partial module increments.
+
+### Companion repository
+- PR #1096 (FIN-002 student account ledger input boundary), current exact head `1aafa4c6f2e6c59fceca0f1c09f355d57c1a75d2`: ULMS continuous integration, CodeQL, API container image, dependency review and repository governance all completed successfully. PR remains draft/unmerged; no ledger service or module completion is claimed.
+- PR #1097 (LIB-003 circulation strict-record boundary), exact head `a0c83543aa5c1218c111cc27f6a30eaa97955548`: ULMS continuous integration, CodeQL, API container image, dependency review and repository governance all completed successfully. PR remains draft/unmerged; no full circulation lifecycle or module completion is claimed.
+
+### Research implications refreshed from official sources
+- OWASP's current Multi-Tenant Application Security Cheat Sheet explicitly addresses verified tenant context, asynchronous consumers, cache/session keys, object storage, offboarding, audit and tenant-aware quotas. ULMS acceptance must test these paths, not only HTTP middleware.
+- NIST SP 800-207 remains the zero-trust reference: network location is not implicit trust; authenticate and authorize subjects and devices per resource access.
+- WCAG 2.2 remains the preferred W3C accessibility baseline. Automated scans alone do not prove conformance; keyboard, focus, assistive technology, zoom/reflow and end-to-end workflows require validation.
+- Open Badges 3.0's 29 June 2026 final release aligns with W3C Verifiable Credentials Data Model 2.0 and supports portable achievement claims and learner records. ULMS must retain its own credential authority, issuer keys, status and verification services; exchange compatibility is optional.
+- Erasmus Without Paper is a higher-education mobility exchange network. ULMS should own mobility records and workflows and offer an optional integration boundary rather than depend on the network as its system of record.
+
+### Acceptance discipline
+A successful workflow validates only the tested commit and its configured checks. It does not prove complete module scope, live provider connectivity, live production database operation, browser acceptance, deployment, backup restoration or institutional acceptance. Keep every affected module In Progress until its complete acceptance evidence is recorded.
