@@ -531,3 +531,15 @@ A recursive Git tree comparison was performed against each repository's `main` b
 - Exact-head workflows were queued at last check (CodeQL, ULMS CI, dependency review, repository governance and API container); validation is pending. PR is draft/unmerged.
 - Companion API source has no mapped finance directory. Catalogue and frontend module-data status are mirrored only; no source parity or FIN-002 completion is claimed.
 - Remaining production scope includes authenticated account/tenant resolution, durable unique idempotency, transactional posting and audit/outbox, posting-state and one-time reversal enforcement, fee/payment integration, reconciliation and replica-set/browser acceptance.
+
+### LIB-003 circulation evidence hardening — 24 December 2026
+
+- Primary PR #1097: https://github.com/developulms/ulms/pull/1097. The shared circulation record validator now snapshots own enumerable data-property descriptors into a null-prototype object for checkout, renewal, return, lost-item, eligibility, availability, hold and policy evidence.
+- It rejects inherited, symbol, accessor-backed and non-enumerable properties, does not invoke caller getters and converts proxy reflection exceptions into fail-closed validation errors. Added adversarial regression tests.
+- Exact-head workflows: dependency review and repository governance passed; ULMS CI, CodeQL and API container were still running at last check. PR remains draft/unmerged.
+- Companion API source currently has no mapped library directory; its catalogue and frontend module-data entries are mirrored only. No source/runtime parity is claimed.
+- Remaining acceptance includes durable copy reservation, unique idempotency, concurrent checkout/return transaction handling, atomic hold queue sequencing, fine assessment, permission enforcement and replica-set/browser tests.
+
+### FIN-002 CI correction — 24 December 2026
+
+The first PR #1096 run failed because the adversarial test block was inadvertently appended to the TypeScript production policy instead of only the .test.cjs file. The job logs pinpointed TypeScript errors (test, entry and assert undefined in production source). The production source was corrected, the test cases remain in the test file, and the branch head advanced to 3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a. All five workflows restarted and were queued at the latest observation. The failure is disclosed rather than overwritten as a pass.
