@@ -1,11 +1,11 @@
 # ULMS 16-workstream frontend execution register
 
-**Execution baseline:** 2026-12-19  
-**Canonical implementation repository:** `helloinnovators4/ulms`  
-**Additional source repository:** `developulms/ulms`  
+**Execution baseline:** 2026-12-24 audit refresh  
+**Canonical module catalogue and primary delivery repository:** `developulms/ulms`  
+**Companion/recovered repository:** `helloinnovators4/ulms`  
 **Scope:** Whole-project frontend and operational lifecycle across the 16 agreed workstreams.
 
-This register coordinates delivery; it does not replace the atomic module catalogue. The reconciled programme baseline is 91 atomic module IDs across 16 workstreams. The latest canonical module snapshot (2026-12-19) records 12 modules In progress, 79 Planned, and **0 modules verified by live acceptance**. The module catalog is mirrored from `developulms/ulms/docs/modules/catalog.md`; counts are not completion claims. Roadmap labels are not completion evidence. The 91-module register in the additional source repository must be reconciled into the canonical legacy DOC register through an explicit ID crosswalk; do not silently substitute the older 32-entry register or claim that the two catalogues are identical.
+This register coordinates frontend execution; it does not replace the atomic module catalogue. The current canonical catalogue checkpoint (2026-12-24) contains 91 unique atomic module IDs across 16 workstreams: **91 In progress, 0 Planned, 0 fully implemented and verified, and 0 production-accepted**. The earlier 2026-12-19 snapshot of 12 In progress and 79 Planned is retained only as historical context and is not the current programme count. The canonical catalogue is maintained at `developulms/ulms/docs/modules/catalog.md` and mirrored at `helloinnovators4/ulms/DOCS/ULMS-91-Module-Catalog.md`; matching catalogues establish scope/status parity only, not implementation or runtime parity. Workstream rows below describe frontend execution state and must not be mistaken for whole-module completion. Roadmap labels are not completion evidence.
 
 ## Execution order and operational scope
 
