@@ -602,7 +602,7 @@ This is the newest live checkpoint and supersedes earlier open-PR counts and rep
 - Primary development repository developulms/ulms: default branch main, observed head 09c31f9d3a6755cded4e1fbaa851bba5c4a68961.
 - Companion/recovered repository helloinnovators4/ulms: default branch main, observed head 83ba8105e47dbb3cdaf849050ee9655e6e1f9048.
 - Connected GitHub metadata currently reports admin, maintain and push permission for both accounts. Older read-only or pull-only statements in this audit are superseded by this live API check.
-- Open PR search returned 71 primary and 9 companion pull requests. The returned PRs are drafts. Drafts are not merged or accepted.
+- Open PR search returned 71 primary and 10 companion pull requests. The returned PRs are drafts. Drafts are not merged or accepted.
 - The primary canonical catalogue and the companion catalogue both currently describe 91 unique modules, 91 In progress, 0 Planned and 0 fully implemented/verified. This classification means active tracking only. It does not prove that the two source trees are identical or that all 91 modules run.
 - Do not infer semantic parity from matching catalogue counts or similar filenames. Preserve separate repository evidence and map implementations by module ID, API contract, domain behavior, tests and persistence model.
 
