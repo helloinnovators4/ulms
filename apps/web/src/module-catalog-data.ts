@@ -526,7 +526,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-001"
     ],
     "status": "In progress",
-    "acceptance": "Trusted-context circulation policy creates immutable tenant-scoped loans only for eligible members and available copies; validates loan-duration limits, versioned renewals with no pending hold, attributable returns and terminal lost-item transitions. PR #1092 adds primary-repository-only strict input snapshots and tests for hidden fields and hostile proxy reflection; exact-head workflows have not yet reported. No matching circulation-policy implementation path has yet been verified in the companion repository. Persistent copy/loan inventory, one-active-loan concurrency indexes, holds/reservations, fines/FIN-002 posting, notifications, librarian/student workspaces and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Trusted-context circulation policy creates immutable tenant-scoped loans only for eligible members and available copies; validates loan-duration limits, versioned renewals with no pending hold, attributable returns and terminal lost-item transitions. PR #1092 adds primary-repository-only strict input snapshots and tests for hidden fields and hostile proxy reflection; API container, dependency review and governance passed, while exact-head ULMS CI and CodeQL remain in progress. No matching circulation-policy implementation path has yet been verified in the companion repository. Persistent copy/loan inventory, one-active-loan concurrency indexes, holds/reservations, fines/FIN-002 posting, notifications, librarian/student workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "LIB-004",
