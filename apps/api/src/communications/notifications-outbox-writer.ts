@@ -57,7 +57,7 @@ function snapshotJsonValue(value: unknown, budget: SnapshotBudget, depth: number
       const length = lengthDescriptor.value as number;
       const keys = Reflect.ownKeys(value);
       if (keys.length !== length + 1 || keys.some(key => typeof key !== "string" ||
-        (key !== "length" && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length)))) {
+        (key !== "length" && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length)))) {
         throw new Error("Communications outbox arrays must be dense and have no extra properties");
       }
       const copy: unknown[] = [];
@@ -113,7 +113,7 @@ function snapshotEventInput(input: unknown): {
       values[key] = descriptor.value;
     }
     if (typeof values.eventType !== "string" ||
-      !/^communications\\.notification\\.[a-z][a-z0-9]*(?:\\.[a-z][a-z0-9]*)*$/.test(values.eventType) ||
+      !/^communications\.notification\.[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)*$/.test(values.eventType) ||
       values.eventType.length > 128 ||
       typeof values.aggregateId !== "string" || !values.aggregateId.trim() || values.aggregateId.length > 256 ||
       !values.payload || typeof values.payload !== "object" || Array.isArray(values.payload)) {
