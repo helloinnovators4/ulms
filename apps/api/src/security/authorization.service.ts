@@ -5,6 +5,7 @@ import {
   AuthorizationDecisionInput,
   AuthorizationPolicyRule,
   AttributeCondition,
+  PolicyScalar,
 } from './authorization.types';
 
 /** The default provider returns no grants; approved institutional policy is required. */
@@ -42,7 +43,7 @@ function matchesCondition(actual: unknown, condition: AttributeCondition): boole
   return true;
 }
 
-function isPolicyScalar(value: unknown): value is string | number | boolean | null {
+function isPolicyScalar(value: unknown): value is PolicyScalar {
   return value === null || typeof value === 'string' || typeof value === 'boolean' ||
     (typeof value === 'number' && Number.isFinite(value));
 }
@@ -74,7 +75,7 @@ function snapshotDenseArray(input: unknown, label: string, maximum: number): unk
   const length = lengthDescriptor.value as number;
   const keys = Reflect.ownKeys(input);
   if (keys.length !== length + 1 || keys.some((key) => typeof key !== 'string' ||
-    (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length)))) {
+    (key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length)))) {
     throw new Error(`${label} must be dense and contain no extra properties`);
   }
   const values: unknown[] = [];
@@ -87,9 +88,6 @@ function snapshotDenseArray(input: unknown, label: string, maximum: number): unk
   }
   return values;
 }
-
-
-
 
 function snapshotAuthorizationInput(input: unknown): AuthorizationDecisionInput {
   const root = snapshotPlainRecord(input, 'Authorization decision', ['action', 'subject', 'resource', 'context']);
