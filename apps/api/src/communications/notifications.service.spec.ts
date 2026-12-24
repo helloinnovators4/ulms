@@ -28,10 +28,7 @@ describe("NotificationsService", () => {
   } as unknown as TenantRequestContext;
   let collection: ReturnType<typeof makeCollection>;
   let memberships: ReturnType<typeof makeMemberships>;
-  let mongo: {
-    tenantCollection: jest.Mock;
-    withTenantTransaction: jest.Mock;
-  };
+  let mongo: { tenantCollection: jest.Mock; withTenantTransaction: jest.Mock };
   let authorization: { evaluate: jest.Mock };
   let audit: { append: jest.Mock };
   let outbox: { append: jest.Mock };
@@ -143,5 +140,52 @@ describe("NotificationsService", () => {
       action: "communications.notification.read",
       resource: expect.objectContaining({ id: "9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10" }),
     }));
+  });
+
+  it("rejects hidden, inherited, accessor-backed and unsupported notification input fields", async () => {
+    const base = { recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" as const };
+    await expect(service.create({ ...base, tenantId: "tenant-2" } as never)).rejects.toThrow(BadRequestException);
+    const inherited = Object.assign(Object.create({ tenantId: "tenant-2" }), base);
+    await expect(service.create(inherited as never)).rejects.toThrow(BadRequestException);
+    const symbol = { ...base, [Symbol("hidden")]: "value" };
+    await expect(service.create(symbol as never)).rejects.toThrow(BadRequestException);
+    const hidden = { ...base };
+    Object.defineProperty(hidden, "title", { value: "Exam timetable", enumerable: false });
+    await expect(service.create(hidden as never)).rejects.toThrow(BadRequestException);
+    let invoked = false;
+    const accessor = { ...base };
+    Object.defineProperty(accessor, "title", { enumerable: true, get() { invoked = true; return "Exam timetable"; } });
+    await expect(service.create(accessor as never)).rejects.toThrow(BadRequestException);
+    expect(invoked).toBe(false);
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
+  });
+
+  it("fails closed on hostile notification proxy reflection and never invokes proxy getters", async () => {
+    const hostile = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, { ownKeys() { throw new Error("reflection blocked"); } });
+    await expect(service.create(hostile as never)).rejects.toThrow(BadRequestException);
+    const safeProxy = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, {
+      get(target, property, receiver) {
+        if (property === "title") throw new Error("caller getter must not run");
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    await expect(service.create(safeProxy as never)).resolves.toMatchObject({ deliveryState: "in-app-persisted" });
+  });
+
+  it("fails closed when proxy descriptor or prototype inspection traps throw", async () => {
+    const descriptorTrap = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, { getOwnPropertyDescriptor() { throw new Error("descriptor reflection blocked"); } });
+    await expect(service.create(descriptorTrap as never)).rejects.toThrow(BadRequestException);
+    const prototypeTrap = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, { getPrototypeOf() { throw new Error("prototype reflection blocked"); } });
+    await expect(service.create(prototypeTrap as never)).rejects.toThrow(BadRequestException);
+    expect(authorization.evaluate).not.toHaveBeenCalled();
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
   });
 });

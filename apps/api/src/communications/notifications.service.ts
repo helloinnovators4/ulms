@@ -24,6 +24,29 @@ const CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "servic
 const isValidActorId = (value: unknown): value is string => typeof value === "string" && value === value.trim() && value.length > 0 && value.length <= 256 && !Array.from(value).some(character => { const code = character.charCodeAt(0); return code <= 0x1f || code === 0x7f; });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+
+function strictRecord(value: unknown, allowed: readonly string[], field: string): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new BadRequestException(field + " must be a plain object.");
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) throw new BadRequestException(field + " must be a plain object.");
+    const keys = Reflect.ownKeys(value);
+    const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    for (const key of keys) {
+      if (typeof key !== "string" || !allowed.includes(key)) throw new BadRequestException(field + " contains unsupported fields.");
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new BadRequestException(field + " cannot contain accessor or non-enumerable properties.");
+      }
+      snapshot[key] = descriptor.value;
+    }
+    return snapshot;
+  } catch (error) {
+    if (error instanceof BadRequestException) throw error;
+    throw new BadRequestException(field + " must be a safely readable plain object.");
+  }
+}
+
 function boundedLimit(value: unknown): number {
   if (value === undefined) return 25;
   if (typeof value !== "string" || !/^(0|[1-9]\d{0,2})$/.test(value)) throw new BadRequestException("Notification page size is invalid.");
@@ -115,36 +138,42 @@ export class NotificationsService {
 
   async create(input: CreateNotificationInput) {
     const { tenantId, actorId } = this.context;
-    if (!input || typeof input !== "object" || Array.isArray(input) ||
-      !isValidActorId(input.recipientActorId) ||
-      typeof input.title !== "string" || input.title.trim().length < 1 || input.title.length > 160 ||
-      typeof input.body !== "string" || input.body.trim().length < 1 || input.body.length > 4000 ||
-      !CATEGORIES.has(input.category)) throw new BadRequestException("Notification recipient, title, body or category is invalid.");
-    if (input.recipientActorId === actorId) throw new BadRequestException("A notification cannot be sent to the current account.");
-    await this.authorize(input.recipientActorId, "communications.notification.send");
+    const command = strictRecord(input, ["recipientActorId", "title", "body", "category"], "Notification command");
+    const recipientActorId = command.recipientActorId;
+    const title = command.title;
+    const body = command.body;
+    if (!isValidActorId(recipientActorId) ||
+      typeof title !== "string" || title.trim().length < 1 || title.length > 160 ||
+      typeof body !== "string" || body.trim().length < 1 || body.length > 4000 ||
+      typeof command.category !== "string" || !CATEGORIES.has(command.category as NotificationCategory)) {
+      throw new BadRequestException("Notification recipient, title, body or category is invalid.");
+    }
+    const category = command.category as NotificationCategory;
+    if (recipientActorId === actorId) throw new BadRequestException("A notification cannot be sent to the current account.");
+    await this.authorize(recipientActorId, "communications.notification.send");
 
     return this.mongo.withTenantTransaction(async session => {
       const memberships = this.mongo.tenantCollection<ActiveMembership>("tenant_memberships", this.tenant);
-      const recipients = await memberships.find({ actorId: input.recipientActorId, status: "ACTIVE" }, { session }).limit(2).toArray();
+      const recipients = await memberships.find({ actorId: recipientActorId, status: "ACTIVE" }, { session }).limit(2).toArray();
       if (recipients.length !== 1 || recipients[0].tenantId !== tenantId) {
         throw new NotFoundException("A single active recipient membership was not found in this institution.");
       }
       const preference = await this.mongo.tenantCollection<TenantCommunicationPreference>(
         "tenant_communication_preferences", this.tenant,
-      ).findOne({ actorId: input.recipientActorId }, { session });
-      if (input.category !== "system" && preference?.inApp?.[input.category] === false) {
+      ).findOne({ actorId: recipientActorId }, { session });
+      if (category !== "system" && preference?.inApp?.[category] === false) {
         const suppressionId = randomUUID();
         await this.outbox.append({
           eventType: "communications.notification.suppressed",
           aggregateId: suppressionId,
-          payload: { recipientActorId: input.recipientActorId, category: input.category, reason: "recipient-opted-out" },
+          payload: { recipientActorId: recipientActorId, category: category, reason: "recipient-opted-out" },
         }, session);
         return { notificationId: null, deliveryState: "suppressed-by-recipient-preference" as const };
       }
       const now = new Date();
       const item: TenantNotification = {
-        _id: randomUUID(), tenantId, recipientActorId: input.recipientActorId, senderActorId: actorId,
-        title: input.title.trim(), body: input.body.trim(), category: input.category, createdAt: now, readAt: null,
+        _id: randomUUID(), tenantId, recipientActorId: recipientActorId, senderActorId: actorId,
+        title: title.trim(), body: body.trim(), category: category, createdAt: now, readAt: null,
       };
       await this.notifications.insertOne(item, { session });
       await this.outbox.append({ eventType: "communications.notification.created", aggregateId: item._id,
