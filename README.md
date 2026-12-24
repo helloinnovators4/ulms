@@ -173,7 +173,7 @@ The original repository is being reconciled with the 91-module development repos
 
 ## Reconciled 91-module programme and whole-project frontend
 
-The canonical atomic module inventory is maintained in [docs/modules/catalog.md](docs/modules/catalog.md). The complete module-to-workspace traceability record is [docs/frontend/91-module-frontend-coverage-matrix.md](docs/frontend/91-module-frontend-coverage-matrix.md), with the historical Phase 122 catalogue guard and acceptance rules in [docs/frontend/91-module-coverage-phase-122.md](docs/frontend/91-module-coverage-phase-122.md).
+The current canonical atomic module inventory is mirrored in [DOCS/ULMS-91-Module-Catalog.md](DOCS/ULMS-91-Module-Catalog.md); the older [docs/modules/catalog.md](docs/modules/catalog.md) is retained as a dated historical snapshot. The complete module-to-workspace traceability record is [docs/frontend/91-module-frontend-coverage-matrix.md](docs/frontend/91-module-frontend-coverage-matrix.md), with the historical Phase 122 catalogue guard and acceptance rules in [docs/frontend/91-module-coverage-phase-122.md](docs/frontend/91-module-coverage-phase-122.md).
 
 These documents are shared with `developulms/ulms` and preserve the 91 atomic module IDs and 16 workstreams. Their status counts are dated snapshots, not proof of completed workflows. The current implementation must be checked against code, API contracts, authorization, tenant isolation, tests and acceptance evidence. The full programme remains incomplete; this repository must not be described as production-ready on the basis of documentation, routes, scaffolds or green CI alone.
 
