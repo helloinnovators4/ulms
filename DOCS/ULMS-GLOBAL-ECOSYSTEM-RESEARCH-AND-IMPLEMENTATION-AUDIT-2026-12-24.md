@@ -468,3 +468,12 @@ A row-by-row comparison found eight stale/different module entries between the t
 - PR #1050 (staff-profile API foundation) and PR #1061 (idempotency replay bound to expected version) are merged. PR #1055 was closed/superseded; the current canonical history is PR #1061.
 - Latest exact-head PR #1094 workflows: API container, dependency review and repository governance passed; CodeQL and ULMS CI were still in progress. PR remains draft/unmerged. Do not mark PPL-002 complete.
 - Companion repository API source has no mapped `people` directory. Its 91-module catalogue and frontend module-data file were updated to mirror the primary PPL-002 status, but no companion source implementation was fabricated. This is documentation parity, not source/runtime parity.
+
+
+### PPL-001 / PPL-002 follow-on checkpoint — 24 December 2026
+
+- **PPL-001 / PR #1095:** student profile commands are normalized through a strict descriptor-based snapshot; unknown, inherited, symbol, accessor and non-enumerable fields are rejected, hostile proxy reflection fails closed, and raw request bodies are no longer spread before validation. The student identifier is bound to the trusted route parameter or active self-service identity link. At the latest exact-head check, API container, dependency review and governance passed; CodeQL and ULMS CI remained in progress. PR remains draft/unmerged.
+- **PPL-002 / PR #1094:** all five exact-head workflows now pass (ULMS CI, CodeQL, API container, dependency review and governance). PR remains draft/unmerged. The PPL-002 canonical history is PR #1050 merged and PR #1061 merged; PR #1055 was superseded/closed.
+- **Related hardening queue:** PR #1091 (FIN-006), #1092 (LIB-003) and #1093 (COM-001) each have all five exact-head workflows passed; all three remain draft/unmerged. These are bounded security increments, not module completion.
+- Primary open PR queue now reports 69 open / 69 draft; companion reports 7 open / 7 draft. No non-draft open PR is currently eligible for merge. Keep stacked drafts intact until dependency order and review requirements are satisfied.
+- Both canonical catalogue files and both frontend module-data files were synchronized and re-fetched; the catalogue/data blob SHA pairs match. This proves these specific documentation/data-file mirrors only, not full source-code, configuration, CI or runtime parity.
