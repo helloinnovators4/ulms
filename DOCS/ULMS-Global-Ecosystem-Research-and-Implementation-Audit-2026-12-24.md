@@ -96,3 +96,16 @@ Do not count scaffolds, mocks, policy-only helpers, docs-only changes or a green
 ## 7. Audit limitations
 
 This checkpoint records the evidence inspected on 24 December 2026. It does not claim exhaustive review of all files, code, licences, branches, standards or deployment environments. The companion repository needs its own module-by-module code, CI and acceptance reconciliation; research and catalogue parity must never be presented as code parity.
+
+## 8. European digital identity and education credentials — research refinement
+
+The European Commission's EUDI Wallet technical material describes a three-party ecosystem: wallet providers, trusted issuers and relying/service providers. Its Architecture and Reference Framework defines common protocols, schemas and trust infrastructure so wallets can store, present and verify identity data and electronic attestations. Education diplomas and professional qualifications are explicit use cases; the DC4EU large-scale pilot tested issuing and verifying education credentials across the European ecosystem.
+
+**ULMS design consequence:** universities remain authoritative issuers for their own academic records. ULMS should own the registrar approval process, credential schema registry, issuer identity and key lifecycle, signing, status/revocation, consent capture and verification evidence. A learner-controlled wallet presentation should disclose only the requested attributes. Optional OpenID4VCI/OpenID4VP, W3C VC and mdoc compatibility modules belong at the interoperability boundary; ULMS's internal student record and credential ledger must work without any external wallet provider or hosted service.
+
+Research sources:
+- European Commission EUDI Wallet technical specifications and Architecture and Reference Framework: https://ec.europa.eu/digital-building-blocks/sites/spaces/EUDIGITALIDENTITYWALLET/pages/869793973/Technical+Specifications
+- European Commission EUDI Wallet implementation and large-scale pilots: https://digital-strategy.ec.europa.eu/en/policies/eudi-wallet-implementation
+- DC4EU education and professional qualification pilot: https://ec.europa.eu/digital-building-blocks/sites/spaces/EUDIGITALIDENTITYWALLET/pages/920064520/LSP-DC4EU
+- EUDI credential issuance and verification profiles (OpenID4VCI/OpenID4VP): https://ec.europa.eu/digital-building-blocks/sites/spaces/EUDIGITALIDENTITYWALLET/pages/930451131/PID+Identification+Manual
+- W3C Verifiable Credentials Data Model 2.0: https://www.w3.org/TR/vc-data-model/
