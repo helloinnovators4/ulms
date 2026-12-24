@@ -124,7 +124,7 @@ function snapshotEventInput(input: unknown): {
       throw new Error("Communications outbox payload must be a record");
     }
     const serialized = JSON.stringify(payload);
-    if (Buffer.byteLength(serialized, "utf8") > MAX_PAYLOAD_BYTES) {
+    if (typeof serialized !== "string" || Buffer.byteLength(serialized, "utf8") > MAX_PAYLOAD_BYTES) {
       throw new Error("Communications outbox payload is too large");
     }
     return { eventType: values.eventType, aggregateId: values.aggregateId, payload: payload as Record<string, unknown> };
