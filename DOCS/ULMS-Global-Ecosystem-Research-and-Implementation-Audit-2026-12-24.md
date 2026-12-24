@@ -109,3 +109,31 @@ Research sources:
 - DC4EU education and professional qualification pilot: https://ec.europa.eu/digital-building-blocks/sites/spaces/EUDIGITALIDENTITYWALLET/pages/920064520/LSP-DC4EU
 - EUDI credential issuance and verification profiles (OpenID4VCI/OpenID4VP): https://ec.europa.eu/digital-building-blocks/sites/spaces/EUDIGITALIDENTITYWALLET/pages/930451131/PID+Identification+Manual
 - W3C Verifiable Credentials Data Model 2.0: https://www.w3.org/TR/vc-data-model/
+
+## 8. Live delivery evidence refresh — 24 December 2026
+
+The primary repository's canonical mainline catalogue contains 91 unique atomic module rows: 91 are classified In progress, 0 Planned, 0 fully implemented and verified. This is a programme tracking classification, not a claim that all 91 modules have a working implementation or production acceptance.
+
+Primary PR #1085 merged as `aabf1aae2b999483930ac8c66e2696a65b65a719` after exact-head CI, CodeQL, dependency review, API-container and repository-governance checks passed. It hardens the HTTP tenant-context guard against malformed subject and membership claims (identifier bounds, maximum memberships, duplicate/sparse/decorated/custom-prototype array rejection, safe own-property reads and active-tenant membership validation). It is only a PLT-001 request-boundary increment, not complete tenant isolation or tenant lifecycle acceptance.
+
+Primary PR #1086's recipient in-app preference enforcement had all five exact-head workflows pass, but its branch became seven commits behind main after #1085 merged and GitHub reported it non-mergeable. Its changes were reapplied on current main in primary PR #1087. At the latest checkpoint #1087 was open/draft and its five exact-head workflows had been queued; no merge or test pass is claimed yet. Companion PR #360 independently starts the same COM-005 preference capability but remains draft and requires its own CI and acceptance.
+
+Primary MAC deployment worker work remains split across a stacked chain: privileged queue discovery/leases, credential broker boundary, worker identity binding, lease audit history, recovery policy and acceptance. These are policy/security slices; persistent polling, real provider execution, secret-manager integration, durable retry/dead-letter, rollback and staging acceptance remain open. No provider deployment is claimed.
+
+## 9. Official research source updates
+
+- 1EdTech Edu-API v1.0 final: https://standards.1edtech.org/edu-api/ and https://www.1edtech.org/standards/edu-api. Use the higher-education transactional data model to inform ULMS's own Institutional Registry and Academic Data Fabric; keep compatibility at optional boundaries.
+- 1EdTech LTI 1.3: https://standards.1edtech.org/lti/ and https://www.1edtech.org/standards/lti. Research secure tool launch and service integration, while ULMS owns its native tool runtime and capability broker.
+- QTI 3.0 and implementation guide: https://www.1edtech.org/standards/qti/index and https://www.imsglobal.org/spec/qti/v3p0/impl/. ULMS should own item authoring, item bank, exam delivery, scoring and moderation, with validated exchange support.
+- Caliper Analytics: https://www.1edtech.org/standards/caliper. Research the learning-event vocabulary; retain ULMS control over source authorization, event retention and learning intelligence.
+- Open Badges 3.0 and CLR: https://www.1edtech.org/standards/open-badges and https://www.1edtech.org/standards/clr. ULMS owns issuer authorization, keys, consent, evidence, status/revocation and verification.
+- W3C Verifiable Credentials 2.0: https://www.w3.org/TR/vc-data-model/. Treat the data model as an optional portability profile, not an external source of truth for student records.
+- EUDI Wallet Toolbox: https://digital-strategy.ec.europa.eu/en/policies/eudi-wallet-toolbox. Its Architecture and Reference Framework, reference implementation and technical standards cover issuer/wallet/relying-party exchange; education and professional qualifications are pilot use cases. ULMS should implement its own issuer/verifier and allow learner-controlled disclosure.
+- MongoDB transactions and change streams: https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/. Replica-set integration remains required for transaction and event acceptance.
+- OWASP ASVS 5.0: https://asvs.owasp.org/. Use it as a traceable security verification catalogue alongside API-specific and cross-tenant negative tests.
+- OpenTelemetry: https://opentelemetry.io/docs/what-is-opentelemetry/. It provides telemetry instrumentation/collection/export, not the backend or dashboard; ULMS retains storage, privacy, retention and MAD control.
+- WCAG 2.2 Recommendation: https://www.w3.org/TR/WCAG22/. Use it for keyboard, focus, touch-target, accessible-authentication and responsive acceptance.
+
+## 10. Repository parity rules
+
+Keep the 91 module identifiers, workstream boundaries, dependencies and architecture decisions aligned across repositories. Keep source-code implementation, migration state, CI, security evidence, deployment and live acceptance repository-specific. A catalogue or research mirror is not source-code parity. Port a module only after file-by-file comparison, dependency/migration review, tests and a separate exact-head CI run in the target repository.
