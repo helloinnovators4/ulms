@@ -1168,3 +1168,7 @@ UCISA's Higher Education Reference Models provide business and data architecture
 
 ### Research-to-implementation rule
 For every external reference, maintain a traceability record: capability or risk learned; ULMS-owned domain model/service; optional compatibility profile; data/identity/security boundary; tests and conformance evidence; and explicit statement of what remains independent when the external system is unavailable. Standards support must not turn external APIs into required ULMS runtime dependencies.
+
+
+### OPS-001 exact-head completion update — 24 December 2026
+Companion PR #721 head `a07a9379ca8197271ae7c7177cb15ac4c0576a3e` now has push-triggered ULMS continuous integration, CodeQL and repository governance completed successfully. This confirms the bounded job-envelope policy and regression-test changes on that exact commit. The PR remains draft; no durable worker store, runtime, lease/heartbeat persistence, replica-set concurrency or production acceptance is implied.
