@@ -147,4 +147,26 @@ describe('AuthorizationService', () => {
       .resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
   });
 
+
+  it('denies malformed authorization inputs without invoking accessors', async () => {
+    let getterCalled = false;
+    const subject = { actorId: 'actor-1', membershipId: 'membership-1', roleIds: ['role-learner'] };
+    Object.defineProperty(subject, 'actorId', { enumerable: true, get() { getterCalled = true; return 'actor-1'; } });
+    const unsafe = { ...input, subject };
+    await expect(serviceWith([{ id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course' }])
+      .service.evaluate(unsafe as unknown as AuthorizationDecisionInput))
+      .resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+    expect(getterCalled).toBe(false);
+  });
+
+  it('denies revoked and hostile authorization decision objects without throwing', async () => {
+    const revoked = Proxy.revocable({ ...input }, {});
+    revoked.revoke();
+    await expect(serviceWith([]).service.evaluate(revoked.proxy as unknown as AuthorizationDecisionInput))
+      .resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+    const hostile = new Proxy({ ...input }, { ownKeys() { throw new Error('hostile input reflection'); } });
+    await expect(serviceWith([]).service.evaluate(hostile as unknown as AuthorizationDecisionInput))
+      .resolves.toEqual({ allowed: false, outcome: 'DENIED' });
+  });
+
 });
