@@ -96,4 +96,55 @@ describe('AuthorizationService', () => {
     await expect(new AuthorizationService(invalid).evaluate(input))
       .resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
   });
+
+  it('rejects accessor-backed policy fields without invoking getters', async () => {
+    let getterCalled = false;
+    const accessor = { effect: 'ALLOW', action: 'course.read', resourceType: 'course' } as Record<string, unknown>;
+    Object.defineProperty(accessor, 'id', { enumerable: true, get() { getterCalled = true; return 'p1'; } });
+    const { service } = serviceWith([accessor as unknown as AuthorizationPolicyRule]);
+    await expect(service.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+    expect(getterCalled).toBe(false);
+  });
+
+  it('fails closed on revoked proxies and hostile reflection in persisted policy documents', async () => {
+    const revoked = Proxy.revocable({ id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course' }, {});
+    revoked.revoke();
+    const { service: revokedService } = serviceWith([revoked.proxy as unknown as AuthorizationPolicyRule]);
+    await expect(revokedService.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+
+    const hostile = new Proxy({ id: 'p2', effect: 'ALLOW', action: 'course.read', resourceType: 'course' }, {
+      ownKeys() { throw new Error('hostile policy reflection'); },
+    });
+    const { service: hostileService } = serviceWith([hostile as unknown as AuthorizationPolicyRule]);
+    await expect(hostileService.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+  });
+
+  it('rejects sparse, accessor-backed and extended policy arrays', async () => {
+    const sparse = new Array(1);
+    const sparseRule = { id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course', roleIds: sparse };
+    const { service: sparseService } = serviceWith([sparseRule as unknown as AuthorizationPolicyRule]);
+    await expect(sparseService.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+
+    const accessorRoles: string[] = [];
+    Object.defineProperty(accessorRoles, '0', { enumerable: true, configurable: true, get() { throw new Error('must not execute'); } });
+    Object.defineProperty(accessorRoles, 'length', { value: 1 });
+    const accessorRule = { id: 'p2', effect: 'ALLOW', action: 'course.read', resourceType: 'course', roleIds: accessorRoles };
+    const { service: accessorService } = serviceWith([accessorRule as unknown as AuthorizationPolicyRule]);
+    await expect(accessorService.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+
+    const extended = ['role-learner'] as string[] & { unexpected?: boolean };
+    extended.unexpected = true;
+    const extendedRule = { id: 'p3', effect: 'ALLOW', action: 'course.read', resourceType: 'course', roleIds: extended };
+    const { service: extendedService } = serviceWith([extendedRule as unknown as AuthorizationPolicyRule]);
+    await expect(extendedService.evaluate(input)).resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+  });
+
+  it('rejects a revoked policy result array as an evaluation failure', async () => {
+    const revoked = Proxy.revocable([], {});
+    revoked.revoke();
+    const invalid = { getPolicies: jest.fn().mockResolvedValue(revoked.proxy) } as unknown as AuthorizationPolicySource;
+    await expect(new AuthorizationService(invalid).evaluate(input))
+      .resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+  });
+
 });
