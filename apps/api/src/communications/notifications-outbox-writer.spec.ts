@@ -12,7 +12,7 @@ const validEvent = (payload: Record<string, unknown> = { recipientActorId: "stud
 });
 
 describe("NotificationsOutboxWriter", () => {
-  const tenant = { isEstablished: true, tenantId: "tenant-1" } as TenantRequestContext;
+  const tenant = { isEstablished: true, tenantId: "tenant-1" } as unknown as TenantRequestContext;
   const collection = { insertOne: jest.fn().mockResolvedValue({ acknowledged: true }) };
   const database = {
     tenantCollection: jest.fn(() => collection),
@@ -37,9 +37,10 @@ describe("NotificationsOutboxWriter", () => {
       payload: { recipientActorId: "student-1", metadata: { categories: ["academic", "service"] } },
     });
     expect(persisted.payload).not.toBe(payload);
-    expect(persisted.payload.metadata).not.toBe(payload.metadata);
+    const persistedPayload = persisted.payload as { metadata: { categories: string[] } };
+    expect(persistedPayload.metadata).not.toBe(payload.metadata);
     payload.metadata.categories[0] = "finance";
-    expect(persisted.payload.metadata.categories[0]).toBe("academic");
+    expect(persistedPayload.metadata.categories[0]).toBe("academic");
     expect(collection.insertOne).toHaveBeenCalledWith(persisted, { session });
     expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({
       action: "communications.notification.created",
