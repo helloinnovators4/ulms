@@ -482,7 +482,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-003"
     ],
     "status": "In progress",
-    "acceptance": "Refund request policy binds a request to a captured tenant-owned payment and matching original FIN-002 ledger credit; reserves requested/approved/submitted/settled amounts to prevent over-refund; enforces maker-checker separation, provider-reference binding and matching trusted-adapter verification. PR #1029 enforces review-after-request, submission-after-approval and verified-outcome-after-submission chronology. PR #1091 adds primary-repository-only strict input snapshots that reject non-enumerable and hostile proxy-backed records; exact-head CI is pending. No matching refund-policy implementation path has yet been verified in the companion repository. Durable reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Refund request policy binds a request to a captured tenant-owned payment and matching original FIN-002 ledger credit; reserves requested/approved/submitted/settled amounts to prevent over-refund; enforces maker-checker separation, provider-reference binding and matching trusted-adapter verification. PR #1029 enforces review-after-request, submission-after-approval and verified-outcome-after-submission chronology. PR #1091 adds primary-repository-only strict input snapshots that reject non-enumerable and hostile proxy-backed records; CodeQL, API container, dependency review and governance passed, while exact-head ULMS CI remains in progress. No matching refund-policy implementation path has yet been verified in the companion repository. Durable reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "FIN-007",
@@ -526,7 +526,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-001"
     ],
     "status": "In progress",
-    "acceptance": "Trusted-context circulation policy creates immutable tenant-scoped loans only for eligible members and available copies; validates loan-duration limits, versioned renewals with no pending hold, attributable returns and terminal lost-item transitions. Persistent copy/loan inventory, one-active-loan concurrency indexes, holds/reservations, fines/FIN-002 posting, notifications, librarian/student workspaces and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Trusted-context circulation policy creates immutable tenant-scoped loans only for eligible members and available copies; validates loan-duration limits, versioned renewals with no pending hold, attributable returns and terminal lost-item transitions. PR #1092 adds primary-repository-only strict input snapshots and tests for hidden fields and hostile proxy reflection; exact-head workflows have not yet reported. No matching circulation-policy implementation path has yet been verified in the companion repository. Persistent copy/loan inventory, one-active-loan concurrency indexes, holds/reservations, fines/FIN-002 posting, notifications, librarian/student workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "LIB-004",
