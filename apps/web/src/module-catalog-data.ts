@@ -482,7 +482,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "FIN-003"
     ],
     "status": "In progress",
-    "acceptance": "Refund request policy binds a request to a captured tenant-owned payment and matching original FIN-002 ledger credit; reserves requested/approved/submitted/settled amounts to prevent over-refund; enforces maker-checker separation, provider-reference binding and matching trusted-adapter verification. Durable reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Refund request policy binds a request to a captured tenant-owned payment and matching original FIN-002 ledger credit; reserves requested/approved/submitted/settled amounts to prevent over-refund; enforces maker-checker separation, provider-reference binding and matching trusted-adapter verification. PR #1029 enforces review-after-request, submission-after-approval and verified-outcome-after-submission chronology. PR #1091 adds primary-repository-only strict input snapshots that reject non-enumerable and hostile proxy-backed records; exact-head CI is pending. No matching refund-policy implementation path has yet been verified in the companion repository. Durable reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "FIN-007",
