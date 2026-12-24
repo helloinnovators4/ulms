@@ -1117,3 +1117,7 @@ No module is marked complete or production accepted by this addendum. CI passing
 
 ### Acceptance discipline
 A successful workflow validates only the tested commit and its configured checks. It does not prove complete module scope, live provider connectivity, live production database operation, browser acceptance, deployment, backup restoration or institutional acceptance. Keep every affected module In Progress until its complete acceptance evidence is recorded.
+
+
+### Companion finance delivery — merged
+- Companion PR #1029, `fix(finance): enforce refund lifecycle timestamp ordering`, merged on 23 December 2026 as `e517dc82751bf962efc87667e3e4cc912fa71166` after exact-head ULMS CI, CodeQL, API container, dependency review and governance passed. It rejects refund review, provider submission and verified provider outcomes that predate their required preceding lifecycle state. This is temporal policy hardening only, not complete refund orchestration, ledger reversal posting, provider cryptographic verification or reconciliation.
