@@ -522,3 +522,12 @@ A recursive Git tree comparison was performed against each repository's `main` b
 - It rejects inherited, unsupported, symbol, accessor-backed and non-enumerable fields, fails closed on hostile proxy reflection, and uses copied values for authorization, membership, preferences, persistence and outbox writes. Adversarial Jest tests were added.
 - The companion notification and preference services are real code in the legacy `apps/api` backend. This is a COM-003 notification input-boundary increment, not a COM-001 announcement publication implementation. It does not complete external channel delivery, retries/receipts, provider adapters or full replica-set/browser acceptance.
 - At the first exact-head observation, PR #363 workflow runs had not yet been reported. PR remains draft/unmerged; COM-003 remains In Progress.
+
+
+### FIN-002 student-ledger input hardening — 24 December 2026
+
+- Primary PR #1096: https://github.com/developulms/ulms/pull/1096. Replaces shallow `Object.keys` input checking with strict own-property descriptor validation and a fresh null-prototype snapshot.
+- Rejects inherited, symbol, accessor-backed and non-enumerable properties; avoids invoking getters and fails closed on proxy reflection exceptions. Added tests for all these cases, including a proxy get trap.
+- Exact-head workflows were queued at last check (CodeQL, ULMS CI, dependency review, repository governance and API container); validation is pending. PR is draft/unmerged.
+- Companion API source has no mapped finance directory. Catalogue and frontend module-data status are mirrored only; no source parity or FIN-002 completion is claimed.
+- Remaining production scope includes authenticated account/tenant resolution, durable unique idempotency, transactional posting and audit/outbox, posting-state and one-time reversal enforcement, fee/payment integration, reconciliation and replica-set/browser acceptance.
