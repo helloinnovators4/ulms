@@ -887,3 +887,43 @@ Repository parity: the companion mainline has no records/transcript domain direc
 
 ### Governance note
 These research sources inform ULMS design and acceptance. They do not authorize a claim of production readiness, full module completion, institutional deployment or live database acceptance. Keep the primary and companion repository documentation aligned while respecting their distinct source layouts.
+
+
+## Live dual-repository evidence checkpoint — 24 December 2026 (15:55 UTC+03:00)
+
+### Canonical programme status
+
+The current development mainline catalogue `docs/modules/catalog.md` is the status authority: 91 unique atomic modules; 91 In progress; 0 Planned; 0 fully implemented and verified; 0 production-accepted. The 91 In progress labels represent active or partial delivery, not completion. Historical snapshots such as 12 In progress / 79 Planned and 26 / 65 are superseded and must not be presented as current.
+
+The 16 product workstreams are: Platform and tenant foundations; Identity and access management; Academic administration; Learning operations; Grades and academic records; Student, staff and faculty; Finance and payments; Library services; Communication and notices; Master Admin Console (MAC); Master Admin Dashboard (MAD); Integration and orchestration; Developer ecosystem; Offline and device services; Operations and deployment; Reporting, search and data insights. Repository-foundation engineering is tracked separately and is not an extra product module.
+
+### What the current source evidence supports
+
+- **Platform and tenancy:** trusted request/async tenant-context foundations, tenant-scoped organization hierarchy lifecycle and concurrency controls exist. Full identity-provider binding, comprehensive tenant-negative HTTP tests, provisioning saga and live acceptance remain incomplete.
+- **Identity and security:** browser OIDC Authorization Code + PKCE, token verification/session foundations, RBAC/ABAC evaluators, privileged MFA/approval policy foundations, audit-envelope and secret-reference policies exist. Production IdP provisioning, complete lifecycle/recovery, durable privileged workflows, full route coverage and independent security acceptance remain open.
+- **Academic and learning:** academic calendar/term lifecycle, policy pinning, revision history, guarded restore/cancellation, course/curriculum/offering foundations, admissions/enrolment slices, learning course-space, assignments, assessment and gradebook slices exist. Cross-domain dependency automation, complete teaching/assessment lifecycle, full browser/replica-set acceptance and production operation remain open.
+- **Records and people:** grade moderation/release/result snapshots, student/staff profile slices and transcript integrity policy foundations exist. Complete institutional records, credential issuance/revocation, remaining people lifecycle and end-to-end acceptance remain open.
+- **Finance and library:** finance fee/journal/refund/reconciliation policies and library catalogue/circulation/holds/fines policies exist in part. Durable transactional posting, idempotency, inventory/copy reservation, atomic queue/concurrency handling, API/UI integration and acceptance remain incomplete.
+- **Communications:** notification inbox/preferences and announcement policy/contract slices exist. Announcement publishing parity, external delivery adapters, scheduling, retries and complete end-to-end workflows remain open.
+- **MAC/MAD and operations:** privileged command/configuration/demo-data policy foundations and API-instance health/aggregate metric policy slices exist. Tenant lifecycle orchestration, secret-safe configuration control plane, provider synchronization, fleet telemetry, alerts, deployment workers and full acceptance remain open.
+- **Integrations, developer, offline and analytics:** provider/webhook/outbox/SDK/device/sync/search/report policy foundations are present in selected areas. Runtime connectors, durable workers, production transport, full offline conflict/revocation lifecycle, ingestion/query services and complete user workflows remain open.
+
+### Repository topology and parity boundary
+
+The repositories are both public, writable and use `main`, but they are not identical source trees. The primary repository uses `services/api/src`; the companion backend is principally `apps/api/src`. The current tracked-tree audit recorded 1,196 files in the primary and 517 in the companion. The 91-row catalogue and frontend module-data mirror have been synchronized, but this proves catalogue/data parity only—not source, runtime, configuration, migration, deployment or live-data parity. Map modules by capability and contract; do not copy paths blindly or invent missing companion implementations.
+
+The latest observed mainline commits at this checkpoint were primary `0726638770c307065d8b3e137926e2c4da7f57d2` and companion `637022ba51b5daeda7af2dc32e3f5b12b8db89c9`. Both repositories contain the 24 December global architecture/security research refresh.
+
+### Exact-head validation evidence
+
+Companion PR #1096 (FIN-002 input-boundary hardening), exact head `3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a`, was independently checked against all five required workflows: ULMS CI, CodeQL, API container, dependency review and repository governance; each returned completed/success. PR #1096 remains draft and unmerged. This is a hardened policy boundary, not a complete ledger, payment or finance module.
+
+LIB-003 PR #1097 is still recorded by the current catalogue as in progress, with dependency review and repository governance passed while ULMS CI, CodeQL and API-container checks were still running at the catalogue's last recorded exact-head observation. Its current head must be rechecked before changing that status.
+
+### Global research translated into ULMS-owned architecture
+
+Research crosswalks now include UCISA HERM for whole-university capability completeness; Open edX's modular deployment model as an architectural comparison only; OWASP multi-tenant threat guidance; IETF RFC 9700 OAuth security; NIST SP 1800-35 zero-trust patterns; MongoDB replica-set transactions and Change Streams; OpenTelemetry's vendor-neutral telemetry model; WCAG 2.2; W3C Verifiable Credentials v2.0; 1EdTech Open Badges 3.0 portability; and public Uganda AIMS/ACMIS audit/transition evidence. These are research inputs and optional interoperability benchmarks, not ULMS runtime dependencies. ULMS must own its core implementations, schemas, policies, persistence, services and operations; any compatibility adapter is optional, replaceable and isolated.
+
+### Delivery gates retained
+
+A module is not complete because a route, screen, policy helper, migration, scaffold, unit test or green CI exists. Completion requires the module's actual lifecycle, trusted identity and tenant binding, server-side authorization, durable persistence/transactions/idempotency, audit/outbox, failure and concurrency handling, accessible responsive UI, tests, documentation and deployment evidence. Production acceptance additionally requires live authenticated tenant journeys, replica-set and cross-tenant tests, operational telemetry, recovery/rollback and verified deployment. Keep work parallel across independent slices, but serialize shared migrations and dependencies; never merge draft stacks or claim parity without checking exact source paths and heads.
