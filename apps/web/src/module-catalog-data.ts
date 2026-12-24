@@ -438,7 +438,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-001"
     ],
     "status": "In progress",
-    "acceptance": "Append-only student account policy plus balanced double-entry journal policy; durable tenant-scoped posting, unique idempotency, audit/outbox, authenticated APIs, fee/payment integration and Finance workspace remain outstanding."
+    "acceptance": "Append-only student account policy validates tenant/account/currency scope, integer-minor-unit debit/credit entries, balance arithmetic and exact reversals; balanced journal policy validates tenant-bound single-currency postings, safe integer amounts, immutable entries and equal debit/credit totals. PR #1010 adds compensating journal reversals with side-swapped postings, preserved account/amount/currency/memo, distinct idempotency key and required reason. PR #1096 adds strict own-property descriptor validation and immutable null-prototype snapshots at the student-ledger input boundary, rejecting inherited, symbol, accessor and non-enumerable fields and failing closed on hostile proxy reflection; all five exact-head workflows were queued at the last check, so validation is pending. Durable transactional posting, unique database idempotency, posted-state/duplicate-reversal enforcement, authenticated APIs, fee/payment integration, audit/outbox, Finance workspace and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "FIN-003",
