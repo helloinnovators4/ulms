@@ -1041,3 +1041,30 @@ Existing research material should be mapped to these canonical workstreams by mo
 ### Current acceptance rule
 
 A passing isolated policy test or CI job is evidence for that increment only. It does not complete a module. Full module acceptance still requires authenticated tenant-scoped user journeys, persistence and migrations/indexes, authorization and audit/outbox, concurrency and failure recovery, replica-set and cross-tenant negative tests, browser/accessibility tests, operational telemetry and synchronized evidence in both repositories. Production acceptance additionally requires live authenticated deployment and recovery evidence.
+
+
+## 14. Live catalogue parity correction and COM-003 outbox increment — 24 December 2026
+
+### Catalogue status is repository-specific
+
+A fresh read of each default-branch `docs/modules/catalog.md` found 91 module rows in both repositories, but the status classifications are not identical:
+
+- Primary `helloinnovators4/ulms`: 75 In progress, 16 Planned.
+- Companion `developulms/ulms`: 91 In progress, 0 Planned.
+- Both catalogues still record no whole modules as fully verified/production accepted.
+
+The 16 status mismatches are: LRN-001, REC-005, PPL-004, PPL-005, FIN-003, FIN-006, LIB-003, LIB-004, LIB-005, MAC-001, MAC-003, MAD-001, DEV-002, OFF-003, ANA-003 and ANA-004. Module IDs and names match in the 91-row catalogue, but the status fields differ. Do not claim that the two default-branch catalogues are currently byte-identical or semantically reconciled. The current blob IDs are primary `93cff4bebfcfa09c10e1be0a6e3d14f6f5107233` and companion `1b96aea05539e3991d3657c74e283619b80d6883`.
+
+These counts replace any older cross-repository status statement that implied both default-branch catalogues were identical. Status remains a planning classification, not a verification result. Reconciliation must inspect implementation evidence per repository and must not automatically promote all 16 statuses.
+
+### IAM exact-head verification closed
+
+Primary PR #368 head `40655cefc3b936eb0475fe52717950ea3a90941e` now has successful exact-head ULMS CI (including tests, build and MongoDB replica-set transactional rollback), CodeQL, dependency audit and repository governance. The missing `PolicyScalar` import was corrected before this passing run. PR remains draft and unmerged; the increment is not full IAM module acceptance.
+
+### New COM-003 primary outbox hardening proposal
+
+Primary PR #369, branch `fix/com-003-outbox-payload-snapshot-20261224`, adds strict descriptor-based snapshots of communications outbox envelopes and payloads, bounded JSON-only payload validation, cycle/proxy/accessor/sparse-array rejection, a 16 KiB payload cap, and adversarial regression tests. It preserves tenant-scoped persistence and audit append in the caller's transaction. Latest head at this update: `b690384e0b3a60f51021ef08f2c00e33678d7d7c`. CI and CodeQL were still running; do not claim they pass until exact-head results finish. PR #369 remains draft. External delivery, durable retries/receipts, provider adapters and operational acceptance remain open.
+
+### Evidence discipline
+
+Do not mark COM-003 or IAM complete based on these focused hardening increments. Module completion still requires full authenticated journeys, tenant isolation, durable processing and failure recovery, audit/outbox integrity, replica-set and cross-tenant tests, browser accessibility and operational acceptance.
