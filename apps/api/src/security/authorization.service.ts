@@ -88,10 +88,7 @@ function snapshotDenseArray(input: unknown, label: string, maximum: number): unk
   return values;
 }
 
-function isPolicyScalar(value: unknown): value is string | number | boolean | null {
-  return value === null || typeof value === 'string' || typeof value === 'boolean' ||
-    (typeof value === 'number' && Number.isFinite(value));
-}
+
 
 
 function snapshotAuthorizationInput(input: unknown): AuthorizationDecisionInput {
