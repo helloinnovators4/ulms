@@ -265,3 +265,42 @@ This checkpoint records observed GitHub metadata at inspection time only. PR sta
 The current 1EdTech standards portal groups its ecosystem into integration (Edu-API, LTI, OneRoster), digital credentials (CLR, Open Badges), competencies (CASE), content/assessment (Common Cartridge, QTI) and learning analytics (Caliper): https://standards.1edtech.org/. Its specifications page states that documents are free to download/use, but conformance claims require 1EdTech membership and completion of the applicable certification process: https://www.1edtech.org/specifications. Therefore ULMS must not claim 1EdTech certification merely because it implements compatible data models or protocols. LTI describes secure tool launch and exchange; QTI covers assessment item/test/result exchange; CLR/Open Badges support portable achievements and credentials. See https://www.1edtech.org/standards/lti, https://www.imsglobal.org/spec/qti/v3p0/impl and https://www.imsglobal.org/spec/ob/v3p0.
 
 Security and platform design sources rechecked: OWASP ASVS 5.0 is a requirements catalogue for web applications/services (https://github.com/OWASP/ASVS/); NIST's 2025 SP 1800-35 implementation guide provides 19 example Zero Trust implementations (https://pages.nist.gov/zero-trust-architecture/); MongoDB documents replica-set transactions, replication and change streams (https://www.mongodb.com/docs/manual/core/transactions/, https://www.mongodb.com/docs/manual/replication/, https://www.mongodb.com/docs/manual/changestreams/). Use these as design/test baselines, not compliance certifications or substitutes for ULMS-specific threat modelling and failure testing.
+
+
+### Global research refresh and parallel implementation checkpoint — 24 December 2026
+
+#### Additional official research translated into ULMS decisions
+
+- **Moodle:** its core-plus-plugin architecture reinforces upgrade-safe extension boundaries. ULMS should use a governed native extension model: https://docs.moodle.org/dev/Moodle_architecture
+- **Open edX:** its modular monolith, independently deployable applications and React micro-frontends demonstrate domain separation without forcing every capability into a distributed service: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+- **Frappe Education / OpenEduCat:** useful comparative coverage for admissions, student/teacher administration, fees, timetables, attendance, library and wider university operations: https://github.com/frappe/education and https://openeducat.org/solutions/erp-for-universities/
+- **MongoDB:** choose tenant architecture by scale, isolation and operational requirements; MongoDB documents shared-collection and database-per-tenant trade-offs and warns against one collection per tenant. Use multi-document ACID transactions for cross-document invariants, not indiscriminately for every operation: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/ and https://www.mongodb.com/docs/manual/core/transactions/
+- **OWASP ASVS 5.0:** use its application-security verification requirements as a traceable engineering test baseline, not a certification claim: https://asvs.owasp.org/
+- **NIST Zero Trust:** continuously verify users, workloads, devices and service-to-service requests; network location or a previous session is not blanket trust: https://csrc.nist.gov/glossary/term/zero_trust_architecture
+- **W3C WCAG 2.2:** use WCAG 2.2 AA as the cross-workspace accessibility target with automated and manual acceptance; WCAG 2.2 is ISO/IEC 40500:2025: https://www.w3.org/WAI/standards-guidelines/wcag/
+
+These sources inform requirements and tests only. ULMS retains its own canonical domain models, engines, data, policy, keys, workflows and runtime. Optional interoperability adapters remain replaceable and non-essential to native operation.
+
+#### New exact-head implementation evidence in the development repository
+
+The following changes merged after all five exact-head workflows passed:
+
+- **PPL-002 — PR #1120:** descriptor-safe staff-profile command snapshots; rejects accessors, hidden/symbol/unknown fields and hostile proxy reflection. Staff approval, employment lifecycle, permission provisioning and full cross-tenant/browser acceptance remain open.
+- **PPL-003 — PR #1121:** detached descriptor-safe responsibility assignment and array snapshots; hostile reflection fails closed. Tenant binding, reference validation, transactional overlap protection, APIs, approvals, audit/outbox and workspace acceptance remain open.
+- **REC-005 — PR #1122:** safe detached transcript input/record snapshots and bounded arrays. Transactional transcript persistence, issuer authorization/signing, revocation/reissue, rendering and registrar/student workspaces remain open.
+- **LIB-003 — PR #1123:** descriptor-safe circulation commands, eligibility, availability, holds and policy evidence. Durable atomic reservations, hold queues, authorization, fines integration and replica-set/browser acceptance remain open.
+- **FIN-002 — PR #1124:** strict descriptor validation and immutable ledger input snapshots. Durable transactional posting, database idempotency, authenticated APIs, payment integration and audit/outbox acceptance remain open.
+
+#### Current parallel work and validation boundary
+
+- **LRN-003 — PR #1131:** merged after all six exact-head workflows passed. It adds descriptor-based snapshots for learning-activity creation and completion inputs, rejects accessors/hidden/symbol/unknown properties and hostile reflection, clones Date inputs and adds regression tests. Merge commit: b5cd1b76daef7f771c4a8cd45c0fc7db7b9752c7. This is a policy-boundary hardening increment, not full module acceptance.
+- **LRN-003 — recovered-repository PR #377:** a matching native policy foundation and Jest regression suite are now open as a draft. Exact-head validation is pending; do not claim parity or merge until all required checks pass.
+- **OFF-002 — development PR #724** and **OPS-001 — development PR #721** remain separate draft streams; persistence, synchronization/worker lifecycle and end-to-end acceptance gates remain open.
+- **COM-001 — development PR #1128** remains a draft strict-input hardening increment.
+- **Development catalogue/research PRs #1126 and #1127** remain drafts. The five checks observed on #1126 passed, but draft state is not treated as merge authorization.
+
+#### Live scope and repository parity
+
+The canonical catalogue still has **91 unique modules: 91 In Progress, 0 Planned, 0 whole modules verified complete**. All changes above are partial increments. No production deployment or whole-module acceptance is claimed.
+
+At this checkpoint, development-repository main is 14898a23c03a5242064845b6f1735b5f90d33b42; original-repository main is c7bc393b5ad642b0b47deb432ab734452f745a59. Keep implementation evidence repository-specific. The two codebases have different layouts and histories; parity means equivalent capability, contracts, tenant/security guarantees, tests and documentation—not path equality or wholesale copying.
