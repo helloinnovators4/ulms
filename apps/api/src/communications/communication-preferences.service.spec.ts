@@ -77,3 +77,36 @@ describe("CommunicationPreferencesService", () => {
     expect(collection.insertOne).not.toHaveBeenCalled();
   });
 });
+
+
+  it("rejects hidden, inherited, symbol and accessor-backed preference fields without invoking getters", async () => {
+    const valid = { expectedVersion: 0, inApp: { academic: false, finance: true, service: false, system: true } };
+    await expect(service.updateMine(Object.assign(Object.create({ tenantId: "tenant-other" }), valid))).rejects.toThrow(BadRequestException);
+    await expect(service.updateMine({ ...valid, [Symbol("hidden")]: true } as never)).rejects.toThrow(BadRequestException);
+    const hidden = { ...valid };
+    Object.defineProperty(hidden, "expectedVersion", { value: 0, enumerable: false });
+    await expect(service.updateMine(hidden)).rejects.toThrow(BadRequestException);
+    let invoked = false;
+    const accessor = { ...valid };
+    Object.defineProperty(accessor, "inApp", { enumerable: true, get() { invoked = true; return valid.inApp; } });
+    await expect(service.updateMine(accessor)).rejects.toThrow(BadRequestException);
+    expect(invoked).toBe(false);
+    const matrix = { ...valid.inApp };
+    Object.defineProperty(matrix, "academic", { enumerable: true, get() { invoked = true; return false; } });
+    await expect(service.updateMine({ expectedVersion: 0, inApp: matrix })).rejects.toThrow(BadRequestException);
+    expect(invoked).toBe(false);
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
+  });
+
+  it("fails closed on hostile preference proxy reflection and validates copied snapshots", async () => {
+    const hostile = new Proxy({ expectedVersion: 0, inApp: { academic: true, finance: true, service: true, system: true } },
+      { ownKeys() { throw new Error("reflection blocked"); } });
+    await expect(service.updateMine(hostile)).rejects.toThrow(BadRequestException);
+    const safeProxy = new Proxy({ expectedVersion: 0, inApp: { academic: false, finance: true, service: true, system: true } }, {
+      get(target, property, receiver) {
+        if (property === "expectedVersion") throw new Error("caller getter must not run");
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    await expect(service.updateMine(safeProxy)).resolves.toMatchObject({ version: 1, inApp: { academic: false } });
+  });
