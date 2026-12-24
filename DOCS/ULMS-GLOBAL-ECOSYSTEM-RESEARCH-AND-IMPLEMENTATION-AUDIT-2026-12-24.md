@@ -213,3 +213,24 @@ These references inform architecture and acceptance criteria; they do not prove 
 - PR remains draft and unmerged. The change is a privacy-contract hardening increment, not a complete analytics module or a substitute for source-workflow authorization, persistence, retention and query-path controls.
 
 These research findings inform ULMS's own design. They do not establish certification, legal compliance, production readiness or completed module acceptance.
+
+## Follow-on research and tenant-boundary implementation checkpoint — 24 December 2026
+
+### Additional global research
+- MongoDB's current multi-tenant guidance differentiates shared collections in one database, separate databases per tenant and separate deployments. The shared-collection pattern relies on application-tier tenant enforcement; the documentation warns against one collection per tenant in one database. The architecture must be selected by tenant scale, workload, customization and isolation requirements, with an explicit migration path as requirements evolve. References: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/ and https://www.mongodb.com/docs/manual/core/moveable-collections/multi-tenant/
+- MongoDB Search also documents tenant-aware search index patterns and isolation assumptions. Search/index filtering must not be mistaken for authorization; every search request still needs trusted tenant scoping and post-query access controls. Reference: https://www.mongodb.com/docs/search/deployment/multi-tenant-architecture/
+- OWASP's refreshed multi-tenant guidance calls out tenant-aware queue depth, concurrency, retries, dead-letter access, idempotency and consumer-side reauthorization. ULMS worker consumers must treat shared queues as transport, not as tenant security boundaries. Reference: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- MongoDB multi-document transactions provide ACID guarantees, but single-document atomicity and deliberate data modelling should be preferred where sufficient. Transactions are required only where a workflow needs atomic changes across documents/collections; they do not replace idempotency, outbox delivery, retries or recovery. Reference: https://www.mongodb.com/docs/manual/core/transactions/
+- Open edX's 2026 impact report highlights continued investment in composable frontend architecture, plugin slots, documented APIs and permission architecture. This supports ULMS's modular workspace and governed extension direction, while ULMS remains independent of Open edX services. Reference: https://openedx.org/wp-content/uploads/2026/11/2026-Digital-Impact-Report.pdf
+
+### PLT-001 tenant-context guard hardening — draft PR #1085
+- Identified a validation mismatch: the HTTP tenant guard previously used Array.prototype.some() for membership validation, which skips sparse-array holes, and did not enforce the same identifier length, membership-count, duplicate and accessor constraints as the downstream tenant-context service.
+- Added request-boundary validation for bounded subject/tenant identifiers, a maximum of 100 memberships, ordinary dense arrays, unique memberships, and own enumerable data properties. Accessor-backed claims are rejected without invoking getters. An explicitly present active-tenant claim must be a bounded member of the authenticated membership list.
+- Added regression tests for duplicate, sparse, decorated, oversized and accessor-backed claims, plus invalid subject and active-tenant claims.
+- Primary PR: https://github.com/developulms/ulms/pull/1085 — draft, not merged. The branch is based directly on main and changes only the guard and focused test. Exact-head CI is pending/awaiting workflow results; no test pass is claimed yet.
+- The companion repository did not expose the same guard/test paths at the checked paths; no duplicate implementation was fabricated. Its catalogue and research documentation continue to be synchronized where matching files exist.
+
+### PR #1082 validation correction
+- The analytics privacy branch was rebased onto the then-current mainline at head f351f09e68aca73a9646a6dfa6757133ca9ef822. API-container, Dependency Review and Repository Governance had passed; ULMS CI and CodeQL were still running at the last inspection. PR remains draft. The earlier head 55f0aa1... recorded in the previous checkpoint is superseded and must not be treated as the current head.
+
+These changes are partial security hardening increments. They do not complete PLT-001 or analytics, and they do not establish production acceptance, certification or compliance.
