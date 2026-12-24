@@ -383,3 +383,9 @@ No production deployment or production acceptance was performed in this checkpoi
 - PR #1085 current head 78dcaf41f522de8280d2a8c0b742ee33f7b03221: governance passed; dependency review queued; CI, API-container and TypeScript/JavaScript analysis in progress. Previous head passed but is superseded.
 - PR #1086 current head 7735b4cfeb3e9ca07ec566a4d7b447a351c6c306: governance and dependency review passed; CI, API-container and TypeScript/JavaScript analysis in progress. The earlier missing-tenantId type error was fixed before this current head.
 - PRs #1078, #1080 and #1082 have all observed check runs successful on their inspected heads, but remain draft and unmerged.
+
+## Final validation refresh — 24 December 2026
+- PR #1085 head 03b0c15323fb0a8d3e8901fc6572816c6955f720: all six observed required checks passed. Draft/unmerged.
+- PR #1086 head 0309ab7c071338df05e0191345dec04f3d36e084: five of six observed checks passed; ULMS CI typecheck/build passed and tests were still running. Draft/unmerged.
+- PRs #1078, #1080 and #1082: all six observed check runs passed on their inspected heads; draft/unmerged.
+- Do not equate passing CI with complete module acceptance or production deployment.
