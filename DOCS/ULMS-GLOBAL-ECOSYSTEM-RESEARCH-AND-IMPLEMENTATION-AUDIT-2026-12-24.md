@@ -280,3 +280,11 @@ No module is promoted to complete and no production acceptance or deployment is 
 - PR #1082 continues to have all six observed check runs successful on head f351f09e68aca73a9646a6dfa6757133ca9ef822; it remains draft and unmerged.
 
 No production deployment or production acceptance was performed in this checkpoint.
+
+## Final check-state refresh — 24 December 2026
+- PR #1085 current inspected head 03b0c15323fb0a8d3e8901fc6572816c6955f720: all six check runs completed successfully (workspace typecheck/build/tests, CodeQL, TypeScript/JavaScript analysis, API container image, dependency review and required governance documents). The PR remains draft and unmerged; passing CI is not production acceptance.
+- PR #1086 current inspected head 0309ab7c071338df05e0191345dec04f3d36e084: CodeQL, TypeScript/JavaScript analysis, API container image, dependency review and required governance documents completed successfully. Workspace typecheck and build passed; its test step was still running at the last inspection. The earlier tenantId type error is fixed. The PR remains draft and unmerged.
+- PRs #1078 and #1080 each have all six observed check runs successful on their inspected heads; both remain draft and unmerged.
+- PR #1082 has all six observed check runs successful on its inspected head; it remains draft and unmerged.
+
+No module has been marked complete; no production deployment or production acceptance was performed.
