@@ -57,7 +57,12 @@ describe('TenantRequestContext', () => {
     expect(context.roleIds).toEqual(['student']);
   });
 
-  it('rejects duplicate, sparse, oversized and accessor-backed role arrays', () => {
+  it('normalizes duplicate roles and rejects sparse, oversized and accessor-backed role arrays', () => {
+    const normalized = new TenantRequestContext();
+    normalized.establishVerifiedMembership({
+      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: ['student', 'student'],
+    });
+    expect(normalized.roleIds).toEqual(['student']);
     const context = new TenantRequestContext();
     const sparse = new Array(1);
     expect(() => context.establishVerifiedMembership({
@@ -74,9 +79,6 @@ describe('TenantRequestContext', () => {
       actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: accessor,
     })).toThrow(/valid verified membership/i);
 
-    expect(() => context.establishVerifiedMembership({
-      actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: ['student', 'student'],
-    })).toThrow(/valid verified membership/i);
     expect(() => context.establishVerifiedMembership({
       actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: new Array(101).fill('role'),
     })).toThrow(/valid verified membership/i);
