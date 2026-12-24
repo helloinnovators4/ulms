@@ -591,3 +591,27 @@ The Office of the Auditor General's 2021 report records AIMS concerns around unc
 ### FIN-002 final exact-head workflow result — 24 December 2026
 
 The current PR #1096 head is `3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a`. All five workflows have now completed successfully: ULMS CI, CodeQL, API container, dependency review and repository governance. The PR remains draft and unmerged. The code increment is a pure policy-boundary hardening slice; it does not deliver durable transactional financial posting or full FIN-002 acceptance.
+
+
+
+## Exact-head verification and parallel programme refresh — 24 December 2026
+
+### OFF-002 IndexedDB repair
+- Companion PR #724: https://github.com/developulms/ulms/pull/724
+- Head commit: `bfcf6181649d821fd37f0ba0532307c6b0fe8668`.
+- The preceding exact-head CI run failed two offline serialization tests because explicit resource-budget `RangeError` failures were normalized into `TypeError`. The branch now preserves explicit `TypeError` and `RangeError` outcomes while retaining fail-closed handling for unexpected reflection errors.
+- At the recorded exact head, ULMS continuous integration, CodeQL and repository governance all completed successfully.
+- PR #724 remains draft and mergeability is false. It is not complete: explicit opt-in domain adapters, logout/tenant-switch cleanup, browser-backed IndexedDB/quota/upgrade/recovery acceptance, online revalidation, sync integration, accessibility/PWA security review and branch-base reconciliation remain open. Client-side partitioning is not a server authorization boundary or encryption claim.
+
+### Cross-domain safe-input hardening
+- Companion PR #1099 (PPL-003 responsibility assignments), head `98bd1e8524551566f35d257af5125674096d080d`: CodeQL, required governance documents, production API image build, dependency review, TypeScript/JavaScript analysis, and workspace install/typecheck/build all passed at the exact inspected head.
+- The implementation snapshots assignment records and arrays using own property descriptors, rejects accessors, sparse arrays, unsupported properties and hostile proxy reflection, and adds adversarial regression tests.
+- PR #1099 remains draft. Staff/faculty lifecycle integration, authorization, tenant-scoped persistence and replica-set acceptance remain outstanding; green isolated checks do not complete PPL-003.
+- The primary repository has additional open draft hardening PRs for PLT-001 tenant membership, IAM policy documents, COM-003 outbox payloads, ACA admissions inputs and COM-005 communication preferences. They must be assessed and verified on their exact heads independently; do not infer passing checks from neighbouring PRs.
+
+### Canonical programme status and delivery rule
+- The current primary catalogue re-fetch contains exactly 91 unique module rows: 91 In progress, 0 Planned, 0 fully implemented/verified and 0 production-accepted. The historical 12 In progress / 79 Planned snapshot is superseded.
+- Open drafts are parallel engineering work, not completed modules. Several are stacked on older execution branches; branch ancestry and canonical-mainline reconciliation must precede promotion.
+- The 16-workstream frontend execution register in the companion repository was refreshed to reference the 24 December canonical 91-module baseline and to distinguish frontend progress from whole-module acceptance.
+- Exact-head CI passing is necessary but insufficient. Every module still requires authenticated tenant-scoped API and persistence, authorization/audit, concurrency/failure recovery, replica-set and cross-tenant negative tests, browser E2E, accessibility, operational evidence and synchronized documentation.
+
