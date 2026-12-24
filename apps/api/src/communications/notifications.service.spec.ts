@@ -145,3 +145,38 @@ describe("NotificationsService", () => {
     }));
   });
 });
+
+
+  it("rejects hidden, inherited, accessor-backed and unsupported notification input fields", async () => {
+    const base = { recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" as const };
+    await expect(service.create({ ...base, tenantId: "tenant-2" } as never)).rejects.toThrow(BadRequestException);
+    const inherited = Object.assign(Object.create({ tenantId: "tenant-2" }), base);
+    await expect(service.create(inherited as never)).rejects.toThrow(BadRequestException);
+    const symbol = { ...base, [Symbol("hidden")]: "value" };
+    await expect(service.create(symbol as never)).rejects.toThrow(BadRequestException);
+    const hidden = { ...base };
+    Object.defineProperty(hidden, "title", { value: "Exam timetable", enumerable: false });
+    await expect(service.create(hidden as never)).rejects.toThrow(BadRequestException);
+    let invoked = false;
+    const accessor = { ...base };
+    Object.defineProperty(accessor, "title", { enumerable: true, get() { invoked = true; return "Exam timetable"; } });
+    await expect(service.create(accessor as never)).rejects.toThrow(BadRequestException);
+    expect(invoked).toBe(false);
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
+  });
+
+  it("fails closed on hostile notification proxy reflection and never invokes proxy getters", async () => {
+    const hostile = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, { ownKeys() { throw new Error("reflection blocked"); } });
+    await expect(service.create(hostile as never)).rejects.toThrow(BadRequestException);
+    const safeProxy = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, {
+      get(target, property, receiver) {
+        if (property === "title") throw new Error("caller getter must not run");
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    await expect(service.create(safeProxy as never)).resolves.toMatchObject({ deliveryState: "in-app-persisted" });
+  });
