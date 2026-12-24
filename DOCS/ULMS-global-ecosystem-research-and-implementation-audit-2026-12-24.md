@@ -304,3 +304,12 @@ The following changes merged after all five exact-head workflows passed:
 The canonical catalogue still has **91 unique modules: 91 In Progress, 0 Planned, 0 whole modules verified complete**. All changes above are partial increments. No production deployment or whole-module acceptance is claimed.
 
 At this checkpoint, development-repository main is 14898a23c03a5242064845b6f1735b5f90d33b42; original-repository main is c7bc393b5ad642b0b47deb432ab734452f745a59. Keep implementation evidence repository-specific. The two codebases have different layouts and histories; parity means equivalent capability, contracts, tenant/security guarantees, tests and documentation—not path equality or wholesale copying.
+
+ 
+### Post-merge correction — 24 December 2026
+
+- **LRN-003 parity:** recovered-repository PR #377 merged after the exact-head ULMS CI, TypeScript typecheck, Jest suite, production build, CodeQL, dependency audit, repository governance and MongoDB replica-set workflows passed. It adds the matching native learning-activity policy foundation, safe descriptor snapshots and regression tests. Merge commit: 3a885905c4e9866647bbfb90e158b86319431ae4. This creates policy-boundary parity only; neither repository has completed LRN-003.
+- **Production dependency security update:** development-repository PR #1130 merged after all five exact-head workflows passed. It updates NestJS common/core/platform-fastify to 11.2.14, Fastify to 5.12.10 (including the upstream security release), and the MongoDB Node.js driver to 7.10.1. Merge commit: e52aa0542b36205f885a71e73730d8f8fcad2183.
+- **Remaining dependency maintenance:** development-repository PR #1129's exact-head checks had passed before PR #1130 merged, but the branch then became dirty due to the shared lockfile. A Dependabot recreate request was issued to regenerate its React types and Nest testing updates against current main. No merge is claimed for #1129.
+- **Programme status:** still 91 unique modules, all In Progress, zero verified complete. The new LRN-003 policy slices and dependency update do not change whole-module acceptance status.
+- **Current mainline heads:** development repository bb489227c49c5d395bade9bf29a939505397154e; recovered repository 3a885905c4e9866647bbfb90e158b86319431ae4. These repositories remain separate code histories and must be reconciled by semantic capability and test evidence.
