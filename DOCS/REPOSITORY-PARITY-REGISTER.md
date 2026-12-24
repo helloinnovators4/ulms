@@ -1441,3 +1441,8 @@ The primary repository still has 64 open draft PRs and the companion repository 
 ### Superseding workflow result — 24 December 2026
 
 The earlier note that LIB-003 PR #1092 still had CI/CodeQL running is superseded. All five exact-head workflows have now passed for `713821b6e5454682095369e03496cb587f0b1efb`. PR #1092 remains draft and unmerged; LIB-003 remains In progress.
+
+
+### COM-001 primary-only implementation note — 24 December 2026
+
+Primary PR #1093 adds strict announcement lifecycle record snapshots and adversarial tests for hidden/accessor/inherited/proxy-backed inputs. It is draft/unmerged; dependency review and governance passed, while ULMS CI, CodeQL and API container workflows were in progress at the last exact-head check. The companion API source directory currently contains no mapped communications policy implementation; do not fabricate one. The primary canonical catalogue was mirrored to the companion catalogue, restoring catalogue-file parity only. Module COM-001 remains In progress.
