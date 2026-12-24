@@ -1068,3 +1068,31 @@ Primary PR #369, branch `fix/com-003-outbox-payload-snapshot-20261224`, adds str
 ### Evidence discipline
 
 Do not mark COM-003 or IAM complete based on these focused hardening increments. Module completion still requires full authenticated journeys, tenant isolation, durable processing and failure recovery, audit/outbox integrity, replica-set and cross-tenant tests, browser accessibility and operational acceptance.
+
+
+## Follow-up verification — 24 December 2026, 17:01 UTC+3
+
+This addendum supersedes earlier pending-check statements below where they conflict.
+
+### Canonical programme status
+
+Both default-branch canonical catalogue files were re-read and have the same blob SHA `1b96aea05539e3991d3657c74e283619b80d6883`: 91 atomic modules, 91 In progress, 0 Planned, 0 fully implemented and verified. The primary repository's older `docs/modules/catalog.md` is a historical snapshot and must not be used for current counts. The matching catalogue is not proof of source-code or runtime parity.
+
+### Exact-head security verification
+
+- Primary PR #367 (ACA-006 admissions input snapshots), head `eb9a55d445dd78dbf923ae9bf7326e8784561b76`: ULMS CI, MongoDB replica-set, CodeQL, dependency audit and governance passed.
+- Primary PR #368 (IAM authorization input/policy snapshots), head `40655cefc3b936eb0475fe52717950ea3a90941e`: ULMS CI, MongoDB replica-set transactional rollback, CodeQL, dependency audit and governance passed.
+- Primary PR #369 (COM-003 transactional notifications outbox payload snapshots), head `b690384e0b3a60f51021ef08f2c00e33678d7d7c`: ULMS CI, MongoDB replica-set transactional rollback, CodeQL, dependency audit and governance passed.
+- Primary PR #370 (PLT-001 verified tenant membership input snapshots), head `c6a77270cb8be8dc697aabccd0298fc111036c39`: ULMS CI, CodeQL, dependency audit and repository governance passed.
+
+All four remain draft and unmerged. Each is a focused increment, not a whole-module completion or production acceptance.
+
+### Research crosswalk extension
+
+The research crosswalk should additionally track the European Student Card Initiative / Erasmus Without Paper mobility flows, European Digital Identity Wallet / EUDI Architecture and Reference Framework, European Learning Model, Europass European Digital Credentials for Learning, and current Open Badges / Comprehensive Learner Record credential profiles. ULMS must implement its own identity, credential, student record and mobility engines; these specifications are optional exchange/conformance profiles. Do not make a wallet, identity provider, mobility network, badge issuer or hosted platform the sole authority for ULMS records.
+
+For integrations, the native webhook boundary must authenticate exact raw-body signatures, enforce bounded timestamps and unique headers, bind tenant secrets server-side, persist idempotency/replay state durably, and only then enqueue processing. Payment settlement must be grounded in trusted provider verification, never client-supplied `verified` flags. For offline operations, server-side authorization and version checks remain mandatory on replay; local device state is not authoritative.
+
+### Evidence and acceptance discipline
+
+No module is marked complete or production accepted by this addendum. CI passing validates the tested commit and workflows only; it does not prove complete module scope, live provider connectivity, deployment readiness, institutional acceptance, backup restoration or disaster-recovery objectives. Continue to reconcile implementation and tests independently in both repositories.
