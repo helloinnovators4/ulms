@@ -514,3 +514,11 @@ A recursive Git tree comparison was performed against each repository's `main` b
 - Both repositories have matching 91-module catalogue and frontend module-data blobs after the current synchronization. That is a narrow verified parity result only. Overall source, configuration, CI, deployment and runtime parity remain unverified and demonstrably incomplete by the tree inventory.
 
 **Required reconciliation path:** build a file/module crosswalk between primary `services/api` and companion `apps/api`; compare equivalent domain implementations by behavior and tests rather than path names; port changes only when an equivalent bounded context exists; otherwise document a deliberate migration/retirement decision. Do not bulk-copy the primary monorepo into the companion or claim the repositories are equally implemented.
+
+
+### Companion COM-003 implementation increment — 24 December 2026
+
+- Companion PR #363: https://github.com/helloinnovators4/ulms/pull/363 hardens the existing `apps/api/src/communications/notifications.service.ts` create path using strict descriptor-based input snapshots.
+- It rejects inherited, unsupported, symbol, accessor-backed and non-enumerable fields, fails closed on hostile proxy reflection, and uses copied values for authorization, membership, preferences, persistence and outbox writes. Adversarial Jest tests were added.
+- The companion notification and preference services are real code in the legacy `apps/api` backend. This is a COM-003 notification input-boundary increment, not a COM-001 announcement publication implementation. It does not complete external channel delivery, retries/receipts, provider adapters or full replica-set/browser acceptance.
+- At the first exact-head observation, PR #363 workflow runs had not yet been reported. PR remains draft/unmerged; COM-003 remains In Progress.
