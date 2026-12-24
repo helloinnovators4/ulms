@@ -967,3 +967,16 @@ Busitema University's FY2023/24 annual report documents a transition effort from
 ### Updated delivery rule
 
 For security-sensitive parsers and domain commands, tests must include revoked proxies as well as throwing `get`, `ownKeys`, `getPrototypeOf`, and `getOwnPropertyDescriptor` traps, accessor properties, inherited/symbol/non-enumerable keys, sparse arrays, post-validation mutation, and boundary values. The public API must return controlled client errors rather than leak raw reflection exceptions. Exact-head CI, CodeQL, dependency review, API-container and governance checks remain required before merge.
+
+
+### Exact-head check status after revoked-Proxy regression updates — 24 December 2026
+
+- PPL-003 PR #1099 head `98bd1e8524551566f35d257af5125674096d080d`: ULMS CI, CodeQL, API container, dependency review and repository governance all completed successfully. It remains a draft and has not been merged.
+- FIN-002 PR #1096 head `1aafa4c6f2e6c59fceca0f1c09f355d57c1a75d2`: CodeQL, API container, dependency review and governance passed; ULMS CI was still in progress at the last check.
+- LIB-003 PR #1097 head `a0c83543aa5c1218c111cc27f6a30eaa97955548`: CodeQL, API container, dependency review and governance passed; ULMS CI was still in progress at the last check.
+- COM-001 PR #1093 head `9e390581e669a1795c2287037f633a4ddaf55702`: dependency review and governance passed; ULMS CI, CodeQL and API container were still in progress.
+- PPL-002 PR #1094 head `e5324de09aa85c2574a3226f296e68029ff72d37`: dependency review, API container and governance passed; ULMS CI and CodeQL were still in progress.
+- PPL-001 PR #1095 head `8582624eb3e6119275b1bad5b3fa95f72044c8b1`: dependency review, API container and governance passed; ULMS CI and CodeQL were still in progress.
+- The two research documentation PRs #365 and #1073 were updated with this checkpoint; their required workflows were queued at the last check.
+
+These are time-stamped observations, not permanent check states. Re-query the exact current head before merge. All six domain PRs remain draft; no draft has been merged or promoted to ready.
