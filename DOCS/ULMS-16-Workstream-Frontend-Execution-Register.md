@@ -274,3 +274,51 @@ Original-repository test commits: `ee44dd0a9b97f31f1d4906b7bf62eba48f3bea57`, `c
 ## Navigation inventory correction — 2026-12-20
 
 The original repository's current `WorkspaceNavigation` catalogue contains 40 destinations. Its current tests assert 40 unique, resolvable destinations and complete metadata. Earlier implementation notes describing 39 destinations are historical snapshots from before the catalogue expansion; they do not describe the current count. The 40 navigation destinations are not 40 completed business workflows and do not alter the 91 atomic module completion count.
+
+
+## Live execution checkpoint — 24 December 2026
+
+### Canonical 91-module scope (current)
+The canonical `developulms/ulms/docs/modules/catalog.md` currently records **91 In progress / 0 Planned / 0 fully implemented and verified / 0 production-accepted**. The earlier 12 In progress / 79 Planned snapshot dated 19 December is historical and must not be used as the current count. All 91 modules remain active delivery scope; In progress does not mean implemented or accepted.
+
+| # | Workstream | Atomic modules | Parallel delivery focus |
+|---:|---|---:|---|
+| 1 | Platform and tenant foundations | 6 | Tenant lifecycle, configuration registry, feature policy, regional settings, immutable context |
+| 2 | Identity and access management | 8 | OIDC/session lifecycle, MFA, RBAC/ABAC, privileged access, provisioning, audit, secrets |
+| 3 | Academic administration | 8 | Calendar governance, organization, curriculum, courses, offerings, admissions/enrolment, progression, timetable |
+| 4 | Learning operations | 8 | Course spaces, content, activities, assignments, assessment, gradebook, attendance, collaboration |
+| 5 | Grades and academic records | 5 | Attributed grade entry, independent review, results release, records, transcripts |
+| 6 | Student, staff and faculty | 5 | Student/staff profiles, responsibilities, appointments, documents and lifecycle |
+| 7 | Finance and payments | 7 | Fee schedules, accounts, ledger, payment attempts, receipts, refunds, reconciliation |
+| 8 | Library services | 5 | Catalogue, digital resources, circulation, reservations/holds, fines |
+| 9 | Communication and notices | 5 | Announcements, audience targeting, delivery, templates, preferences |
+| 10 | Master Admin Console (MAC) | 5 | Tenant administration, platform configuration, security policy, deployment, demo-data governance |
+| 11 | Master Admin Dashboard (MAD) | 5 | Platform health, tenant activity, resources, finance, alerts/incidents |
+| 12 | Integration and orchestration | 5 | Provider registry, webhooks/events, outbox, payment and hosting orchestration |
+| 13 | Developer ecosystem | 4 | Developer APIs, credentials/quotas, SDK releases, extension lifecycle |
+| 14 | Offline and device capabilities | 5 | PWA, IndexedDB, durable sync, conflict resolution, Device SDK |
+| 15 | Operations and reliability | 6 | Background jobs, telemetry, health/alerts, backup/restore, deployment, incident/DR |
+| 16 | Reporting, search and data insights | 4 | Report framework, analytics, secure exports, cross-domain search |
+| | **Total** | **91** | |
+
+### Parallel execution and dependency gates
+- **Foundation lane:** immutable tenant context across HTTP, workers, events, storage, cache and search; identity/session lifecycle; deny-by-default authorization; audit/outbox; MongoDB replica-set concurrency, rollback and cross-tenant negative tests.
+- **Academic/learning lane:** admissions-to-student handoff; timetable and calendar dependencies; course/content/activity/assignment/assessment; gradebook, moderation, results and transcript.
+- **Institutional services lane:** student/staff lifecycle; finance ledger and reconciliation; library circulation; announcements and delivery.
+- **Platform operations lane:** MAC configuration and secrets references; provider registry and fenced deployment operations; MAD authoritative metrics, resource health and alerts; backup/restore and incident drills.
+- **Native ecosystem lane:** first-party event pipeline, analytics/search, developer API/SDK, extension sandbox, device trust and durable offline synchronization.
+- **Frontend lane:** connect each workspace to authenticated tenant-scoped services; replace descriptive placeholders only when matching API lifecycle exists; complete responsive browser, keyboard and WCAG 2.2 acceptance.
+
+These lanes may progress concurrently, but no downstream work may bypass identity, tenant isolation, audit, data integrity or prerequisite contracts.
+
+### Current repository and pull-request checkpoint
+- The canonical module catalogue was fetched from both repositories and verified byte-for-byte identical at blob SHA `92cd94f3c39f084ada056780593f0849950bbd9e`. This is catalogue parity, not whole-repository source parity.
+- Current repository metadata reports admin/maintain/push access for the connected accounts on both repositories.
+- The GitHub pulls API returned 62 open PRs on `developulms/ulms` and 7 on `helloinnovators4/ulms`; all were drafts at this checkpoint. Stacked PRs must be processed in dependency order; do not merge drafts or infer acceptance from PR presence.
+- Primary MAC worker PRs #1066 and #1068 completed CI, CodeQL, Dependency Review, API-container and repository-governance checks successfully at the observed exact heads. PR #1078 had typecheck/build complete and tests still running at the latest check. PR #1080 adds queue-claim security regression tests but had no workflow result returned at its exact head.
+- CI, CodeQL, Dependency Review, API-container and repository-governance workflow pull-request triggers were broadened across the MAC stack so intermediate target branches can receive checks. Verify each downstream branch's exact-head run after its base branch is updated.
+
+### Shared module completion rule
+A module remains In progress until its actual user journey, authenticated API, tenant-scoped persistence, migration/index, RBAC/ABAC, audit/outbox, idempotency/concurrency/failure recovery, replica-set and cross-tenant tests, browser E2E, accessibility, operational runbook and synchronized documentation pass. No catalogue row is promoted based only on a policy helper, UI route, contract, isolated unit test, PR or successful CI run.
+
+---
