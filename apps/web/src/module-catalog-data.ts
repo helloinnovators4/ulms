@@ -600,7 +600,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-001"
     ],
     "status": "In progress",
-    "acceptance": "Companion-repository parity gap: its current notifications API persists tenant-scoped in-app inbox messages and audit/outbox events, but does not yet expose the COM-005 preference API, strict preference collection/migration or preference workspace; optional in-app preferences are therefore not enforced in this repository. Primary repository draft PR #1086 adds recipient-aware in-app opt-out enforcement and durable suppression events. Port the preference API/persistence/UI into the companion's distinct apps/api security architecture, then add email/push dispatch adapters, consent/version history, provider privacy controls and replica-set/browser acceptance."
+    "acceptance": "Companion implementation is in draft PR implementation/com-005-recipient-preferences: authenticated GET/PUT self-service preference API, strict tenant-scoped MongoDB collection with unique tenant/actor index, mandatory system notices, optimistic concurrency, audit/outbox, and recipient-aware in-app suppression at notification creation. The authenticated preference workspace, consent/version history, email/push/SMS dispatch adapters, provider privacy controls and replica-set/browser acceptance remain outstanding."
   },
   {
     "id": "MAC-001",
