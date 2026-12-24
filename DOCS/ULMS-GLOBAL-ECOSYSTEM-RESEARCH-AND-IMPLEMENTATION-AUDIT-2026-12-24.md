@@ -158,3 +158,28 @@ No production deployment, external standards certification, legal compliance or 
 - **CI workflow correction:** the MAC dependency chain now carries pull-request workflow triggers without a main-only target filter. This enables stacked PRs to receive checks when their base branch contains the updated workflows. Exact-head status still must be checked per PR; the change does not retroactively guarantee checks on every historical stack.
 
 All listed PRs remain draft. Passing CI does not authorize merging a draft, replace human review, complete a module, or establish production acceptance.
+
+
+## 24 December follow-up — privacy hardening and exact-head CI
+
+### Analytics privacy regression
+- Primary repository PR #1082: https://github.com/developulms/ulms/pull/1082
+- Hardened both metric-dimension and first-party learning-event attribute key checks against common underscored/hyphenated PII variants, including `student_id`, `staff_id`, `national_id`, `date_of_birth` and `passport_number`; added regression cases.
+- PR #1082 was opened as a draft. Its five exact-head workflows were queued at the last observation; no CI success is claimed yet.
+- The companion repository has the same first-party learning event contract and test paths, so the event-key guard and regression cases were mirrored directly to its main branch. The companion repository does not currently contain the primary repository's metric-definition policy source/test paths; those changes remain primary-only until the corresponding module exists there.
+
+### MAC worker stack exact-head verification
+- PR #1078 head `94c534189b0d837ddfdcce494fb20b85b5c0ac96`: CI, CodeQL, Dependency Review, API-container and repository-governance workflows all completed successfully.
+- PR #1080 head `f8a2b2bf36a8e6a741bebcfff21a2306b0202ebf`: all five required workflows completed successfully.
+- Both remain draft stacked PRs. Passing CI does not authorize merge, does not establish production acceptance, and does not complete the MAC deployment worker lifecycle.
+
+### Additional primary-source research references
+- OWASP's current multi-tenant guidance specifically addresses context injection, storage/cache/queue isolation, noisy-neighbour controls, tenant-aware asynchronous work, producer trust and consumer re-authorization. ULMS should use it as a threat-model checklist, not as a product dependency: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OAuth 2.0 integrations and session boundaries should be assessed against IETF RFC 9700 (January 2025), which updates OAuth security threat guidance and deprecates weaker modes: https://www.rfc-editor.org/rfc/rfc9700.html
+- WCAG 2.2 remains the W3C Recommendation baseline for responsive browser/PWA and console interfaces; automated checks need manual keyboard, focus, touch-target and assistive-technology validation: https://www.w3.org/TR/WCAG22/
+- OpenTelemetry is a vendor-neutral instrumentation/collection/export framework for traces, metrics and logs, not the backend or visualization layer. ULMS retains ownership of telemetry storage, retention, tenant privacy and MAD dashboards: https://opentelemetry.io/docs/what-is-opentelemetry/
+- 1EdTech's official standards portal maps Edu-API (higher-education academic enterprise data), LTI (tool launch), QTI (assessment exchange), CASE (competency frameworks), Caliper (learning analytics), CLR and Open Badges (verifiable achievements). ULMS builds its own native domain engines and uses these only as optional format/edge compatibility targets where chosen: https://standards.1edtech.org/
+- ISO 28560-1:2023 defines RFID data elements and implementation guidance for library items and circulation. ULMS should keep RFID/device integrations behind a replaceable library-device boundary: https://www.iso.org/standard/85148.html
+- EU AI Act Annex III specifically lists certain education uses such as admissions/access decisions, learning-outcome evaluation and exam-proctoring behaviour monitoring. Classification depends on intended purpose and the precise listed use case; do not label every education AI feature high-risk automatically. Obtain legal review for each intended use: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3 and https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6
+
+These references inform architecture and acceptance criteria; they do not prove ULMS conformance or certification.
