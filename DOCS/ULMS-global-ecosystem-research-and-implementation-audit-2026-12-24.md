@@ -304,3 +304,11 @@ The following changes merged after all five exact-head workflows passed:
 The canonical catalogue still has **91 unique modules: 91 In Progress, 0 Planned, 0 whole modules verified complete**. All changes above are partial increments. No production deployment or whole-module acceptance is claimed.
 
 At this checkpoint, development-repository main is 14898a23c03a5242064845b6f1735b5f90d33b42; original-repository main is c7bc393b5ad642b0b47deb432ab734452f745a59. Keep implementation evidence repository-specific. The two codebases have different layouts and histories; parity means equivalent capability, contracts, tenant/security guarantees, tests and documentation—not path equality or wholesale copying.
+
+ 
+### Additional live-mainline checkpoint — 24 December 2026
+
+- **COM-001 announcement input hardening — development PR #1128:** merged after all five exact-head workflows passed (ULMS CI, API container image, CodeQL, dependency review and repository governance). Merge commit: `03c991ec73d39a98ee6fc5caddf859232f384785`. This adds descriptor-based snapshots and hostile/accessor/hidden/symbol input rejection for announcement lifecycle records. COM-001 remains in progress; publication scheduling, audience authorization, durable tenant persistence, notification delivery, preferences, audit/outbox and full browser/replica-set acceptance remain outstanding.
+- **Development dependency maintenance — PR #1129:** latest exact-head workflows all passed, but the branch is based on the prior mainline and requires a current-base/mergeability recheck before merge. No merge is claimed.
+- **Programme status:** the primary catalogue still has 91 In Progress / 0 Planned / 0 fully verified. The companion catalogue currently has 75 In Progress / 16 Planned / 0 fully verified. Status-label divergence is a reconciliation issue, not evidence that the companion has less source code in every domain.
+- **Mainline checkpoint:** development repository `03c991ec73d39a98ee6fc5caddf859232f384785`; recovered companion repository `3a885905c4e9866647bbfb90e158b86319431ae4`.
