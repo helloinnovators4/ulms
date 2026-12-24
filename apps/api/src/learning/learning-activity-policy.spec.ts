@@ -26,6 +26,11 @@ function completion(overrides: Partial<CompleteLearningActivityInput> = {}): Com
     availableFrom: start, availableUntil: end, ...overrides
   };
 }
+function denial(input: CompleteLearningActivityInput): string {
+  const result = evaluateLearningActivityCompletion(input);
+  if (result.allowed) throw new Error("Expected a denied completion decision.");
+  return result.code;
+}
 
 describe("learning activity policy", () => {
   it("creates a frozen normalized draft without claiming persistence or publication", () => {
@@ -56,17 +61,17 @@ describe("learning activity policy", () => {
 
   it("rejects accessors without invoking getters", () => {
     let invoked = false;
-    const value = draft() as Record<string, unknown>;
+    const value = draft() as unknown as Record<string, unknown>;
     Object.defineProperty(value, "title", { enumerable: true, get() { invoked = true; return "unsafe"; } });
     expect(() => createLearningActivityDraft(value as unknown as CreateLearningActivityInput)).toThrow(TypeError);
     expect(invoked).toBe(false);
   });
 
   it("rejects hidden, symbol-bearing and hostile proxy records", () => {
-    const hidden = draft() as Record<string, unknown>;
+    const hidden = draft() as unknown as Record<string, unknown>;
     Object.defineProperty(hidden, "secret", { enumerable: false, value: true });
     expect(() => createLearningActivityDraft(hidden as unknown as CreateLearningActivityInput)).toThrow(TypeError);
-    const symbolic = draft() as Record<PropertyKey, unknown>;
+    const symbolic = draft() as unknown as Record<PropertyKey, unknown>;
     symbolic[Symbol("unexpected")] = true;
     expect(() => createLearningActivityDraft(symbolic as unknown as CreateLearningActivityInput)).toThrow(TypeError);
     const hostile = new Proxy(draft(), { ownKeys() { throw new Error("blocked reflection"); } });
@@ -83,24 +88,24 @@ describe("learning activity policy", () => {
   });
 
   it("fails closed for unavailable or unpublished activities", () => {
-    expect(evaluateLearningActivityCompletion(completion({ activityStatus: "draft" })).code).toBe("ACTIVITY_NOT_PUBLISHED");
-    expect(evaluateLearningActivityCompletion(completion({ activityStatus: "archived" })).code).toBe("ACTIVITY_NOT_PUBLISHED");
-    expect(evaluateLearningActivityCompletion(completion({ now: new Date(start.getTime() - 1) })).code).toBe("ACTIVITY_NOT_YET_AVAILABLE");
-    expect(evaluateLearningActivityCompletion(completion({ now: new Date(end.getTime() + 1) })).code).toBe("ACTIVITY_CLOSED");
+    expect(denial(completion({ activityStatus: "draft" }))).toBe("ACTIVITY_NOT_PUBLISHED");
+    expect(denial(completion({ activityStatus: "archived" }))).toBe("ACTIVITY_NOT_PUBLISHED");
+    expect(denial(completion({ now: new Date(start.getTime() - 1) }))).toBe("ACTIVITY_NOT_YET_AVAILABLE");
+    expect(denial(completion({ now: new Date(end.getTime() + 1) }))).toBe("ACTIVITY_CLOSED");
   });
 
   it("requires active enrollment and instructor marking when configured", () => {
-    expect(evaluateLearningActivityCompletion(completion({ activeEnrollment: false })).code).toBe("ACTIVE_ENROLLMENT_REQUIRED");
-    expect(evaluateLearningActivityCompletion(completion({ completionMode: "instructor_marked" })).code).toBe("INSTRUCTOR_COMPLETION_REQUIRED");
+    expect(denial(completion({ activeEnrollment: false }))).toBe("ACTIVE_ENROLLMENT_REQUIRED");
+    expect(denial(completion({ completionMode: "instructor_marked" }))).toBe("INSTRUCTOR_COMPLETION_REQUIRED");
   });
 
   it("requires assigned staff scope and explicit management permission", () => {
-    expect(evaluateLearningActivityCompletion(completion({
+    expect(denial(completion({
       actorRole: "instructor", instructorAssigned: false, hasManagePermission: true
-    })).code).toBe("COURSE_STAFF_SCOPE_REQUIRED");
-    expect(evaluateLearningActivityCompletion(completion({
+    }))).toBe("COURSE_STAFF_SCOPE_REQUIRED");
+    expect(denial(completion({
       actorRole: "instructor", instructorAssigned: true, hasManagePermission: false
-    })).code).toBe("ACTIVITY_MANAGE_PERMISSION_REQUIRED");
+    }))).toBe("ACTIVITY_MANAGE_PERMISSION_REQUIRED");
     expect(evaluateLearningActivityCompletion(completion({
       actorRole: "instructor", instructorAssigned: true, hasManagePermission: true, completionMode: "instructor_marked"
     }))).toEqual({ allowed: true, action: "complete", state: "completed" });
@@ -110,14 +115,14 @@ describe("learning activity policy", () => {
     expect(evaluateLearningActivityCompletion(completion({ currentState: "completed" }))).toEqual({
       allowed: true, action: "unchanged", state: "completed"
     });
-    expect(evaluateLearningActivityCompletion(completion({
+    expect(denial(completion({
       currentState: "completed", requestedState: "in_progress"
-    })).code).toBe("COMPLETION_IS_TERMINAL");
+    }))).toBe("COMPLETION_IS_TERMINAL");
   });
 
   it("rejects accessor and hostile proxy completion records without invoking getters", () => {
     let invoked = false;
-    const accessor = completion() as Record<string, unknown>;
+    const accessor = completion() as unknown as Record<string, unknown>;
     Object.defineProperty(accessor, "actorRole", { enumerable: true, get() { invoked = true; return "student"; } });
     expect(evaluateLearningActivityCompletion(accessor as unknown as CompleteLearningActivityInput)).toEqual({
       allowed: false, code: "INVALID_INPUT"
@@ -128,12 +133,12 @@ describe("learning activity policy", () => {
   });
 
   it("rejects hidden and symbol-bearing completion records", () => {
-    const hidden = completion() as Record<string, unknown>;
+    const hidden = completion() as unknown as Record<string, unknown>;
     Object.defineProperty(hidden, "internal", { enumerable: false, value: true });
     expect(evaluateLearningActivityCompletion(hidden as unknown as CompleteLearningActivityInput)).toEqual({
       allowed: false, code: "INVALID_INPUT"
     });
-    const symbolic = completion() as Record<PropertyKey, unknown>;
+    const symbolic = completion() as unknown as Record<PropertyKey, unknown>;
     symbolic[Symbol("unexpected")] = true;
     expect(evaluateLearningActivityCompletion(symbolic as unknown as CompleteLearningActivityInput)).toEqual({
       allowed: false, code: "INVALID_INPUT"
