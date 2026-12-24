@@ -114,3 +114,35 @@ Revalidate open PR #1070, inspect the latest default-branch heads in both reposi
 
 ---
 *Prepared 2026-12-24 from connected repository evidence and current official research references. This document is a research and execution register, not a claim that work described as outstanding has been implemented.*
+
+
+## 10. Live revalidation and expanded global research — 24 December 2026
+
+### Canonical programme and repository parity
+- Re-fetched `docs/modules/catalog.md` on primary main: 91 module rows, 91 unique IDs, 91 In progress, 0 Planned, 0 complete/verified and 0 production-accepted. This is an active-delivery classification, not a completion claim.
+- Re-fetched `DOCS/ULMS-91-Module-Catalog.md` on the companion repository. Its content is byte-for-byte identical to the primary catalogue at this checkpoint (same blob SHA `92cd94f3c39f084ada056780593f0849950bbd9e`). This confirms catalogue parity only, not source-tree or runtime parity.
+- Current GitHub repository metadata reports admin/maintain/push access for the connected accounts on both `developulms/ulms` and `helloinnovators4/ulms`. This supersedes older read-only/pull-only access notes where they conflict with the current API evidence.
+- The GitHub pulls API returned 62 open PRs in the primary repository and 7 in the companion repository; all 69 were drafts at the time checked. Many primary PRs are intentionally stacked; draft status is not acceptance or merge approval.
+
+### Current implementation examples
+The primary catalogue and source tree document partial foundations across all 16 workstreams: tenant and identity controls; academic calendar/curriculum/admissions/timetable; learning content/activities/assignments/gradebook; immutable grade review/results/transcript policies; people profiles/documents; fee schedules/payment/refunds/ledger; library resources/circulation/holds/fines; communication audience/templates/preferences; MAC configuration/security/provider/deployment; MAD metrics/health; native event/integration contracts; API/SDK/extensions; IndexedDB/PWA/sync/device policies; worker/backup/recovery; and reporting/search/analytics. All remain in progress and require their own end-to-end acceptance.
+
+### Additional official research refresh
+- **Tenant security and asynchronous work:** OWASP's Multi-Tenant Security Cheat Sheet explicitly calls out tenant context injection, cross-tenant leakage, cache/storage/queue isolation, noisy-neighbour controls and tenant-aware asynchronous work. ULMS must bind tenant context to authenticated producers and re-establish and re-authorize it in consumers; cross-tenant worker access must be explicit, minimal and audited. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- **Identity security:** IETF RFC 9700 is the current OAuth 2.0 Security Best Current Practice (January 2025). ULMS's identity/session implementation and any optional federation adapters should be reviewed against its updated threat model and deprecated insecure modes. https://www.rfc-editor.org/rfc/rfc9700.html
+- **Accessibility:** WCAG 2.2 is a W3C Recommendation (12 December 2024) and should be the acceptance baseline across responsive workspaces, administrative consoles, keyboard/touch interaction and PWA states. Automated checks must be supplemented by human keyboard and assistive-technology testing. https://www.w3.org/TR/WCAG22/
+- **Observability:** OpenTelemetry defines vendor-neutral generation, collection and export of traces, metrics and logs; it is not itself a storage/visualization backend. ULMS must retain ownership of telemetry data, retention, access controls and MAD's authoritative operational metrics. Optional OTLP export can be a replaceable boundary, not a runtime dependency. https://opentelemetry.io/docs/what-is-opentelemetry/
+- **Education AI governance:** EU AI Act Annex III identifies specific education/vocational-training intended purposes, including admission/access decisions, evaluation of learning outcomes and certain exam-proctoring uses. Classification depends on intended purpose and the listed use case; not every AI feature in an education product is automatically high-risk. ULMS AI features need purpose-specific classification, human oversight, traceability, documentation, risk management and jurisdiction-specific legal review before release. https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3 and https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
+- **Library technology:** ISO 28560-1:2023 defines RFID data elements and implementation guidance for libraries, while NISO SIP is a widely used interface between integrated library systems and self-service devices. ULMS should implement its own catalogue/circulation/device model and keep optional RFID/SIP adapters at the edge. https://www.iso.org/standard/85148.html and https://www.niso.org/standards-committees/sip
+- **Higher-education capability mapping:** 1EdTech's current standards portal distinguishes higher-education Edu-API from K–12 OneRoster and separately maps LTI, QTI, CASE, Caliper, CLR/Open Badges and Common Cartridge. These remain capability maps for ULMS-owned native engines, not mandatory external services. https://standards.1edtech.org/
+
+### CI coverage gap and corrective work
+The primary CI, CodeQL, Dependency Review, API-container and repository-governance workflows previously restricted pull-request events to target branch `main`. That prevented stacked PRs targeting intermediate implementation branches from receiving the same checks. A corrective workflow change removing the target-branch restriction was committed across the MAC deployment PR dependency chain (#1066, #1068 and #1078 base/head branches as applicable). Exact-head runs were observed starting for #1066, #1068 and #1078; their results were still pending/in progress at the time of this note. PR #1080's check-run query returned no runs; do not claim it passed. The root and downstream branches must be reconciled in dependency order and exact-head checks must finish before any merge.
+
+### New MAC queue claim acceptance increment
+- PR #1080: https://github.com/developulms/ulms/pull/1080
+- Adds malformed tenant/operation identifier rejection before entering tenant context and focused tests for tenant-scoped read/write filters, permission denial, stale candidate versions, lost compare-and-set races, active leases and bounded queue/lease limits.
+- It is stacked on PR #1078. It does not implement polling, lease heartbeat, step execution, provider side effects, retry/dead-letter processing or rollback.
+- Source and test files were fetched back from the PR branch after commit. CI check runs were not returned for #1080 at this checkpoint; tests are not claimed as executed.
+
+No production deployment, external standards certification, legal compliance or complete-module acceptance is inferred from this research/audit.
