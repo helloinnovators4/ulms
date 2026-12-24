@@ -101,6 +101,20 @@ describe('TenantRequestContext', () => {
     expect(invoked).toBe(false);
   });
 
+  it('rejects non-enumerable membership fields and extended role arrays', () => {
+    const valid = { actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: [] };
+    const hidden = { ...valid };
+    Object.defineProperty(hidden, 'hidden', { value: true, enumerable: false });
+    expect(() => new TenantRequestContext().establishVerifiedMembership(hidden as never))
+      .toThrow(/valid verified membership/i);
+
+    const extended = ['student'] as string[] & { metadata?: string };
+    extended.metadata = 'unexpected';
+    expect(() => new TenantRequestContext().establishVerifiedMembership({
+      ...valid, roleIds: extended,
+    })).toThrow(/valid verified membership/i);
+  });
+
   it('fails closed on hostile and revoked proxies', () => {
     const context = new TenantRequestContext();
     const valid = { actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: [] };
