@@ -285,3 +285,10 @@ OPS-001 PR #1110 is now merged in the primary development repository after all f
 OFF-002 PR #1109 passed its initial exact-head workflows but became one commit behind main after the OPS merge. It was closed as superseded; PR #1112 reapplies the same descriptor-safe cache/scope hardening on current mainline and is awaiting fresh exact-head checks. The dirty/unmerged PR #724 IndexedDB adapter branch remains separate and is not promoted.
 
 The original repository's canonical catalogue and frontend traceability mirror now record the merged PPL-001/OPS-001 work and pending OFF-002 work. No whole-module completion or production deployment is claimed.
+
+
+## 24 December 2026 — OFF-002 promotion and privileged worker hardening
+
+Primary PR #1112 (OFF-002) merged after all four exact-head workflows passed. It replaces unsafe JSON serialization/traversal in the approved offline cache with descriptor-based snapshots, rejects hostile accessors/proxies and restricted student/academic/financial fields, and snapshots stored entries and trusted tenant/subject lifecycle scope. PR #1109 was closed as superseded because its branch fell one commit behind main; #1112 is the promoted current-mainline change.
+
+Primary PR #1114 adds fail-closed descriptor inspection for privileged system-worker identity and permission arrays, including proxy reflection and getter regressions; its exact-head checks are pending. The 91-module catalogue remains 91 In Progress, 0 Planned and 0 fully verified complete; this does not mean every module has a complete implementation.
