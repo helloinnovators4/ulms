@@ -1148,3 +1148,23 @@ The initial job-envelope policy bounded serialized payload bytes but did not bou
 
 ### Status semantics remain unchanged
 The canonical catalogues still contain 91 modules, each classified In progress; 0 Planned; 0 fully verified; 0 production accepted. The exact matching catalogue blob SHA remains `1b96aea05539e3991d3657c74e283619b80d6883`. PR count, policy tests and CI results do not alter whole-module completion status.
+
+
+## Additional institutional research crosswalk — 24 December 2026
+
+### AIMS governance lessons (Uganda)
+The Office of the Auditor General's FY2020/21 AIMS information-systems audit records a contested source-code ownership position, unclear system and university-data ownership, absence of an adequate third-party right-to-audit clause, and a failure to keep escrowed source code updated. The audit also records a service interruption associated with unpaid maintenance fees. These are findings from that audit period, not claims about the present-day status of every AIMS deployment. ULMS governance requirements therefore include explicit copyright/IP assignment and contributor terms, institutional data custody, continuous source escrow/mirror updates, third-party audit rights, vendor exit and transition rights, reproducible independent builds, documented support obligations and operational continuity plans. Source: `https://www.oag.go.ug/storage/reports/EDU_FIIT_PJCT_2020_21_1656574371.pdf`.
+
+### ACMIS transition evidence
+Busitema University's FY2023/24 annual report describes preparation for transition from AIMS to ACMIS, including server procurement, an implementation inception meeting, a joint technical committee, environment preparation and planned migration/role activities. It describes steps toward operationalization, not proof that ACMIS was fully operational at every institution. ULMS research must distinguish procurement, implementation preparation, migration, go-live and sustained production acceptance. Source: `https://busitema.ac.ug/sites/default/files/downloads/Busitema%20Report%20s3.pdf`.
+
+### Global higher-education capability architecture
+UCISA's Higher Education Reference Models provide business and data architecture for a whole-institution view; version 2.6.1 is the latest version identified on the UCISA page. Use it as a capability and data-domain crosswalk, not as an implementation dependency. Source: `https://www.ucisa.ac.uk/communities/enterprise-architecture/herm/`.
+
+### Learning, assessment and analytics research
+- 1EdTech QTI 3.0 provides exchange formats for assessment items, tests, results and usage data; ULMS should develop its own assessment engine and optionally implement import/export conformance. Source: `https://www.1edtech.org/standards/qti/index`.
+- 1EdTech Caliper Analytics defines shared vocabularies and profiles for learning activity events; ULMS should own its event model and analytics pipeline and optionally map to Caliper. Source: `https://www.1edtech.org/standards/caliper`.
+- OpenTelemetry is a vendor-neutral framework for generating, collecting and exporting traces, metrics and logs; it is not itself a telemetry database or dashboard. ULMS should keep backend choice independent. Source: `https://opentelemetry.io/docs/what-is-opentelemetry/`.
+
+### Research-to-implementation rule
+For every external reference, maintain a traceability record: capability or risk learned; ULMS-owned domain model/service; optional compatibility profile; data/identity/security boundary; tests and conformance evidence; and explicit statement of what remains independent when the external system is unavailable. Standards support must not turn external APIs into required ULMS runtime dependencies.
