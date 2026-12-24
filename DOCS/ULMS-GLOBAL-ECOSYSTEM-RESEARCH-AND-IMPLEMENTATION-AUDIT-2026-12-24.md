@@ -385,3 +385,11 @@ Continue MAC worker/queue/credential work and independent FIN-006, academic, lib
 
 - PR #1092 remains draft at head `713821b6e5454682095369e03496cb587f0b1efb`. API container, dependency review and repository governance have passed; ULMS CI and CodeQL remain in progress at the latest observation. The module remains In progress.
 - PR #1091 FIN-006 remains draft/unmerged with all five exact-head workflows passed. It is not a module completion or production acceptance.
+
+
+### Final observed validation update — 24 December 2026
+
+- **LIB-003 PR #1092** exact head `713821b6e5454682095369e03496cb587f0b1efb`: all five workflows passed (ULMS CI, CodeQL, API container, dependency review and repository governance). PR remains draft/unmerged; LIB-003 remains In progress.
+- **FIN-006 PR #1091** exact head `697754ff6fa77ba4e3d128e914fcb594063506cc`: all five workflows passed. PR remains draft/unmerged; FIN-006 remains In progress.
+- **MAC PR #1084** exact head `57a362477004d1db490f05d1cff01662d681d73e`: all five workflows passed. PR remains draft/unmerged in its dependency stack; it has not been merged or promoted to ready-for-review.
+- These passing checks validate their individual PR changes only. They do not prove full module acceptance, production readiness, full repository parity or live deployment.
