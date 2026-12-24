@@ -795,3 +795,32 @@ Sources:
 - W3C WCAG 2.2: https://www.w3.org/TR/WCAG22/
 
 No module status is promoted by this documentation update. The 91-module inventory remains a tracking baseline; each module needs its own implementation and acceptance evidence.
+
+
+## Global research update — 24 December 2026 (additional peer-reviewed and sector evidence)
+
+### 1. University digital autonomy and source-code governance
+A 2026 Dutch university study frames digital autonomy as a combination of data-governance, legal and philosophical strategies, not simply hosting data in a local data centre. The design implication for ULMS is to document institutional control over data, keys, processing purposes, source code, contractual exit, and operational decision rights. Source: Gstrein, Campbell-Verduyn and Stolk, *Enacting Data Autonomy Strategies: The case of universities in the Netherlands*, Yearbook on Data Autonomy (2026), DOI 10.21827/yoda.2026.43823: https://research.rug.nl/en/publications/enacting-data-autonomy-strategies-the-case-of-universities-in/.
+
+A 2026 European university case study on embedded in-house administrative software reports benefits from institutional source-code access, rapid adaptation to local regulatory workflows, readable implementation and integrated architecture. It also warns that in-house ownership creates continuity risks if knowledge is concentrated in one developer. ULMS implications: readable code, institutional repository ownership, decision records, reproducible deployment, backup/restore drills, multiple maintainers, onboarding exercises and operational handover are acceptance requirements—not optional documentation. Source: López-Nores et al., *Rethinking Administrative Software Procurement in Medium-Sized Universities*, Systems 14(8), 992 (14 August 2026): https://www.mdpi.com/2079-8954/14/8/992.
+
+### 2. Whole-of-university capability architecture
+CAUDIT's Higher Education Reference Models v3.2.0 provide business capability, data, application and technology reference architectures; the announced next major version is intended to add a service reference model. ULMS should use HERM as a gap-discovery and stakeholder vocabulary tool, then map capabilities into ULMS-native modules and institutional configuration. HERM is not a replacement for the 91-module register and must not become a required external runtime. Source: https://www.caudit.edu.au/communities/caudit-higher-education-reference-models.
+
+### 3. ERP implementation and institutional governance
+A 2026 study of German higher-education ERP adoption identifies team composition/resources, change management, process fit, continuous training/support and sustained leadership commitment as recurring adoption factors. It also highlights tensions between standardized workflows and decentralized academic autonomy. ULMS implications: module acceptance must include process-owner validation, faculty/department-level configuration boundaries, role-specific training and change management; avoid hardcoding one institution's workflow as universal. Source: https://link.springer.com/article/10.1007/s10257-026-00734-9.
+
+EDUCAUSE's service-layering argument supports a governance model between total centralization and uncontrolled decentralization: shared institutional services can coexist with bounded local unit autonomy. ULMS implication: tenant-wide platform policy and common identity/audit foundations, with institution/faculty/department-scoped workflows and delegated administration. Source: https://www.educause.edu/research-and-publications/books/tower-and-cloud/beyond-false-dichotomy-centralized-and-decentralized-it-deployment.
+
+### 4. Dutch collective digital autonomy
+Utrecht University's Institutions for Open Societies think paper proposes collective digital autonomy through shared governance, coordinated priorities, independent identity management, user-centred alternatives and controlled infrastructure. ULMS implications: maintain a vendor-neutral architecture, independent IAM and portability, but permit institutions to cooperate on reusable components and shared service layers without surrendering data or policy ownership. Source: https://www.uu.nl/sites/default/files/IOS%20Think%20Paper%207%20EN%20mobile.pdf.
+
+### Research-to-delivery controls
+- Add maintainability/knowledge-transfer checks to every major module's definition of done.
+- Add a capability-gap review against HERM, but retain ULMS's own module taxonomy and acceptance authority.
+- Add institutional and local-unit workflow configuration boundaries to academic, finance, HR and research modules.
+- Require explicit process-owner, training and change-management evidence for major lifecycle releases.
+- Preserve independent identity, source-code, data-export, key-custody, backup and recovery controls.
+- No external standards, reference model, SaaS provider or API becomes a runtime prerequisite for core ULMS operation.
+
+These are research recommendations; they do not imply that the corresponding product capabilities have already been implemented or accepted.
