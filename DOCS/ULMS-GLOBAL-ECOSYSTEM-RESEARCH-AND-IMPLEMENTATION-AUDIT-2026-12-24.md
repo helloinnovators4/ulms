@@ -980,3 +980,12 @@ For security-sensitive parsers and domain commands, tests must include revoked p
 - The two research documentation PRs #365 and #1073 were updated with this checkpoint; their required workflows were queued at the last check.
 
 These are time-stamped observations, not permanent check states. Re-query the exact current head before merge. All six domain PRs remain draft; no draft has been merged or promoted to ready.
+
+
+## 11. Live mainline reconciliation correction — 24 December 2026
+
+- Re-fetched the canonical module catalogue from both repository default branches: `helloinnovators4/ulms:DOCS/ULMS-91-Module-Catalog.md` and `developulms/ulms:docs/modules/catalog.md`. Both returned the same blob SHA `1b96aea05539e3991d3657c74e283619b80d6883`; the catalogue records 91 unique modules, **91 In progress / 0 Planned / 0 fully implemented and verified / 0 production accepted**. Older 47/44, 45/46, 66/25 and 71/20 snapshots are historical branch checkpoints and must not be presented as current mainline counts.
+- Added primary-repository PR #367, `fix(aca-006): harden admissions command input snapshots`, branch `fix/aca-admissions-input-snapshots-20261224`, exact head `eb9a55d445dd78dbf923ae9bf7326e8784561b76`. It snapshots admissions intake, application, lifecycle, withdrawal and decision inputs; rejects unknown/inherited/symbol/accessor/non-enumerable fields; fails closed on hostile/revoked proxies; and validates dense qualification-code arrays. It is a partial ACA-006 security increment, not module completion.
+- The first PR CI run caught a TypeScript descriptor-typing error. The implementation was corrected and pushed to the same branch. The corrected exact-head workflows were queued at the time of this note; no passing result is claimed yet.
+- A repository search did not find an equivalent admissions validation implementation in the companion default branch. Do not copy the code blindly: map the companion academic domain and add a repository-native equivalent only after confirming its route, DTO and service boundaries.
+- Repository status is per-repository and per-commit. Matching catalog blob hashes establish catalogue parity only; they do not establish matching source code, frontend behavior, tests, deployment or production acceptance.
