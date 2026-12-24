@@ -824,3 +824,31 @@ Utrecht University's Institutions for Open Societies think paper proposes collec
 - No external standards, reference model, SaaS provider or API becomes a runtime prerequisite for core ULMS operation.
 
 These are research recommendations; they do not imply that the corresponding product capabilities have already been implemented or accepted.
+
+
+## Global research update — 24 December 2026 (capability modelling, tenant security and offline engineering)
+
+### 1. Whole-university capability discovery
+The University of Edinburgh's enterprise-architecture guidance describes capability modelling as an organisation-neutral view of what a university must be able to do, including curriculum design, student recruitment/enrolment, teaching, assessment, degree conferral and student wellbeing. This supports a crucial ULMS rule: the 91-module register is a delivery decomposition, not the entire institutional capability universe. Map each capability to processes, data, applications, owners and modules; explicitly review research, estates, advancement, legal, wellbeing and campus operations for omissions. Source: https://information-services.ed.ac.uk/enterprise-architecture/how-help/capability-modelling.
+
+CAUDIT's Higher Education Reference Models provide business, data, application and technology reference models, with v3.2.0 as the latest listed release and a v4 development direction that includes a service reference model. Use these as discovery vocabulary and a gap-check, not as ULMS runtime dependencies or a substitute for ULMS's own module taxonomy. Source: https://www.caudit.edu.au/communities/caudit-higher-education-reference-models.
+
+### 2. Multi-tenant security and asynchronous execution
+The OWASP Multi-Tenant Security Cheat Sheet makes tenant isolation an end-to-end property: verified identity must determine tenant context; the context must be carried through APIs, databases, caches, storage, asynchronous jobs, resource limits and audit; and cross-tenant operations require explicit privileged identities. It also recommends tenant-aware queue and concurrency controls, revalidation of delayed work and scoped idempotency/retry/dead-letter state. This directly informs PLT-001, IAM, OPS-001, MAC, storage and analytics acceptance tests. Source: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html.
+
+MongoDB's official transaction guidance confirms multi-document ACID transactions for invariants that span multiple documents and collections on replica sets and sharded clusters. ULMS should use transactions selectively for atomic state transitions, not as a substitute for idempotent workflows, external-side-effect reconciliation or durable outbox processing. Source: https://www.mongodb.com/docs/manual/core/transactions/.
+
+### 3. Offline-first product engineering
+web.dev's PWA guidance distinguishes IndexedDB for structured records and blobs from Cache Storage for request/response resources. ULMS should preserve that separation: explicitly approved domain records in scoped IndexedDB stores; static app-shell assets in Cache Storage; no broad API-response caching; and explicit lifecycle rules for expiry, quota, eviction, tenant switching and logout. Source: https://web.dev/learn/pwa/offline-data.
+
+### 4. ERP implementation and adoption
+The University of Michigan's university ERP implementation guide describes strategy, readiness, governance, process definition, data migration, risk management, training, go-live and post-launch support as connected phases. The 2026 German HE ERP study adds evidence on team composition, process fit, change management, training/support and leadership commitment. ULMS acceptance must therefore include institutional process owners, data migration rehearsal, user training, operational support and measured adoption—not just API and UI tests. Sources: https://erp.umich.edu/files/ERP-Implementation-A-Guide-for-Universities.pdf and https://link.springer.com/article/10.1007/s10257-026-00734-9.
+
+### Delivery implications added to the ULMS programme
+- Build a capability-to-module crosswalk and record capability owner, data domains, process boundaries, application support and acceptance evidence.
+- Add tenant-context propagation tests for queues, retries, dead-letter access, cache keys, object storage and scheduled jobs—not only HTTP controllers.
+- Define explicit global, tenant-scoped and privileged cross-tenant job classes; delayed jobs must re-check current authorization where appropriate.
+- Keep offline data storage, static asset caching and server synchronization as separate security and lifecycle concerns.
+- Extend acceptance plans to include data migration, role-specific training, support readiness, institutional process-owner sign-off and post-launch monitoring.
+
+These research-derived controls expand the programme's gap analysis; they do not imply that these capabilities are already implemented or accepted.
