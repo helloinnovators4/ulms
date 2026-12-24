@@ -1488,3 +1488,8 @@ Recursive `main` tree audit: primary has 1,196 tracked files (759 TS/JS source/c
 ### Companion COM-003 notification source mapping — 24 December 2026
 
 Companion PR #363 changes `apps/api/src/communications/notifications.service.ts` and its Jest spec to validate create commands as strict descriptor snapshots and reject hostile object shapes. This is the mapped companion notification/in-app inbox path (COM-003), not an announcement publishing equivalent (COM-001). Exact-head workflows were not yet reported at first check; PR is draft/unmerged. The companion backend remains under `apps/api/src`, while primary is under `services/api/src`; keep the mapping explicit.
+
+
+### FIN-002 source mapping — 24 December 2026
+
+Primary PR #1096 hardens `services/api/src/finance/student-account-ledger-policy.ts` with descriptor-based immutable snapshots and hostile-object regression tests. All five exact-head workflows (ULMS CI, CodeQL, API container, dependency review and governance) were queued at the latest observation; no pass is claimed yet. PR remains draft/unmerged. Existing append-only ledger and balanced journal policies are foundations, not a production ledger service. Companion API source currently exposes only the `analytics` directory at its root, with no mapped finance implementation path. The companion module catalogue and frontend module-data record are mirrored, but source/runtime parity is not established. FIN-002 remains In Progress.
