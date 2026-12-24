@@ -93,6 +93,59 @@ function isPolicyScalar(value: unknown): value is string | number | boolean | nu
     (typeof value === 'number' && Number.isFinite(value));
 }
 
+
+function snapshotAuthorizationInput(input: unknown): AuthorizationDecisionInput {
+  const root = snapshotPlainRecord(input, 'Authorization decision', ['action', 'subject', 'resource', 'context']);
+  const subject = snapshotPlainRecord(root.subject, 'Authorization subject', ['actorId', 'membershipId', 'roleIds']);
+  const roles = snapshotDenseArray(subject.roleIds, 'Authorization subject roles', 100);
+  if (typeof subject.actorId !== 'string' || !subject.actorId.trim() || subject.actorId.length > 128 ||
+    typeof subject.membershipId !== 'string' || !subject.membershipId.trim() || subject.membershipId.length > 128 ||
+    roles.length === 0 || roles.some((role) => typeof role !== 'string' || !role.trim() || role.length > 128) ||
+    new Set(roles).size !== roles.length) throw new Error('Authorization subject is invalid');
+
+  const context = snapshotPlainRecord(root.context, 'Authorization context', ['tenantId', 'requestId']);
+  if (typeof context.tenantId !== 'string' || !context.tenantId.trim() || context.tenantId.length > 128 ||
+    (context.requestId !== undefined && (typeof context.requestId !== 'string' || context.requestId.length > 128))) {
+    throw new Error('Authorization context is invalid');
+  }
+
+  const resource = snapshotPlainRecord(root.resource, 'Authorization resource', ['tenantId', 'type', 'id', 'attributes']);
+  if (typeof resource.tenantId !== 'string' || !resource.tenantId.trim() || resource.tenantId.length > 128 ||
+    typeof resource.type !== 'string' || !resource.type.trim() || resource.type.length > 128 ||
+    typeof resource.id !== 'string' || !resource.id.trim() || resource.id.length > 256) {
+    throw new Error('Authorization resource is invalid');
+  }
+  const rawAttributes = snapshotPlainRecord(resource.attributes, 'Authorization resource attributes');
+  if (Object.keys(rawAttributes).length > 100) throw new Error('Authorization resource has too many attributes');
+  const attributes: Record<string, PolicyScalar | PolicyScalar[]> = Object.create(null);
+  for (const [key, value] of Object.entries(rawAttributes)) {
+    if (!key.trim() || key.length > 128) throw new Error('Authorization resource attribute key is invalid');
+    if (Array.isArray(value)) {
+      const values = snapshotDenseArray(value, 'Authorization resource attribute values', 100);
+      if (values.some((entry) => !isPolicyScalar(entry))) throw new Error('Authorization resource attribute values are invalid');
+      attributes[key] = values as PolicyScalar[];
+    } else {
+      if (!isPolicyScalar(value)) throw new Error('Authorization resource attribute is invalid');
+      attributes[key] = value;
+    }
+  }
+
+  if (typeof root.action !== 'string' || !root.action.trim() || root.action.length > 128) {
+    throw new Error('Authorization action is invalid');
+  }
+  return {
+    action: root.action,
+    subject: { actorId: subject.actorId, membershipId: subject.membershipId, roleIds: roles as string[] },
+    context: { tenantId: context.tenantId, ...(context.requestId ? { requestId: context.requestId as string } : {}) },
+    resource: {
+      tenantId: resource.tenantId,
+      type: resource.type,
+      id: resource.id,
+      attributes,
+    },
+  };
+}
+
 /** Snapshot untrusted persisted policy documents without invoking getters or retaining caller-owned objects. */
 function snapshotPolicyRule(input: unknown): AuthorizationPolicyRule {
   const candidate = snapshotPlainRecord(input, 'Policy rule', ['id', 'effect', 'action', 'resourceType', 'roleIds', 'conditions']);
@@ -166,17 +219,20 @@ export class AuthorizationService {
     allowed: boolean;
     outcome: 'SUCCESS' | 'DENIED' | 'FAILURE';
   }> {
-    if (!input || !input.subject?.actorId || !input.subject.membershipId ||
-      !Array.isArray(input.subject.roleIds) || !input.context?.tenantId ||
-      !input.resource?.tenantId || input.context.tenantId !== input.resource.tenantId ||
-      !input.action?.trim() || !input.resource.type?.trim() || !input.resource.id?.trim()) {
+    let safeInput: AuthorizationDecisionInput;
+    try {
+      safeInput = snapshotAuthorizationInput(input);
+    } catch {
+      return { allowed: false, outcome: 'DENIED' };
+    }
+    if (safeInput.context.tenantId !== safeInput.resource.tenantId) {
       return { allowed: false, outcome: 'DENIED' };
     }
     try {
-      const rules = await this.policies.getPolicies(input);
+      const rules = await this.policies.getPolicies(safeInput);
       const rawRules = snapshotDenseArray(rules, 'Authorization policy result', 500);
       const safeRules = rawRules.map((rule) => snapshotPolicyRule(rule));
-      const matching = safeRules.filter((rule) => matchesRule(rule, input));
+      const matching = safeRules.filter((rule) => matchesRule(rule, safeInput));
       if (matching.some((rule) => rule.effect === 'DENY')) return { allowed: false, outcome: 'DENIED' };
       return matching.some((rule) => rule.effect === 'ALLOW')
         ? { allowed: true, outcome: 'SUCCESS' }
