@@ -36,7 +36,7 @@ export async function applyCommunicationsPreferencesMigration(db: Db): Promise<v
     } catch (error) {
       if (!(error instanceof MongoServerError) || error.code !== 48) throw error;
       const raced = await db.listCollections({ name: "tenant_communication_preferences" }, { nameOnly: false }).next();
-      if (!raced?.options?.validator || !isDeepStrictEqual(raced.options.validator, preferenceValidator)) throw error;
+      if (!raced?.options?.validator || !JSON.stringify(raced.options.validator) === JSON.stringify(preferenceValidator)) throw error;
     }
   } else if (!existing.options?.validator || !isDeepStrictEqual(existing.options.validator, preferenceValidator) ||
     existing.options.validationLevel !== "strict" || existing.options.validationAction !== "error") {
