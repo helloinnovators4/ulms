@@ -910,7 +910,7 @@ The 16 product workstreams are: Platform and tenant foundations; Identity and ac
 
 ### Repository topology and parity boundary
 
-The repositories are both public, writable and use `main`, but they are not identical source trees. The primary repository uses `services/api/src`; the companion backend is principally `apps/api/src`. The current tracked-tree audit recorded 1,196 files in the primary and 517 in the companion. The 91-row catalogue and frontend module-data mirror have been synchronized, but this proves catalogue/data parity only—not source, runtime, configuration, migration, deployment or live-data parity. Map modules by capability and contract; do not copy paths blindly or invent missing companion implementations.
+The repositories are both public, writable and use `main`, but they are not identical source trees. The primary repository uses `apps/api/src` for its API/security implementation; the companion repository uses `services/api/src` for its current domain API implementation. This mapping was directly checked against file existence on 24 December 2026. The current tracked-tree audit recorded 1,196 files in the primary and 517 in the companion. The 91-row catalogue and frontend module-data mirror have been synchronized, but this proves catalogue/data parity only—not source, runtime, configuration, migration, deployment or live-data parity. Map modules by capability and contract; do not copy paths blindly or invent missing companion implementations.
 
 The latest observed mainline commits at this checkpoint were primary `0726638770c307065d8b3e137926e2c4da7f57d2` and companion `637022ba51b5daeda7af2dc32e3f5b12b8db89c9`. Both repositories contain the 24 December global architecture/security research refresh.
 
@@ -927,3 +927,43 @@ Research crosswalks now include UCISA HERM for whole-university capability compl
 ### Delivery gates retained
 
 A module is not complete because a route, screen, policy helper, migration, scaffold, unit test or green CI exists. Completion requires the module's actual lifecycle, trusted identity and tenant binding, server-side authorization, durable persistence/transactions/idempotency, audit/outbox, failure and concurrency handling, accessible responsive UI, tests, documentation and deployment evidence. Production acceptance additionally requires live authenticated tenant journeys, replica-set and cross-tenant tests, operational telemetry, recovery/rollback and verified deployment. Keep work parallel across independent slices, but serialize shared migrations and dependencies; never merge draft stacks or claim parity without checking exact source paths and heads.
+
+
+## Late 24 December 2026 verification and additional hardening
+
+### Corrected repository path mapping
+
+A direct file-existence check corrected an earlier path assignment: the primary repository `helloinnovators4/ulms` contains the current security documentation under `apps/api/src`; the companion `developulms/ulms` contains the current domain implementation under `services/api/src`. The inverse paths tested returned 404. Treat these as repository-specific layouts and verify each path before parity changes. The two repositories remain different trees; a capability map, not a path-copy operation, is the parity mechanism.
+
+### Additional hostile-input fixes applied to companion PR branches
+
+A review of six draft hardening PRs found an edge case: calling `Array.isArray()` on a revoked JavaScript Proxy throws before the existing reflection-error guard. That can escape the intended domain validation exception boundary. The following draft branches now catch this inspection failure and include regression tests using revoked proxies:
+
+- PR #1093 — announcement lifecycle record snapshot.
+- PR #1094 — staff profile record snapshot.
+- PR #1095 — student profile command snapshot.
+- PR #1096 — student ledger command snapshot.
+- PR #1097 — library circulation command snapshot.
+- PR #1099 — responsibility assignment record and array snapshots.
+
+PR #1098 (transcript snapshot) already performs the `Array.isArray()` inspection inside its guarded block and was not changed for this issue. These updates are pushed to their existing draft branches. Exact-head workflows are queued or running on several branches; no draft was promoted or merged. Do not treat these security hardening changes as module completion. The fix is limited to fail-closed validation of hostile runtime inputs and regression coverage.
+
+### AIMS / ACMIS research: institutional ownership and transition risk
+
+The Uganda Office of the Auditor General's public AIMS audit reports contested source-code intellectual-property ownership and uncertainty about whether the ministry or participating universities own the system. This is a material governance lesson for ULMS: contracts must explicitly define source-code ownership, modification rights, deployment rights, data custody, escrow/continuity, vendor exit, independent operation and recovery before institutional adoption. ULMS must preserve institutional sovereignty and explicit ULMS source/IP governance rather than assume that a system's public rollout means universities control its technology. Source: https://www.oag.go.ug/storage/reports/EDU_FIIT_PJCT_2020_21_1656574371.pdf
+
+Busitema University's FY2023/24 annual report documents a transition effort from AIMS to ACMIS, including infrastructure preparation, technical committee participation, role creation and data migration planning. This supports a separate migration/transition workstream in ULMS research: source data inventory, semantic mapping, reconciliation, identity matching, validation, cutover, rollback and post-migration audit. It does not establish that ACMIS is fully operational at every institution. Source: https://busitema.ac.ug/sites/default/files/downloads/Busitema%20Report%20s3.pdf
+
+### Refreshed standards and research references
+
+- UCISA/CAUDIT/EDUCAUSE/EUNIS Higher Education Reference Models (HERM) 2.6.1: whole-institution capability and data vocabulary; use as a completeness crosswalk, not as ULMS runtime dependency. https://www.ucisa.ac.uk/communities/enterprise-architecture/herm/
+- OWASP Multi-Tenant Application Security: server-verified tenant context, cross-tenant authorization, async job propagation, resource controls, storage boundaries, offboarding and audit. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP OAuth 2.0 and Zero Trust guidance: secure authorization flows, audience/scope validation and per-resource least-privilege decisions. https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html and https://cheatsheetseries.owasp.org/cheatsheets/Zero_Trust_Architecture_Cheat_Sheet.html
+- MongoDB multi-document transactions and Change Streams: use transactions for cross-document invariants and outbox persistence; Change Streams are available on replica sets and sharded clusters and report majority-committed changes. https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+- WCAG 2.2 is a W3C Recommendation (12 December 2024) and remains the frontend accessibility acceptance baseline. https://www.w3.org/TR/wcag/
+- Open Badges 3.0 (Final Release, document version 1.4.5, 29 June 2026) aligns credential assertions with W3C Verifiable Credentials Data Model 2.0. Use only as a portability/conformance target around ULMS-owned credential issuance and verification. https://1edtech.github.io/openbadges-specification/ob_v3p0.html
+- 1EdTech's implementation guide clarifies that Open Badges/CLR credential types sit above the generic VC envelope. ULMS should keep credential type schemas and institutional issuance policy as first-class owned capabilities. https://standards.1edtech.org/open-badges/guides/standards/v3p0/impl
+
+### Updated delivery rule
+
+For security-sensitive parsers and domain commands, tests must include revoked proxies as well as throwing `get`, `ownKeys`, `getPrototypeOf`, and `getOwnPropertyDescriptor` traps, accessor properties, inherited/symbol/non-enumerable keys, sparse arrays, post-validation mutation, and boundary values. The public API must return controlled client errors rather than leak raw reflection exceptions. Exact-head CI, CodeQL, dependency review, API-container and governance checks remain required before merge.
