@@ -378,3 +378,8 @@ No production deployment or production acceptance was performed in this checkpoi
 - Email and push preferences remain stored only; external delivery adapters, consent verification, receipts, retry and dead-letter recovery are not implemented.
 - Companion notifications use a different API/security implementation and currently lack matching preference persistence and routes. Source parity remains a tracked gap.
 - Keep the 91 module rows In progress until their full acceptance gates pass. No production deployment or acceptance was performed in this checkpoint.
+
+## Exact-head validation correction — 24 December 2026
+- PR #1085 current head 78dcaf41f522de8280d2a8c0b742ee33f7b03221: governance passed; dependency review queued; CI, API-container and TypeScript/JavaScript analysis in progress. Previous head passed but is superseded.
+- PR #1086 current head 7735b4cfeb3e9ca07ec566a4d7b447a351c6c306: governance and dependency review passed; CI, API-container and TypeScript/JavaScript analysis in progress. The earlier missing-tenantId type error was fixed before this current head.
+- PRs #1078, #1080 and #1082 have all observed check runs successful on their inspected heads, but remain draft and unmerged.
