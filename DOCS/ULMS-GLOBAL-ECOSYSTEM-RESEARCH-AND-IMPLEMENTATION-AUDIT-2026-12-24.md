@@ -336,3 +336,38 @@ The product has three distinct levels:
 - No production deployment, external standards certification, legal compliance, full source-tree parity or whole-module acceptance is inferred from this update.
 
 *This addendum records verified research and repository activity at the stated checkpoint. It does not claim that all remaining modules have been implemented.*
+
+
+## Global research refresh and parallel engineering checkpoint — 24 December 2026
+
+### Whole-university architecture research
+
+The research baseline is expanded beyond LMS/SIS into the whole institution. UCISA's Higher Education Reference Models provide business-capability and data-reference models intended to describe a whole-institution view, map institutional objectives to people/process/information/technology, and identify common data concepts and ownership. ULMS uses this only as a completeness checklist; it will maintain its own domain vocabulary, capability model, canonical data contracts and governance. Source: https://www.ucisa.ac.uk/Communities/Enterprise-Architecture/HERM and https://www.ucisa.ac.uk/communities/enterprise-architecture/herm/
+
+### Independent technology research crosswalk
+
+- **Learning platform modularity:** Open edX documents a platform core supported by independently deployed applications and React micro-frontends. This is a useful decomposition lesson; ULMS retains its approved React/TypeScript and NestJS/Fastify architecture and owns its extension/runtime contracts. Source: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+- **Interoperability capability landscape:** 1EdTech's current standards catalogue distinguishes Edu-API (higher-education academic enterprise data), LTI (trusted tool launch), QTI (assessment exchange), CASE (competency frameworks), Caliper (learning activity analytics), CLR and Open Badges (portable achievements). These are research references and optional edge compatibility targets only; no ULMS core workflow may require a 1EdTech API or hosted service. Source: https://standards.1edtech.org/ and https://www.1edtech.org/specifications
+- **Credentials:** W3C Verifiable Credentials Data Model v2.0 is a W3C Recommendation dated 15 May 2025 and describes issuer, holder and verifier roles, claims and security/privacy considerations. ULMS will implement its own issuer, credential store/export, verifier, status/revocation and key custody; external format support is optional. Source: https://www.w3.org/TR/vc-data-model/
+- **Identity and zero trust:** NIST SP 800-207 states that trust should not be inferred from network location or asset ownership; authentication and authorization for users and devices are separate resource-access decisions. ULMS must continuously bind trusted tenant, actor, device, workload and resource context. Source: https://csrc.nist.gov/pubs/sp/800/207/final
+- **Tenant isolation:** OWASP's multi-tenant guidance is a security checklist for tenant context, authorization, cache/storage/queue boundaries and cross-tenant access testing. Client-supplied tenant identifiers and job payload tenant labels are not authorization. Source: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- **Accessibility:** W3C recommends using the most current WCAG version; WCAG 2.2 includes additional requirements relevant to focus, target size, authentication and accessible interaction. ULMS acceptance must include keyboard, screen reader, zoom/reflow and responsive/PWA testing, not only automated scans. Source: https://www.w3.org/TR/wcag/
+- **Observability:** OpenTelemetry is a framework/toolkit for generating, collecting and exporting traces, metrics and logs; it is not itself a telemetry storage/visualization backend. ULMS must own retention, access controls, tenant privacy, alerting and MAD dashboards. Source: https://opentelemetry.io/docs/what-is-opentelemetry/
+- **Database correctness:** MongoDB transactions provide multi-document ACID operations where required; Change Streams expose data changes but do not replace an application-level transactional outbox, idempotent consumers, tenant authorization or durable replay. Source: https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+
+### Whole ecosystem coverage checklist
+
+The capability review covers: platform and tenant lifecycle; identity and privileged security; MAC/MAD; admissions; student information; curriculum and academic administration; timetabling; learning content and course delivery; assessment and examination; grading, moderation and transcripts; credentialing; finance, ledger, fees, payment, refunds and reconciliation; library cataloguing, digital resources and circulation; people/HR and workload; student services; communications; analytics, reporting and search; integration/event infrastructure; developer APIs/SDK/extensions; PWA/offline synchronization and device identity; infrastructure orchestration; observability, backup, disaster recovery and institutional governance.
+
+### New parallel FIN-006 code increment
+
+- Primary PR #1091: https://github.com/developulms/ulms/pull/1091
+- Branch: `fix/fin-006-strict-record-enumerability-20261224`; initial PR head `697754ff6fa77ba4e3d128e914fcb594063506cc`.
+- The refund policy's `strictRecord` previously checked for own data descriptors and rejected symbols/accessors, but returned the original caller-owned object and accepted non-enumerable allowed properties. Reflection trap exceptions from hostile proxies were not normalized into the policy's fail-closed validation error.
+- The new implementation snapshots only own enumerable data properties into a fresh null-prototype record, rejects hidden/accessor/inherited/unsupported fields, and converts reflection failures into a validation rejection. Tests cover a non-enumerable required field and a Proxy whose `ownKeys` trap throws.
+- This is a primary-only partial FIN-006 hardening increment. The companion repository has FIN-006 catalogue/data descriptions but the corresponding `services/api/src/finance/refund-policy.ts` implementation path was not found. Do not copy the code into a guessed companion architecture; map its equivalent implementation first. The companion module catalogue and research/parity records must disclose this asymmetry.
+- The PR was opened as a draft. At the initial check, no workflow runs/statuses were yet returned for the PR head; no test/CI pass is claimed. Keep FIN-006 In progress.
+
+### Execution discipline
+
+Continue MAC worker/queue/credential work and independent FIN-006, academic, library, offline and analytics slices in parallel where dependencies allow. Preserve stacked PR dependencies. A green check is valid only for the exact current head. Do not merge drafts, deploy production or mark a module complete without the complete module acceptance gates. Catalogue counts remain 91 In progress, 0 Planned, 0 verified complete and 0 production accepted.
