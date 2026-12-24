@@ -689,3 +689,11 @@ No continuous background execution is implied. Tool-enabled work occurs during a
 ### Research boundary
 
 These are comparative research findings and architectural recommendations, not claims that ULMS has implemented or certified every capability. AIMS and ACMIS must be evaluated against the user's intended institutional workflows and available evidence; do not infer their exact product capabilities from the acronyms alone.
+
+
+### Latest research-branch checkpoint — supersedes older PR-head snapshots
+
+- Primary PR #1073 latest research commit: f28aa9473f0e180df119a6dad518f6b5dc3e2a80.
+- Companion PR #365 latest research commit: 281220b0efdc850c4fb6d7226c23f94e4eb93f59.
+- The latest exact-head checks for both research commits were still running or queued at the last poll. Earlier successful checks on older commit heads do not validate these newer commits.
+- Latest open PR search returned 71 open drafts in developulms/ulms and 10 open drafts in helloinnovators4/ulms. Search results are point-in-time snapshots and must be refreshed before merge decisions.
