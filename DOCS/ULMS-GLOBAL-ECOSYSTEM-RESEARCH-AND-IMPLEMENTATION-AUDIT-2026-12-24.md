@@ -742,3 +742,30 @@ All changes described here are partial implementation increments. No claim is ma
 
 ### Architectural research remains in force
 ULMS remains an independent university technology ecosystem. External standards, vendors and open-source projects inform interoperability and design research, but native ULMS operation must not require them. Preserve institutional data sovereignty, configurable tenant isolation tiers, workload identity, durable workflows, auditability, provider portability, accessibility, offline operation and tested disaster recovery.
+
+
+## Global research expansion — institutional data autonomy and reusable university architecture (24 December 2026)
+
+### New research evidence
+- **University data autonomy in the Netherlands (2026):** peer-reviewed research based on literature and interviews with Dutch university CIOs frames digital autonomy as a combination of data-governance, legal and philosophical strategies. For ULMS this reinforces that sovereignty is not achieved merely by self-hosting: tenant data control, jurisdictional/legal controls, portability, operational alternatives and explicit governance must be designed together. Source: https://research.rug.nl/en/publications/enacting-data-autonomy-strategies-the-case-of-universities-in-the/ (DOI 10.21827/yoda.2026.43823).
+- **In-house university systems and reusable design decisions (2026):** a study of deployed university systems identifies recurring workflow patterns—data input, confirmation, notification and record keeping—and the value of making reusable design decisions explicit so systems can evolve across staff changes. ULMS should encode these as reusable workflow primitives, domain events, audit evidence and documented decision policies rather than duplicate bespoke flows in every module. Source: https://www.computer.org/csdl/proceedings-article/iisa/2026/11705504/2kbuvWc9ljq.
+- **Higher Education Reference Model (HERM):** a capability reference can help ensure that an ecosystem spans teaching, research, administration, student services, finance, estates and governance. Use it as a completeness cross-check, not as a prescriptive vendor integration or a substitute for ULMS's own module catalogue. Source: https://enterprise-architecture.org/herm-higher-education-reference-models-in-essential/.
+- **Higher-education ERP implementation research (2026):** implementation success depends on stakeholder participation, institutional workflow fit, training, change management, resource allocation and sustained leadership. ULMS therefore needs role-based workflow discovery, configurable institutional policies, accessibility and operational training alongside code. Source: https://link.springer.com/article/10.1007/s10257-026-00734-9.
+
+### Architecture consequences for ULMS
+1. Treat institutional sovereignty as a lifecycle property: data export, migration, independent backup/restore, key custody, audit access, deployment portability, jurisdiction and provider exit all need testable controls.
+2. Maintain a university capability map in addition to the 91 atomic software modules. The 91-module register tracks implementation units; a capability map checks institutional completeness and prevents gaps outside the current inventory.
+3. Model workflows with explicit state transitions, human approval points, delegated system actions, notifications, durable records and audit evidence. Keep policy decisions inspectable and versioned.
+4. Make institutional variation configurable through governed policies and versioned settings; do not hard-code a single university's academic calendar, grading rules, organizational hierarchy, fee model or approval chain.
+5. Include stakeholder and operational readiness in acceptance: user roles, support, training, accessibility, change management and delegated authority are part of production readiness.
+
+### Technical research confirmations
+- MongoDB multi-tenancy strategy depends on tenant count, workload uniformity, scaling and isolation requirements. Shared collections require application-enforced tenant predicates on every operation; separate databases/clusters can be appropriate for stricter isolation. Avoid one collection per tenant as a default. Source: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/.
+- Multi-document transactions provide atomic commit/rollback for invariants that span documents and collections; use them deliberately for accounting, academic publication and transactional audit/outbox state. Source: https://www.mongodb.com/docs/manual/core/transactions/.
+- MongoDB's movable-collections model (MongoDB 8.0+) provides additional options for distributing tenant workloads where a tenant-per-database layout is appropriate. Source: https://www.mongodb.com/docs/manual/core/moveable-collections/multi-tenant/.
+- Browser offline persistence must account for origin-scoped storage, quota and eviction. Local persistence is not an authorization boundary; only explicitly classified data should be cached, and server-side authorization remains authoritative. Source: https://web.dev/learn/pwa/offline-data.
+
+### Research-to-delivery traceability
+- OFF-002 now applies own-data-property scope snapshots and hostile-object rejection before using tenant/subject values in IndexedDB keys and operations.
+- The remaining OFF-002 acceptance gates remain browser integration, cross-browser quota/upgrade behavior, explicit domain adapters, logout/tenant-switch cleanup and online revalidation.
+- These research findings do not alter the canonical 91-module count or promote any module to complete.
