@@ -1478,3 +1478,8 @@ Primary PR #1095 modifies `services/api/src/people/student-profile.service.ts`, 
 ### PPL-001 PR #1095 validation update — 24 December 2026
 
 All five exact-head workflows for PR #1095 passed (ULMS CI, CodeQL, API container, dependency review, repository governance). The PR remains draft/unmerged; PPL-001 remains In progress. No full module or production acceptance is inferred.
+
+
+### Corrected full-tree inventory — 24 December 2026
+
+Recursive `main` tree audit: primary has 1,196 tracked files (759 TS/JS source/config code files by extension), including 533 under `services/api`; companion has 517 tracked files (259 TS/JS source/config code files), including 176 under `apps/api` (172 in `apps/api/src`) and only 2 under `services/api`. The companion backend is principally `apps/api/src`; its domains include academic, admissions, communications, database, security and testing. It includes notification/preferences services, but no announcement-publication policy equivalent was found. No `people`, `finance` or `library` source directories were found in that backend tree. Therefore earlier wording that inspected only `services/api/src` was incomplete; the current full-tree inventory is authoritative. The two module catalogues and frontend module-data files have matching blob SHAs, but source/runtime parity is not established.
