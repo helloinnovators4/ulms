@@ -137,3 +137,27 @@ Primary MAC deployment worker work remains split across a stacked chain: privile
 ## 10. Repository parity rules
 
 Keep the 91 module identifiers, workstream boundaries, dependencies and architecture decisions aligned across repositories. Keep source-code implementation, migration state, CI, security evidence, deployment and live acceptance repository-specific. A catalogue or research mirror is not source-code parity. Port a module only after file-by-file comparison, dependency/migration review, tests and a separate exact-head CI run in the target repository.
+
+## 11. Mainline implementation refresh — 24 December 2026
+
+The primary repository has now merged three partial module increments:
+
+- **PLT-001 / PR #1085:** merged as `aabf1aae2b999483930ac8c66e2696a65b65a719` after exact-head CI, CodeQL, dependency review, API-container and governance passed. It hardens the HTTP tenant-context membership boundary, not the entire tenant-isolation lifecycle.
+- **COM-005 / PR #1088:** merged as `93ffe39f19ace03fb1ed9950222e28122d544a5a` after all five exact-head workflows passed. It enforces tenant-scoped recipient in-app preferences transactionally and records durable suppression events. External channel delivery, consent/version history, provider adapters and complete acceptance remain outstanding.
+- **ANA-002 / PR #1090:** merged as `45913fa5b4bcaa2fec864e68610b744702d2fbc0` after all five exact-head workflows passed. It hardens metric-definition and first-party event privacy boundaries against hidden/accessor/symbol properties, malformed dimension arrays and sensitive field-name variants. Analytics execution, persistence, source authorization, aggregation, retention and MAD visualization remain outstanding.
+
+The companion repository has now merged **COM-005 / PR #362** as `a0675e80893942a0b86c1666d8afad03b0b8c5e1`. Its exact-head ULMS CI (including unit/browser tests and a three-member MongoDB replica-set transactional rollback job), CodeQL, dependency audit and repository governance all passed. It adds authenticated tenant-context-bound preference GET/PUT APIs, strict tenant-scoped MongoDB persistence/migration, mandatory system notices, optimistic concurrency, audit/outbox, recipient-aware optional in-app suppression and an authenticated preference workspace. This is a partial COM-005 implementation, not external channel delivery or whole-module acceptance.
+
+The earlier companion PR #360 is closed as superseded by #362. The earlier primary COM-005 branches #1086/#1087 are closed as superseded by #1088. Earlier analytics PRs #1081/#1082/#1089 are closed as superseded by #1090. Merged changes are on their respective repository mainlines; closure of superseded branches does not remove merged code.
+
+## 12. Additional global security and event research
+
+- **WebAuthn Level 3** became a W3C Recommendation on 25 August 2026. It defines public-key credentials scoped to a relying party, user-agent-mediated authenticator access and user-consent-preserving operations. ULMS should research passkey-based MFA and phishing-resistant privileged step-up while retaining account recovery, device revocation, session binding and institutional policy in ULMS-owned IAM. Sources: https://www.w3.org/TR/webauthn-3/ and https://www.w3.org/news/2026/web-authentication-an-api-for-accessing-public-key-credentials-level-3-is-now-a-w3c-recommendation/.
+- **NIST SP 800-207 Zero Trust Architecture** emphasizes resource-focused protection and no implicit trust based on network location or asset ownership. ULMS should apply continuous subject, tenant, workload and device verification to API routes, async workers, integrations and device sessions. Sources: https://csrc.nist.gov/pubs/sp/800/207/final and https://pages.nist.gov/zero-trust-architecture/.
+- **CloudEvents** provides a common event envelope for interoperable event metadata. ULMS can use its concepts as an optional wire-format profile while owning the internal event registry, schema evolution, delivery, replay, idempotency, privacy and tenant-scoped authorization. Sources: https://github.com/cloudevents/spec and https://www.cncf.io/announcements/2024/01/25/cloud-native-computing-foundation-announces-the-graduation-of-cloudevents/.
+
+These are research inputs, not evidence that passkeys, a complete zero-trust control plane or CloudEvents-compatible event exchange has already been implemented or certified.
+
+## 13. Canonical catalogue and parity state
+
+Both repositories now expose the same 91 atomic module identifiers and the same 16 workstream structure. Both current module catalogues and frontend module-catalogue data record 91 In progress / 0 Planned; the companion live-acceptance register records 0 verified. This is a programme tracking classification only, not code parity or a claim that all 91 modules are implemented. The repositories retain distinct application architectures, toolchains, source trees, migrations and CI histories. Repository parity remains file-by-file and capability-by-capability, not wholesale mirroring.
