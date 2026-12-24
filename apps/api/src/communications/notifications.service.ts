@@ -142,13 +142,13 @@ export class NotificationsService {
     const recipientActorId = command.recipientActorId;
     const title = command.title;
     const body = command.body;
-    const category = command.category;
     if (!isValidActorId(recipientActorId) ||
       typeof title !== "string" || title.trim().length < 1 || title.length > 160 ||
       typeof body !== "string" || body.trim().length < 1 || body.length > 4000 ||
-      typeof category !== "string" || !CATEGORIES.has(category as NotificationCategory)) {
+      typeof command.category !== "string" || !CATEGORIES.has(command.category as NotificationCategory)) {
       throw new BadRequestException("Notification recipient, title, body or category is invalid.");
     }
+    const category = command.category as NotificationCategory;
     if (recipientActorId === actorId) throw new BadRequestException("A notification cannot be sent to the current account.");
     await this.authorize(recipientActorId, "communications.notification.send");
 
