@@ -1,7 +1,7 @@
 # ULMS atomic module catalog
 
 **Catalog version:** 0.1.0  
-**Current delivery-branch status (2026-12-22):** 91 atomic modules; 75 In progress, 16 Planned, 0 fully implemented and verified. Row-level statuses are synchronized with `apps/web/src/module-catalog-data.ts`; historical status snapshots in older roadmap entries remain historical.
+**Historical snapshot (2026-12-22):** 91 atomic modules; 75 In progress, 16 Planned, 0 fully implemented and verified. This file is retained as a dated historical record. The current canonical catalogue is [`DOCS/ULMS-91-Module-Catalog.md`](../../DOCS/ULMS-91-Module-Catalog.md), mirrored from `developulms/ulms/docs/modules/catalog.md` and currently records 91 In progress, 0 Planned, 0 fully implemented and verified. Do not use this historical file for current programme counts.
 
 This catalog decomposes the initial ULMS scope into individually trackable modules. It is a baseline for planning and dependency management, not a claim that every possible institutional requirement has been discovered. Add modules through documented scope changes; do not silently remove or merge requirements.
 
