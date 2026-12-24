@@ -373,7 +373,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-001"
     ],
     "status": "In progress",
-    "acceptance": "Tenant-scoped student profile API resolves self-service identity through active membership and identity links, supports registrar operations, optimistic versions, idempotent writes and transactional outbox; authenticated student workspace uses a shared tenant-bound response contract. Permission catalogue/grant provisioning, exact-head replica-set HTTP and browser acceptance remain outstanding."
+    "acceptance": "Tenant-scoped student profile API resolves self-service identity through active membership and identity links, supports registrar operations, optimistic versions, idempotent writes and transactional outbox; authenticated student workspace uses a shared tenant-bound response contract. PR #1030 adds deterministic bounded API email validation; PR #1032 aligns the frontend command/response contract; PR #1033 adds matching dot-atom local-part validation to API and frontend. Exact-head checks passed for these increments. The constrained parser does not accept quoted local parts or internationalized domain names. Permission catalogue/grant provisioning, browser E2E and privacy/records-lifecycle acceptance remain outstanding."
   },
   {
     "id": "PPL-002",
@@ -384,7 +384,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PLT-001"
     ],
     "status": "In progress",
-    "acceptance": "Strict immutable draft profile and independent approval-evidence policy with bounded staff identifiers/names, effective-dated faculty/school/department/research/administrative affiliations and sensitive-field rejection. Remaining: authenticated tenant-scoped API, person/organization reference resolution, permissions, MongoDB validation/indexes/migration, transactional outbox, lifecycle service, dedicated staff workspace, replica-set HTTP tenant-negative tests, browser and WCAG acceptance."
+    "acceptance": "Strict immutable draft profile and independent approval-evidence policy with bounded staff identifiers/names, effective-dated affiliations and sensitive-field rejection. PR #1039/#1040 harden hostile payload handling; PR #1037 adds the workspace destination. PR #1050 adds authenticated tenant-scoped staff-profile read/update APIs, active staff-resource binding, explicit read/manage authorization, optimistic concurrency, idempotent writes, transactional outbox, tenant-scoped indexes/migration and a responsive Staff & Faculty workspace. PR #1055 binds idempotency to expectedVersion. Both are draft PRs; exact-head CI and API-image checks passed on 23 Dec 2026. Remaining: independently executable approval workflow, full employment/appointment lifecycle, staff directory/search and identity provisioning, permission catalogue/grant provisioning, replica-set HTTP cross-tenant negative tests, browser E2E, WCAG and privacy/records-lifecycle acceptance."
   },
   {
     "id": "PPL-003",
@@ -395,7 +395,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "ACA-002"
     ],
     "status": "In progress",
-    "acceptance": "A pure policy validates effective-dated staff responsibility assignments using inclusive date-only ranges, open-ended assignments, stable responsibility keys and exact overlap detection for the same staff member, organizational unit and responsibility. Remaining: trusted tenant binding, staff/unit reference validation, versioned MongoDB persistence with concurrent overlap protection, authenticated RBAC/ABAC APIs, approvals, audit/outbox, Faculty workspace integration and replica-set/browser acceptance."
+    "acceptance": "A pure policy validates effective-dated staff responsibility assignments using inclusive date-only ranges, open-ended assignments, stable responsibility keys and exact overlap detection for the same staff member, organizational unit and responsibility. PR #1046 rejects hostile object/array input and bounds conflict analysis. Remaining: trusted tenant binding, staff/unit reference validation, versioned MongoDB persistence with concurrent overlap protection, authenticated RBAC/ABAC APIs, approvals, audit/outbox, Faculty workspace integration and replica-set/browser acceptance."
   },
   {
     "id": "PPL-004",
@@ -405,19 +405,19 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "PPL-002"
     ],
     "status": "In progress",
-    "acceptance": "UTC staff scheduling plus trusted-tenant effective-dated employment and IANA-timezone recurring availability policies; persistence, authorization, concurrency-safe booking, audit/outbox, timetable integration and staff workspace remain outstanding."
+    "acceptance": "UTC staff scheduling plus trusted-tenant effective-dated employment and IANA-timezone recurring availability policies. PR #1044 hardens assignment and availability input boundaries. Persistence, authorization, concurrency-safe booking, audit/outbox, timetable integration and staff workspace remain outstanding."
   },
   {
-    "id": "PPL-005",
-    "workstream": "Student, staff and faculty",
-    "name": "People documents and credentials",
-    "dependencies": [
-      "PPL-001",
-      "PPL-002"
-    ],
-    "status": "In progress",
-    "acceptance": "Tenant-bound document metadata policy validates strict payload shape, opaque storage references, allowlisted media types, bounded size, SHA-256 checksum, canonical dates, classification and retention references; records begin quarantined, release requires a clean scan assertion and independent reviewer, and revocation is attributable and terminal. Encrypted storage, scanning, authenticated authorization, durable persistence, retention enforcement, issuer-signed credential verification, user workspaces and replica-set/browser acceptance remain outstanding."
-  },
+        "id": "PPL-005",
+        "workstream": "Student, staff and faculty",
+        "name": "People documents and credentials",
+        "dependencies": [
+            "PPL-001",
+            "PPL-002"
+        ],
+        "status": "In progress",
+        "acceptance": "Tenant-bound document metadata policy validates strict payload shape, opaque storage references, allowlisted media types, bounded size, SHA-256 checksum, canonical dates, classification and retention references; records begin quarantined, release requires a clean scan assertion and independent reviewer, and revocation is attributable and terminal. PR #1049 adds hidden-property/symbol rejection; PR #1051 adds persisted lifecycle revalidation and monotonic transition chronology. Encrypted storage, scanning, authenticated authorization, durable persistence, retention enforcement, issuer-signed credential verification, user workspaces and replica-set/browser acceptance remain outstanding."
+    },
   {
     "id": "FIN-001",
     "workstream": "Finance and payments",
@@ -450,7 +450,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "INT-004"
     ],
     "status": "In progress",
-    "acceptance": "Payments use provider adapters, idempotency, secure status handling and reconciliation."
+    "acceptance": "Payment intent policy binds tenant-owned provider references and accepts only matching trusted-adapter verification evidence, amount/currency and monotonic terminal states; PR #1028 enforces provider-event occurrence within the persisted intent creation/expiry window. Provider-specific signature verification, durable idempotency, ledger/audit/outbox posting, reconciliation and Finance workspace remain outstanding."
   },
   {
     "id": "FIN-004",
@@ -558,7 +558,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-003"
     ],
     "status": "In progress",
-    "acceptance": "Tenant-scoped immutable policy supports draft, independent approval, scheduled/immediate publication and audited withdrawal. Persistence, authenticated APIs, audience validation, audit/outbox, delivery integration and production acceptance remain open."
+    "acceptance": "Tenant-scoped immutable policy supports draft, independent approval, scheduled/immediate publication and audited withdrawal; merged PR #759 adds a frontend command/response contract with strict data-only payload validation, trusted tenant/actor binding, same-tenant non-duplicate audience scopes (maximum 100), bounded content, explicit-offset timestamps, idempotency/version checks and tenant-bound response/lifecycle validation. Adversarial regression tests cover accessors, hidden/symbol/inherited/unknown fields and sparse/custom arrays. PR #1093 adds primary-only strict announcement draft, approval and transition record snapshots, rejecting inherited, symbol, non-enumerable and accessor fields and hostile proxy reflection; All five exact-head workflows (ULMS CI, CodeQL, API container, dependency review and repository governance) have passed; PR #1093 remains draft and unmerged. The companion repository has a different API source layout and no equivalent communications policy path has been mapped. Backend persistence, publisher authorization, trusted audience resolution, scheduled publication worker, withdrawal API, audit/outbox, delivery integration and production acceptance remain open."
   },
   {
     "id": "COM-002",
@@ -593,15 +593,15 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
     "acceptance": "Policy validates stable identifiers, canonical BCP 47 locales, positive versions, declared/required placeholders and bounded scalar plain-text rendering; tenant-scoped persistence, immutable publication lifecycle, authorization, audit/outbox, delivery integration and full acceptance remain open."
   },
   {
-    "id": "COM-005",
-    "workstream": "Communication and notices",
-    "name": "User communication preferences",
-    "dependencies": [
-      "IAM-001"
-    ],
-    "status": "In progress",
-    "acceptance": "Companion PR #362 merged as a0675e80893942a0b86c1666d8afad03b0b8c5e1 after exact-head CI, CodeQL, dependency audit and governance passed. It adds authenticated tenant-scoped preference APIs and workspace, strict MongoDB persistence/migration, mandatory system notices, optimistic concurrency, audit/outbox and optional in-app suppression. Consent/version history, external channel adapters, provider privacy controls and replica-set/browser acceptance remain outstanding; COM-005 remains partial."
-  },
+        "id": "COM-005",
+        "workstream": "Communication and notices",
+        "name": "User communication preferences",
+        "dependencies": [
+            "IAM-001"
+        ],
+        "status": "In progress",
+        "acceptance": "Authenticated self-service preference API with tenant-scoped strict MongoDB storage, unique tenant/subject key, immutable channel matrix, mandatory system in-app delivery, optimistic concurrency and transactional outbox metadata; responsive authenticated preference panel. Primary PR #1088 merged after five exact-head workflows passed and enforces recipient-aware in-app preference suppression. Companion PR #362 also merged, adding tenant-scoped preference APIs and workspace, strict MongoDB persistence/migration, mandatory system notices, optimistic concurrency, audit/outbox and optional in-app suppression. Email/push dispatch adapters, consent/version history, provider privacy controls and replica-set/browser acceptance remain outstanding; COM-005 remains partial."
+    },
   {
     "id": "MAC-001",
     "workstream": "Master Admin Console",
