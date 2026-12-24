@@ -1412,3 +1412,12 @@ The primary repository still has 64 open draft PRs and the companion repository 
 - Both repositories' FIN-006 module-catalogue data now disclose the primary-only PR and the missing companion code mapping. The canonical 91-module catalogue was synchronized from primary to companion and fetched back with identical blob SHA `ca05b222712d031bc5bb7a125b5efb5185316c4f`.
 - Both 2026-12-24 global ecosystem research audits now include an expanded research crosswalk covering whole-university capability modelling, 1EdTech standards as optional compatibility references, W3C verifiable credentials, NIST zero trust, OWASP tenant isolation, WCAG 2.2, OpenTelemetry and MongoDB transaction/change-stream semantics.
 - The 91-module programme remains 91 In progress / 0 Planned / 0 verified complete / 0 production accepted. PR #1091 is a partial policy increment only. Durable refund reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces, replica-set and browser acceptance remain outstanding.
+
+
+## Repository parity checkpoint — 24 December 2026 (parallel FIN/LIB work)
+
+- Primary PR #1091 (FIN-006) all five exact-head workflows passed; remains draft/unmerged. It hardens the refund policy's strict input snapshots and rejects non-enumerable fields and hostile proxy reflection.
+- Primary PR #1092 (LIB-003) is a separate draft branch for the same strict input snapshot protection in circulation policy. At last check, governance and dependency review passed; ULMS CI, CodeQL and API container remained in progress.
+- Companion code search did not find the matching primary paths `services/api/src/finance/refund-policy.ts` or `services/api/src/library/circulation-policy.ts`. Do not claim code parity or create guessed file paths. The current capability descriptions in both catalogue datasets explicitly identify these primary-only slices.
+- Primary and companion canonical module catalogue files were synchronized and fetched back with identical content SHA after the FIN-006/LIB-003 acceptance notes were updated. This verifies catalogue parity, not implementation/source-tree parity.
+- Both 2026-12-24 research audits include the same global research crosswalk and the exact-head validation checkpoint. Keep the 91 modules In progress; neither PR completes a module.
