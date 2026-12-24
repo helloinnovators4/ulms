@@ -1428,3 +1428,11 @@ The primary repository still has 64 open draft PRs and the companion repository 
 - FIN-006 PR #1091: all five exact-head workflows passed; remains draft and unmerged.
 - LIB-003 PR #1092: API container, dependency review and governance passed; ULMS CI and CodeQL remain in progress. Remains draft.
 - Both module catalogue mirrors and both frontend module data registers now carry the current PR/check status. Catalogue file parity must be rechecked after the latest synchronization; do not infer source-code parity from documentation parity.
+
+
+### Final observed validation — 24 December 2026
+
+- FIN-006 PR #1091: all five exact-head workflows passed; remains draft and unmerged.
+- LIB-003 PR #1092: all five exact-head workflows passed; remains draft and unmerged.
+- MAC PR #1084: all five exact-head workflows passed; remains draft and unmerged in its dependency stack.
+- These are partial code/test increments, not whole-module completion or production acceptance. The primary repository has 66 open PRs, all drafts; the companion has 7 open PRs, all drafts, at the latest search checkpoint. Do not bulk-merge or promote draft stacks without dependency and acceptance review.
