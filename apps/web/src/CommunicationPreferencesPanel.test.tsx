@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CommunicationPreferencesPanel } from "./CommunicationPreferencesPanel";
 
+type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 afterEach(() => cleanup());
 
 const defaults = { version: 0, inApp: { academic: true, finance: true, service: true, system: true }, updatedAt: null };
@@ -12,7 +13,7 @@ describe("CommunicationPreferencesPanel", () => {
       if (path === "/communication-preferences/me") return defaults;
       throw new Error("Unexpected request");
     });
-    render(<CommunicationPreferencesPanel request={request} />);
+    render(<CommunicationPreferencesPanel request={request as unknown as ApiRequest} />);
     expect(await screen.findByText(/mandatory system and security notices/i)).toBeTruthy();
     expect((screen.getByLabelText(/mandatory system and security notices/i) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByLabelText(/mandatory system and security notices/i)).toHaveProperty("disabled", true);
@@ -28,7 +29,7 @@ describe("CommunicationPreferencesPanel", () => {
       };
       throw new Error("Unexpected request");
     });
-    render(<CommunicationPreferencesPanel request={request} />);
+    render(<CommunicationPreferencesPanel request={request as unknown as ApiRequest} />);
     const academic = await screen.findByLabelText("Academic updates") as HTMLInputElement;
     fireEvent.click(academic);
     fireEvent.click(screen.getByRole("button", { name: "Save preferences" }));
@@ -54,7 +55,7 @@ describe("CommunicationPreferencesPanel", () => {
         updatedAt: "2026-12-24T08:00:00.000Z",
       });
     });
-    render(<CommunicationPreferencesPanel request={request} />);
+    render(<CommunicationPreferencesPanel request={request as unknown as ApiRequest} />);
     window.dispatchEvent(new Event("ulms:tenant-context-changed"));
     await waitFor(() => expect((screen.getByLabelText("Academic updates") as HTMLInputElement).checked).toBe(false));
     resolveFirst?.(defaults);
@@ -63,7 +64,7 @@ describe("CommunicationPreferencesPanel", () => {
 
   it("does not offer external channel controls or invent availability", async () => {
     const request = vi.fn(async (): Promise<unknown> => defaults);
-    render(<CommunicationPreferencesPanel request={request} />);
+    render(<CommunicationPreferencesPanel request={request as unknown as ApiRequest} />);
     await screen.findByLabelText("Academic updates");
     expect(screen.queryByLabelText(/email/i)).toBeNull();
     expect(screen.queryByLabelText(/push/i)).toBeNull();
