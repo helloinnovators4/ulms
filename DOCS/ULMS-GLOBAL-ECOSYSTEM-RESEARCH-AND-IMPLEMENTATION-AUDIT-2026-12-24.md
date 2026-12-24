@@ -721,3 +721,24 @@ This section supersedes earlier open-PR counts and workflow observations above w
 
 ### Acceptance boundary
 All changes described here are partial implementation increments. No claim is made that any of the 91 modules is fully accepted, that the two source trees are identical, or that production deployment has occurred. Update module status only against exact-head CI and module-specific authenticated, tenant-isolation, persistence, browser and operational evidence.
+
+
+## Follow-up delivery checkpoint — 24 December 2026
+
+### Additional finance policy hardening
+- Primary FIN-002 PR #1096 has a new exact head `80029f03a5e4e5f37858c6673464fa93e2dabdf5`.
+- The append-only student-ledger policy now explicitly rejects using a non-reversal source type to reverse an existing entry. Regression tests cover reversal misuse, hostile Proxy prototype traps and property-descriptor traps.
+- This is still a pure policy increment. It does not replace trusted tenant identity, authorization, durable idempotency, MongoDB transaction persistence, concurrency control, reconciliation or finance module acceptance.
+- Exact-head CI for the new commit has been queued; no pass is claimed yet.
+
+### Updated exact-head verification
+- Companion COM-003 PR #363, commit `38edd24b7deb3d8a8bb82810d993a22e4149b78b`: CodeQL, static analysis, dependency audit, canonical-register verification, unit verification and replica-set jobs all reported success at the latest poll. PR remains draft and module incomplete.
+- Primary OPS-001 PR #721, commit `7c46ea20959b8d5ec6fe2b6de5f4fec6864a85fd`: both workspace install/typecheck/build jobs failed on the latest completed rerun; CodeQL, governance and dependency review succeeded. A later exact-head run for the subsequent FIN-002 commit is separate and queued. OPS-001 must not be merged until the failure is diagnosed and a clean exact-head run passes.
+
+### Current repository snapshot
+- Latest open PR search returned 71 open primary PRs and 10 open companion PRs. All returned delivery/research PRs in these searches were drafts.
+- Merged primary partial increments remain PLT-001 (#1085), COM-005 (#1088) and ANA-002 (#1090). They do not complete their respective modules.
+- Canonical module status remains 91 in progress, 0 planned, 0 fully verified. This is a programme tracking classification only.
+
+### Architectural research remains in force
+ULMS remains an independent university technology ecosystem. External standards, vendors and open-source projects inform interoperability and design research, but native ULMS operation must not require them. Preserve institutional data sovereignty, configurable tenant isolation tiers, workload identity, durable workflows, auditability, provider portability, accessibility, offline operation and tested disaster recovery.
