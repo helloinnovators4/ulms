@@ -369,3 +369,12 @@ No production deployment or production acceptance was performed in this checkpoi
 - Email and push preferences remain stored only; external delivery adapters, consent verification, receipts, retry and dead-letter recovery are not implemented.
 - Companion notifications use a different API/security implementation and currently lack matching preference persistence and routes. Source parity remains a tracked gap.
 - Keep the 91 module rows In progress until their full acceptance gates pass. No production deployment or acceptance was performed in this checkpoint.
+
+## 24 December 2026 — continued parallel execution checkpoint
+
+- Global research expanded with MongoDB multi-tenant deployment patterns and transaction trade-offs, OWASP tenant-aware queue and worker controls, NIST's 2026 multi-cloud control-plane research, WCAG 2.2 and EU AI Act education use-case classification.
+- Primary PR #1085 exact-head CI and all four companion workflows passed. It remains draft/unmerged; tenant-context module acceptance still requires full integration and production evidence.
+- Primary PR #1086 advances COM-005 by enforcing recipient in-app preferences within the notification creation transaction, recording suppression events and correcting UI delivery messaging. Draft; exact-head checks pending.
+- Email and push preferences remain stored only; external delivery adapters, consent verification, receipts, retry and dead-letter recovery are not implemented.
+- Companion notifications use a different API/security implementation and currently lack matching preference persistence and routes. Source parity remains a tracked gap.
+- Keep the 91 module rows In progress until their full acceptance gates pass. No production deployment or acceptance was performed in this checkpoint.
