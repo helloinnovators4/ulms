@@ -28,12 +28,12 @@ describe("AuthenticatedNotificationsWorkspace", () => {
       throw new Error("Unexpected request");
     }) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
-    expect(await screen.findByText("Your communication preferences")).toBeTruthy();
-    const academic = screen.getByLabelText("Academic notifications") as HTMLInputElement;
+    expect(await screen.findByText("Notification preferences")).toBeTruthy();
+    const academic = screen.getByLabelText("Academic updates") as HTMLInputElement;
     expect(academic.checked).toBe(true);
     fireEvent.click(academic);
     fireEvent.click(screen.getByRole("button", { name: "Save preferences" }));
-    await waitFor(() => expect(screen.getByText("Your in-app notification preferences were saved.")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Your in-app notification preferences have been saved.")).toBeTruthy());
     expect(request).toHaveBeenCalledWith("/communication-preferences/me", expect.objectContaining({ method: "PUT" }));
   });
 
@@ -45,7 +45,7 @@ describe("AuthenticatedNotificationsWorkspace", () => {
     }) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
     expect(await screen.findByText("Your communication preferences")).toBeTruthy();
-    expect((screen.getByLabelText("System notices are mandatory") as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText("Mandatory system and security notices") as HTMLInputElement).disabled).toBe(true);
   });
 
   it("loads a validated private inbox and marks a notification read through the API", async () => {
