@@ -74,7 +74,7 @@ function snapshotDenseArray(input: unknown, label: string, maximum: number): unk
   const length = lengthDescriptor.value as number;
   const keys = Reflect.ownKeys(input);
   if (keys.length !== length + 1 || keys.some((key) => typeof key !== 'string' ||
-    (key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length)))) {
+    (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length)))) {
     throw new Error(`${label} must be dense and contain no extra properties`);
   }
   const values: unknown[] = [];
