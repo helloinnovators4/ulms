@@ -1404,3 +1404,11 @@ This dated correction supersedes the contradictory historical access statements 
 ### Remaining reconciliation backlog
 
 The primary repository still has 64 open draft PRs and the companion repository 7 open draft PRs at this checkpoint. The latest primary sequence includes the MAC privileged queue/lease, credential-broker, worker-identity/audit and recovery-policy chain (#1075–#1084). The companion still has separate regional-settings, catalogue/reconciliation and broader workstream branches. Each branch must be reviewed for base drift, dependencies, exact-head CI and acceptance before merge. Do not bulk-merge drafts or treat the open count as completed work.
+
+
+## Execution checkpoint — 2026-12-24 (FIN-006 parallel hardening)
+
+- Primary `developulms/ulms`: draft PR #1091 adds strict FIN-006 refund input snapshot validation and regression tests for non-enumerable fields and hostile proxy reflection traps. It is primary-only pending architecture mapping; the companion repository's corresponding `services/api/src/finance/refund-policy.ts` path was not found. Do not claim code parity or copy into an unverified path. Exact-head CI had not yet reported a run/status at the initial checkpoint; no green result is claimed.
+- Both repositories' FIN-006 module-catalogue data now disclose the primary-only PR and the missing companion code mapping. The canonical 91-module catalogue was synchronized from primary to companion and fetched back with identical blob SHA `ca05b222712d031bc5bb7a125b5efb5185316c4f`.
+- Both 2026-12-24 global ecosystem research audits now include an expanded research crosswalk covering whole-university capability modelling, 1EdTech standards as optional compatibility references, W3C verifiable credentials, NIST zero trust, OWASP tenant isolation, WCAG 2.2, OpenTelemetry and MongoDB transaction/change-stream semantics.
+- The 91-module programme remains 91 In progress / 0 Planned / 0 verified complete / 0 production accepted. PR #1091 is a partial policy increment only. Durable refund reservations, transactional ledger/audit/outbox, provider refund adapters, APIs, workspaces, replica-set and browser acceptance remain outstanding.
