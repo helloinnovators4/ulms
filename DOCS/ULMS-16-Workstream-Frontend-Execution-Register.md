@@ -356,3 +356,7 @@ No production deployment, external certification or live production acceptance w
 - Parallel work continues across tenant/identity, academic/learning, finance/library/communications, MAC/MAD, integrations/developer/offline/device, and analytics/search/reliability lanes. Cross-lane dependencies must be explicit and every shared tenant/worker boundary must have negative isolation tests.
 
 No production deployment or production acceptance was performed in this checkpoint.
+
+## Exact-head status correction — 24 December 2026
+- PR #1085 current head: ff7afbd8b194531af44285fd1143f431bf63c2ad; one commit ahead/zero behind main. API-container, dependency-review and repository-governance checks passed; ULMS CI and CodeQL remain in progress. Do not treat checks on superseded heads as final acceptance.
+- PR #1082 exact-head required checks all passed; draft and unmerged.
