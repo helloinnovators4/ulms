@@ -59,3 +59,8 @@ OPS-001 also has a new primary code-hardening PR: https://github.com/developulms
 ### Follow-up: primary payload hardening merged
 
 Primary-repository PR #1103 has now been merged after all five exact-head workflows passed: ULMS CI, CodeQL, dependency review, repository governance and API container image. Merge commit: `59b565411bf7b24eacafed423b4810f16255a6c4`. The change rejects accessor-based and non-JSON job payload structures without invoking getters. This improves the primary worker's input boundary but does not close the original repository worker-runtime parity gap or complete OPS-001.
+
+
+### Cross-repository student profile security checkpoint — 24 December
+
+Primary repository PR #1104 introduces descriptor-based student profile command snapshots and trusted route identity enforcement. It remains draft/unmerged while five exact-head workflows are queued. This checkpoint records a primary-repository increment only; it is not evidence that the original repository has equivalent student-profile code or that cross-repository feature parity is complete. Compare the original repository's own people/profile architecture before porting changes.
