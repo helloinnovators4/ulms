@@ -322,3 +322,15 @@ These lanes may progress concurrently, but no downstream work may bypass identit
 A module remains In progress until its actual user journey, authenticated API, tenant-scoped persistence, migration/index, RBAC/ABAC, audit/outbox, idempotency/concurrency/failure recovery, replica-set and cross-tenant tests, browser E2E, accessibility, operational runbook and synchronized documentation pass. No catalogue row is promoted based only on a policy helper, UI route, contract, isolated unit test, PR or successful CI run.
 
 ---
+
+
+## Exact-head engineering verification update — 24 December 2026
+
+- **PR #1066:** CI, CodeQL, Dependency Review, API-container and repository-governance checks all passed at the inspected head. The PR remains draft/stack root; no merge or production acceptance is implied.
+- **PR #1068:** all five checks passed at its inspected head. It remains draft and depends on #1066.
+- **PR #1078:** the initial run found the raw MongoDB boundary allowlist omitted the new dedicated MAC queue repository. The test allowlist was corrected without weakening tenant-scoped reads/writes. The corrected exact-head CI (typecheck, build and all tests), CodeQL, Dependency Review, API-container and governance checks all passed. It remains draft and depends on #1068.
+- **PR #1080:** exact-head CI (typecheck, build and all tests), CodeQL, Dependency Review, API-container and governance checks all passed. It adds regression coverage for malformed tenant/operation identifiers, tenant-scoped reads/writes, permission denial, stale versions, compare-and-set races, active leases and bounded queue/lease parameters. It remains draft/stacked and must be reconciled after its parent chain.
+- **PR #1081 — ANA-002:** adds strict own-data-property validation for metric definitions and dense native dimension arrays, rejecting symbol/accessor properties, sparse arrays, subclasses and extra array properties. Source/tests were fetched back from the branch. CI, CodeQL and API-container checks were still running at this checkpoint; no pass is claimed yet.
+- **CI workflow correction:** the MAC dependency chain now carries pull-request workflow triggers without a main-only target filter. This enables stacked PRs to receive checks when their base branch contains the updated workflows. Exact-head status still must be checked per PR; the change does not retroactively guarantee checks on every historical stack.
+
+All listed PRs remain draft. Passing CI does not authorize merging a draft, replace human review, complete a module, or establish production acceptance.
