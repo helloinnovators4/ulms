@@ -866,3 +866,24 @@ The development repository has a new draft implementation PR, [#1098](https://gi
 This is a security/input-integrity increment only. It does not provide transactional transcript persistence, issuer authorization or digital signing, revocation/reissue, official transcript rendering, registrar/student workspaces or full replica-set/browser acceptance. SHA-256 is a deterministic integrity checksum, not a signature. REC-005 remains In Progress and Not verified.
 
 Repository parity: the companion mainline has no records/transcript domain directory or equivalent transcript snapshot implementation verified in its apps/api/src tree. The change is therefore recorded as primary-only; do not copy the code into the companion backend until its domain model, dependency structure and test conventions are mapped. Both repositories retain the same REC-005 scope and acceptance gaps.
+
+
+## Incremental research and engineering audit — 24 December 2026, 12:50 UTC
+
+### New source-backed conclusions
+- Dutch university digital autonomy research (published 9 October 2026) argues that university autonomy under hyperscaler dependence requires intertwined data-governance, legal and philosophical strategies. ULMS implications: institutional data custody, export/exit plans, explicit contractual boundaries, source-code governance and the ability to operate across infrastructure providers. Source: https://research.rug.nl/en/publications/enacting-data-autonomy-strategies-the-case-of-universities-in-the/ (DOI: 10.21827/yoda.2026.43823).
+- CAUDIT's Higher Education Reference Models provide a whole-institution vocabulary across business, data, application and technology architecture. ULMS should use HERM as a capability-gap crosswalk, not as an imported runtime or a replacement for the 91-module register. Source: https://www.caudit.edu.au/communities/caudit-higher-education-reference-models.
+- OWASP's current multi-tenant guidance explicitly covers tenant-aware asynchronous work, per-tenant idempotency/retry/dead-letter state, resource limits, storage isolation, audit, offboarding and tenant-scoped restore. This reinforces the need to test the full job and recovery lifecycle, not only HTTP middleware. Source: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html.
+- MongoDB documents multi-document ACID transactions on replica sets and sharded clusters, while cautioning that transaction overhead makes good data modelling important. ULMS should reserve transactions for cross-document invariants and retain durable idempotency/outbox patterns for asynchronous side effects. Sources: https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/core/transactions-production-consideration/.
+- web.dev distinguishes Cache Storage for URL-addressed network resources from IndexedDB for structured application data. This supports separate ULMS PWA asset caching and tenant/user-bound offline data stores, with explicit storage quota and lifecycle handling. Source: https://web.dev/learn/pwa/offline-data.
+
+### New implementation evidence and findings
+- PR #1099 (PPL-003) adds descriptor-based snapshots for academic responsibility assignments, rejects hidden/accessor fields and decorated/sparse arrays, and fails closed on hostile Proxy reflection. It is an input-boundary hardening increment only; persistence, tenant binding, overlap concurrency protection, APIs, approval, audit/outbox and acceptance remain open. PR: https://github.com/developulms/ulms/pull/1099.
+- PR #1098 (REC-005) now snapshots transcript input records and arrays before validation and includes hostile Proxy/mutation regression coverage. Its first CI run found one legacy diagnostic assertion mismatch; the diagnostic compatibility correction is committed at 9e250d546d82d52dde95058c8792f5bd4396bebf. Latest exact-head CI is still running; do not mark accepted until it passes.
+- PR #721 (OPS-001) exact-head CI, CodeQL, dependency review and governance have passed on 88a61229574e1a7853df7def16a1f53d5a406c34. This remains a partial policy increment; durable worker lifecycle and replica-set crash/concurrency acceptance remain open.
+- PR #1096 (FIN-002) and PR #1097 (LIB-003) have all five observed exact-head workflows passing on their current heads; both remain draft/unmerged partial increments.
+- OFF-002 branch catalogue corrections exist, but no successful exact-head run for the corrected head has been observed in this audit window.
+- PPL-003, REC-005, OPS-001, FIN-002, LIB-003 and OFF-002 remain In progress; none is declared module-complete by these increments.
+
+### Governance note
+These research sources inform ULMS design and acceptance. They do not authorize a claim of production readiness, full module completion, institutional deployment or live database acceptance. Keep the primary and companion repository documentation aligned while respecting their distinct source layouts.
