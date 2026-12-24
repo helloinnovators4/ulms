@@ -1468,3 +1468,8 @@ A row-by-row comparison found eight stale/different module entries between the t
 ### PPL-002 source mapping — 24 December 2026
 
 Primary PR #1094 hardens `services/api/src/people/staff-profile-record-policy.ts` with descriptor-based immutable snapshots and hostile-proxy regression tests. API container, dependency review and repository governance passed; CodeQL and ULMS CI were in progress at last exact-head check. PR remains draft/unmerged. PR #1050 and PR #1061 are merged; PR #1055 was superseded/closed. The companion API source directory currently contains only `analytics`, with no verified `people` implementation path. Catalogue and frontend module-data records are mirrored, but source/runtime parity is not established. PPL-002 remains In Progress.
+
+
+### PPL-001 / PPL-002 source mapping — 24 December 2026
+
+Primary PR #1095 modifies `services/api/src/people/student-profile.service.ts`, `student-profile.controller.ts` and the service test, with strict descriptor snapshots and trusted student-ID binding. Its API-container, dependency-review and governance checks passed; CodeQL and ULMS CI were still running at last check. PR #1094 for PPL-002 has all five exact-head workflows passed but remains draft. PR #1091 FIN-006, #1092 LIB-003 and #1093 COM-001 also have all five workflows passed and remain drafts. Companion `services/api/src` currently lists only `analytics`; no equivalent people/finance/library/communications source mapping was verified. The module catalog and frontend module-data mirrors are synchronized, but no claim of complete source/runtime parity is made.
