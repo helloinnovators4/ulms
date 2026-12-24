@@ -223,9 +223,9 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
   };
 
   return <div className="notifications-workspace">
-    <section className="notifications-panel">
+    <section className="notifications-panel" aria-labelledby="institution-inbox-title">
       <div className="notifications-panel-head">
-        <div><h2>Institution inbox</h2><p>Private notifications addressed to your account in the active institution.</p></div>
+        <div><h2 id="institution-inbox-title">Institution inbox</h2><p>Private notifications addressed to your account in the active institution.</p></div>
         <div><strong>{unreadCount}</strong><span> unread</span></div>
       </div>
       {state === "loading" && <p role="status">Loading notifications…</p>}
