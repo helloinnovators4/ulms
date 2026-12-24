@@ -86,6 +86,34 @@ describe("NotificationsService", () => {
     expect(outbox.append).toHaveBeenCalledWith(expect.objectContaining({ eventType: "communications.notification.created" }), session);
   });
 
+  it("suppresses optional in-app notifications when the recipient opted out and records the suppression", async () => {
+    collection.findOne.mockResolvedValue({
+      tenantId: "tenant-1", actorId: "recipient-1", version: 1,
+      inApp: { academic: false, finance: true, service: true, system: true },
+    });
+    await expect(service.create({
+      recipientActorId: "recipient-1", title: "Exam timetable",
+      body: "The timetable is available.", category: "academic",
+    })).resolves.toMatchObject({ notificationId: null, deliveryState: "suppressed-by-recipient-preference" });
+    expect(collection.insertOne).not.toHaveBeenCalled();
+    expect(outbox.append).toHaveBeenCalledWith(expect.objectContaining({
+      eventType: "communications.notification.suppressed",
+      payload: expect.objectContaining({ recipientActorId: "recipient-1", category: "academic", reason: "recipient-opted-out" }),
+    }), session);
+  });
+
+  it("never suppresses mandatory system in-app notifications", async () => {
+    collection.findOne.mockResolvedValue({
+      tenantId: "tenant-1", actorId: "recipient-1", version: 1,
+      inApp: { academic: false, finance: false, service: false, system: true },
+    });
+    await expect(service.create({
+      recipientActorId: "recipient-1", title: "Security notice",
+      body: "Review your account security.", category: "system",
+    })).resolves.toMatchObject({ deliveryState: "in-app-persisted" });
+    expect(collection.insertOne).toHaveBeenCalledTimes(1);
+  });
+
   it("does not create a notification when recipient membership is absent", async () => {
     memberships.find.mockReturnValue({ limit: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([]) }) });
     await expect(service.create({ recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" }))
