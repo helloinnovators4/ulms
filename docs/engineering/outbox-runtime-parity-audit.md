@@ -54,3 +54,8 @@ The primary repository has a standalone worker entry point, a verified system-wo
 OPS-001 also has a new primary code-hardening PR: https://github.com/developulms/ulms/pull/1103. It rejects accessor-based and non-JSON job payload structures without invoking attacker-controlled getters and adds regression tests. This PR remains draft and its ULMS CI, CodeQL and API container image workflows were still running at the last exact-head inspection. It does not implement durable job persistence or complete OPS-001.
 
 **Updated conclusion:** repository parity remains incomplete. The next safe step is to define a shared versioned outbox contract and implement a dedicated, least-privilege worker in the original repository, with explicit event-schema validation, tenant-aware authorization, leases, retry/dead-letter, idempotency, audit and replica-set tests. Do not copy the primary worker wholesale or mark OPS-001/INT-003 complete.
+
+
+### Follow-up: primary payload hardening merged
+
+Primary-repository PR #1103 has now been merged after all five exact-head workflows passed: ULMS CI, CodeQL, dependency review, repository governance and API container image. Merge commit: `59b565411bf7b24eacafed423b4810f16255a6c4`. The change rejects accessor-based and non-JSON job payload structures without invoking getters. This improves the primary worker's input boundary but does not close the original repository worker-runtime parity gap or complete OPS-001.
