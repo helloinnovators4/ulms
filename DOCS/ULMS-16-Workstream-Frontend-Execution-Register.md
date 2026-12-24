@@ -389,3 +389,8 @@ No production deployment or production acceptance was performed in this checkpoi
 - PR #1086 head 0309ab7c071338df05e0191345dec04f3d36e084: five of six observed checks passed; ULMS CI typecheck/build passed and tests were still running. Draft/unmerged.
 - PRs #1078, #1080 and #1082: all six observed check runs passed on their inspected heads; draft/unmerged.
 - Do not equate passing CI with complete module acceptance or production deployment.
+
+## Final CI completion — 24 December 2026
+- PR #1085 head 03b0c15323fb0a8d3e8901fc6572816c6955f720: all six observed checks passed; draft/unmerged.
+- PR #1086 head 0309ab7c071338df05e0191345dec04f3d36e084: all six observed checks passed; draft/unmerged.
+- Neither change marks its full module complete or constitutes production acceptance.
