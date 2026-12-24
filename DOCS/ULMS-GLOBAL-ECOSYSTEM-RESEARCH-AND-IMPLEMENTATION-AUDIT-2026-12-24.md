@@ -371,3 +371,11 @@ The capability review covers: platform and tenant lifecycle; identity and privil
 ### Execution discipline
 
 Continue MAC worker/queue/credential work and independent FIN-006, academic, library, offline and analytics slices in parallel where dependencies allow. Preserve stacked PR dependencies. A green check is valid only for the exact current head. Do not merge drafts, deploy production or mark a module complete without the complete module acceptance gates. Catalogue counts remain 91 In progress, 0 Planned, 0 verified complete and 0 production accepted.
+
+
+### Follow-up exact-head validation — 24 December 2026
+
+- **FIN-006 PR #1091** (`697754ff6fa77ba4e3d128e914fcb594063506cc`): all five exact-head workflows now pass — ULMS CI, CodeQL, API container, dependency review and repository governance. It remains a draft and unmerged; do not mark FIN-006 complete.
+- **LIB-003 PR #1092** (`713821b6e5454682095369e03496cb587f0b1efb`): separate parallel hardening branch applies the same fail-closed own-enumerable-data snapshot pattern to circulation policy inputs, with tests for hidden checkout fields and throwing proxy reflection traps. At this checkpoint, repository governance and dependency review passed; ULMS CI, CodeQL and API container checks were still in progress. It remains a draft; no passing result is claimed for the outstanding checks.
+- Companion code-path search did not find `services/api/src/finance/refund-policy.ts` or `services/api/src/library/circulation-policy.ts`. Both code increments are therefore recorded as primary-only, not falsely mirrored into guessed paths. The two module catalogues and both frontend module data registers disclose this asymmetry.
+- The 91-module catalogue remains 91 In progress, 0 Planned, 0 verified complete and 0 production accepted. FIN-006 and LIB-003 remain In progress.
