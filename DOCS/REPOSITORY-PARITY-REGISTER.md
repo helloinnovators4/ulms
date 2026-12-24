@@ -1483,3 +1483,8 @@ All five exact-head workflows for PR #1095 passed (ULMS CI, CodeQL, API containe
 ### Corrected full-tree inventory — 24 December 2026
 
 Recursive `main` tree audit: primary has 1,196 tracked files (759 TS/JS source/config code files by extension), including 533 under `services/api`; companion has 517 tracked files (259 TS/JS source/config code files), including 176 under `apps/api` (172 in `apps/api/src`) and only 2 under `services/api`. The companion backend is principally `apps/api/src`; its domains include academic, admissions, communications, database, security and testing. It includes notification/preferences services, but no announcement-publication policy equivalent was found. No `people`, `finance` or `library` source directories were found in that backend tree. Therefore earlier wording that inspected only `services/api/src` was incomplete; the current full-tree inventory is authoritative. The two module catalogues and frontend module-data files have matching blob SHAs, but source/runtime parity is not established.
+
+
+### Companion COM-003 notification source mapping — 24 December 2026
+
+Companion PR #363 changes `apps/api/src/communications/notifications.service.ts` and its Jest spec to validate create commands as strict descriptor snapshots and reject hostile object shapes. This is the mapped companion notification/in-app inbox path (COM-003), not an announcement publishing equivalent (COM-001). Exact-head workflows were not yet reported at first check; PR is draft/unmerged. The companion backend remains under `apps/api/src`, while primary is under `services/api/src`; keep the mapping explicit.
