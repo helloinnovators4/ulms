@@ -591,3 +591,47 @@ The Office of the Auditor General's 2021 report records AIMS concerns around unc
 ### FIN-002 final exact-head workflow result — 24 December 2026
 
 The current PR #1096 head is `3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a`. All five workflows have now completed successfully: ULMS CI, CodeQL, API container, dependency review and repository governance. The PR remains draft and unmerged. The code increment is a pure policy-boundary hardening slice; it does not deliver durable transactional financial posting or full FIN-002 acceptance.
+
+
+## 11. Live dual-repository refresh — 24 December 2026, 12:15 UTC
+
+This is the newest live checkpoint and supersedes earlier open-PR counts and repository-head/access statements in this document. Earlier sections remain historical evidence.
+
+### Current repository state
+
+- Primary development repository developulms/ulms: default branch main, observed head 09c31f9d3a6755cded4e1fbaa851bba5c4a68961.
+- Companion/recovered repository helloinnovators4/ulms: default branch main, observed head 83ba8105e47dbb3cdaf849050ee9655e6e1f9048.
+- Connected GitHub metadata currently reports admin, maintain and push permission for both accounts. Older read-only or pull-only statements in this audit are superseded by this live API check.
+- Open PR search returned 71 primary and 9 companion pull requests. The returned PRs are drafts. Drafts are not merged or accepted.
+- The primary canonical catalogue and the companion catalogue both currently describe 91 unique modules, 91 In progress, 0 Planned and 0 fully implemented/verified. This classification means active tracking only. It does not prove that the two source trees are identical or that all 91 modules run.
+- Do not infer semantic parity from matching catalogue counts or similar filenames. Preserve separate repository evidence and map implementations by module ID, API contract, domain behavior, tests and persistence model.
+
+### Current primary implementation evidence
+
+The primary mainline has merged partial increments:
+- #1085 PLT-001 tenant-membership claim hardening (aabf1aae2b999483930ac8c66e2696a65b65a719).
+- #1088 COM-005 recipient in-app preference enforcement (93ffe39f19ace03fb1ed9950222e28122d544a5a).
+- #1090 ANA-002 metric input and sensitive-field hardening (45913fa5b4bcaa2fec864e68610b744702d2fbc0).
+
+Open primary draft increments include #1091 FIN-006, #1092/#1097 LIB-003, #1093 COM-001, #1094 PPL-002, #1095 PPL-001 and #1096 FIN-002, plus MAC worker recovery/heartbeat work #1084. These remain partial increments and must be checked at exact head before promotion.
+
+The companion mainline has current draft increments #363 for COM-003 notification input hardening and #364 for COM-005 preference input hardening. They are companion-specific apps/api/src changes and must not be blindly copied to the primary repository's different backend layout. The companion also has older parity/catalogue and regional-settings branches; reconcile them by dependency order and exact-head CI.
+
+### Current research and design implications
+
+The comparative research set remains Moodle, Open edX, Sakai and Frappe Education/ERPNext. Their documented patterns inform modular extension governance, independent learning/course-authoring services, university teaching workflows, and integrated academic/financial administration. ULMS must implement its own engines, schemas, trust boundaries and operational control plane; these products are not runtime dependencies.
+
+Additional security and infrastructure references:
+- OWASP Multi-Tenant Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- MongoDB multi-tenant architecture and transaction guidance: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/ and https://www.mongodb.com/docs/manual/core/transactions/
+- NIST Zero Trust implementation guide: https://pages.nist.gov/zero-trust-architecture/
+- OpenTelemetry: https://opentelemetry.io/docs/what-is-opentelemetry/
+- WCAG 2.2: https://www.w3.org/TR/WCAG22/
+
+### Immediate execution and acceptance controls
+
+Continue the 16 workstreams in parallel while maintaining one controlled shared-foundation lane for tenant context, identity, authorization, audit, migrations/indexes, MongoDB replica-set transactions and transactional outbox/inbox. Domain lanes must consume the shared contracts rather than create competing trust or persistence models.
+
+For each module, retain implementation commit, exact-head CI, authenticated HTTP evidence, tenant/role negative tests, replica-set transaction/concurrency/rollback evidence where applicable, audit/outbox evidence, browser/PWA accessibility tests and operational recovery evidence. Keep catalogue status at In progress until that module's own acceptance gates pass. No production deployment or legal/standards certification is inferred.
+
+No continuous background execution is implied. Tool-enabled work occurs during active execution sessions only.
