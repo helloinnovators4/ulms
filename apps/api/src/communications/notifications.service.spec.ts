@@ -28,10 +28,7 @@ describe("NotificationsService", () => {
   } as unknown as TenantRequestContext;
   let collection: ReturnType<typeof makeCollection>;
   let memberships: ReturnType<typeof makeMemberships>;
-  let mongo: {
-    tenantCollection: jest.Mock;
-    withTenantTransaction: jest.Mock;
-  };
+  let mongo: { tenantCollection: jest.Mock; withTenantTransaction: jest.Mock };
   let authorization: { evaluate: jest.Mock };
   let audit: { append: jest.Mock };
   let outbox: { append: jest.Mock };
@@ -145,8 +142,6 @@ describe("NotificationsService", () => {
     }));
   });
 
-
-
   it("rejects hidden, inherited, accessor-backed and unsupported notification input fields", async () => {
     const base = { recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" as const };
     await expect(service.create({ ...base, tenantId: "tenant-2" } as never)).rejects.toThrow(BadRequestException);
@@ -179,5 +174,18 @@ describe("NotificationsService", () => {
       },
     });
     await expect(service.create(safeProxy as never)).resolves.toMatchObject({ deliveryState: "in-app-persisted" });
+  });
+
+  it("fails closed when proxy descriptor or prototype inspection traps throw", async () => {
+    const descriptorTrap = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, { getOwnPropertyDescriptor() { throw new Error("descriptor reflection blocked"); } });
+    await expect(service.create(descriptorTrap as never)).rejects.toThrow(BadRequestException);
+    const prototypeTrap = new Proxy({
+      recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic",
+    }, { getPrototypeOf() { throw new Error("prototype reflection blocked"); } });
+    await expect(service.create(prototypeTrap as never)).rejects.toThrow(BadRequestException);
+    expect(authorization.evaluate).not.toHaveBeenCalled();
+    expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
   });
 });
