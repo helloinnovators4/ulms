@@ -1121,3 +1121,30 @@ A successful workflow validates only the tested commit and its configured checks
 
 ### Companion finance delivery — merged
 - Companion PR #1029, `fix(finance): enforce refund lifecycle timestamp ordering`, merged on 23 December 2026 as `e517dc82751bf962efc87667e3e4cc912fa71166` after exact-head ULMS CI, CodeQL, API container, dependency review and governance passed. It rejects refund review, provider submission and verified provider outcomes that predate their required preceding lifecycle state. This is temporal policy hardening only, not complete refund orchestration, ledger reversal posting, provider cryptographic verification or reconciliation.
+
+
+## Live repository checkpoint refresh — 24 December 2026 (latest audit)
+
+### Open pull-request inventory
+A fresh GitHub search for open pull requests returned 14 open PRs in `helloinnovators4/ulms` and 73 in `developulms/ulms` at this checkpoint. This is a live PR inventory, not a module count and not a measure of completed work. Older PR-count statements in this document are superseded by this checkpoint.
+
+### Exact-head implementation verification
+- Primary PR #370, head `7a18932861a0aba670f42df954d4d5aa599c84e5`: ULMS CI, CodeQL, dependency vulnerability audit and repository governance all passed.
+- Companion PRs #1093 through #1099: all seven current exact heads passed the five configured workflow groups (ULMS CI, CodeQL, API container image, dependency review and repository governance). They cover announcement lifecycle input, staff profile, student profile, student ledger, circulation, transcript and responsibility-assignment boundary hardening. All remain draft/unmerged; each is a narrow security increment, not a completed module.
+- Companion PR #721 (OPS-001), updated head `a07a9379ca8197271ae7c7177cb15ac4c0576a3e`: added pre-traversal limits for array items (100), object properties (100), total payload nodes (500) and aggregate UTF-8 text (64 KiB), with regression tests. Push-triggered ULMS CI, CodeQL and repository governance were queued at the last poll; do not mark this increment verified until they complete successfully.
+- Companion PR #724 (OFF-002), head `def0cbdc07770e040c3ee2a846b7120a6279629c`: push-triggered ULMS CI, CodeQL and repository governance passed. The PR remains draft; browser-backed IndexedDB integration and end-to-end synchronization acceptance remain outstanding.
+- Companion PR #721 and #724 remain drafts. No production acceptance is inferred from CI.
+
+### Current official research references refreshed
+- OWASP Multi-Tenant Application Security Cheat Sheet: `https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html`. Explicitly apply server-verified tenant context across APIs, queues, idempotency, retries, dead-letter access, cache, storage, onboarding/offboarding and audit. Shared queues are not isolation boundaries.
+- NIST SP 800-207 Zero Trust Architecture: `https://csrc.nist.gov/pubs/sp/800/207/final`. Authenticate and authorize subjects/devices at resource access; network location must not confer implicit trust.
+- W3C WCAG 2.2: `https://www.w3.org/TR/WCAG22/`. Use the latest W3C recommendation as the accessibility baseline and retain manual keyboard, focus, assistive-technology, zoom and workflow acceptance.
+- 1EdTech Open Badges 3.0 final release (29 June 2026): `https://1edtech.github.io/openbadges-specification/ob_v3p0.html`. Aligns with W3C Verifiable Credentials Data Model 2.0. ULMS remains the authoritative issuer and verifier; compatibility is optional.
+- European Commission Erasmus Without Paper: `https://erasmus-plus.ec.europa.eu/european-student-card-initiative/ewp`. The institution retains its own mobility management system and connects to an exchange network; ULMS must keep its own student mobility records authoritative.
+- MongoDB transactions and Change Streams: `https://www.mongodb.com/docs/manual/core/transactions/` and `https://www.mongodb.com/docs/manual/changestreams/`. Keep multi-document consistency and resumable event observation within ULMS-owned persistence and event workflows.
+
+### OPS-001 payload resource limits
+The initial job-envelope policy bounded serialized payload bytes but did not bound array cardinality, object property cardinality or total nodes before recursive snapshot creation. PR #721 now adds pre-traversal cardinality/node/text limits and tests. The new head is pending exact-head CI at the time of this record. The durable job store, queue leases, worker runtime, handler authorization, transactional scheduling, retry/dead-letter persistence, replica-set concurrency and operational metrics remain unimplemented or unaccepted by this PR.
+
+### Status semantics remain unchanged
+The canonical catalogues still contain 91 modules, each classified In progress; 0 Planned; 0 fully verified; 0 production accepted. The exact matching catalogue blob SHA remains `1b96aea05539e3991d3657c74e283619b80d6883`. PR count, policy tests and CI results do not alter whole-module completion status.
