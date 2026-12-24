@@ -1458,3 +1458,8 @@ Primary PR #1093 adds strict announcement lifecycle record snapshots and adversa
 ### COM-001 final exact-head workflow result — 24 December 2026
 
 The prior note that ULMS CI and CodeQL were still running is superseded. The latest exact-head run for primary PR #1093 completed all five workflows successfully: ULMS CI, CodeQL, API container, dependency review and repository governance. PR #1093 remains draft and unmerged. COM-001 remains In progress; passing PR workflows do not establish module completion or production acceptance.
+
+
+### 91-module frontend data parity reconciliation — 24 December 2026
+
+A row-by-row comparison found eight stale/different module entries between the two `apps/web/src/module-catalog-data.ts` files: PPL-001 through PPL-005, FIN-003, COM-001 and COM-005. The primary dataset was used as the canonical module-status source; COM-005 was corrected to record both merged increments (primary PR #1088 and companion PR #362), and stale PPL-005 wording about pending checks was removed. The complete canonical 91-row frontend module dataset was then mirrored to the companion repository and fetched back. Both files now have identical blob SHA `c76fd07c42d5d187fb8ec2b669820035dad68980`. This verifies 91-module frontend catalogue-data parity only; it does not prove source-code, API, runtime, configuration or deployment parity.
