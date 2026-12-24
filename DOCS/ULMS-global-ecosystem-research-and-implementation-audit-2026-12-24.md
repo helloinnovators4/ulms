@@ -197,3 +197,27 @@ A module may be marked accepted only after:
 - MongoDB replication and change streams: https://www.mongodb.com/docs/manual/replication/
 
 **Research caveat:** official standards and technical documentation are architecture inputs, not evidence that ULMS conforms to them. Validate versions, licenses, privacy rules, jurisdictional applicability and certification requirements at the time each adapter or feature is implemented.
+
+
+## 10. Verified implementation delta — 24 December 2026, later checkpoint
+
+The canonical mainline catalogue remains **91 In Progress / 0 Planned / 0 fully implemented and verified**. The following later pull-request evidence expands the implementation inventory but does not change module acceptance status:
+
+- **OFF-002 — PR #724**, exact head `bfcf6181649d821fd37f0ba0532307c6b0fe8668`: push-triggered ULMS CI, CodeQL and repository governance passed. The branch adds tenant/verified-subject/store-partitioned IndexedDB, explicit allowlisted non-sensitive stores, bounded TTL and payload/resource limits, strict descriptor-based snapshots, transactional local CRUD and scoped cleanup. Still outstanding: opt-in domain adapters, logout/tenant-switch cleanup, browser quota/upgrade/recovery acceptance, online revalidation and synchronization integration. Browser-local partitioning is not server authorization or encryption.
+- **OPS-001 — PR #721**, exact head `a07a9379ca8197271ae7c7177cb15ac4c0576a3e`: push-triggered ULMS CI, CodeQL and repository governance passed according to the updated PR record. Implemented policy slice binds tenant from trusted server context, validates stable idempotency/job identifiers, bounds JSON payloads and retry policy, and includes resource-exhaustion tests. Still outstanding: durable MongoDB persistence, queue/lease/heartbeat/ack lifecycle, worker runtime, trusted context rehydration, handler authorization, transactional outbox scheduling, replica-set concurrency/crash tests and MAD observability.
+- **PPL-003 — PR #1099**: responsibility-assignment command snapshot hardening is present as a draft. It rejects hostile descriptors/proxies and mutation after validation; no claim of persistence, overlap protection, approval, audit/outbox or end-to-end acceptance.
+- **REC-005 — PR #1098**: transcript input snapshot hardening is present as a draft. It does not implement transcript persistence, issuer signing, revocation/reissue, official rendering or browser/replica-set acceptance.
+- **FIN-002 / LIB-003 / COM-001 / PPL-001 / PPL-002**: PRs #1096, #1097, #1093, #1095 and #1094 represent strict input/record hardening increments. PR #1096's five exact-head workflows passed; other PR check states must be read from their exact current heads before describing as passed.
+
+These PRs remain separate, mostly draft branches and must be checked for base ancestry, dependency stacks, mergeability and current exact-head CI before merge. A passing policy test does not establish a durable service or whole-module completion.
+
+## 11. Research updates and interpretation
+
+Current official research pages checked on 24 December 2026:
+- 1EdTech standards catalogue: https://standards.1edtech.org/ and https://www.1edtech.org/specifications. Edu-API v1.0 is listed Final; LTI Core v1.3.0 is Final; QTI 3.0.1 is Final; the portal separately lists standards and conformance/certification material. ULMS may implement its own domain and protocol capabilities and offer optional compatibility; do not claim certification without completing the relevant process.
+- Open Badges v3.0 final release and implementation guide: https://www.imsglobal.org/spec/ob/v3p0 and https://www.imsglobal.org/spec/ob/v3p0/impl/. The guide documents alignment with Verifiable Credentials Data Model v2.0; review IPR and distribution notices before implementation.
+- OWASP ASVS 5.0.0: https://asvs.owasp.org/ — stable security verification catalogue, useful as test requirements rather than a compliance claim.
+- WCAG 2.2 W3C Recommendation: https://www.w3.org/TR/WCAG22/. W3C's accessibility overview notes ISO/IEC 40500:2025 adoption and the 2026 EN 301 549 relationship: https://www.w3.org/WAI/standards-guidelines/wcag/.
+- Moodle's plugin architecture: https://docs.moodle.org/dev/Moodle_architecture; Open edX's independently deployed applications and stable documented service interfaces: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html. Treat these as extensibility patterns, not source to copy blindly.
+
+**Research principle:** ULMS's internal domain model, workflow engines, event infrastructure, identity/authorization, credential system, analytics, device services and administration control plane remain first-party. Standards and external products are study references and optional edge compatibility targets. Evaluate license, IPR, data-protection, security and certification terms independently for each implementation.
