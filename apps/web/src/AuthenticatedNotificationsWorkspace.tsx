@@ -305,7 +305,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       {preferencesState !== "loading" && <div className="notifications-form">
         {(["academic", "finance", "service"] as const).map(key => <label key={key} className="notifications-preference"><span>{key[0].toUpperCase() + key.slice(1)} notifications</span><input type="checkbox" checked={preferences.inApp[key]} disabled={preferencesState !== "ready"} onChange={event => setPreferences(current => ({ ...current, inApp: { ...current.inApp, [key]: event.target.checked } }))}/></label>)}
         <label className="notifications-preference"><span>System notices (mandatory)</span><input type="checkbox" checked disabled aria-label="System notices are mandatory"/></label>
-        <div className="notifications-panel-actions"><button type="button" className="notifications-button primary" onClick={() => void savePreferences()} disabled={preferencesState !== "ready"}>Save preferences</button><button type="button" className="notifications-button secondary" onClick={() => void loadPreferences()} disabled={preferencesState === "loading" || preferencesState === "saving"}>Reload</button></div>
+        <div className="notifications-panel-actions"><button type="button" className="notifications-button primary" onClick={() => void savePreferences()} disabled={preferencesState !== "ready"}>Save preferences</button><button type="button" className="notifications-button secondary" onClick={() => void loadPreferences()} disabled={preferencesState === "saving"}>Reload</button></div>
       </div>}
       {preferencesMessage && <p className="notifications-alert" role="status">{preferencesMessage}</p>}
     </section>
