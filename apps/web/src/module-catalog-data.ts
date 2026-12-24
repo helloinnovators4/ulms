@@ -600,7 +600,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "IAM-001"
     ],
     "status": "In progress",
-    "acceptance": "Companion implementation is in draft PR implementation/com-005-recipient-preferences: authenticated GET/PUT self-service preference API, strict tenant-scoped MongoDB collection with unique tenant/actor index, mandatory system notices, optimistic concurrency, audit/outbox, and recipient-aware in-app suppression at notification creation. The authenticated preference workspace, consent/version history, email/push/SMS dispatch adapters, provider privacy controls and replica-set/browser acceptance remain outstanding."
+    "acceptance": "Companion PR #362 merged as a0675e80893942a0b86c1666d8afad03b0b8c5e1 after exact-head CI, CodeQL, dependency audit and governance passed. It adds authenticated tenant-scoped preference APIs and workspace, strict MongoDB persistence/migration, mandatory system notices, optimistic concurrency, audit/outbox and optional in-app suppression. Consent/version history, external channel adapters, provider privacy controls and replica-set/browser acceptance remain outstanding; COM-005 remains partial."
   },
   {
     "id": "MAC-001",
