@@ -144,7 +144,7 @@ describe("NotificationsService", () => {
       resource: expect.objectContaining({ id: "9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10" }),
     }));
   });
-});
+
 
 
   it("rejects hidden, inherited, accessor-backed and unsupported notification input fields", async () => {
@@ -180,3 +180,4 @@ describe("NotificationsService", () => {
     });
     await expect(service.create(safeProxy as never)).resolves.toMatchObject({ deliveryState: "in-app-persisted" });
   });
+});
