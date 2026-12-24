@@ -346,3 +346,13 @@ All listed PRs remain draft. Passing CI does not authorize merging a draft, repl
 - Continue parallel lanes: (A) tenant/auth/security foundations, (B) academic/learning lifecycle, (C) finance/library/communications, (D) MAC/MAD and deployment orchestration, (E) integrations/developer/offline/device, (F) analytics/search/reporting and reliability. Prioritize cross-tenant authorization, durable persistence/outbox, failure recovery and end-to-end acceptance over adding scaffolds.
 
 No production deployment, external certification or live production acceptance was performed in this checkpoint.
+
+## 24 December 2026 — continued parallel execution checkpoint
+
+- Global research expanded with MongoDB multi-tenant deployment/search design, current OWASP queue/worker isolation controls, MongoDB transaction trade-offs and Open edX's 2026 composable frontend/permission investments. These remain architectural references, not ULMS runtime dependencies.
+- Primary PR #1085 advances PLT-001 request-boundary validation: bounded subject and tenant identifiers, at most 100 unique memberships, dense ordinary arrays, and accessor-safe own-data claim validation; active tenant must be an authorized membership. Draft only; exact-head CI is pending, so no passing result is claimed.
+- Primary PR #1082 remains a draft analytics privacy increment at head f351f09e68aca73a9646a6dfa6757133ca9ef822; API container, dependency review and governance passed; CI and CodeQL were still running at last inspection.
+- Keep 91 module rows In progress until each module meets its complete acceptance gate. Do not mark policy-only, UI-only or contract-only increments complete.
+- Parallel work continues across tenant/identity, academic/learning, finance/library/communications, MAC/MAD, integrations/developer/offline/device, and analytics/search/reliability lanes. Cross-lane dependencies must be explicit and every shared tenant/worker boundary must have negative isolation tests.
+
+No production deployment or production acceptance was performed in this checkpoint.
