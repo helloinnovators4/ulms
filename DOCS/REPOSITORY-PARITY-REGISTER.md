@@ -1421,3 +1421,10 @@ The primary repository still has 64 open draft PRs and the companion repository 
 - Companion code search did not find the matching primary paths `services/api/src/finance/refund-policy.ts` or `services/api/src/library/circulation-policy.ts`. Do not claim code parity or create guessed file paths. The current capability descriptions in both catalogue datasets explicitly identify these primary-only slices.
 - Primary and companion canonical module catalogue files were synchronized and fetched back with identical content SHA after the FIN-006/LIB-003 acceptance notes were updated. This verifies catalogue parity, not implementation/source-tree parity.
 - Both 2026-12-24 research audits include the same global research crosswalk and the exact-head validation checkpoint. Keep the 91 modules In progress; neither PR completes a module.
+
+
+### Exact-head workflow update — 24 December 2026
+
+- FIN-006 PR #1091: all five exact-head workflows passed; remains draft and unmerged.
+- LIB-003 PR #1092: API container, dependency review and governance passed; ULMS CI and CodeQL remain in progress. Remains draft.
+- Both module catalogue mirrors and both frontend module data registers now carry the current PR/check status. Catalogue file parity must be rechecked after the latest synchronization; do not infer source-code parity from documentation parity.
