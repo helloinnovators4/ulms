@@ -44,7 +44,7 @@ describe("AuthenticatedNotificationsWorkspace", () => {
       throw new Error("Unexpected request");
     }) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
-    expect(await screen.findByText("Your communication preferences")).toBeTruthy();
+    expect(await screen.findByText("Notification preferences")).toBeTruthy();
     expect((screen.getByLabelText("Mandatory system and security notices") as HTMLInputElement).disabled).toBe(true);
   });
 
