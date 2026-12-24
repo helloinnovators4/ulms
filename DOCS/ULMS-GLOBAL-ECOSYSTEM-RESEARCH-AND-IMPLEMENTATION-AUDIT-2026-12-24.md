@@ -243,3 +243,25 @@ These changes are partial security hardening increments. They do not complete PL
 - PR #1085 was rebased after the catalogue and audit documentation commits. The current head at this checkpoint is ff7afbd8b194531af44285fd1143f431bf63c2ad, one commit ahead and zero behind main.
 - On this exact head, API container image, dependency review and repository governance have passed. ULMS CI and CodeQL remain in progress; the MongoDB replica-set setup completed in CI and the workspace setup is underway. No full exact-head validation is claimed yet.
 - PR #1082's five required checks have all passed on head f351f09e68aca73a9646a6dfa6757133ca9ef822; it remains a draft and unmerged.
+
+## Additional global research and implementation update — 24 December 2026
+
+### Multi-tenant and database architecture
+- MongoDB's current official guidance distinguishes a database per tenant from shared collections with a tenantId field. It advises choosing based on tenant count, workload uniformity, isolation and customization needs, and warns against a collection-per-tenant pattern within one database. Shared collections require strict application-tier enforcement for every query; database-per-tenant can offer stronger database-user boundaries for smaller/stable tenant populations. https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/
+- MongoDB documents multi-document ACID transactions across replica sets and sharded clusters, while recommending document-level atomicity and deliberate data modelling where sufficient. ULMS should use transactions for real multi-document invariants, not as a substitute for idempotency or recovery. https://www.mongodb.com/docs/manual/core/transactions/
+- MongoDB's Node driver supports multiple connections for data separation and architecture-specific connection pools; this is a design option, not a reason to create unbounded per-tenant pools. https://www.mongodb.com/docs/drivers/node/current/connect/multiple-connections/
+
+### Security, scale and operations
+- OWASP's current multi-tenant cheat sheet highlights tenant-context injection, cross-tenant leakage, queue/cache/storage poisoning, offboarding gaps, noisy neighbours and tenant-aware asynchronous resource controls. ULMS workers must reauthorize tenant context at consumption and enforce per-tenant quotas at queues and shared bottlenecks. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- NIST's August 2026 initial public draft on multi-cloud architecture identifies identity, telemetry, configuration/change management, data protection and compliance as difficult cross-provider control planes. ULMS should model hosting providers behind native provider adapters and preserve one ULMS policy/audit plane; the draft is research input, not a certification requirement. https://www.nist.gov/news-events/news/2026/08/multi-cloud-architecture-challenges-draft-ir-8613-available-public-comment
+
+### Accessibility and AI governance
+- W3C recommends using WCAG 2.2 to maximize future applicability; its additions include focus visibility, target size and accessible authentication considerations. ULMS UI acceptance should include keyboard, focus, touch target, zoom/reflow and accessible authentication checks. https://www.w3.org/TR/WCAG22/
+- EU AI Act Annex III includes specific education and vocational-training AI intended uses, such as systems used to determine access/admission, evaluate learning outcomes, assess appropriate education level, or monitor prohibited behaviour during tests. Classification depends on intended purpose and the Act's applicable conditions/exceptions; not every educational AI feature is automatically high-risk. https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng
+
+### New implementation evidence
+- Primary PR #1085 exact head 39fab47a82b194bad4c26991b6f0ef73130186ec passed all five required workflows: ULMS CI, CodeQL, dependency review, API container image and repository governance. It remains a draft and unmerged.
+- Primary PR #1086 introduces COM-005 in-app preference enforcement and explicit UI delivery-capability messaging. Draft; exact-head validation pending.
+- Companion notifications currently use a separate apps/api/src/communications implementation and do not yet have the same preference persistence/API contract. This is a known source-parity gap, not an excuse to fabricate identical file paths.
+
+No module is promoted to complete and no production acceptance or deployment is claimed.
