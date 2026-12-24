@@ -230,3 +230,31 @@ Current official research pages checked on 24 December 2026:
 - European Commission GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en. Translate purpose limitation, data minimisation, accuracy, storage limitation, integrity/confidentiality and accountability into tenant-level policy, data lifecycle and auditable workflows; this is not a legal compliance determination.
 - MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/ and replication/change streams: https://www.mongodb.com/docs/manual/replication/. Replica-set integration tests must validate actual transaction and failover behavior. Change streams are useful for reacting to committed database changes but do not replace the ULMS transactional outbox/inbox contract.
 - Erasmus Without Paper process: https://erasmus-plus.ec.europa.eu/nl/european-student-card-initiative/ewp/how-it-works. Research mobility agreement, nomination, learning-agreement, arrival/departure and transcript workflows as domain capabilities; ULMS should own mobility records and only use an optional edge adapter for network exchange.
+
+
+## 12. Repository state reconciliation — latest 24 December checkpoint
+
+Primary repository main commit at inspection: `637022ba51b5daeda7af2dc32e3f5b12b8db89c9`. The canonical module catalogue at this mainline revision still states 91 unique modules, 91 In Progress, 0 Planned and 0 fully implemented/verified. This is a programme tracking classification, not a claim that every module has a complete implementation. The 16 workstreams remain the governing programme decomposition.
+
+### Exact open-PR state observed
+
+- **#1101 (this research audit)**: draft, head `f0b23bfa668f1791e8de7a787979143179072963`, base mainline `637022ba51b5daeda7af2dc32e3f5b12b8db89c9`; governance and dependency review succeeded, while ULMS CI and CodeQL were still running at the last inspection. Do not merge until both finish successfully and exact-head checks are re-read.
+- **#1102 (catalogue/frontend traceability)**: draft, head `c538931a1acad7ab3cb4d85445014874fedd4232`, same mainline base; governance and dependency review succeeded, CodeQL succeeded, ULMS CI was still running. Re-read exact-head status before merge.
+- **#724 (OFF-002)**: draft and reported `mergeable_state=dirty` / `mergeable=false` at inspection, despite earlier push-triggered CI/CodeQL/governance successes. Its branch base is behind current mainline. Do not merge; reconcile/rebase dependency ancestry and rerun checks first.
+- **#721 (OPS-001)**: draft, `mergeable_state=clean` at inspection. It remains a policy/contract slice; durable job storage and runtime are still missing. Exact-head push checks previously passed, but pull-request checks and current mergeability must be revalidated before any merge.
+- **#1091–#1099**: draft partial hardening changes with distinct base SHAs. Treat each as a dependency stack until ancestry and exact-head checks prove it is independently mergeable. Avoid merging overlapping or superseded variants blindly; notably #1091/#1096 overlap FIN-006/FIN-002 concerns and #1092/#1097 overlap LIB-003 concerns, and need file-level reconciliation.
+
+### Companion repository parity boundary
+
+The original `helloinnovators4/ulms` has its own open PR stream (#363–#371) and a different backend source layout. Its API source tree is not a path-for-path mirror of the primary repository. Cross-repository parity therefore means equivalent domain capability, contracts, tests, security guarantees and documentation—not blindly copying files or asserting equal implementation. The companion research PR #371 is still draft; do not claim parity complete or merge without checking its current head, checks and target branch.
+
+### Immediate autonomous queue
+
+1. Reconcile all stacked PR bases, dependency ordering and overlapping diffs before merge.
+2. Rebase the OFF-002 branch onto current main, preserve all tests, rerun browser-related and security checks, then integrate only when mergeable.
+3. Extend OPS-001 from validated envelope policy into durable MongoDB job records, lease/heartbeat/ack/retry/dead-letter lifecycle and crash/concurrency tests.
+4. Continue tenant-context propagation and negative cross-tenant tests through API, workers, integrations and data access.
+5. For each partial domain slice, connect policy to authorized API, persistence, audit/outbox and frontend workflow before claiming operational completion.
+6. Keep both repository catalogues and frontend module traceability aligned; compare semantics and test coverage rather than file names.
+
+This checkpoint records observed GitHub metadata at inspection time only. PR states and workflow conclusions are mutable and must be re-fetched immediately before merging.
