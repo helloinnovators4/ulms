@@ -10,8 +10,8 @@ import {
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const CODE = /^[A-Z0-9][A-Z0-9_-]{1,31}$/;
 const QUALIFICATION = /^[A-Z0-9][A-Z0-9._-]{1,31}$/;
-const EMAIL = /^[^\\s@]{1,128}@[^\\s@]{1,190}\\.[^\\s@]{2,63}$/;
-const DATE = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;
+const EMAIL = /^[^\s@]{1,128}@[^\s@]{1,190}\.[^\s@]{2,63}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 function snapshotRecord(input: unknown, allowedKeys: readonly string[], label: string): Record<string, unknown> {
   try {
@@ -35,14 +35,14 @@ function snapshotRecord(input: unknown, allowedKeys: readonly string[], label: s
 function snapshotStringArray(input: unknown, label: string): string[] {
   try {
     if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype) throw new Error();
-    const descriptors = Object.getOwnPropertyDescriptors(input);
-    const lengthDescriptor = descriptors.length;
+    const descriptors = Object.getOwnPropertyDescriptors(input) as Record<string, PropertyDescriptor>;
+    const lengthDescriptor = Object.getOwnPropertyDescriptor(input, "length");
     if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, "value") ||
         !Number.isInteger(lengthDescriptor.value) || lengthDescriptor.value < 0 || lengthDescriptor.value > 30) throw new Error();
     const length = lengthDescriptor.value as number;
     const keys = Reflect.ownKeys(input);
     if (keys.length !== length + 1 || keys.some(key => typeof key !== "string" ||
-        (key !== "length" && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length)))) throw new Error();
+        (key !== "length" && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length)))) throw new Error();
     const values: string[] = [];
     for (let index = 0; index < length; index += 1) {
       const descriptor = descriptors[String(index)];
