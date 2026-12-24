@@ -73,9 +73,17 @@ function validInstant(value: unknown): value is string {
 function validId(value: unknown): value is string {
   return typeof value === "string" && ID.test(value);
 }
+function containsControlCharacters(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x08 || code === 0x0b || code === 0x0c ||
+        (code >= 0x0e && code <= 0x1f) || code === 0x7f) return true;
+  }
+  return false;
+}
 function boundedText(value: unknown, maximum: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= maximum &&
-    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
+    !containsControlCharacters(value);
 }
 function cloneDate(value: unknown): Date | undefined {
   if (value === undefined) return undefined;
