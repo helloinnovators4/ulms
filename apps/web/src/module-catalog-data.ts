@@ -580,7 +580,7 @@ export const MODULE_CATALOG: readonly ModuleRecord[] = [
       "INT-001"
     ],
     "status": "In progress",
-    "acceptance": "Tenant-scoped in-app inbox, authorization, read state, pagination and transactional outbox persistence are implemented; external channel delivery, retries/receipts and user preferences remain open."
+    "acceptance": "Tenant-scoped in-app inbox, authorization, read state, pagination and transactional outbox persistence are implemented. Companion PR #363 hardens notification-create inputs with descriptor-based snapshots and hostile-object regression tests; its exact-head workflows have not yet been reported. External channel delivery, retries/receipts, provider adapters and complete preference/announcement integration remain open."
   },
   {
     "id": "COM-004",
