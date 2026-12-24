@@ -398,3 +398,12 @@ Continue MAC worker/queue/credential work and independent FIN-006, academic, lib
 ### Superseding workflow result — 24 December 2026
 
 The earlier note that LIB-003 PR #1092 still had CI/CodeQL running is superseded. A subsequent exact-head check confirms all five workflows passed for head `713821b6e5454682095369e03496cb587f0b1efb`: ULMS CI, CodeQL, API container, dependency review and repository governance. PR #1092 remains draft and unmerged; LIB-003 remains In progress.
+
+
+### COM-001 announcement lifecycle security increment — 24 December 2026
+
+- Primary PR #1093: https://github.com/developulms/ulms/pull/1093. The correct module mapping is **COM-001 — Notice and announcement publishing**. The first PR title/description draft used an incorrect COM-006 label; it was corrected before the final catalogue update.
+- The policy now snapshots only plain/null-prototype records with own enumerable data properties, rejects inherited/symbol/unknown/non-enumerable/accessor fields and fails closed when proxy reflection throws. The safe snapshots are used for draft creation, persisted approval, transition context and transition input; denied transition results no longer spread caller-owned objects.
+- Regression tests cover hidden properties, accessors without invoking getters, inherited properties and hostile proxy reflection.
+- At the latest exact-head check, dependency review and repository governance passed; ULMS CI, CodeQL and API container workflows were still in progress. PR remains draft/unmerged; no test-suite pass or module completion is claimed.
+- The companion repository's API source tree currently exposes only an `analytics` directory at `services/api/src`; it has no verified communications policy path. This code change is primary-only. The canonical module catalogue mirror was synchronized from primary after this update; that proves catalogue-file parity only, not source-code parity.
