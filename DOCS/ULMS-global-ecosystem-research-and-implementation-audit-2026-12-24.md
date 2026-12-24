@@ -221,3 +221,12 @@ Current official research pages checked on 24 December 2026:
 - Moodle's plugin architecture: https://docs.moodle.org/dev/Moodle_architecture; Open edX's independently deployed applications and stable documented service interfaces: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html. Treat these as extensibility patterns, not source to copy blindly.
 
 **Research principle:** ULMS's internal domain model, workflow engines, event infrastructure, identity/authorization, credential system, analytics, device services and administration control plane remain first-party. Standards and external products are study references and optional edge compatibility targets. Evaluate license, IPR, data-protection, security and certification terms independently for each implementation.
+
+
+### Additional authoritative research references checked — 24 December 2026
+
+- NIST SP 800-207, Zero Trust Architecture: https://csrc.nist.gov/pubs/sp/800/207/final. Apply resource-centric, continuously evaluated trust to human and non-human identities, devices, services and workloads; network location alone must never authorize access.
+- IETF RFC 9700, OAuth 2.0 Security Best Current Practice (January 2025): https://datatracker.ietf.org/doc/html/rfc9700/. Review current threat mitigations and deprecated insecure modes against ULMS OIDC/OAuth session and token flows.
+- European Commission GDPR principles: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en. Translate purpose limitation, data minimisation, accuracy, storage limitation, integrity/confidentiality and accountability into tenant-level policy, data lifecycle and auditable workflows; this is not a legal compliance determination.
+- MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/ and replication/change streams: https://www.mongodb.com/docs/manual/replication/. Replica-set integration tests must validate actual transaction and failover behavior. Change streams are useful for reacting to committed database changes but do not replace the ULMS transactional outbox/inbox contract.
+- Erasmus Without Paper process: https://erasmus-plus.ec.europa.eu/nl/european-student-card-initiative/ewp/how-it-works. Research mobility agreement, nomination, learning-agreement, arrival/departure and transcript workflows as domain capabilities; ULMS should own mobility records and only use an optional edge adapter for network exchange.
