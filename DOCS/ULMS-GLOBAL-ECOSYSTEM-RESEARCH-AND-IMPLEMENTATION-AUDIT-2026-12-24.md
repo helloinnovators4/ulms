@@ -769,3 +769,29 @@ ULMS remains an independent university technology ecosystem. External standards,
 - OFF-002 now applies own-data-property scope snapshots and hostile-object rejection before using tenant/subject values in IndexedDB keys and operations.
 - The remaining OFF-002 acceptance gates remain browser integration, cross-browser quota/upgrade behavior, explicit domain adapters, logout/tenant-switch cleanup and online revalidation.
 - These research findings do not alter the canonical 91-module count or promote any module to complete.
+
+
+## Delivery checkpoint — OFF-002 scoped expiry lifecycle (24 December 2026)
+
+### New implementation increment
+Primary repository OFF-002 PR #724 now additionally implements:
+- `purgeExpired(scope)`, which scans and deletes expired records only inside the verified tenant/subject IndexedDB partition, in a read-write transaction.
+- Listing approved offline data triggers cleanup for that same scope before returning unexpired records.
+- Expiry metadata fails closed: invalid/non-safe-integer expiry or clock values are treated as expired rather than being accepted as indefinitely valid.
+- Deterministic unit tests cover expiry boundaries and invalid timestamp metadata.
+- PR description and OFF-002 acceptance documentation now describe this increment and its remaining gates.
+
+Latest implementation commit at this checkpoint: `f0989d79580c51ca2ef1d68d084cc60c3ba1164e`. Exact-head CI has been queued; no pass is claimed yet. OFF-002 remains in progress. Browser IndexedDB integration, quota/eviction and upgrade recovery, explicit domain adapters, logout/tenant-switch wiring, online revalidation and synchronization remain outstanding.
+
+### Research traceability additions
+The implementation reflects current OWASP guidance that tenant isolation must cover caches and asynchronous work as well as HTTP/database reads, and that tenant scope must derive from verified identity rather than client-supplied values. MongoDB's official transaction guidance supports atomic multi-document operations for cross-record invariants; its tenant architecture guidance says isolation strategy should depend on scale, workload and security requirements. Higher-education capability models should complement—not replace—the ULMS 91-module register.
+
+Sources:
+- OWASP Multi-Tenant Security Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- MongoDB multi-tenant architecture: https://www.mongodb.com/docs/atlas/build-multi-tenant-arch/
+- MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/
+- MongoDB movable collections: https://www.mongodb.com/docs/manual/core/moveable-collections/multi-tenant/
+- UCISA Higher Education Reference Models: https://www.ucisa.ac.uk/Communities/Enterprise-Architecture/HERM
+- W3C WCAG 2.2: https://www.w3.org/TR/WCAG22/
+
+No module status is promoted by this documentation update. The 91-module inventory remains a tracking baseline; each module needs its own implementation and acceptance evidence.
