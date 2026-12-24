@@ -276,3 +276,12 @@ OPS-001 nested job-payload hardening (PR #1103) is merged. A current-mainline ex
 OFF-002 has a mainline allowlisted IndexedDB cache partitioned by tenant and subject, with bounded expiry and lifecycle cleanup. PR #1109 adds descriptor-safe snapshots and rejects hostile payload/accessor/proxy patterns; its exact-head workflows are pending. The separate PR #724 adapter branch is draft and dirty/non-mergeable; it is not counted as merged or promoted. Cross-browser IndexedDB, quota/recovery and synchronization acceptance remain outstanding.
 
 These are partial implementation increments. The 91-module catalogue remains 91 In Progress, 0 Planned and 0 fully verified complete; the label does not mean all modules have complete implementations. No production deployment or whole-module acceptance is claimed.
+
+
+## 24 December 2026 — subsequent exact-head promotion
+
+OPS-001 PR #1110 is now merged in the primary development repository after all five exact-head workflows passed. It extends descriptor-safe validation to the outer job envelope and retry policy as well as nested JSON payloads.
+
+OFF-002 PR #1109 passed its initial exact-head workflows but became one commit behind main after the OPS merge. It was closed as superseded; PR #1112 reapplies the same descriptor-safe cache/scope hardening on current mainline and is awaiting fresh exact-head checks. The dirty/unmerged PR #724 IndexedDB adapter branch remains separate and is not promoted.
+
+The original repository's canonical catalogue and frontend traceability mirror now record the merged PPL-001/OPS-001 work and pending OFF-002 work. No whole-module completion or production deployment is claimed.
