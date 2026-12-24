@@ -501,3 +501,16 @@ This strengthens the earlier AIMS-to-ACMIS transition note: Makerere DICTS publi
 ### Final PPL-001 exact-head check — 24 December 2026
 
 The earlier note that PR #1095's workflows were still running is superseded. The latest exact-head result is **5/5 passed**: ULMS CI, CodeQL, API container, dependency review and repository governance. PR #1095 remains draft and unmerged; PPL-001 remains In progress and has not been declared complete or production-accepted.
+
+
+### Full repository tree parity audit and API-layout correction — 24 December 2026
+
+A recursive Git tree comparison was performed against each repository's `main` branch. This corrects the earlier narrower observation that looked only at `services/api/src` in the companion repository.
+
+- **Primary `developulms/ulms`:** 1,196 tracked files; 759 TypeScript/JavaScript source/config code files by extension; 533 files under `services/api`; 307 files under `apps`; 329 files under `docs`.
+- **Companion `helloinnovators4/ulms`:** 517 tracked files; 259 TypeScript/JavaScript source/config code files by extension; 176 files under `apps/api` (172 under `apps/api/src`); 283 files under `apps`; 204 under `DOCS`; and only 2 files under `services/api`.
+- The companion's actual backend source is primarily `apps/api/src`, not `services/api/src`. Its source directories include academic, admissions, communications, database, security and testing. It contains notification and communication-preference services, but no verified announcement-publication lifecycle policy equivalent to primary `services/api/src/communications/announcement-publication-policy.ts`.
+- The companion `apps/api/src` tree does not currently contain a `people`, `finance` or `library` source directory. Consequently, the primary PPL-001/PPL-002, FIN-006 and LIB-003 source increments are not ported to a mapped equivalent in the companion. Do not treat catalogue/data mirroring as code parity.
+- Both repositories have matching 91-module catalogue and frontend module-data blobs after the current synchronization. That is a narrow verified parity result only. Overall source, configuration, CI, deployment and runtime parity remain unverified and demonstrably incomplete by the tree inventory.
+
+**Required reconciliation path:** build a file/module crosswalk between primary `services/api` and companion `apps/api`; compare equivalent domain implementations by behavior and tests rather than path names; port changes only when an equivalent bounded context exists; otherwise document a deliberate migration/retirement decision. Do not bulk-copy the primary monorepo into the companion or claim the repositories are equally implemented.
