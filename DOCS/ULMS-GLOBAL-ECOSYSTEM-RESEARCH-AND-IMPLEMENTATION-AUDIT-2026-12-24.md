@@ -1172,3 +1172,11 @@ For every external reference, maintain a traceability record: capability or risk
 
 ### OPS-001 exact-head completion update — 24 December 2026
 Companion PR #721 head `a07a9379ca8197271ae7c7177cb15ac4c0576a3e` now has push-triggered ULMS continuous integration, CodeQL and repository governance completed successfully. This confirms the bounded job-envelope policy and regression-test changes on that exact commit. The PR remains draft; no durable worker store, runtime, lease/heartbeat persistence, replica-set concurrency or production acceptance is implied.
+
+
+### Additional OFF-002 resource-exhaustion hardening — 24 December 2026
+- Companion PR #724 adds a pre-serialization traversal budget: maximum 5,000 payload nodes and aggregate 256 KiB UTF-8 text/property-key bytes. The existing per-array (2,000 items), per-object (200 properties), depth (16) and serialized record-size limits remain in place.
+- Added regression tests for excessive nested nodes and aggregate text. Latest head: `48c463dcf782f7efac0826e2361845cb8f7a4c0d`.
+- Exact-head push workflows (ULMS CI, CodeQL, repository governance) were queued when last polled. The previous head `def0cbdc07770e040c3ee2a846b7120a6279629c` passed those three workflows, but that result does not verify the new head. Keep the new increment pending until all checks pass.
+- OPS-001 companion PR #721 latest head `a07a9379ca8197271ae7c7177cb15ac4c0576a3e` passed ULMS CI, CodeQL and repository governance. Its pre-traversal limits (100 array items, 100 object properties, 500 nodes, 64 KiB aggregate text) are verified at that exact commit.
+- These are hardening increments within OPS-001 and OFF-002; neither module is complete or production accepted.
