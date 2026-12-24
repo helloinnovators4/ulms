@@ -234,3 +234,7 @@ These research findings inform ULMS's own design. They do not establish certific
 - The analytics privacy branch was rebased onto the then-current mainline at head f351f09e68aca73a9646a6dfa6757133ca9ef822. API-container, Dependency Review and Repository Governance had passed; ULMS CI and CodeQL were still running at the last inspection. PR remains draft. The earlier head 55f0aa1... recorded in the previous checkpoint is superseded and must not be treated as the current head.
 
 These changes are partial security hardening increments. They do not complete PLT-001 or analytics, and they do not establish production acceptance, certification or compliance.
+
+## CI completion update — 24 December 2026
+- Correction to the earlier PR #1082 pending-status note: exact-head workflows for head f351f09e68aca73a9646a6dfa6757133ca9ef822 subsequently completed successfully across all five required checks: ULMS continuous integration, CodeQL, dependency review, API container image and repository governance. PR #1082 remains a draft and unmerged.
+- PR #1085 was rebased onto the current mainline after the catalog and audit documentation commits. Its rebased head is 5e1d5e167412b0e55e7c6a33e21a4eea9f325b46, one commit ahead and zero behind main at the time of rebasing. Its exact-head workflows must be rechecked; previous workflow results belong to the superseded head and are not validation evidence for the rebased commit.
