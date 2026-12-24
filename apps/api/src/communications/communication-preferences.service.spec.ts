@@ -76,9 +76,6 @@ describe("CommunicationPreferencesService", () => {
     expect(collection.updateOne).not.toHaveBeenCalled();
     expect(collection.insertOne).not.toHaveBeenCalled();
   });
-});
-
-
   it("rejects hidden, inherited, symbol and accessor-backed preference fields without invoking getters", async () => {
     const valid = { expectedVersion: 0, inApp: { academic: false, finance: true, service: false, system: true } };
     await expect(service.updateMine(Object.assign(Object.create({ tenantId: "tenant-other" }), valid))).rejects.toThrow(BadRequestException);
@@ -110,3 +107,4 @@ describe("CommunicationPreferencesService", () => {
     });
     await expect(service.updateMine(safeProxy)).resolves.toMatchObject({ version: 1, inApp: { academic: false } });
   });
+});
