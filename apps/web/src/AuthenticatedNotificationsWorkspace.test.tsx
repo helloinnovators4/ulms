@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -109,14 +109,14 @@ describe("AuthenticatedNotificationsWorkspace", () => {
   it("does not present a fabricated inbox when the API is unavailable", async () => {
     const request = vi.fn(async () => { throw new Error("AUTH"); }) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(await within(screen.getByRole("region", { name: "Institution inbox" })).findByRole("alert")).toBeTruthy();
     expect(screen.queryByText("Your inbox is empty.")).toBeNull();
   });
 
   it("rejects impossible inbox metadata instead of presenting it as a valid empty inbox", async () => {
     const request = vi.fn(async (): Promise<unknown> => ({ ...inbox, items: [], unreadCount: -1 })) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(await within(screen.getByRole("region", { name: "Institution inbox" })).findByRole("alert")).toBeTruthy();
     expect(screen.queryByText("Your inbox is empty.")).toBeNull();
   });
 
@@ -142,7 +142,7 @@ describe("AuthenticatedNotificationsWorkspace", () => {
       unreadCount: 1,
     })) as unknown as ApiRequest;
     render(<AuthenticatedNotificationsWorkspace request={request} />);
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(await within(screen.getByRole("region", { name: "Institution inbox" })).findByRole("alert")).toBeTruthy();
     expect(screen.queryByText("Exam timetable")).toBeNull();
   });
 });
