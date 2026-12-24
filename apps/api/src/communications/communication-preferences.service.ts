@@ -6,7 +6,6 @@ import { TenantRequestContext } from "../security/tenant-request-context";
 import { AuditEventService } from "../security/audit-event.service";
 import { NotificationsOutboxWriter } from "./notifications-outbox-writer";
 
-type NotificationCategory = "academic" | "finance" | "service" | "system";
 interface TenantCommunicationPreference extends TenantDocument {
   _id: string;
   actorId: string;
