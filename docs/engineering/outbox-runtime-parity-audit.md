@@ -43,3 +43,24 @@ The repositories are therefore **not yet functionally equivalent** for productio
 ## Verification boundary
 
 This document records repository file evidence only. It does not claim that a production worker is deployed, that a live transport is configured, that all tenant-isolation scenarios pass, or that the complete ULMS ecosystem lifecycle is accepted. No module should be marked complete based on this audit alone.
+
+
+## 2026-12-24 checkpoint update
+
+The repository tree was re-inspected on 24 December. The original repository still has tenant-scoped outbox writers (including `apps/api/src/admissions/admissions-outbox-writer.ts` and `apps/api/src/communications/notifications-outbox-writer.ts`) and associated writer tests, but no standalone worker runtime, job queue runtime or outbox dispatcher source files matching the primary repository's `services/api/src/system-workers` and `services/api/src/events/outbox.dispatcher.ts` architecture.
+
+The primary repository has a standalone worker entry point, a verified system-worker context, separate least-privilege MongoDB credentials, leased outbox claims, retry/dead-letter handling and audited dispatch. Its outbox migration uses `outbox_events`; the original repository's tenant-scoped writer uses `tenant_outbox_events`. Therefore the primary runtime cannot safely be pointed at the original writer's collection without a reviewed, versioned schema/transport adapter and tenant-boundary acceptance.
+
+OPS-001 also has a new primary code-hardening PR: https://github.com/developulms/ulms/pull/1103. It rejects accessor-based and non-JSON job payload structures without invoking attacker-controlled getters and adds regression tests. This PR remains draft and its ULMS CI, CodeQL and API container image workflows were still running at the last exact-head inspection. It does not implement durable job persistence or complete OPS-001.
+
+**Updated conclusion:** repository parity remains incomplete. The next safe step is to define a shared versioned outbox contract and implement a dedicated, least-privilege worker in the original repository, with explicit event-schema validation, tenant-aware authorization, leases, retry/dead-letter, idempotency, audit and replica-set tests. Do not copy the primary worker wholesale or mark OPS-001/INT-003 complete.
+
+
+### Follow-up: primary payload hardening merged
+
+Primary-repository PR #1103 has now been merged after all five exact-head workflows passed: ULMS CI, CodeQL, dependency review, repository governance and API container image. Merge commit: `59b565411bf7b24eacafed423b4810f16255a6c4`. The change rejects accessor-based and non-JSON job payload structures without invoking getters. This improves the primary worker's input boundary but does not close the original repository worker-runtime parity gap or complete OPS-001.
+
+
+### Cross-repository student profile security checkpoint — 24 December
+
+Primary repository PR #1104 introduces descriptor-based student profile command snapshots and trusted route identity enforcement. It remains draft/unmerged while five exact-head workflows are queued. This checkpoint records a primary-repository increment only; it is not evidence that the original repository has equivalent student-profile code or that cross-repository feature parity is complete. Compare the original repository's own people/profile architecture before porting changes.
