@@ -1453,3 +1453,8 @@ Primary PR #1093 adds strict announcement lifecycle record snapshots and adversa
 - Primary PR #1093 remains draft/unmerged. At the latest exact-head observation, API container, dependency review and repository governance completed successfully; ULMS CI and CodeQL were still in progress. Do not describe the PR as fully green until those exact-head checks complete.
 - The current open PR queue is 67/67 drafts in `developulms/ulms` and 7/7 drafts in `helloinnovators4/ulms`. No open PR is currently non-draft, so there is no eligible ready-for-review merge queue. Do not bulk-merge draft stacks.
 - Primary and companion canonical module catalogue files were synchronized again after the COM-001 status update. The latest mirror operation completed; verify the blob SHA before asserting parity in a later checkpoint. The companion API source directory has no mapped communications policy path, and the companion module-data file does not currently contain a COM-001 entry; these are documented mapping gaps, not proof of implementation parity.
+
+
+### COM-001 final exact-head workflow result — 24 December 2026
+
+The prior note that ULMS CI and CodeQL were still running is superseded. The latest exact-head run for primary PR #1093 completed all five workflows successfully: ULMS CI, CodeQL, API container, dependency review and repository governance. PR #1093 remains draft and unmerged. COM-001 remains In progress; passing PR workflows do not establish module completion or production acceptance.
