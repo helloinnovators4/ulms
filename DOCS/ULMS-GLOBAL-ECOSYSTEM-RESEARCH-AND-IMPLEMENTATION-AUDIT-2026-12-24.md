@@ -852,3 +852,17 @@ The University of Michigan's university ERP implementation guide describes strat
 - Extend acceptance plans to include data migration, role-specific training, support readiness, institutional process-owner sign-off and post-launch monitoring.
 
 These research-derived controls expand the programme's gap analysis; they do not imply that these capabilities are already implemented or accepted.
+
+
+## Implementation checkpoint — REC-005 transcript input integrity (24 December 2026)
+
+The development repository has a new draft implementation PR, [#1098](https://github.com/developulms/ulms/pull/1098), for REC-005. Code and focused tests now:
+- copy approved own enumerable data properties into fresh snapshots before validation;
+- avoid caller-owned property reads after descriptor inspection;
+- reject sparse, accessor-backed, symbol/decorated or otherwise unsupported record arrays;
+- fail closed on hostile proxy reflection; and
+- prove that post-validation caller mutation cannot change the immutable transcript snapshot.
+
+This is a security/input-integrity increment only. It does not provide transactional transcript persistence, issuer authorization or digital signing, revocation/reissue, official transcript rendering, registrar/student workspaces or full replica-set/browser acceptance. SHA-256 is a deterministic integrity checksum, not a signature. REC-005 remains In Progress and Not verified.
+
+Repository parity: the companion mainline has no records/transcript domain directory or equivalent transcript snapshot implementation verified in its apps/api/src tree. The change is therefore recorded as primary-only; do not copy the code into the companion backend until its domain model, dependency structure and test conventions are mapped. Both repositories retain the same REC-005 scope and acceptance gaps.
