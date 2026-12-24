@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { CommunicationPreferencesPanel } from "./CommunicationPreferencesPanel";
 
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 type NotificationItem = {
@@ -242,6 +243,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
       </div>
       {inboxMessage && <p className="notifications-alert" role="status">{inboxMessage}</p>}
     </section>
+    <CommunicationPreferencesPanel request={request} />
     <section className="notifications-panel">
       <div className="notifications-panel-head"><div><h2>Send an in-app notification</h2><p>Requires the server permission communications.notification.send and an active recipient membership.</p></div></div>
       <form className="notifications-form" onSubmit={send}>
@@ -252,7 +254,7 @@ export default function AuthenticatedNotificationsWorkspace({ request }: { reque
         <div className="notifications-panel-actions"><button className="notifications-button primary" type="submit" disabled={sending}>{sending ? "Saving…" : "Send notification"}</button></div>
       </form>
       {sendMessage && <p className="notifications-alert" role="status">{sendMessage}</p>}
-      <p className="notifications-muted">This first slice persists in-app inbox messages. Email, SMS, push delivery, user preferences, receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
+      <p className="notifications-muted">This workspace persists in-app inbox messages and tenant-scoped in-app preference settings. Email, SMS and push delivery, delivery receipts, retries and dead-letter recovery are separate integrations and are not represented as active here.</p>
     </section>
   </div>;
 }
