@@ -314,7 +314,7 @@ These lanes may progress concurrently, but no downstream work may bypass identit
 ### Current repository and pull-request checkpoint
 - The canonical module catalogue was fetched from both repositories and verified byte-for-byte identical at blob SHA `92cd94f3c39f084ada056780593f0849950bbd9e`. This is catalogue parity, not whole-repository source parity.
 - Current repository metadata reports admin/maintain/push access for the connected accounts on both repositories.
-- The GitHub pulls API returned 62 open PRs on `developulms/ulms` and 7 on `helloinnovators4/ulms`; all were drafts at this checkpoint. Stacked PRs must be processed in dependency order; do not merge drafts or infer acceptance from PR presence.
+- The GitHub pulls API returned 63 open PRs on `developulms/ulms` and 7 on `helloinnovators4/ulms`; all were drafts at this checkpoint. Stacked PRs must be processed in dependency order; do not merge drafts or infer acceptance from PR presence.
 - Primary MAC worker PRs #1066 and #1068 completed CI, CodeQL, Dependency Review, API-container and repository-governance checks successfully at the observed exact heads. PR #1078 had typecheck/build complete and tests still running at the latest check. PR #1080 adds queue-claim security regression tests but had no workflow result returned at its exact head.
 - CI, CodeQL, Dependency Review, API-container and repository-governance workflow pull-request triggers were broadened across the MAC stack so intermediate target branches can receive checks. Verify each downstream branch's exact-head run after its base branch is updated.
 
