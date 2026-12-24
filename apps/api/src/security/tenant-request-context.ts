@@ -84,8 +84,7 @@ export class TenantRequestContext {
       }
       roles.push(this.normalizeIdentifier(descriptor.value, 128));
     }
-    if (new Set(roles).size !== roles.length) throw new Error();
-    return roles;
+    return [...new Set(roles)];
   }
 
   clear(): void {
