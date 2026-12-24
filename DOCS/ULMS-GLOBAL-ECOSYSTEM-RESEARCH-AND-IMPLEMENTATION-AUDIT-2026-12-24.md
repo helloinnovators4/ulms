@@ -999,3 +999,45 @@ These are time-stamped observations, not permanent check states. Re-query the ex
 - Exact-head push CI was started for `18a785549d781d62eadd1977e5167759928a5896`; at documentation time the verify and MongoDB replica-set jobs were still running. No pass is claimed until both complete successfully.
 - This is a separate IAM increment from ACA-006 admissions validation. Both remain draft PRs and do not change the module completion or production acceptance counts.
 - A targeted code search in the companion repository did not surface a corresponding AuthorizationService implementation. Treat this as an unresolved parity investigation, not proof that no equivalent capability exists; inspect the companion domain architecture before porting.
+
+
+## 13. Cross-repository workstream and verification correction — 24 December 2026
+
+### Canonical 16-workstream order
+
+The earlier research tables in these two repository documents use inconsistent workstream ordering. That is a documentation reconciliation defect. The following shared order is authoritative for future planning and reporting; module identity remains the canonical module ID in the 91-module catalogue, not a row number in a research table.
+
+1. Platform and tenant foundations
+2. Identity and access management
+3. Academic administration
+4. Learning operations
+5. Grades and academic records
+6. Student, staff and faculty
+7. Finance and payments
+8. Library services
+9. Communication and notices
+10. Master Admin Console (MAC)
+11. Master Admin Dashboard (MAD)
+12. Integration and orchestration
+13. Developer ecosystem
+14. Offline and device services
+15. Operations and deployment
+16. Reporting, search and data insights
+
+Existing research material should be mapped to these canonical workstreams by module ID and capability. Do not silently renumber module IDs, discard earlier research, or assume a workstream table's position proves implementation.
+
+### Latest IAM correction and CI state
+
+- PR #368 initially failed TypeScript because the implementation referenced the shared `PolicyScalar` type without importing it. This defect was confirmed from the exact-head CI log.
+- Corrected the import to use the existing exported type from `authorization.types.ts` and preserved the dense-array index regular expression.
+- Latest IAM branch head is `40655cefc3b936eb0475fe52717950ea3a90941e`. New exact-head ULMS CI, CodeQL, dependency audit and repository governance runs were queued. Their results are not yet known; do not report the correction as passing until the new exact-head checks finish.
+- The previous exact-head MongoDB replica-set job succeeded, including three-member replica-set initiation and transactional audit rollback. This does not substitute for the new commit's complete verification.
+
+### Companion MAC recovery increment
+
+- Companion PR #1084 adds a pure fail-closed MAC worker recovery policy: bounded retry/backoff, unknown-outcome reconciliation, permanent-failure dead-letter decisions, confirmed-success verification hold, ownership checks and lease-heartbeat bounds.
+- It is policy plus tests only. A persistent poller, provider executor, durable retry scheduler, cancellation persistence, dead-letter store and rollback remain unimplemented. It is stacked on the privileged queue-claims PR #1078 and remains draft; no deployment or production infrastructure was touched.
+
+### Current acceptance rule
+
+A passing isolated policy test or CI job is evidence for that increment only. It does not complete a module. Full module acceptance still requires authenticated tenant-scoped user journeys, persistence and migrations/indexes, authorization and audit/outbox, concurrency and failure recovery, replica-set and cross-tenant negative tests, browser/accessibility tests, operational telemetry and synchronized evidence in both repositories. Production acceptance additionally requires live authenticated deployment and recovery evidence.
