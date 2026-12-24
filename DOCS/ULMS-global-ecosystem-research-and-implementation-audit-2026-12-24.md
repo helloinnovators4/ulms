@@ -265,3 +265,30 @@ This checkpoint records observed GitHub metadata at inspection time only. PR sta
 The current 1EdTech standards portal groups its ecosystem into integration (Edu-API, LTI, OneRoster), digital credentials (CLR, Open Badges), competencies (CASE), content/assessment (Common Cartridge, QTI) and learning analytics (Caliper): https://standards.1edtech.org/. Its specifications page states that documents are free to download/use, but conformance claims require 1EdTech membership and completion of the applicable certification process: https://www.1edtech.org/specifications. Therefore ULMS must not claim 1EdTech certification merely because it implements compatible data models or protocols. LTI describes secure tool launch and exchange; QTI covers assessment item/test/result exchange; CLR/Open Badges support portable achievements and credentials. See https://www.1edtech.org/standards/lti, https://www.imsglobal.org/spec/qti/v3p0/impl and https://www.imsglobal.org/spec/ob/v3p0.
 
 Security and platform design sources rechecked: OWASP ASVS 5.0 is a requirements catalogue for web applications/services (https://github.com/OWASP/ASVS/); NIST's 2025 SP 1800-35 implementation guide provides 19 example Zero Trust implementations (https://pages.nist.gov/zero-trust-architecture/); MongoDB documents replica-set transactions, replication and change streams (https://www.mongodb.com/docs/manual/core/transactions/, https://www.mongodb.com/docs/manual/replication/, https://www.mongodb.com/docs/manual/changestreams/). Use these as design/test baselines, not compliance certifications or substitutes for ULMS-specific threat modelling and failure testing.
+
+
+## 24 December 2026 — current implementation evidence checkpoint
+
+The primary development repository has merged PPL-001 student-profile command hardening (PR #1104) after all five exact-head workflows passed. It rejects accessor, symbol, hidden and unknown request properties and binds student identity to trusted route or authenticated self-service context.
+
+OPS-001 nested job-payload hardening (PR #1103) is merged. A current-mainline extension, PR #1110, applies descriptor-safe snapshots to the outer job envelope and retry policy as well as nested payloads; its exact-head CI, CodeQL and API-container checks are pending. Durable MongoDB queue persistence, leases, worker lifecycle, handler authorization and outbox scheduling remain outstanding.
+
+OFF-002 has a mainline allowlisted IndexedDB cache partitioned by tenant and subject, with bounded expiry and lifecycle cleanup. PR #1109 adds descriptor-safe snapshots and rejects hostile payload/accessor/proxy patterns; its exact-head workflows are pending. The separate PR #724 adapter branch is draft and dirty/non-mergeable; it is not counted as merged or promoted. Cross-browser IndexedDB, quota/recovery and synchronization acceptance remain outstanding.
+
+These are partial implementation increments. The 91-module catalogue remains 91 In Progress, 0 Planned and 0 fully verified complete; the label does not mean all modules have complete implementations. No production deployment or whole-module acceptance is claimed.
+
+
+## 24 December 2026 — subsequent exact-head promotion
+
+OPS-001 PR #1110 is now merged in the primary development repository after all five exact-head workflows passed. It extends descriptor-safe validation to the outer job envelope and retry policy as well as nested JSON payloads.
+
+OFF-002 PR #1109 passed its initial exact-head workflows but became one commit behind main after the OPS merge. It was closed as superseded; PR #1112 reapplies the same descriptor-safe cache/scope hardening on current mainline and is awaiting fresh exact-head checks. The dirty/unmerged PR #724 IndexedDB adapter branch remains separate and is not promoted.
+
+The original repository's canonical catalogue and frontend traceability mirror now record the merged PPL-001/OPS-001 work and pending OFF-002 work. No whole-module completion or production deployment is claimed.
+
+
+## 24 December 2026 — OFF-002 promotion and privileged worker hardening
+
+Primary PR #1112 (OFF-002) merged after all four exact-head workflows passed. It replaces unsafe JSON serialization/traversal in the approved offline cache with descriptor-based snapshots, rejects hostile accessors/proxies and restricted student/academic/financial fields, and snapshots stored entries and trusted tenant/subject lifecycle scope. PR #1109 was closed as superseded because its branch fell one commit behind main; #1112 is the promoted current-mainline change.
+
+Primary PR #1114 adds fail-closed descriptor inspection for privileged system-worker identity and permission arrays, including proxy reflection and getter regressions; its exact-head checks are pending. The 91-module catalogue remains 91 In Progress, 0 Planned and 0 fully verified complete; this does not mean every module has a complete implementation.
