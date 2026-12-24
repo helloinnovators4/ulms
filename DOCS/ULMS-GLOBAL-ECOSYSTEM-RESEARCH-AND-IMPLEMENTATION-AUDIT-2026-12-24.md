@@ -989,3 +989,13 @@ These are time-stamped observations, not permanent check states. Re-query the ex
 - The first PR CI run caught a TypeScript descriptor-typing error. The implementation was corrected and pushed to the same branch. The corrected exact-head workflows were queued at the time of this note; no passing result is claimed yet.
 - A repository search did not find an equivalent admissions validation implementation in the companion default branch. Do not copy the code blindly: map the companion academic domain and add a repository-native equivalent only after confirming its route, DTO and service boundaries.
 - Repository status is per-repository and per-commit. Matching catalog blob hashes establish catalogue parity only; they do not establish matching source code, frontend behavior, tests, deployment or production acceptance.
+
+
+## 12. IAM authorization boundary hardening — 24 December 2026
+
+- Primary repository PR #368 (`fix/iam-policy-hostile-object-boundary-20261224`) snapshots authorization decision inputs and persisted policy documents before evaluation.
+- It rejects inherited, unknown, symbol, accessor-backed and non-enumerable fields without invoking getters; validates dense bounded arrays and scalar condition values; and fails closed on revoked proxies and hostile reflection.
+- The change preserves deny-by-default, explicit deny-overrides, tenant equality and provider-failure outcomes. It does not enable tenant business routes or establish production readiness.
+- Exact-head push CI was started for `18a785549d781d62eadd1977e5167759928a5896`; at documentation time the verify and MongoDB replica-set jobs were still running. No pass is claimed until both complete successfully.
+- This is a separate IAM increment from ACA-006 admissions validation. Both remain draft PRs and do not change the module completion or production acceptance counts.
+- A targeted code search in the companion repository did not surface a corresponding AuthorizationService implementation. Treat this as an unresolved parity investigation, not proof that no equivalent capability exists; inspect the companion domain architecture before porting.
