@@ -1,3 +1,5 @@
+- [Global ecosystem research and implementation audit — 2026-12-25](research/ULMS-global-ecosystem-research-and-implementation-audit-2026-12-25.md) — mirrored current whole-ecosystem research, primary-repository evidence, module status, 16 workstreams and acceptance gaps.
+
 - [ULMS autonomous technology ownership and AIMS/ACMIS lessons — 2026-12-24](ULMS-AUTONOMOUS-TECHNOLOGY-AND-AIMS-ACMIS-LESSONS-2026-12-24.md) — binding independent-native-technology direction, global capability research, institutional sovereignty lessons, 16 workstreams and acceptance tests.
 
 - [ULMS global ecosystem research and dual-repository execution audit — 2026-12-24](ULMS-GLOBAL-ECOSYSTEM-RESEARCH-AND-IMPLEMENTATION-AUDIT-2026-12-24.md) — current native-technology ownership, global research, implementation evidence, 16-workstream priorities and repository reconciliation.
