@@ -418,7 +418,7 @@ The primary repository's fresh recursive mainline tree contains **60 numbered Mo
 
 The primary canonical catalogue contains **91 unique atomic module rows across 16 workstreams**, all marked In progress, with 0 Planned and 0 fully implemented and verified at the 25 December checkpoint. In progress includes partial foundations and active work; it does not mean functional completeness. The companion repository's older 75/16 catalogue is a historical companion snapshot and must not be conflated with the primary register.
 
-The companion repository does not have source-code/runtime parity with the primary. Preserve companion-only code, tests, migration history and evidence. Reconcile module-by-module and file-by-file; do not overwrite or blindly copy migrations, lockfiles, runtime config or source trees.
+The companion repository does not have source-code/runtime parity with the primary. A fresh recursive tree comparison found 1,292 primary entries, 567 companion entries, 115 shared paths, 1,177 primary-only paths and 452 companion-only paths; neither tree was truncated. The companion tree had zero files matching the primary numbered migration path `services/api/src/database/migrations/*.ts|*.js`. This does not prove that the companion has no database logic; it means its migration layout is not aligned to the primary path. Preserve companion-only code, tests, schema history and evidence. Reconcile module-by-module and file-by-file; do not overwrite or blindly copy migrations, lockfiles, runtime config or source trees.
 
 ### 8.3 Revised parallel delivery controls
 
