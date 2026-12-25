@@ -81,8 +81,8 @@ The research maps to these owned capabilities:
 - Primary PLT-003 PR #1139 merged as `44a5f70d5c4d2811f6283d4b04cdabda2b070024`. It adds MongoDB migration 0058, strict versioned configuration storage, revision/current/history indexes, fail-closed migration checks, immutable bounded JSON policy and hostile-input tests.
 - All five exact-head PR checks passed before merge. Post-merge repository governance and API container image passed; ULMS CI and CodeQL were still running at the latest check.
 - Primary catalogue commit `b663b5360037d6366d9091285809da8f40dfae6e` records merged PLT-003 and PLT-006 evidence.
-- OFF-002 PR #1140 merged as `a1caa8d1fa153ed7b42521ada0d360ca31036653`, adding an IndexedDB record-store increment. Review identified a duplicate adapter beside the existing canonical scoped cache; reconciliation PR #1141 adds scoped list/delete to the canonical cache and removes the duplicate store/helper/tests. PR #1141 governance and dependency checks passed; CI and CodeQL were still running at the latest checkpoint.
-- Primary catalogue commit `497b952beca42b9d808a3395dc7050255a37714e` and companion catalogue commit `495ebe4a36cc397fe5a8239d7c4b61f1ea20b77d` record the OFF-002 reconciliation state. OFF-002 remains In progress.
+- OFF-002 PR #1140 merged as `a1caa8d1fa153ed7b42521ada0d360ca31036653`, initially adding a second IndexedDB store. Reconciliation PR #1141 merged as `e5d763e0f61c760b08b1bc44578be22273ed2b6c`: it removed the duplicate store/helper/tests and extended the canonical scoped cache with tenant/subject/kind-scoped list and delete operations plus tests. Post-merge governance passed; ULMS CI and CodeQL were still running at the latest checkpoint.
+- Primary catalogue commit `7bcc8d815c06d4019c17557691aa01f1631eb8a3` and companion catalogue commit `0777e36a0eed6ebcc67a6c748391324c6fc96569` record the canonical OFF-002 reconciliation. OFF-002 remains In progress.
 
 ### Companion repository
 - Companion main is at `38505557001eb84f5d3b2cfba309d7f7aa395f96` after the catalogue checkpoint; the prior six security/validation PR merges are recorded separately.
