@@ -253,3 +253,21 @@ Primary PR #1162 (`fix/com004-render-input-snapshot-2026-12-25`) adds a defensiv
 
 ### Immediate consequence
 The COM-004 interpolation boundary now has explicit hostile-object regression coverage in code, but the draft must pass exact-head CI and runtime tests before promotion. Its output remains plain text; HTML/email/SMS/push rendering must use channel-specific contextual escaping and delivery-specific acceptance rather than treating plain-text substitution as universally safe.
+
+
+## 11. Additional official-source verification — 2026-12-25
+
+This refresh adds current official references and clarifies architecture consequences:
+
+- 1EdTech Edu-API v1.0 is a final higher-education interoperability specification for persons, organizations, academic sessions, course offerings and enrolments. It is an appropriate mapping at ULMS integration boundaries, not a reason to make a third-party system the ULMS source of truth. https://standards.1edtech.org/edu-api/specifications/standards/v1p0/ and https://www.1edtech.org/standards/edu-api
+- 1EdTech LTI provides secure launch and exchange of user, role and course context with external learning tools; QTI covers assessment content and results exchange; CASE represents competencies and academic standards; Open Badges/CLR support portable achievement records. Use adapter contracts and validate each relevant specification version before implementation. https://www.1edtech.org/standards/lti https://www.1edtech.org/specifications https://www.1edtech.org/standards/case/about
+- 1EdTech explicitly distinguishes open specifications from certification: an organization must meet membership and certification requirements to claim conformance. ULMS must not state certified/conformant without evidence. https://www.1edtech.org/specifications
+- OWASP Multi-Tenant Security guidance reinforces server-verified tenant context, tenant-aware async work, cache/storage isolation, least-privilege service identities, scoped idempotency, onboarding/offboarding controls and tenant-aware audit. This directly supports the priority for immutable tenant context across the entire integration and worker path. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP ASVS 5.0.0 is the stable published verification baseline. Maintain a versioned requirements-to-tests mapping rather than a generic "secure" label. https://asvs.owasp.org/
+- MongoDB multi-document ACID transactions are supported on replica sets and sharded clusters; transactions have performance costs and should complement sound document modeling. Change Streams are available on replica sets and sharded clusters. ULMS acceptance must test retry/rollback, majority durability policy, resume behavior and idempotent downstream effects against the actual replica-set deployment. https://www.mongodb.com/docs/manual/core/transactions/ https://www.mongodb.com/docs/manual/changestreams/
+- WCAG 2.2 is the W3C recommended current target for accessible UI engineering; test keyboard/focus, touch target, forms, error handling, contrast and assistive-technology journeys. https://www.w3.org/TR/wcag/
+- OpenTelemetry is vendor-neutral instrumentation for traces, metrics and logs, enabling observability backend choice without coupling application code to one vendor. https://opentelemetry.io/docs/what-is-opentelemetry/ https://opentelemetry.io/docs/concepts/signals/
+- GDPR applies to personal-data processing within its scope; privacy controls must be designed into data classification, purpose limitation, access, retention, rights workflows and processor governance. https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+- The EU AI Act (Regulation (EU) 2024/1689) is in force; EUR-Lex exposes a consolidated version dated 27 July 2026. ULMS AI features require role/use-case classification, risk assessment, human oversight and transparency controls according to the actual system and applicable obligations; do not make blanket compliance claims. https://eur-lex.europa.eu/eli/reg/2024/1689
+
+These are research inputs and engineering baselines, not evidence that ULMS is certified, compliant, or production-ready.
