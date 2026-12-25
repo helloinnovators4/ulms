@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { TenantDocument } from '../database/tenant-scoped-collection';
-import { MongoDatabaseService } from '../database/mongo-database.service';
+import { MongoDatabaseService, isMongoDuplicateKeyError } from '../database/mongo-database.service';
 import { AuthorizationService } from '../security/authorization.service';
 import { TenantRequestContext } from '../security/tenant-request-context';
 import { AuditEventService } from '../security/audit-event.service';
@@ -44,12 +44,6 @@ function dateOnly(value: unknown, label: string): Date {
   return date;
 }
 function iso(value: Date): string { return value.toISOString(); }
-function isMongoDuplicateKeyError(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  const code = Object.getOwnPropertyDescriptor(error, 'code')?.value;
-  return typeof code === 'number' && code === 11000;
-}
-
 export function normalizeAcademicCalendarDraft(input: unknown): Pick<AcademicCalendar, 'academicYearCode' | 'name' | 'timezone' | 'startDate' | 'endDate' | 'status' | 'terms'> {
   const raw = snapshotRecord(input, 'Academic calendar', [
     'academicYearCode', 'name', 'timezone', 'startDate', 'endDate', 'terms', 'policyId',
