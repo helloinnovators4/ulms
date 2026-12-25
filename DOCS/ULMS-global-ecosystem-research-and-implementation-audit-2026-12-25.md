@@ -358,3 +358,33 @@ The primary module catalogue contains 91 atomic module rows. All are currently l
 - Add WCAG 2.2 AA checks to component-level tests, workflows, PDFs and mobile/offline states; separately record current legal standard status per jurisdiction.
 - Add AI system inventory, risk classification, transparency, human oversight, literacy and audit evidence to MAC governance. Do not treat every AI feature as the same risk category.
 - For MongoDB, test retry/idempotency and transaction/outbox atomicity against a real replica set; do not rely on standalone MongoDB tests for these guarantees.
+
+
+## Global research refresh — 25 December 2026
+
+The following official references were rechecked for this update. Treat them as engineering inputs, not blanket certification or legal-compliance claims.
+
+### Higher-education data interoperability
+- **1EdTech Edu-API v1.0** remains the higher-education administrative interoperability baseline for persons, organizations, academic sessions, course offerings, enrollments and their relationships. Its synchronous REST/JSON specification is Final; the separate Best Practices and Implementation Guide is Candidate Final. Keep ULMS canonical domain records internally and expose standards through versioned adapters. Sources: https://standards.1edtech.org/edu-api/specifications/standards/v1p0/ and https://standards.1edtech.org/edu-api/.
+- Edu-API explicitly distinguishes time-independent course templates from scheduled/delivered course offerings and describes offerings as enrollable. This reinforces the need for stable offering identity, academic-session relationships and explicit enrollment edges in both repositories. Source: https://standards.1edtech.org/edu-api/specifications/standards/v1p0/.
+
+### Security and API lifecycle
+- **NIST SP 800-228-upd1**, updated 13 March 2026, adds API risk categories and recommended controls by lifecycle stage. ULMS should map those controls to design review, schema validation, authentication/authorization, workload identity, rate limiting, runtime monitoring and CI evidence. Source: https://csrc.nist.gov/pubs/sp/800/228/upd1/final.
+- **OWASP ASVS 5.0.0** is the stable application-security verification baseline. Maintain control-to-code-owner-to-test evidence and avoid claiming ASVS certification. Source: https://asvs.owasp.org/.
+- **GDPR Article 5 principles** require lawful/fair/transparent processing, purpose limitation, minimisation, accuracy, storage limitation, integrity/confidentiality and accountability. ULMS data models, analytics, audit retention, exports, AI and student records need purpose and retention metadata plus institution-controlled governance. Source: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en.
+
+### Data integrity, events and observability
+- MongoDB multi-document transactions provide atomicity across documents/collections on supported replica-set and sharded topologies; use them where domain invariants span multiple records. Avoid overusing transactions where aggregate modelling is sufficient. Source: https://www.mongodb.com/docs/manual/core/transactions/.
+- MongoDB change streams are available on replica sets and sharded clusters. Use them as a change-notification mechanism, not a substitute for ULMS's durable outbox/inbox, event schema registry, idempotent consumers or replay controls. Source: https://www.mongodb.com/docs/manual/changestreams/.
+- OpenTelemetry is a vendor-neutral framework/toolkit for generating, exporting and collecting traces, metrics and logs; it is not itself a storage or dashboard backend. MAD must consume authoritative telemetry and preserve tenant/privacy boundaries. Source: https://opentelemetry.io/docs/what-is-opentelemetry/.
+
+### Accessibility and AI governance
+- **WCAG 2.2** is a W3C Recommendation published 12 December 2024 and applies across desktop, mobile and other device contexts. ULMS should target WCAG 2.2 AA with automated checks plus keyboard, screen-reader and task-based manual acceptance. Source: https://www.w3.org/TR/WCAG22/.
+- Education-related AI capabilities require intended-purpose classification, transparency and human oversight appropriate to the actual use case. Maintain an AI system inventory and recheck the official EU AI Act timeline before each compliance release; do not make blanket claims that all educational AI uses share one legal category. Source: https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training and https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3.
+
+### Architecture decisions reaffirmed
+1. ULMS owns its institutional, academic, learning, finance, library, identity, credential, communication, analytics, integration and offline/device capabilities. Third-party products are optional adapters, never required for core workflows.
+2. Each repository retains its own source architecture, package baseline, migration runner, test conventions and security boundaries. Reconcile evidence and domain contracts; do not bulk-copy code.
+3. MAC is the privileged control plane; MAD is an evidence-based observability plane. Keep secrets as references, require scoped authorization and audit privileged actions.
+4. Tenant isolation must cover HTTP, background jobs, outbox/inbox, caches, search, files, analytics, exports and device synchronization.
+5. A module is complete only after authenticated end-to-end workflows, strict persistence/migrations, authorization, audit/outbox, failure recovery, replica-set and cross-tenant tests, frontend accessibility, operations and synchronized documentation pass.
