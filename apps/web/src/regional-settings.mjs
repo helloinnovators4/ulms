@@ -64,7 +64,7 @@ export function normalizeRegionalSettings(value) {
 
 function parseDate(value, dateOnly) {
   if (dateOnly) {
-    const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
     if (!match) throw new RangeError("A valid date is required");
     const year = Number(match[1]);
     const month = Number(match[2]);
@@ -82,7 +82,7 @@ function parseDate(value, dateOnly) {
 
 export function formatRegionalDate(value, settings, options = {}) {
   const regional = normalizeRegionalSettings(settings);
-  const dateOnly = typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+  const dateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const date = parseDate(value, dateOnly);
   return new Intl.DateTimeFormat(regional.locale, {
     dateStyle: "medium",
