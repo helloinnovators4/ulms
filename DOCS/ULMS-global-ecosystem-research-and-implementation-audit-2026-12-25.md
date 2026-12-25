@@ -284,3 +284,23 @@ These requirements should become traceable controls and acceptance tests in IAM,
 
 ### Acceptance boundary
 No PR in this checkpoint is claimed merged or deployed. The 91-module catalogue remains a programme inventory, not 91 completed modules. Continue implementation in parallel, preserve dependency order, and promote modules only after functional, security, tenant-isolation and integration acceptance.
+
+## Further autonomous execution checkpoint — 2026-12-25
+
+### New parallel implementation
+- [PR #1146 — ANA secure export record snapshots](https://github.com/developulms/ulms/pull/1146): analytics secure-export metadata validation now constructs null-prototype snapshots from own property descriptors rather than returning caller-controlled records after validation. This prevents subsequent Proxy get traps from changing request, trusted-context, report, schedule or approval properties after the validation pass. Adds regression tests for proxy-backed requests/context and reflection failure. Draft; exact-head CI/CodeQL/dependency/governance checks queued at checkpoint. This is metadata-policy hardening, not export execution or delivery.
+- [PR #1145 — ACA admissions request snapshots](https://github.com/developulms/ulms/pull/1145): first CI attempt failed three admissions tests. The failure log identified (a) a legacy contract where an untrusted client applicantSubjectId is accepted but ignored in favour of authenticated subject context, and (b) a missing withdrawal reason being expected to produce the explicit 5–500 character validation error. The validator allowlist and withdrawal validation were corrected on head `d3ef4df14b07d0b99ace48dcfc69da829c6ab279`. New exact-head CI was still running; no pass is claimed yet.
+- [PR #1144 — LIB reservation hold snapshots](https://github.com/developulms/ulms/pull/1144): duplicate hold IDs and idempotency keys are checked before FIFO queue comparison. Exact-head checks on `737419bd219c6b7102a636cec701d6a7bcc6c1d3`: CI, CodeQL, dependency review, API container and governance all passed. PR remains draft and unmerged.
+- [PR #1143 — OFF conflict persistence](https://github.com/developulms/ulms/pull/1143): inspected checks passed, but PR remains draft and stacked on its offline dependencies.
+
+### Research audit and source refresh
+- 1EdTech LTI supports secure learning-tool integration and grade return to institutional gradebooks: https://www.1edtech.org/standards/lti
+- 1EdTech Edu-API supports higher-education data exchange between SIS, LMS and campus applications; 1EdTech standards portal: https://standards.1edtech.org/
+- QTI 3.0 provides exchange of assessment items, tests, usage data and results: https://www.imsglobal.org/spec/qti/v3p0/impl/
+- Open Badges v3.0 supports portable, verifiable achievement credentials: https://standards.1edtech.org/open-badges/
+- MongoDB transactions provide multi-document ACID operations, and Change Streams are available on replica sets and sharded clusters: https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+- EU AI Act timeline is progressive; current Commission service desk identifies 2 August 2026 as the majority-rules milestone and 2 December 2027 for Annex III high-risk systems, subject to Digital Omnibus updates: https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act
+- Open edX architecture is a useful reference for stable APIs, independently deployed applications and micro-frontends, not a template to copy wholesale: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html
+
+### Catalogue and acceptance status
+The primary `docs/modules/catalog.md` still has 91 atomic module rows, all classified In progress; none is marked fully implemented and accepted. This is a programme tracking classification, not a verified feature count. Exact-head passing checks on one policy increment do not promote the entire module to complete. Continue preserving the difference between policy foundation, integrated service, user workflow, production deployment and acceptance.
