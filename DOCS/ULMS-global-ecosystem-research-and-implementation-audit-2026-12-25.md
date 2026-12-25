@@ -304,3 +304,16 @@ No PR in this checkpoint is claimed merged or deployed. The 91-module catalogue 
 
 ### Catalogue and acceptance status
 The primary `docs/modules/catalog.md` still has 91 atomic module rows, all classified In progress; none is marked fully implemented and accepted. This is a programme tracking classification, not a verified feature count. Exact-head passing checks on one policy increment do not promote the entire module to complete. Continue preserving the difference between policy foundation, integrated service, user workflow, production deployment and acceptance.
+
+## Exact-head verification correction — 2026-12-25
+
+Subsequent GitHub Actions observations supersede the immediately preceding "running" state for these PR heads:
+
+- [LIB-004 PR #1144](https://github.com/developulms/ulms/pull/1144), head `737419bd219c6b7102a636cec701d6a7bcc6c1d3`: CI, CodeQL, dependency review, API container and repository governance all passed. Draft, not merged.
+- [ACA-006 PR #1145](https://github.com/developulms/ulms/pull/1145), head `d3ef4df14b07d0b99ace48dcfc69da829c6ab279`: CI, CodeQL, dependency review, API container and repository governance all passed after the initial three-test failure was corrected. Draft, not merged.
+- [ANA-003 PR #1146](https://github.com/developulms/ulms/pull/1146), latest head `83261b42121f780e123fb2466d3ab7f09373a3e0`: dependency review, CI, API container, CodeQL and governance were queued/pending at the latest observation. No pass claimed for this head.
+- [Primary research PR #1142](https://github.com/developulms/ulms/pull/1142), latest head `4825c9cbb073f68b8ab0de3684bd9589f580f8ae`: workflows queued after the latest research-document update.
+- [Companion research PR #381](https://github.com/helloinnovators4/ulms/pull/381), latest head `93b736af087a5b34d2675417582c92ed53b00ed2`: workflows queued/running after the latest research-document update.
+- OFF-004 PR #1143 remains a stacked draft; its previous inspected checks passed, but the dependency chain and remaining authenticated server/UI acceptance are not complete.
+
+Passing CI verifies the code at the specified commit only. It does not imply the module is complete, the PR is merged, or production is deployed.
