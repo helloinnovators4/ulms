@@ -1,5 +1,4 @@
-import { MongoDatabaseService } from './mongo-database.service';
-import { TenantRequestContext } from '../security/tenant-request-context';
+import { MongoDatabaseService, isMongoDuplicateKeyError } from './mongo-database.service';import { TenantRequestContext } from '../security/tenant-request-context';
 import { PlatformAuditEvent } from '../security/platform-audit-event.types';
 import { createPlatformAuditIntegrityHash } from '../security/platform-audit-event-integrity';
 import { createAuditIntegrityHash } from '../security/audit-event-integrity';
@@ -823,5 +822,17 @@ describe('MongoDatabaseService transaction-bound institutional resource reads', 
       { projection: { _id: 0, tenantId: 1, resourceId: 1, resourceType: 1, status: 1, attributes: 1 }, session },
     );
     expect(limit).toHaveBeenCalledWith(201);
+  });
+});
+
+
+describe('MongoDB duplicate-key error boundary', () => {
+  it('recognises duplicate-key errors without exposing driver imports to domain services', () => {
+    const duplicate = Object.assign(new Error('duplicate key'), { code: 11000 });
+    const other = Object.assign(new Error('other database error'), { code: 11001 });
+    expect(isMongoDuplicateKeyError(duplicate)).toBe(true);
+    expect(isMongoDuplicateKeyError(other)).toBe(false);
+    expect(isMongoDuplicateKeyError({ code: 11000 })).toBe(false);
+    expect(isMongoDuplicateKeyError(new Error('ordinary error'))).toBe(false);
   });
 });
