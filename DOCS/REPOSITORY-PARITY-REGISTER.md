@@ -1520,3 +1520,9 @@ PR #1096 head `3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a` now has all five requir
 - Primary ACA-006 PR #1145 and LIB-004 PR #1144: all inspected exact-head checks passed; both remain draft/unmerged.
 - OFF-004 PR #1143: checks on the recorded head passed, but it remains a stacked draft dependent on the offline chain; server contract, audit and user-facing review acceptance remain open.
 - No blanket repository synchronization is claimed. Preserve distinct source trees, toolchains and case-sensitive documentation paths; reconcile by subsystem and verified architecture mapping.
+## Latest continuation — PPL-005 test correction and standards refresh — 2026-12-25
+
+- PPL-005 PR #1147 initially exposed one failing regression assertion. The failing assertion expected a proxy whose getter reported a false tenant/state to be rejected; the implementation intentionally snapshots own property descriptors and ignores that getter. The test was corrected to assert that release uses the captured original tenant and quarantined state, rather than expecting rejection. This corrects the test expectation; the new exact-head CI must still pass before merge.
+- Latest PPL-005 PR head: `30693564e12500f28b5b926f0162d9a38ced3c28`. On the latest poll, governance, CI, API image and code analysis were in progress; dependency review was queued. No passing CI claim or merge is made.
+- Global research audit on both repositories has been refreshed with the official Edu-API v1.0 asynchronous-binding limitation, ASVS 5.0.0 stable-vs-bleeding-edge distinction, EN 301 549 v4.1.1 legal-reference caveat, current AI Act transition milestones, and MongoDB retryable-write/transaction semantics.
+- PPL-005 remains a primary-only implementation increment. The companion mainline did not expose a matching person-document policy path in the tree search; no blind code copy or parity claim is made.
