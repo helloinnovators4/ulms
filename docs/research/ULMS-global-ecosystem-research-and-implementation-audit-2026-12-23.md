@@ -609,3 +609,44 @@ The global standards inventory is expanded beyond LMS-only integration:
 ### Research-to-implementation rule
 
 Each adopted standard must have: (1) a bounded ULMS adapter or internal control, (2) versioned contract and ownership, (3) tenant/privacy/security review, (4) automated conformance tests where possible, and (5) an explicit status of planned / partial / implemented / accepted. Standards adoption alone does not establish certification or module completion.
+
+
+## Global standards and companion API source refresh — 2026-12-25
+
+### Verified current official research references
+
+- **Edu-API:** 1EdTech describes Edu-API as its higher-education academic enterprise data interoperability standard, intended to exchange core data between administrative and teaching/learning systems. Use this as the preferred higher-education enterprise exchange boundary; keep internal ULMS domain contracts canonical. https://www.1edtech.org/standards/edu-api
+- **LTI:** use LTI for secure external learning-tool launch and integration, never as a replacement for native ULMS learning. https://www.1edtech.org/standards/lti
+- **OneRoster 1.2:** 1EdTech classifies OneRoster as the K–12 roster, gradebook and class interchange counterpart to Edu-API. Use only as a partner-specific adapter for K–12/mixed environments, not as the higher-ed core model. https://www.1edtech.org/specifications
+- **Caliper Analytics 1.2:** use a governed adapter from internal domain events to standardized learning activity analytics. https://www.1edtech.org/specifications
+- **CLR 2.0 and Open Badges 3.0:** 1EdTech's current CLR page lists CLR 2.0 Final and describes learner-controlled, portable, verifiable achievement records compatible with W3C Verifiable Credentials. Design issuance, issuer authority, learner consent, verification and revocation as a dedicated credential capability. https://www.1edtech.org/standards/clr https://www.1edtech.org/standards/open-badges
+- **Conformance:** 1EdTech states that claiming conformance requires membership and completion of the applicable certification process. ULMS must not use certification or certified-logo claims based only on implementing a specification. https://www.1edtech.org/specifications
+- **NIST SP 800-228:** the current NIST page includes the 13 March 2026 update to SP 800-228 and identifies API risks and recommended controls across API lifecycle stages. Map these to contract validation, authN/authZ, service identity, rate limits, timeout/circuit-breaker policy, runtime monitoring and CI. https://csrc.nist.gov/pubs/sp/800/228/upd1/final
+- **OWASP ASVS 5.0.0:** stable application-security verification catalogue. Map selected requirements to code owners, tests and operational evidence; no certification claim. https://asvs.owasp.org/
+- **MongoDB:** multi-document ACID transactions support cross-document atomic operations; change streams are available on replica sets and sharded clusters. Preserve ULMS outbox/inbox as durable event state and use change streams only as a delivery/notification mechanism. https://www.mongodb.com/docs/manual/core/transactions/ https://www.mongodb.com/docs/manual/changeStreams/
+
+### Companion repository: additional concrete source findings
+
+The current companion source tree shows a frontend/API contract gap that is broader than a missing Gradebook call:
+
+- `apps/web/src/CourseOfferingWorkspace.tsx` requests `/academic/courses`, `/academic/course-offerings` and `/academic/calendars`; it builds offering mutations from `calendarId` and `termCode`.
+- `apps/web/src/course-offering-input.d.mts` exposes `calendarId` and `termCode`; `apps/web/src/course-offering-contract.d.mts` and `apps/web/src/course-offering-contract.mjs` expose `academicTermId`.
+- The workspace derives the calendar/term pair by splitting `academicTermId` at `:`. This is a frontend representation convention, not proof that the backend persists or validates a canonical term reference.
+- `apps/api/src/app.module.ts` currently registers Gradebook, Admissions and Communications controllers, but no academic calendar/course-offering controller or academic calendar/term service was found in the inspected API module.
+- `apps/api/src/security/tenant-authorization-target-loader.ts` and the strict `tenant_resource_registry` migration accept `academicYear` and `termCode` attributes, but not a canonical calendar UUID / term reference. The registry does include `term` and `course_offering` resource types.
+- `AcademicTermDependenciesWorkspace` expects `/academic/calendars/:calendarId/terms/:termCode/dependencies`, and its UI says course offerings/enrolments register automatically. The companion API currently has no corresponding academic controller or dependency service in the inspected source tree.
+
+This is an API contract and domain persistence gap, not merely a missing assessment registration method. Do not add a one-off Gradebook dependency check against caller-provided strings. First establish the authoritative calendar/term and course-offering resource API, persisted tenant-scoped canonical IDs, strict migration/indexes and transaction ownership. Then wire Gradebook, enrolment and later timetable/attendance/finance dependency registrations to that shared service. Preserve existing legacy fields during a versioned migration; never reinterpret `academicYear` as a term ID or infer a calendar identity from a display string.
+
+### Companion academic API implementation order
+
+1. Define canonical `AcademicCalendar`, `AcademicTerm` and `CourseOffering` persistence contracts with UUID resource identity, tenant ownership, lifecycle state, optimistic concurrency and explicit parent references.
+2. Add strict versioned migrations and indexes for calendars, terms, offerings and dependency registrations; plan backfill and rollback for any existing institutional-resource projections.
+3. Add authenticated controllers and services using the verified tenant context, fresh authorization targets, bounded reads, immutable tenant ownership and transactional audit/outbox writes.
+4. Implement calendar/term lifecycle and offering create/list/read/update/activate/close transitions with term validity and organization/course relationship checks.
+5. Implement shared dependency registry with unique registration identity and guarded term lifecycle transitions. Register/release dependencies inside the same transaction as the domain lifecycle transition.
+6. Wire Gradebook assessment creation/terminal transitions, enrolment, timetable, attendance and finance only after the canonical registry exists.
+7. Add replica-set HTTP tests for cross-tenant access, transaction rollback, concurrent term cancellation vs registration, duplicate/idempotent operations, archived/legacy references and optimistic concurrency.
+8. Verify frontend contract end-to-end, keyboard/screen-reader accessibility and authenticated tenant journeys.
+
+Do not claim the companion academic administration workstream or Gradebook complete until these backend APIs, migrations, tests and live journeys exist.
