@@ -235,3 +235,21 @@ Research-document PRs primary #1160 and companion #391 were updated with this au
 - Update module status only from the canonical register and verified evidence; do not revive historical planned counts from old branch snapshots.
 - Promote a PR out of draft only after the change is reviewable and its exact-head required checks pass. Merge only when repository protections permit.
 - No production deployment, external standards certification, regulatory compliance, or measured recovery objective is claimed by this checkpoint.
+
+
+## 10. COM-004 security increment and standards-source refresh — 2026-12-25
+
+### New primary-repository code increment
+Primary PR #1162 (`fix/com004-render-input-snapshot-2026-12-25`) adds a defensive snapshot boundary to COM-004 plain-text template interpolation. It rejects Proxy-backed values, non-plain prototypes, symbol keys, non-enumerable properties and accessor properties; it renders from a fresh null-prototype snapshot rather than reading caller-owned values repeatedly. Regression tests cover getters, symbols, hidden fields, inherited records and hostile proxies. The PR is draft and its latest workflow poll returned no runs; code execution, typecheck, build and CI are therefore **not yet verified**. This is a focused security increment, not COM-004 completion. The companion repository has no matching policy file; this code was intentionally not copied into an unrelated location.
+
+### Official standards and engineering-source refresh
+- 1EdTech Edu-API v1.0 specifies higher-education exchange of people, organizations, academic sessions, course offerings and enrolments. ULMS should use it as an interoperability mapping at institutional boundaries while retaining ULMS's canonical model. https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- 1EdTech's standards portal describes LTI, OneRoster, QTI and Open Badges/CLR use cases; conformance certification requires the organization's membership and certification process. ULMS must not claim certification merely because it implements an API mapping. https://standards.1edtech.org/ and https://www.1edtech.org/specifications
+- OWASP's multi-tenant guidance explicitly includes tenant-context injection, data leakage, async work, shared-resource poisoning, noisy-neighbor controls, onboarding/offboarding and tenant-scoped audit. Add tests for queue consumers, cache keys, storage boundaries, rate limits, credential scope and tenant deletion. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP ASVS 5.0.0 is the published stable release; map its requirements to versioned ULMS security acceptance evidence. https://asvs.owasp.org/
+- MongoDB documents multi-document atomic transactions for replica sets and Change Streams for replica sets/sharded clusters. Verify retry, rollback, resume-token and idempotent consumer behavior in the target topology. https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+- WCAG 2.2 is a W3C Recommendation with testable success criteria. Use it for keyboard, focus, touch target, form, error and assistive-technology acceptance across the authenticated app. https://www.w3.org/TR/wcag/
+- Open Badges and Comprehensive Learner Records provide portable, verifiable achievement/credential models; map them to ULMS credential issuance and revocation without surrendering the institutional source of truth. https://www.1edtech.org/standards/open-badges
+
+### Immediate consequence
+The COM-004 interpolation boundary now has explicit hostile-object regression coverage in code, but the draft must pass exact-head CI and runtime tests before promotion. Its output remains plain text; HTML/email/SMS/push rendering must use channel-specific contextual escaping and delivery-specific acceptance rather than treating plain-text substitution as universally safe.
