@@ -1,0 +1,109 @@
+# ULMS global ecosystem research refresh and implementation checkpoint — 2026-12-25
+
+**Scope:** whole 91-module university technology ecosystem, 16 workstreams, dual-repository implementation and global technical research.
+**Primary repository:** https://github.com/developulms/ulms
+**Companion repository:** https://github.com/helloinnovators4/ulms
+
+> This is a repository and research checkpoint, not a production deployment report, legal opinion, standards certification or full-module acceptance claim.
+
+## 1. Programme status
+
+The canonical module catalogue contains 91 unique modules across 16 workstreams. Current status in both repositories: **91 In progress / 0 Planned / 0 whole modules verified complete**. This programme classification is intentionally conservative: partial code, policies, documentation or green pull requests do not by themselves establish a complete operational module.
+
+The catalogues were updated with current-main PLT-003 and PLT-006 implementation evidence. Both remain In progress.
+
+## 2. Whole-ecosystem research map
+
+### Comparative platform research
+
+- **Moodle:** study its application-core/plugin model, extension lifecycle, common permission/configuration/upgrade conventions and the separation between core and extensions. ULMS should use the architectural lesson—stable extension contracts and lifecycle governance—without inheriting Moodle's runtime or depending on its APIs. Source: https://docs.moodle.org/dev/Moodle_architecture
+- **Open edX:** study the LMS/Studio split, independently deployed applications, React micro-frontends, background workers, course authoring and analytics. The lesson is to separate bounded capabilities and frontends while preserving stable internal contracts. Sources: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html and https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+- **Frappe Education / ERPNext:** study its integrated coverage of student and teacher records, admissions, fees, course scheduling, exams and student self-service. The lesson is lifecycle breadth and shared institutional records; ULMS should own its own domain model, service layer and accounting/finance workflows. Sources: https://docs.frappe.io/education/introduction and https://docs.frappe.io/erpnext/education-module-in-erpnext
+- **AIMS and ACMIS:** retain the comparative research objective: identify useful university lifecycle workflows and operational shortcomings, then exceed them. Neither system is the architecture ceiling or a technology dependency.
+
+### Standards and interoperability
+
+1EdTech Edu-API describes higher-education administrative data exchange; QTI describes assessment exchange; Open Badges/CLR describe portable achievement and learner-record credentials. These are useful reference models and optional import/export or compatibility formats. **They are not mandatory runtime APIs or dependencies for ULMS.** Sources: https://standards.1edtech.org/edu-api/ and https://www.1edtech.org/specifications and https://www.1edtech.org/standards/open-badges
+
+### Security, data and operations
+
+- **Tenant isolation:** derive tenant context from authenticated identity and current membership; enforce it across database queries, caches, object storage, queues, background workers, audit and onboarding/offboarding. Treat client tenant IDs as selectors, never proof of authority. OWASP specifically calls out async-work context, cross-tenant leakage, noisy-neighbor controls and lifecycle risks. Source: https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- **Zero trust:** authenticate and authorize subjects and devices for each protected resource; do not infer trust from network location. Source: https://csrc.nist.gov/pubs/sp/800/207/final
+- **MongoDB Native:** use replica-set transactions for atomic multi-document workflows; use change streams where useful for durable downstream processing and synchronization, with resume/recovery and idempotency. Sources: https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+- **Privacy:** embed GDPR lawfulness, purpose limitation, minimisation, accuracy, storage limitation and accountability into data lifecycle and audit design. Source: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+- **Accessibility:** make WCAG 2.2 the baseline for every responsive workspace, modal, keyboard flow, PWA state and dashboard. Source: https://www.w3.org/TR/WCAG22/
+- **Authentication:** WebAuthn Level 3 is a W3C Recommendation (25 August 2026); assess scoped public-key credentials/passkeys for privileged and user authentication. Source: https://www.w3.org/TR/webauthn-3/
+- **Observability:** use vendor-neutral traces, metrics and logs, with tenant-safe cardinality and redaction. Source: https://opentelemetry.io/docs/what-is-opentelemetry/
+- **AI governance:** education-related AI can trigger high-risk obligations under the EU AI Act; design human oversight, traceability, risk controls, data governance and transparency before enabling consequential automation. Source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
+
+## 3. ULMS target ecosystem architecture
+
+The research maps to these owned capabilities:
+
+1. **Experience layer:** React/TypeScript workspaces, responsive web, PWA, accessibility, role-specific and multi-dimensional interfaces.
+2. **Institutional domain layer:** student, staff, faculty, admissions, academic structures, curriculum, teaching, assessment, records, finance, library, communications and reporting.
+3. **Platform control layer:** MAC for privileged configuration, tenant lifecycle, security, provider and deployment governance; MAD for platform health, tenant activity, service performance, resource and financial visibility. MAC and MAD remain distinct.
+4. **Identity and policy layer:** tenant-bound identity, RBAC/ABAC, MFA, privileged system-worker identities, device trust, policy evaluation and immutable audit.
+5. **Data layer:** MongoDB Native replica-set production topology, scoped collections, migrations, strict validators, controlled indexes, transactions and retention.
+6. **Orchestration layer:** transactional outbox/inbox, durable workers, leases, heartbeats, retries, dead-letter recovery, idempotency, webhooks and internal event contracts.
+7. **Offline/device layer:** tenant/user-partitioned IndexedDB, durable mutation queue, conflict resolution, device registration and secure sync.
+8. **Developer/integration layer:** native APIs, SDKs, extension contracts, provider adapters and optional standards-based exchange.
+9. **Operations/deployment layer:** OpenTelemetry-aligned observability, backup/restore, disaster recovery, provider-neutral release orchestration, secret references and environment isolation.
+10. **Governance layer:** privacy, accessibility, AI governance, source/IP ownership, supply-chain security and auditable change control.
+
+## 4. Sixteen workstreams
+
+| Workstream | Modules |
+|---|---:|
+| Academic administration | 8 |
+| Communication and notices | 5 |
+| Developer ecosystem | 4 |
+| Finance and payments | 7 |
+| Grades and academic records | 5 |
+| Identity and access management | 8 |
+| Integration and orchestration | 5 |
+| Learning operations | 8 |
+| Library services | 5 |
+| Master Admin Console | 5 |
+| Master Admin Dashboard | 5 |
+| Offline and device capabilities | 5 |
+| Operations and reliability | 6 |
+| Platform and tenant foundations | 6 |
+| Reporting, search and data insights | 4 |
+| Student, staff and faculty | 5 |
+| **Total** | **91** |
+
+## 5. Verified implementation evidence at this checkpoint
+
+### Primary repository
+- Primary main is at `70a483b69c4a24b27f567bb6150143744c5762cc`; development-dependency PR #1129 is merged.
+- Post-merge ULMS CI, CodeQL, API container image and repository governance all passed.
+- New current-main PLT-003 PR #1139 adds MongoDB migration 0058, strict versioned configuration storage, revision/current/history indexes, fail-closed migration checks, immutable bounded JSON policy and hostile-input tests.
+- The first PLT-003 PR #1139 CI run exposed two policy-test defects (null-prototype object comparison and error wrapping). Both were fixed in a follow-up commit. Fresh exact-head checks are pending; no merge is claimed.
+- Catalogue commit `bbfba4c9f59552527a9dce58c4d9c3c28a4f36b0` records PLT-003 and companion PLT-006 evidence.
+
+### Companion repository
+- Main remains at `b24179b9440326681f24457da5e11424a027561d` before the catalogue checkpoint; the prior six security/validation PR merges are recorded separately.
+- New current-main PLT-006 PR #380 adds regional locale/timezone/currency handling, descriptor-safe settings snapshots, strict date-only validation and hostile-input tests.
+- The earlier PR #294 was repaired and all checks passed, but the current-main replacement #380 is the preferred integration path. Fresh checks on #380 are still running.
+- Catalogue commit `a72435061a08ea9a9911caeb3aeb24b34d53d2cd` records the new PLT-003/PLT-006 evidence.
+
+### Existing implementation foundations (not whole-module acceptance)
+React/TypeScript/Vite/Tailwind/PWA shell; NestJS/Fastify APIs; OIDC/PKCE and tenant authorization foundations; academic calendar, curriculum, admissions, enrolment and timetable workflows; course, assignment and gradebook increments; result snapshots and publication; communications inbox/preferences/outbox; IndexedDB/offline foundations; job-envelope and MAC/MAD policy foundations; finance and library policy/workflow increments.
+
+## 6. Parallel execution priorities
+
+1. Platform/tenant/identity security: complete trusted context propagation and schema-derived tenant-isolation acceptance.
+2. Durable operations: MongoDB-backed job persistence, claim/lease/heartbeat/ack lifecycle, worker identity, retries, outbox scheduling and crash recovery.
+3. Academic and learning lifecycle: connect admissions through graduation with transactional enrollment, assessment, grade moderation, results and transcripts.
+4. Offline/device: durable synchronization, replay protection, conflict handling, device trust and real-browser acceptance.
+5. MAC/MAD: persistent configuration lifecycle, provider adapters, approvals, worker orchestration, drift visibility and health dashboards.
+6. Finance/library/communications/records: complete transactional workflows, reconciliation, audit, user interfaces and tenant isolation.
+7. Developer/integration ecosystem: native SDKs, event contracts, extension compatibility, import/export and provider certification.
+8. Operations/governance: observability, backup/restore, accessibility, privacy, AI oversight, supply-chain and deployment acceptance.
+
+## 7. Acceptance rule
+
+A module is not complete because it has a policy file, migration, test fixture, documentation page, green CI run or open pull request. Whole-module acceptance requires an integrated user lifecycle, trusted authorization and tenant isolation, durable persistence, audit/outbox consistency, failure/recovery behavior, automated tests (including replica-set and browser tests where applicable), operational observability and evidence that the feature works in its target environment.
+
+**No omission policy:** keep all 91 modules in the canonical register, maintain all 16 workstreams, reconcile both repositories semantically, and report only verified commits, merges and checks. Do not force-merge stale branches or bypass required CI.
