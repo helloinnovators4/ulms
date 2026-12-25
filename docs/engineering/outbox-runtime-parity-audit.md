@@ -78,3 +78,12 @@ This checkpoint updates earlier pending statements for primary repository change
 - Earlier PR #1103 and #1104 checkpoint language in this file is historical and superseded by the merged states above.
 
 **Parity remains incomplete.** The next safe step is a deliberate original-repository architecture assessment and versioned event contract, followed by an independently implemented tenant-authorized worker and replica-set acceptance tests. Never copy the primary worker or reuse its collection names without schema and authorization compatibility review.
+
+
+### Cross-repository parity checkpoint — 24 December 2026
+
+Primary repository has now merged the following additional, partial module increments: PPL-002 #1120, PPL-003 #1121, REC-005 #1122, LIB-003 #1123 and FIN-002 #1124. All five exact-head workflows passed for each. They add descriptor-safe detached input snapshots and hostile-proxy rejection to the named command/policy boundaries; they do not complete the respective modules or prove these changes exist here.
+
+Primary mainline at this checkpoint: `14898a23c03a5242064845b6f1735b5f90d33b42`. Original mainline: `c7bc393b5ad642b0b47deb432ab734452f745a59`.
+
+**Parity remains a separate engineering task.** Compare each original-repository domain contract, tenant context, persistence, audit/outbox, tests and frontend with the primary implementation before porting. Do not copy code blindly across different schemas or event collections. The primary 91-module register remains 91 In progress and 0 verified complete. PR #1126 is an open catalogue evidence refresh at this checkpoint.
