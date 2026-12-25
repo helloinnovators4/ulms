@@ -132,3 +132,47 @@ A module is complete only after real user journeys; authenticated tenant-scoped 
 
 ---
 Prepared 2026-12-25 from repository README/catalogue/audit evidence and official public research references. This checkpoint does not claim that open PRs are merged, CI is green, modules are complete, or ULMS is production-ready.
+
+## Live repository execution refresh — 2026-12-25, later checkpoint
+
+### Canonical module and repository status
+- Re-read the primary canonical catalogue at `docs/modules/catalog.md`: **91 atomic modules; 91 In progress; 0 Planned; 0 fully implemented and verified; 0 production accepted**. Every row remains in progress because the catalogue records active/partial implementation, not whole-module acceptance.
+- A fresh open-PR search returned 70 primary-repository results and 12 companion-repository results (search snapshot; counts are not module counts). All are review/merge workflow inventory, not completion evidence.
+- The companion canonical catalogue is `DOCS/ULMS-91-Module-Catalog.md`; it reports the same 91/91 programme label snapshot but has separate source-code, test, merge and acceptance evidence. Never treat mirrored catalogue text as code parity.
+
+### Current parallel PR evidence — primary repository
+- **LIB-004 — PR #1144**: strict immutable snapshots for hold requests and every tenant-scoped queue row, duplicate hold/idempotency rejection, hostile reflection/accessor/hidden/sparse-array regression tests. All five observed exact-head workflows passed (ULMS CI, CodeQL, API container, dependency review, repository governance). It remains a draft and unmerged; durable queue sequencing, transactional copy/loan assignment, APIs, audit/outbox, notices, workspaces and replica-set/browser acceptance remain open.
+- **ACA-006 — PR #1145**: strict admissions request snapshots and dense bounded qualification-code arrays, with hostile reflection/accessor/hidden/unknown/symbol-field tests. All five observed exact-head workflows passed. It remains a draft and unmerged; applicant-to-student provisioning, prerequisite/capacity/waitlist/fee/timetable coordination and full lifecycle acceptance remain open.
+- **PPL-005 — PR #1147**: descriptor-based document metadata snapshots and explicit Proxy rejection across create/release/revocation/persisted records. All five observed exact-head workflows passed. It remains a draft and unmerged; encrypted object storage, scanning, persistence, authorization, retention and full workflows remain open.
+- **OFF-004 — PR #1143**: local queue integration for versioned course-progress conflicts, convergence, monotonic retry with fresh idempotency keys and tenant/subject-scoped manual review. Four observed exact-head workflows passed (ULMS CI, CodeQL, dependency review, repository governance); no API-container run was present in the returned run set. It remains a draft stacked on OFF-003/OFF-002; authenticated server version/ETag contract, audit events, review UI and browser/API acceptance remain open.
+- **ANA-003 — PR #1146**: strict secure-export metadata snapshots. Initial exact-head CI failed two tests because tests expected proxy records to be accepted while implementation deliberately rejects proxies, and a nested report-column array lacked an explicit Proxy rejection. Corrective commit `61c0a770abe12f0b5adc38410794862cb3c7593e` aligns the tests with fail-closed Proxy rejection and rejects proxied report-column arrays. New exact-head workflow runs had not yet appeared at this checkpoint; validation is pending, not passed.
+- PRs remain drafts unless explicitly changed by their owners/review workflow. Do not mark draft PRs merge-ready or merge them merely because checks pass; preserve dependency-stack and scope review.
+
+### Corrective work performed during this refresh
+- On branch `feature/ana-export-record-snapshot`, updated `services/api/src/analytics/secure-export-policy.ts` to reject Proxy-backed report-column arrays before reflection.
+- Updated `services/api/test/secure-export-policy.test.cjs` so proxy-backed request and trusted-context records are expected to fail closed, matching the strictRecord boundary.
+- The changes are committed at `61c0a770abe12f0b5adc38410794862cb3c7593e`; exact-head CI/security validation is pending.
+- No module status was promoted, no production deployment was performed, and no credentials or provider settings were changed.
+
+### Research coverage crosswalk — all 16 programme workstreams
+1. Application shell/design system: React/TypeScript/Vite/Tailwind, responsive workspaces, design tokens, WCAG 2.2.
+2. Authentication/identity: OIDC/OAuth security BCP, MFA/step-up, session revocation, least privilege and tenant membership.
+3. MAC: control-plane design, privileged approvals, secrets/vault references, tenant provisioning and provider-neutral deployment.
+4. MAD: OpenTelemetry, SLI/SLO, health/readiness, resource and financial telemetry, alert lifecycle.
+5. Admissions: applicant lifecycle, eligibility, reviewer decisions, identity provisioning and interoperable SIS data.
+6. Academic administration: academic calendars, programme/curriculum versioning, course catalogue, enrolment, timetable and room/staff/cohort conflicts.
+7. Gradebook/results: assessment governance, moderation, immutable result snapshots, appeals, transcript and credential portability.
+8. Learning/assessment: learning design, content/resource lifecycle, assignments, assessment, QTI and LTI compatibility.
+9. Finance: double-entry ledger, fee schedules, payment security, settlement, refunds, scholarships and reconciliation.
+10. Library: catalogue/holdings, circulation, reservations, NCIP and RFID metadata compatibility.
+11. Student services: advising, case management, service requests and purpose-limited sensitive access.
+12. Staff/faculty: profiles, appointment lifecycle, responsibility assignment, workload and availability.
+13. Communication: consent/preferences, audience resolution, durable delivery, retries and receipts.
+14. Reporting/analytics: governed metrics, data lineage, privacy-preserving cohorts, search and secure exports.
+15. PWA/offline: installability, local data classification, tenant/subject partitioning, durable sync and conflict resolution.
+16. Device SDK/integrations: device identity/revocation, webhooks, event contracts, provider adapters, developer APIs and extension lifecycle.
+
+Cross-cutting research remains: GDPR and EU data protection; EU AI Act risk classification for relevant education use cases; WCAG 2.2; OWASP ASVS and multi-tenant threat modelling; MongoDB replica-set transaction/outbox semantics; OpenTelemetry; 1EdTech Edu-API/LTI/QTI/CASE/Caliper/CLR/Open Badges; Open edX/Moodle/Sakai architecture lessons; UCISA/EDUCAUSE higher-education reference models; NISO library interoperability; and independent hosting, backup/restore and disaster recovery. These are research targets and design inputs, not claims of ULMS certification or compliance.
+
+### Next execution order
+Continue independent parallel work in academic, admissions, finance, library, analytics, communications, offline/device and MAC/MAD while keeping shared prerequisites strict: immutable tenant context; route/worker/cache/search/export authorization; MongoDB replica-set integrity and least-privilege roles; audit/outbox; provider secret isolation; exact-head CI; browser/device acceptance; synchronized 91-module evidence. Fix failing checks at their source, re-run exact-head workflows, and only promote a module when its complete acceptance criteria are met.
