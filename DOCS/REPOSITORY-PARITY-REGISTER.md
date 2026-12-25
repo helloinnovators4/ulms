@@ -1503,3 +1503,11 @@ Primary PR #1096: https://github.com/developulms/ulms/pull/1096. It changes `ser
 ### FIN-002 exact-head check completion — 24 December 2026
 
 PR #1096 head `3a2f299aecc8fbd49f98a7e1197ab16c50eaa28a` now has all five required workflows completed successfully (ULMS CI, CodeQL, API container, dependency review and repository governance). The PR remains draft/unmerged. The companion module catalogue and frontend module-data row record the same result; the companion finance API implementation is not present at the mapped source path, so source parity remains unverified.
+
+
+## Execution update — 2026-12-25 (live access and offline conflict parity)
+
+- Live connected GitHub repository permission checks confirm admin/maintain/push access to both `developulms/ulms` and `helloinnovators4/ulms`. Earlier pull-only statements for the companion repository are superseded. Write access does not imply source-tree parity.
+- The primary repository has a new OFF-004 stacked implementation PR: [#1143](https://github.com/developulms/ulms/pull/1143). It validates server conflict snapshots, connects course-progress conflict decisions to the OFF-003 durable queue, persists tenant-and-subject-scoped manual-review items, requires explicit resolution and uses a fresh idempotency key for monotonic retries. It remains a draft and exact-head CI is pending; it is not merged or accepted.
+- The companion repository currently contains offline/device security contracts and a DeviceWorkspace shell, but its mainline tree does not contain the primary repository's `offline-sync.mjs`, `offline-conflict-resolution.mjs` or their queue integration. This is a known parity gap, not an equivalent implementation. Do not copy the primary branch blindly; port only after adapting to the companion's architecture and tests.
+- Research audit PRs: primary [#1142](https://github.com/developulms/ulms/pull/1142), companion [#381](https://github.com/helloinnovators4/ulms/pull/381). Their exact-head CI, CodeQL, dependency review/audit and governance checks were observed successful on the commits inspected on 2026-12-25. They remain open pending merge policy.
