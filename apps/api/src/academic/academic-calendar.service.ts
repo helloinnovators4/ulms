@@ -18,7 +18,6 @@ interface AcademicCalendar extends TenantDocument {
   startDate: Date; endDate: Date; status: 'draft' | 'published' | 'archived';
   terms: CalendarTerm[]; createdBy: string; createdAt: Date; updatedBy: string; updatedAt: Date;
 }
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT = (value: unknown, min: number, max: number): value is string =>
   typeof value === 'string' && value.trim().length >= min && value.trim().length <= max;
@@ -68,7 +67,7 @@ export function normalizeAcademicCalendarDraft(input: unknown): Omit<AcademicCal
   }
   const termKeys = Reflect.ownKeys(raw.terms);
   if (termKeys.length !== raw.terms.length + 1 || termKeys.some(key => typeof key !== 'string' ||
-    (key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= raw.terms.length)))) {
+    (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= raw.terms.length)))) {
     throw new BadRequestException('Calendar terms must be a dense array without extra properties');
   }
   const denseTerms: unknown[] = [];
