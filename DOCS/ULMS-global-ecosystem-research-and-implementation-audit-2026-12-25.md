@@ -235,3 +235,22 @@ The companion repository README records a bounded Gradebook workflow and student
 - Primary PR [#1143](https://github.com/developulms/ulms/pull/1143) is a draft, stacked OFF-004 implementation adding local queue conflict persistence/review and version-fenced course-progress retry. Its checks are still running; no equivalent companion code has been ported or accepted.
 - Companion work should first map the existing Gradebook/PWA/security model and its own test/runtime baseline, then implement an adapted vertical slice with separate exact-head CI and replica-set/browser acceptance. Do not copy the primary branch wholesale.
 - The 16-workstream register found in the primary repository is dated 2026-12-19; its historical 12/79 snapshot is superseded by the current primary 91-module catalogue snapshot and should be refreshed separately.
+
+## External standards validation refresh — 2026-12-25
+
+These primary references inform the companion repository's roadmap; they are not conformance claims:
+
+- 1EdTech LTI for secure third-party learning-tool launch, institutional role context and grade return: https://www.1edtech.org/standards/lti
+- OWASP ASVS 5.0.0 stable baseline for verifiable application security requirements: https://asvs.owasp.org/
+- WCAG 2.2 as the current W3C accessibility recommendation for refreshed interfaces: https://www.w3.org/TR/WCAG22/
+- OpenTelemetry traces, metrics and logs with consistent semantic conventions; the framework is vendor-neutral and is not the storage/visualization backend: https://opentelemetry.io/docs/what-is-opentelemetry/ and https://opentelemetry.io/docs/specs/semconv/
+- W3C Verifiable Credentials Data Model 2.0 for privacy-respecting, cryptographically verifiable academic credentials: https://www.w3.org/news/2025/the-verifiable-credentials-2-0-family-of-specifications-is-now-a-w3c-recommendation/
+- MongoDB Change Streams for replica-set/sharded event observation with idempotent consumers and recovery: https://www.mongodb.com/docs/manual/changestreams/
+
+## New primary-repository implementation checkpoint — LIB-004
+
+Primary repository PR [#1144](https://github.com/developulms/ulms/pull/1144) now hardens reservation-hold queue input snapshots and rejects hostile reflection, accessor, hidden-field, symbol and sparse-array cases before FIFO evaluation. It is not companion code and must not be represented as companion parity. Port only after mapping the companion's equivalent library domain, authorization and transaction architecture.
+
+Primary OFF-004 PR [#1143](https://github.com/developulms/ulms/pull/1143) passed the inspected CI, CodeQL, dependency review and governance checks but remains draft and stacked. The companion research PR [#381](https://github.com/helloinnovators4/ulms/pull/381) passed all inspected checks on head `91ed99d0be68da8d86e519a7520b3f0e28342eb0`.
+
+The primary catalogue currently reports 91 modules in progress and zero accepted; these labels are not evidence of full implementation or acceptance.
