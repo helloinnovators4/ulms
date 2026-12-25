@@ -271,3 +271,17 @@ This refresh adds current official references and clarifies architecture consequ
 - The EU AI Act (Regulation (EU) 2024/1689) is in force; EUR-Lex exposes a consolidated version dated 27 July 2026. ULMS AI features require role/use-case classification, risk assessment, human oversight and transparency controls according to the actual system and applicable obligations; do not make blanket compliance claims. https://eur-lex.europa.eu/eli/reg/2024/1689
 
 These are research inputs and engineering baselines, not evidence that ULMS is certified, compliant, or production-ready.
+
+
+## 12. Official-source research and CI correction checkpoint — 2026-12-25
+
+### Refreshed authoritative sources
+- 1EdTech Edu-API is intended to standardize exchange between higher-education transactional systems and teaching/learning tools. Its v1.0 specification includes persons, organizations, academic sessions, course offerings, class sections, education components and enrolments. ULMS should map these at adapter boundaries while keeping its own canonical records. https://www.1edtech.org/standards/edu-api and https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- 1EdTech's standards catalogue covers Edu-API, LTI, OneRoster, QTI and Open Badges; its conformance policy requires membership and completion of the applicable certification process before a product claims conformance. https://standards.1edtech.org/ and https://www.1edtech.org/specifications
+- OWASP Multi-Tenant Security calls out tenant-context injection, cross-tenant leakage, cache/storage/queue isolation, asynchronous work, tenant-aware resource controls, offboarding and audit. In particular, derive tenant context from a server-verified principal and authorized membership; propagate it to async consumers without accepting an untrusted replacement. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- MongoDB documents Change Streams as available for replica sets and sharded clusters; replica-set transaction behavior must be tested on the actual topology, including rollback and consumer idempotency. https://www.mongodb.com/docs/manual/changestreams/ and https://www.mongodb.com/docs/manual/replication/
+- WCAG 2.2 is a W3C Recommendation; use its testable success criteria for keyboard, focus, touch, forms, errors and assistive-technology journeys. https://www.w3.org/TR/wcag/
+- The EU AI Act consolidated EUR-Lex text is dated 27 July 2026. Assess actual ULMS AI use cases and roles against applicable obligations; do not claim blanket compliance. https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX%3A32024R1689
+
+### COM-004 exact-head CI correction
+The first COM-004 security implementation commit had an escaped placeholder regular expression that left template tokens unreplaced; the failing test output exposed the issue. The expression was corrected in commit `0ef152d6586c31e76113fb5428ff8c4a8efa935c`. At the latest exact-head poll, repository governance, dependency review and API container image checks were successful; CodeQL and ULMS continuous integration were still in progress. Do not mark the PR green until both finish successfully. PR #1162 remains draft and COM-004 remains In Progress.
