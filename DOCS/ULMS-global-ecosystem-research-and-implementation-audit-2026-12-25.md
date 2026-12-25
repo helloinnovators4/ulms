@@ -438,3 +438,15 @@ Test hostile caller-controlled objects (getters, setters, symbol/non-enumerable 
 8. Run accessibility, privacy, security, browser and live deployment acceptance before promoting any module.
 
 **Status: research and evidence refresh only. No module completion or production acceptance is asserted by this addendum.**
+
+ 
+### 8.5 Global higher-education platform benchmark refresh
+
+Public product and developer materials reinforce several architectural patterns relevant to ULMS:
+
+- **Ellucian Student / Banner / Colleague:** benchmark the end-to-end student lifecycle, student finance, HCM, role-based workspaces, institutional analytics, workflow automation and integration platform. Its current positioning also highlights policy-grounded AI agents. ULMS should benchmark lifecycle breadth and cross-domain workflows, while retaining university-controlled deployment/data governance and standards-based interoperability. Sources: https://www.ellucian.com/products/student/student-information-systems ; https://www.ellucian.com/products/platform ; https://www.ellucian.com/newsroom/ellucian-student-arrives-unified-ai-platform-built-future-higher-education
+- **Workday Student:** benchmark the shared data model and integration of admissions, academic foundation, curriculum/registration, records, advising, student financials, HR, finance, payroll, grants and analytics. Workday's own implementation guidance warns that Student has significant dependencies on HCM and Financial Management and recommends an overarching plan for business processes, security and reporting. ULMS implication: shared platform foundations and domain dependency sequencing must precede broad lifecycle rollouts. Sources: https://www.workday.com/en-gb/topics/hr/higher-education-software.html ; https://doc.workday.com/admin-guide/en-us/student/setup-considerations--workday-student.html
+- **Open edX:** benchmark extensible learning delivery, independently deployable services, APIs and React micro-frontends. Sources: https://docs.openedx.org/ ; https://github.com/openedx/openedx-platform
+- **Moodle:** benchmark plugin lifecycle, role/capability model, activity modules and upgrade compatibility. Source: https://moodledev.io/
+
+These are vendor/product research references, not independent certification or proof of customer outcomes. The intended ULMS differentiators remain modular institutional sovereignty, transparent module contracts, open standards, explicit multi-tenant isolation, self-host/deploy portability, complete cross-domain workflows and auditable AI automation.
