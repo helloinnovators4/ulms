@@ -306,3 +306,11 @@ The catalogue-path correction above is also important: the original canonical ca
 - Current primary PR head: `2cac147feefa6026f01886cc4ba83ae209c57d54`. Four exact-head checks (governance, workspace install/typecheck/build, dependency review and CodeQL) were queued at the last observation. API image check status is not yet available at this head. Do not claim pass or merge until all required checks complete.
 - Companion parity remains unresolved: its recursive main-tree search did not find an equivalent `person-document-policy` path or named document/credential implementation. This is a path-level evidence gap, not proof the capability is wholly absent. Perform a bounded architecture review before implementing an equivalent in its native architecture; do not copy primary files blindly.
 - PPL-005 remains In progress and not live-accepted. Storage encryption, scanning, authenticated APIs, durable persistence, retention/legal hold, credential signing/verification, user workspaces and replica-set/browser acceptance remain open.
+
+
+## ANA-003 continuation — export policy proxy trust boundary — 2026-12-25
+
+- Primary draft PR #1146 was reviewed after PPL-005 exposed that descriptor snapshots alone do not defeat a Proxy that spoofs `getOwnPropertyDescriptor`. The analytics export policy used the same descriptor-snapshot pattern in its strict record and array validators.
+- The branch now rejects Proxy objects before reflection for both strict records and bounded string arrays, using Node's `util.types.isProxy`; tests cover spoofed trusted-context descriptors, report descriptors and array-element descriptors, alongside the prior getter/reflection cases.
+- Latest PR #1146 head: `f9fbdfe535ede25ae41760043f62a979b32f6df8`. Governance, dependency review, CodeQL, workspace build/typecheck and API image checks were queued at the last observation. Do not claim passing checks or merge until all exact-head checks complete.
+- This is a primary-only security increment at present; companion parity must be checked by semantic source mapping before any port. ANA-003 remains In progress: durable export jobs/outbox, encrypted artifact storage, execution worker, delivery integration, authenticated API/UI and acceptance remain outstanding.
