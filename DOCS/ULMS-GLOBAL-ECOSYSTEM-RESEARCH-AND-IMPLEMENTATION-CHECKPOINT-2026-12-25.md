@@ -83,7 +83,7 @@ The research maps to these owned capabilities:
 - Catalogue commit `bbfba4c9f59552527a9dce58c4d9c3c28a4f36b0` records PLT-003 and companion PLT-006 evidence.
 
 ### Companion repository
-- Main remains at `b24179b9440326681f24457da5e11424a027561d` before the catalogue checkpoint; the prior six security/validation PR merges are recorded separately.
+- Main is at `a72435061a08ea9a9911caeb3aeb24b34d53d2cd` after the catalogue checkpoint; the prior six security/validation PR merges are recorded separately.
 - New current-main PLT-006 PR #380 adds regional locale/timezone/currency handling, descriptor-safe settings snapshots, strict date-only validation and hostile-input tests.
 - The earlier PR #294 was repaired and all checks passed, but the current-main replacement #380 is the preferred integration path. Fresh checks on #380 are still running.
 - Catalogue commit `a72435061a08ea9a9911caeb3aeb24b34d53d2cd` records the new PLT-003/PLT-006 evidence.
