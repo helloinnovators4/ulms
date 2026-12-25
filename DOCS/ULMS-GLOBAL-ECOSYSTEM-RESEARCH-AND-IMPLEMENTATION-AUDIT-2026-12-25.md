@@ -285,3 +285,12 @@ These are research inputs and engineering baselines, not evidence that ULMS is c
 
 ### COM-004 exact-head CI correction
 The first COM-004 security implementation commit had an escaped placeholder regular expression that left template tokens unreplaced; the failing test output exposed the issue. The expression was corrected in commit `0ef152d6586c31e76113fb5428ff8c4a8efa935c`. At the latest exact-head poll, repository governance, dependency review and API container image checks were successful; CodeQL and ULMS continuous integration were still in progress. Do not mark the PR green until both finish successfully. PR #1162 remains draft and COM-004 remains In Progress.
+
+
+## 13. Exact-head COM-004 security verification and parallel-branch reconciliation — 2026-12-25
+
+### Corrected security increment CI result
+The corrected COM-004 render-input snapshot commit `0ef152d6586c31e76113fb5428ff8c4a8efa935c` was polled again. All five associated pull-request workflows completed successfully: ULMS continuous integration, CodeQL, dependency review, repository governance and ULMS API container image. This is evidence for the focused security change only; it is not acceptance of the COM-004 module or its end-to-end dispatch lifecycle. PR #1162 remains draft pending integration/review and broader acceptance.
+
+### Duplicate-work prevention and reconciliation findings
+The open COM-004 branches are not interchangeable duplicates. PR #693 includes a wider localized-template API, migration, module wiring and frontend workspace change set. PR #720 contains a separate communications workspace, module-catalogue/docs changes and the template policy file. PR #1162 is a narrowly scoped security hardening change to that same policy file and its tests. The branches therefore overlap in parts but have different scopes and changed-file sets. Do not merge or close any of these branches based solely on title similarity. Reconcile their base/head ancestry and overlapping file diffs; preserve the strongest policy implementation and tests, then integrate the security fix into the canonical COM-004 delivery branch. Keep all module status In Progress until end-to-end persistence, publishing, variable escaping, dispatch/delivery, authorization, audit/outbox, tenant-isolation and browser/API acceptance are demonstrated.
