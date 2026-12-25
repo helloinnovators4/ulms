@@ -197,3 +197,41 @@ This refresh rechecked primary standards and vendor documentation. It adds no ce
 3. Test MongoDB behavior against the actual replica-set deployment, not a standalone database substitute.
 4. Tie accessibility acceptance to WCAG 2.2 success criteria and observable user journeys.
 5. Cross-check all institutional lifecycle capabilities against HERM while retaining ULMS's independent domain model.
+
+
+## 9. Live implementation and pull-request checkpoint — 2026-12-25 (refresh)
+
+### Canonical 91-module register
+The current primary default-branch `docs/modules/catalog.md` was re-read for this checkpoint. It contains **91 unique module IDs: 91 In Progress, 0 Planned, 0 fully implemented and verified, and 0 production accepted**. “In Progress” includes policy-only, test-only, UI-only and partial vertical slices. It does not mean all 91 modules have complete working lifecycles. This snapshot supersedes older programme counts in historical PR descriptions and earlier research notes.
+
+### Exact-head workflow observations
+The following checks were fetched against the listed current PR head commits; these are CI observations, not whole-module acceptance:
+
+| Work item | Repository PR | Exact-head observed checks | State |
+|---|---|---|---|
+| LRN-007 catalogue delimiter repair | primary #1161 | Repository governance, dependency review, CodeQL and ULMS CI: all passed | Draft, unmerged |
+| LRN-007 catalogue parity | companion #392 | Repository governance, dependency vulnerability audit, CodeQL and ULMS CI: all passed | Draft, unmerged |
+| LIB-004 hold queue input hardening | primary #1144 | Five observed workflows passed, including API container | Draft, unmerged |
+| ACA-006 admissions input hardening | primary #1145 | Five observed workflows passed, including API container | Draft, unmerged |
+| ANA-003 secure-export policy hardening | primary #1146 | Five observed workflows passed, including API container | Draft, unmerged |
+| OFF-004 synchronization conflict increment | primary #1143 | Four observed workflows passed; API-container workflow was not present in the returned run set | Draft, unmerged |
+| FIN-006 refund input hardening | primary #1091 | No workflow runs returned in the latest exact-head poll; validation status not established by that poll | Draft, unmerged |
+
+Research-document PRs primary #1160 and companion #391 were updated with this audit refresh. Their latest heads did not return pull-request workflow runs in the check lookup; do not infer passing CI from an empty run list. All listed PRs remain drafts and none was merged in this checkpoint.
+
+### Parallel implementation focus and remaining acceptance
+1. **Tenant and identity foundation:** prove immutable tenant context across HTTP, workers, queue messages, caches, integration callbacks and exports; finish production IdP provisioning, refresh/revocation lifecycle, MFA enrollment/recovery, privileged worker identity and complete audit coverage.
+2. **MongoDB and event infrastructure:** run migrations and cross-tenant negative tests against the intended replica-set topology; test transaction rollback, concurrent updates, outbox leases, retry/dead-letter handling, Change Stream resume and idempotent consumers.
+3. **Academic and learning lifecycle:** connect admissions to student provisioning, course offering to registration and capacity, attendance correction history, assessment to moderation/results, transcript issuance and credential revocation.
+4. **Finance:** complete invoice/receivable, payment provider, settlement, refund posting, ledger reconciliation and financial approval/audit lifecycles.
+5. **Library and people:** finish durable queue/loan assignment, staff document storage/scanning/retention, authorization and complete self-service journeys.
+6. **Communications and analytics:** persist/version/publish templates, safely render by channel, connect notice dispatch, durable secure exports, artifact storage and scheduled delivery.
+7. **MAC/MAD and operations:** connect persistent configuration revisions, secret broker, provider adapters, Vercel drift/sync, worker orchestration, fleet telemetry, alerts, backup/restore drills and disaster recovery evidence.
+8. **Offline and devices:** connect encrypted local storage, server inbox/outbox, replay, conflict-review UI, device registration/revocation and browser/device acceptance.
+9. **Cross-cutting acceptance:** responsive authenticated browser E2E, WCAG 2.2 verification, load/failure tests, threat-model regression, data retention and operational runbooks.
+
+### Evidence and promotion rules
+- Keep policy foundations, API slices, UI slices and merged increments explicitly labelled as partial until full acceptance evidence exists.
+- Update module status only from the canonical register and verified evidence; do not revive historical planned counts from old branch snapshots.
+- Promote a PR out of draft only after the change is reviewable and its exact-head required checks pass. Merge only when repository protections permit.
+- No production deployment, external standards certification, regulatory compliance, or measured recovery objective is claimed by this checkpoint.
