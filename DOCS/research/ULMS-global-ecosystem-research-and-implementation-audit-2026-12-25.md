@@ -648,3 +648,38 @@ Primary source: https://www.1edtech.org/standards/security-framework
 5. The standards registry should record version, profile, supported features, unsupported features, test evidence and certification status for every adapter.
 6. No claim of conformance, certification or production readiness is valid without the corresponding evidence.
 
+
+
+### 8. Accessibility and inclusive design — WCAG 2.2
+
+W3C describes WCAG 2.2 as the current WCAG 2 recommendation, organised around perceivable, operable, understandable and robust content, with testable success criteria at A, AA and AAA levels. WCAG applies to dynamic web applications, mobile content and AI interfaces. ULMS programme acceptance should use WCAG 2.2 AA as the baseline target, with additional jurisdictional requirements (including EN 301 549 where applicable) tracked separately.
+
+ULMS design consequence:
+- Establish reusable accessible design-system primitives and interaction patterns.
+- Test keyboard-only navigation, focus visibility/order, labels and errors, contrast, zoom/reflow, target size, authentication accessibility, screen-reader semantics, status announcements and accessible alternatives for charts.
+- Include automated checks plus manual assistive-technology testing; automated scans alone do not prove conformance.
+- Track each workspace and critical workflow against success criteria with evidence; do not make a blanket accessibility claim based on a single page.
+
+Primary source: https://www.w3.org/WAI/standards-guidelines/wcag/
+
+### 9. Zero-trust architecture — NIST SP 800-207
+
+NIST SP 800-207 defines zero trust as resource-focused security that does not grant implicit trust based on network location or asset ownership. It requires access decisions to be made around subjects, devices and protected resources, with least privilege and continual evaluation.
+
+ULMS design consequence:
+- Treat humans, service identities, workers, devices, APIs, databases and cloud resources as separately governed principals/resources.
+- Bind every request and background job to a verified identity and tenant scope; do not trust caller-supplied tenant identifiers or internal network location.
+- Separate privileged control-plane functions from tenant-facing data-plane operations.
+- Require explicit authorization at resource boundaries and auditable policy decisions.
+- Add negative tests for lateral movement, confused-deputy behaviour, stale membership, revoked credentials, device/session invalidation and cross-tenant access.
+
+Primary source: https://csrc.nist.gov/pubs/sp/800/207/final
+
+### 10. Additional programme-wide acceptance gates
+
+| Area | Baseline | Required evidence |
+|---|---|---|
+| Accessibility | WCAG 2.2 AA target | Per-workspace success-criteria matrix, automated and manual tests |
+| Identity and infrastructure | NIST SP 800-207 principles | Resource-level authorization, least privilege, device/service identity and negative tests |
+| Interoperability | Applicable 1EdTech / IEEE profiles | Versioned schemas, adapter tests, key lifecycle and conformance records |
+
