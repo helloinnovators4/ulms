@@ -314,3 +314,10 @@ The catalogue-path correction above is also important: the original canonical ca
 - The branch now rejects Proxy objects before reflection for both strict records and bounded string arrays, using Node's `util.types.isProxy`; tests cover spoofed trusted-context descriptors, report descriptors and array-element descriptors, alongside the prior getter/reflection cases.
 - Latest PR #1146 head: `f9fbdfe535ede25ae41760043f62a979b32f6df8`. Governance, dependency review, CodeQL, workspace build/typecheck and API image checks were queued at the last observation. Do not claim passing checks or merge until all exact-head checks complete.
 - This is a primary-only security increment at present; companion parity must be checked by semantic source mapping before any port. ANA-003 remains In progress: durable export jobs/outbox, encrypted artifact storage, execution worker, delivery integration, authenticated API/UI and acceptance remain outstanding.
+
+
+## FIN-006 continuation — refund record proxy trust boundary — 2026-12-25
+
+- Review of draft PR #1091 found the same descriptor-spoofing exposure: `Object.getOwnPropertyDescriptors` can invoke Proxy reflection traps and return spoofed descriptors. The refund policy now rejects Proxy inputs before reflection using Node's `util.types.isProxy`, while retaining own enumerable data-property snapshots for ordinary objects.
+- Added regression coverage for descriptor spoofing at refund request and persisted refund-record boundaries. Latest PR head: `e52c061fa42b63ef4b524bb7d942c0eba4166eb5`; no exact-head check runs were returned at the last observation. Do not claim passing checks or merge.
+- FIN-006 remains In progress. Transactional refund reservations, ledger reversal, provider refund adapters, durable audit/outbox, authenticated APIs, workspaces and replica-set/browser acceptance remain open. Companion semantic parity review is still required.
