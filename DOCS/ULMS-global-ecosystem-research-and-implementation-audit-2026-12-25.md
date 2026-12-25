@@ -226,3 +226,12 @@ The URLs in sections 2.1–2.6 are primary standards/specification and project d
 ## Companion repository-specific notes
 
 The companion repository README records a bounded Gradebook workflow and student released-results workspace, OIDC membership and audit foundations, and a static-shell PWA. It explicitly marks full identity proofing, complete records/transcripts, authenticated offline data, durable offline writes, synchronization conflict handling and Device SDK/Local Bridge as outstanding. Treat these explicit boundaries as acceptance requirements when porting features to the primary repository.
+
+
+## Live implementation and parity checkpoint — 2026-12-25
+
+- The canonical primary mainline catalogue currently has 91 unique atomic modules, all labelled In progress; 0 Planned, 0 fully implemented and verified. These are programme status labels, not completed functionality.
+- The companion mainline has offline/device security contract documents and a DeviceWorkspace shell, but no matching offline durable queue or conflict-resolution runtime module. It must not be reported as code-parity equivalent to the primary OFF-004 branch.
+- Primary PR [#1143](https://github.com/developulms/ulms/pull/1143) is a draft, stacked OFF-004 implementation adding local queue conflict persistence/review and version-fenced course-progress retry. Its checks are still running; no equivalent companion code has been ported or accepted.
+- Companion work should first map the existing Gradebook/PWA/security model and its own test/runtime baseline, then implement an adapted vertical slice with separate exact-head CI and replica-set/browser acceptance. Do not copy the primary branch wholesale.
+- The 16-workstream register found in the primary repository is dated 2026-12-19; its historical 12/79 snapshot is superseded by the current primary 91-module catalogue snapshot and should be refreshed separately.
