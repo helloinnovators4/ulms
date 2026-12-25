@@ -78,15 +78,15 @@ The research maps to these owned capabilities:
 ### Primary repository
 - Primary main is at `70a483b69c4a24b27f567bb6150143744c5762cc`; development-dependency PR #1129 is merged.
 - Post-merge ULMS CI, CodeQL, API container image and repository governance all passed.
-- New current-main PLT-003 PR #1139 adds MongoDB migration 0058, strict versioned configuration storage, revision/current/history indexes, fail-closed migration checks, immutable bounded JSON policy and hostile-input tests.
-- The first PLT-003 PR #1139 CI run exposed two policy-test defects (null-prototype object comparison and error wrapping). Both were fixed in a follow-up commit. Fresh exact-head checks are pending; no merge is claimed.
-- Catalogue commit `bbfba4c9f59552527a9dce58c4d9c3c28a4f36b0` records PLT-003 and companion PLT-006 evidence.
+- Primary PLT-003 PR #1139 merged as `44a5f70d5c4d2811f6283d4b04cdabda2b070024`. It adds MongoDB migration 0058, strict versioned configuration storage, revision/current/history indexes, fail-closed migration checks, immutable bounded JSON policy and hostile-input tests.
+- All five exact-head PR checks passed before merge. Post-merge repository governance and API container image passed; ULMS CI and CodeQL were still running at the latest check.
+- Primary catalogue commit `b663b5360037d6366d9091285809da8f40dfae6e` records merged PLT-003 and PLT-006 evidence.
 
 ### Companion repository
-- Main is at `a72435061a08ea9a9911caeb3aeb24b34d53d2cd` after the catalogue checkpoint; the prior six security/validation PR merges are recorded separately.
-- New current-main PLT-006 PR #380 adds regional locale/timezone/currency handling, descriptor-safe settings snapshots, strict date-only validation and hostile-input tests.
-- The earlier PR #294 was repaired and all checks passed, but the current-main replacement #380 is the preferred integration path. Fresh checks on #380 are still running.
-- Catalogue commit `a72435061a08ea9a9911caeb3aeb24b34d53d2cd` records the new PLT-003/PLT-006 evidence.
+- Companion main is at `38505557001eb84f5d3b2cfba309d7f7aa395f96` after the catalogue checkpoint; the prior six security/validation PR merges are recorded separately.
+- PLT-006 PR #380 merged as `d537febb36790c058929c3f724969e9aeae7558b`. It adds regional locale/timezone/currency handling, descriptor-safe settings snapshots, strict date-only validation and hostile-input tests.
+- All five exact-head PR checks passed before merge. Post-merge repository governance passed; ULMS CI and CodeQL were still running, while the post-merge dependency audit was cancelled at the latest check.
+- Companion catalogue commit `38505557001eb84f5d3b2cfba309d7f7aa395f96` records merged PLT-003/PLT-006 evidence.
 
 ### Existing implementation foundations (not whole-module acceptance)
 React/TypeScript/Vite/Tailwind/PWA shell; NestJS/Fastify APIs; OIDC/PKCE and tenant authorization foundations; academic calendar, curriculum, admissions, enrolment and timetable workflows; course, assignment and gradebook increments; result snapshots and publication; communications inbox/preferences/outbox; IndexedDB/offline foundations; job-envelope and MAC/MAD policy foundations; finance and library policy/workflow increments.
