@@ -317,3 +317,29 @@ Subsequent GitHub Actions observations supersede the immediately preceding "runn
 - OFF-004 PR #1143 remains a stacked draft; its previous inspected checks passed, but the dependency chain and remaining authenticated server/UI acceptance are not complete.
 
 Passing CI verifies the code at the specified commit only. It does not imply the module is complete, the PR is merged, or production is deployed.
+
+## Autonomous continuation checkpoint — 2026-12-25 (post-merge)
+
+### Research clarifications
+- 1EdTech Edu-API v1.0 is a final REST/JSON specification for higher-education entities including persons, organizations, academic sessions, course offerings and enrollments. The specification explicitly notes that its asynchronous binding is still under development and is not part of v1.0 Final. ULMS must not claim Edu-API asynchronous conformance based on an internal event bus. References: https://standards.1edtech.org/edu-api/specifications/standards/v1p0/ and https://www.1edtech.org/standards/edu-api
+- LTI 1.3 and LTI Advantage provide secure tool launch, role provisioning, deep linking and assignment/grade services: https://www.1edtech.org/standards/lti
+- QTI supports exchange of assessment items, tests and result data; 1EdTech provides conformance certification resources: https://www.1edtech.org/standards/qti/index
+- OWASP ASVS 5.0.0 is the stable application-security verification baseline: https://asvs.owasp.org/
+- WCAG 2.2 remains the current W3C Recommendation target. AccessibleEU reported EN 301 549 v4.1.1 in September 2026, adopting WCAG 2.2, while noting it is not yet the legal reference until cited in the EU Official Journal. ULMS should design toward WCAG 2.2 while separately tracking the applicable legal harmonised standard: https://www.w3.org/WAI/standards-guidelines/wcag/ and https://accessible-eu-centre.ec.europa.eu/content-corner/news/european-accessibility-standard-en-301-549-has-been-updated-2026-09-07_en
+
+### Exact-head check corrections and merged research docs
+- Primary research audit PR #1142 was merged after all exact-head checks passed. Merge commit: `45c0e6dc028c972970a7047692bc11821cb4383c`.
+- Companion research audit PR #381 was merged after all exact-head checks passed. Merge commit: `39bdcf6794310222c044be5523da5dad14aac40b`.
+- LIB-004 PR #1144 head `737419bd219c6b7102a636cec701d6a7bcc6c1d3`: CI, CodeQL, dependency review, API container and governance passed; remains draft/unmerged.
+- ACA-006 PR #1145 head `d3ef4df14b07d0b99ace48dcfc69da829c6ab279`: CI, CodeQL, dependency review, API container and governance passed; remains draft/unmerged.
+- ANA-003 PR #1146 head `83261b42121f780e123fb2466d3ab7f09373a3e0`: CI/typecheck/build, CodeQL, dependency review, API container and governance all passed; remains draft/unmerged.
+- PPL-005 PR #1147 head `e62edaa0ca70d02b1fe3fa9717e5473186ab64f3`: checks queued at checkpoint; no pass claimed.
+- FIN-006 PR #1091 is a draft with all five previously recorded exact-head workflows passed; GitHub currently reports it non-mergeable. Investigate branch conflict/base status before any readiness transition.
+- OFF-004 PR #1143 remains a stacked draft. Its checks passing does not satisfy its dependent merge chain or authenticated server/UI acceptance.
+
+### PPL-005 continuation — primary repository only
+Draft PR #1147 hardens `person-document-policy.ts` by returning a null-prototype snapshot built from own property descriptors. Creation, release, revocation and persisted lifecycle validation no longer reread caller-controlled Proxy properties after validation; hostile reflection fails closed. Adversarial tests cover proxy-backed create/release/stored metadata and `ownKeys` failure.
+The companion repository tree has no matching person-document policy path. This increment is therefore primary-only until a companion architecture mapping is designed and tested; no code parity is claimed.
+
+### Programme status
+The primary module catalogue contains 91 atomic module rows. All are currently labelled In progress; 0 Planned and 0 fully implemented/accepted. This is a programme tracking classification only. Modules remain incomplete until their service, persistence, authorization, user workflows, integration and acceptance gates are met. No production deployment is claimed.
