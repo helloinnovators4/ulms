@@ -8,9 +8,9 @@
 ## 1. Executive findings
 
 - The primary README describes a React/TypeScript/Vite/Tailwind web/PWA foundation; NestJS/Fastify API; MongoDB-native persistence; tenant/security foundations; partial academic, learning, finance, library, communications, people, analytics, MAC/MAD, offline and developer-platform work.
-- The canonical primary programme is 91 modules across 16 workstreams. Its latest documented register says 91 In Progress, 0 Planned, 0 fully accepted/verified. These are roadmap labels, not proof of implementation. The live-acceptance register says 0 modules verified.
+- The primary README's latest detailed programme snapshot (2026-12-22) says 91 modules: 12 In Progress, 79 Planned, 0 whole modules fully implemented and accepted, and 0 verified complete. This supersedes the older 2026-12-19/earlier snapshot; status labels are not proof of implementation. The 2026-12-22 README identifies docs/modules/catalog.md as authoritative.
 - A large number of capabilities are partial vertical slices, policies, contracts, interfaces or test foundations. No module is promoted to complete merely because it has a route, screen, policy or green CI.
-- The companion retains different source layout, API/security/Gradebook/replica-set acceptance history and package/toolchain. Its mirrored catalogue snapshot is 75 In Progress / 16 Planned. Do not overwrite or blindly mirror either repository.
+- The companion retains different source layout, API/security/Gradebook/replica-set acceptance history and package/toolchain. Its current module count/status must be taken from its own current catalogue and not inferred from the primary snapshot. Do not overwrite or blindly mirror either repository.
 - Both repositories were visible through their respective connected GitHub accounts with admin/maintain/push permissions at this audit. Permission is not evidence of parity.
 - The two package manifests are materially different: primary uses pnpm 10.17.1 and Node >=22; companion uses pnpm 9.15.0 and Node >=20.19. Keep each lockfile, workspace, scripts and CI model coherent.
 
