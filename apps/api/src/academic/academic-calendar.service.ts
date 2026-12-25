@@ -1,5 +1,6 @@
-import { BadRequestException, ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { MongoServerError } from 'mongodb';
 import { TenantDocument } from '../database/tenant-scoped-collection';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { AuthorizationService } from '../security/authorization.service';
@@ -65,7 +66,20 @@ export function normalizeAcademicCalendarDraft(input: unknown): Omit<AcademicCal
   if (!Array.isArray(raw.terms) || Object.getPrototypeOf(raw.terms) !== Array.prototype || raw.terms.length < 1 || raw.terms.length > 50) {
     throw new BadRequestException('One to fifty calendar terms are required');
   }
-  const terms: CalendarTerm[] = raw.terms.map((value, index) => {
+  const termKeys = Reflect.ownKeys(raw.terms);
+  if (termKeys.length !== raw.terms.length + 1 || termKeys.some(key => typeof key !== 'string' ||
+    (key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= raw.terms.length)))) {
+    throw new BadRequestException('Calendar terms must be a dense array without extra properties');
+  }
+  const denseTerms: unknown[] = [];
+  for (let index = 0; index < raw.terms.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(raw.terms, String(index));
+    if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+      throw new BadRequestException('Calendar terms must contain data elements only');
+    }
+    denseTerms.push(descriptor.value);
+  }
+  const terms: CalendarTerm[] = denseTerms.map((value, index) => {
     const term = snapshotRecord(value, 'Calendar term', [
       'code', 'name', 'startDate', 'endDate', 'registrationStartDate', 'registrationEndDate',
       'examinationStartDate', 'examinationEndDate',
@@ -138,15 +152,20 @@ export class AcademicCalendarService {
       createdBy: this.tenant.actorId, createdAt: now, updatedBy: this.tenant.actorId, updatedAt: now,
     };
     const collection = this.database.tenantCollection<AcademicCalendar>('tenant_academic_calendars', this.tenant);
-    await this.database.withTenantTransaction(async session => {
-      const existing = await collection.findOne({ academicYearCode: calendar.academicYearCode }, { session, projection: { _id: 1 } });
-      if (existing) throw new BadRequestException('An academic calendar already exists for this academic year code');
-      await collection.insertOne(calendar, { session });
-      await this.audit.append({
-        action: 'academic.calendar.created', resourceType: 'academic_calendar',
-        resourceId: calendar._id, outcome: 'SUCCESS', requestId,
-      }, session);
-    });
+    try {
+      await this.database.withTenantTransaction(async session => {
+        await collection.insertOne(calendar, { session });
+        await this.audit.append({
+          action: 'academic.calendar.created', resourceType: 'academic_calendar',
+          resourceId: calendar._id, outcome: 'SUCCESS', requestId,
+        }, session);
+      });
+    } catch (error) {
+      if (error instanceof MongoServerError && error.code === 11000) {
+        throw new ConflictException('An academic calendar already exists for this academic year code');
+      }
+      throw error;
+    }
     return this.present(calendar);
   }
 
