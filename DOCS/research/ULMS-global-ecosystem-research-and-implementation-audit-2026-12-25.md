@@ -557,3 +557,94 @@ At the 2026-12-25 repository recheck, pull request #1160 targeted `main` at base
 4. Keep official academic outcomes and finance ledger records separate from analytics/telemetry and offline optimistic state.
 5. For autonomous agents, use per-action capability grants, resource-bound approvals, expiry, actor identity, audit and policy checks at execution time; do not allow broad conversational intent to become unrestricted platform authority.
 6. Treat standards mapping, OWASP controls and documented architecture as requirements; do not claim certification, legal compliance, security assurance or production readiness without corresponding evidence.
+
+
+---
+
+## 2026-12-25 global standards research addendum — interoperability, assessment, learning data and security
+
+This addendum extends the ecosystem research with current primary-source standards review. These are architecture recommendations and conformance targets; they are not claims of ULMS certification or completed implementation.
+
+### 1. Higher-education enterprise interoperability — 1EdTech Edu-API v1.0
+
+Edu-API v1.0 defines a structured vocabulary and REST/JSON services for exchange of higher-education entities between systems of record and downstream consumers. The model includes persons, organizations, academic sessions, courses, course offerings, components and enrollments. Its published security requirements include OAuth 2.0 client-credentials support; the specification describes asynchronous binding work as not included in the v1.0 final release.
+
+ULMS design consequence:
+- Establish an explicit Edu-API adapter boundary rather than exposing internal MongoDB documents as the public integration contract.
+- Map ULMS canonical entities to Edu-API resources with versioned mapping rules and tenant-bound authorization.
+- Treat inbound roster/enrolment updates as idempotent commands with provenance, replay protection, audit and reconciliation.
+- Keep ULMS-native lifecycle capabilities authoritative where institutional policy extends beyond the interoperability model.
+- Do not claim Edu-API conformance until the applicable conformance guide and test suite are completed.
+
+Primary sources: https://www.1edtech.org/standards/edu-api and https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+
+### 2. External learning tools — LTI 1.3 and LTI Advantage
+
+1EdTech describes LTI 1.3 as the modern OAuth 2.0/JWT-based security model for connecting remote learning tools. LTI Advantage includes Assignment and Grade Services (AGS), Names and Role Provisioning Services (NRPS), and Deep Linking.
+
+ULMS design consequence:
+- Build an LTI platform adapter with strict issuer/client/deployment registration, JWKS rotation, nonce/state validation, audience checks, replay prevention and tenant-bound deployment context.
+- Map AGS grade events into the ULMS gradebook through explicit, versioned mappings and moderation/release rules; never let a tool directly publish official results.
+- Use NRPS only with least-privilege scopes and purpose-limited disclosure.
+- Treat deep-linked resources as external references with lifecycle, availability and security policy.
+- Maintain per-tenant registration, key lifecycle, launch audit and tool revocation.
+
+Primary sources: https://www.1edtech.org/standards/lti and https://www.imsglobal.org/spec/lti/v1p3/
+
+### 3. Assessment portability — QTI 3.0
+
+The 1EdTech QTI 3.0 specification supports exchange of assessment items, tests, usage data and results reporting. Its accessibility-oriented features support more portable assessment workflows.
+
+ULMS design consequence:
+- Define a QTI import/export boundary for item banks, tests and assessment packages.
+- Preserve assessment versioning, item provenance, scoring rules and accessibility metadata.
+- Validate archives, XML/JSON payloads, external references and resource limits before processing.
+- Separate imported assessment content from approved/published assessment versions.
+- Run interoperability fixtures against the QTI 3.0.1 specification before claiming support.
+
+Primary source: https://www.imsglobal.org/spec/qti/v3p0/impl/
+
+### 4. Learning analytics and experience records — Caliper and xAPI
+
+1EdTech lists Caliper Analytics 1.2 as a final specification. The xAPI work has also progressed into the IEEE standards ecosystem; IEEE 39274-1-1:2025 describes interoperable JSON and REST mechanisms for recording learning experiences and exchanging them with a Learning Record Store.
+
+ULMS design consequence:
+- Keep operational audit events distinct from learning analytics events and official academic records.
+- Introduce a tenant-aware event taxonomy and schema registry before accepting third-party event streams.
+- Use Caliper/xAPI adapters for learning experience exchange where the use case requires them; do not make either the internal transactional event bus.
+- Apply data minimisation, purpose limitation, pseudonymous identifiers, retention rules and consent/legal-basis controls.
+- Avoid inferring high-stakes academic decisions directly from telemetry.
+
+Primary sources: https://www.1edtech.org/specifications and https://standards.ieee.org/ieee/39274-1-1/11363/
+
+### 5. Interoperability security — 1EdTech Security Framework
+
+1EdTech's Security Framework describes common security patterns for education interoperability, including OAuth 2.0, JWT and OpenID Connect. It explicitly frames security as shared responsibility across the specification, product implementation, institutional review, supplier practices and ongoing risk management.
+
+ULMS design consequence:
+- Reuse the platform's trusted identity, tenant context, authorization and audit foundations for every interoperability adapter.
+- Require explicit registration, credential rotation, scope minimisation, tenant binding and revocation.
+- Treat partner-supplied role and membership assertions as untrusted until validated against configured trust relationships.
+- Include negative tests for wrong issuer, audience, tenant, deployment, replay, expired keys and privilege escalation.
+
+Primary source: https://www.1edtech.org/standards/security-framework
+
+### 6. Programme mapping
+
+| Standard / capability | Primary ULMS workstreams | Required implementation boundary |
+|---|---|---|
+| Edu-API | Academic administration; integration; developer ecosystem | Versioned higher-education REST adapter and canonical entity mappings |
+| LTI 1.3 / Advantage | Learning; grades; integration; developer ecosystem | Secure platform registration, launches, AGS, NRPS and Deep Linking |
+| QTI 3.0 | Learning; assessment; grades and records | Validated assessment import/export and versioned item/test lifecycle |
+| Caliper / xAPI | Learning; reporting; integration | Governed event schemas, tenant-safe analytics and retention |
+| 1EdTech Security Framework | Identity; platform; integration; operations | Shared OAuth/OIDC/JWT trust, scopes, audit and revocation |
+
+### 7. Research-to-implementation controls
+
+1. Standards are adapter contracts, not replacements for ULMS domain models or institutional rules.
+2. Standards support must be tracked separately as planned, implemented, tested and formally certified.
+3. No adapter may bypass immutable tenant context, RBAC/ABAC, audit, data minimisation or retention controls.
+4. Integration tests must include cross-tenant denial, replay, malformed payload, credential rotation, idempotency, partial failure and recovery.
+5. The standards registry should record version, profile, supported features, unsupported features, test evidence and certification status for every adapter.
+6. No claim of conformance, certification or production readiness is valid without the corresponding evidence.
+
