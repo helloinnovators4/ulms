@@ -110,3 +110,12 @@ Parallel work is dependency-aware: foundational security/data changes are shared
 The ecosystem has meaningful engineering foundations and many partial vertical slices, but the 91-module programme is not complete and is not production-accepted. The highest-leverage parallel stream is to finish the shared security/data/identity spine while continuing academic, learning, finance, library, MAC/MAD, people, communications, analytics, offline and developer work behind verified contracts.
 
 **Next execution checkpoint:** reconcile the current open PR/branch inventory and exact-head checks, then choose the smallest dependency-ready implementation increments. Update both repositories' parity register only after corresponding code/test evidence is present.
+
+
+## 8. Follow-up source audit — Gradebook academic-term dependency (2026-12-25)
+
+The companion repository's Gradebook API currently creates assessments in a tenant transaction and appends an audit event in that transaction, but the inspected API source does not register assessment dependencies with an academic-term dependency registry. The companion repository has a frontend dependency workspace and shared response contract, but the API tree does not contain the corresponding dependency service/collection lifecycle found in the primary repository.
+
+A related contract discrepancy requires resolution before porting the primary implementation: the companion frontend course-offering contracts expose `academicTermId`, while the inspected institutional-resource authorization projection and its strict migration allowlist expose `academicYear` and `termCode` as separate attributes. These may represent different persistence models; the audit does not assume they are interchangeable. Trace the authoritative course-offering read/write path and canonical term resource identity first, then implement registry persistence, migration/indexes, transaction coupling, audit/outbox behavior and replica-set cross-tenant tests using the companion architecture.
+
+No companion backend assessment adapter is claimed complete. This is a source audit and an explicit implementation task, not a whole-module completion claim.
