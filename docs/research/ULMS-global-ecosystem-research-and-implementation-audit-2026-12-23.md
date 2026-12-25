@@ -650,3 +650,49 @@ This is an API contract and domain persistence gap, not merely a missing assessm
 8. Verify frontend contract end-to-end, keyboard/screen-reader accessibility and authenticated tenant journeys.
 
 Do not claim the companion academic administration workstream or Gradebook complete until these backend APIs, migrations, tests and live journeys exist.
+
+
+## Standards and cross-repository delivery refresh — 2026-12-25
+
+### Standards status correction
+
+- 1EdTech Edu-API v1.0 is Final and defines higher-education data exchange for people, organizations, academic sessions, course offerings and enrollments. The Edu-API Gradebook Service v1.0 is currently listed as Public Candidate Final, not Final. ULMS may implement a versioned compatibility adapter, but must label this service status accurately and must not claim conformance or certification without the formal 1EdTech certification process.
+- NIST SP 800-228-upd1 has a March 13, 2026 update adding API risk categories and recommended controls by API lifecycle stage. Incorporate pre-runtime inventory/schema checks and runtime identity, authorization, validation, monitoring and resilience controls into the ULMS API assurance plan.
+- OWASP ASVS 5.0.0 remains the stable application-security verification catalogue. WCAG 2.2 remains the W3C Recommendation accessibility target.
+- MongoDB change streams are available on replica sets and sharded clusters. ULMS must preserve transactional outbox records as durable event state and use change streams only as a delivery/notification mechanism.
+
+Official sources:
+- https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- https://standards.1edtech.org/edu-api/
+- https://csrc.nist.gov/pubs/sp/800/228/upd1/final
+- https://asvs.owasp.org/
+- https://www.w3.org/TR/wcag/
+- https://www.mongodb.com/docs/manual/changestreams/
+
+### Primary repository delivery — LRN-007 initial attendance API
+
+Primary developulms/ulms has opened PR #1158 (feat/lrn-007-attendance-api-20261225) against main. It is an initial implementation increment and is not merged or accepted yet.
+
+Prepared source changes:
+- Tenant-scoped attendance session and record API endpoints for create/list/open/close/cancel, record/correct and record listing.
+- Strict MongoDB migration 0059 with session and record validators and indexes.
+- Session creation validates an active course offering and canonical calendarId:termCode reference.
+- Attendance dependency registration is coupled to session persistence and outbox/activity events in one transaction.
+- Attendance capture resolves active enrollment through the tenant resource registry rather than trusting a supplied student identifier.
+- Existing attendance policy governs marking, correction, excuse permissions, reason and optimistic revision.
+- Focused migration and service tests accompany the existing attendance policy tests.
+
+At this refresh, CI is running. Do not mark LRN-007 complete or accepted. Remaining work includes permission catalogue/grant provisioning, staff assignment checks, immutable correction history, command idempotency, recurrence/timezone/DST, bulk capture, replica-set HTTP tenant/rollback/concurrency tests, instructor/student workspaces, offline capture, reporting and accessibility.
+
+### Companion parity implications
+
+The companion helloinnovators4/ulms must not receive a blind copy of the primary implementation. Its apps/api has a distinct NestJS/MongoDB service layout and currently lacks the complete academic calendar/course-offering API boundary identified in the previous source audit. Before an attendance API can safely be ported:
+1. Establish canonical tenant-owned academic calendar, term and course-offering persistence and authenticated APIs.
+2. Align the frontend academicTermId contract with persisted canonical calendar/term identity; do not infer identity from display strings or conflate academicYear and termCode.
+3. Implement a shared term dependency registry and transaction serialization guard.
+4. Then add attendance session/record persistence, enrollment eligibility, transaction-bound outbox/activity events and replica-set tests using the companion repository's own abstractions.
+5. Keep the companion's independent package baseline, migration registry, lockfile, tests and frontend architecture.
+
+### Status and evidence rules
+
+PR #1158, its running checks and source changes are not merged code. A module remains In progress until all documented acceptance gates pass. Policy helpers, API routes, migrations, UI workspaces and passing unit tests are individual evidence items, not whole-module completion.
