@@ -683,3 +683,57 @@ Primary source: https://csrc.nist.gov/pubs/sp/800/207/final
 | Identity and infrastructure | NIST SP 800-207 principles | Resource-level authorization, least privilege, device/service identity and negative tests |
 | Interoperability | Applicable 1EdTech / IEEE profiles | Versioned schemas, adapter tests, key lifecycle and conformance records |
 
+## Global research refresh — data protection, security verification and standards status (2026-12-25)
+
+### 11. Data protection and institutional governance — GDPR principles
+
+The European Commission's GDPR guidance identifies lawfulness, fairness and transparency; purpose limitation; data minimisation; accuracy; storage limitation; integrity/confidentiality; and accountability as core processing principles. GDPR applicability depends on the actual controller/processor roles, processing activities and territorial scope; this architecture note is not a legal determination or certification.
+
+ULMS design and acceptance consequences:
+- Maintain a tenant-aware data inventory and processing-purpose register for student, applicant, staff, faculty, finance, library, learning analytics, support and device data.
+- Record the institution's documented purpose and lawful-basis decisions for each processing activity; do not assume consent is the correct basis for every university process.
+- Enforce data minimisation at API, persistence, analytics, export and AI-agent boundaries. Default analytics and demo environments to synthetic or appropriately anonymised data.
+- Implement retention schedules and auditable disposal/archival workflows by data class and jurisdiction; legal holds and statutory academic-record retention must be explicit policy, not ad hoc deletion.
+- Provide governed data-subject request workflows (access, correction, export, restriction and erasure where applicable), with institutional approvals and immutable evidence of execution.
+- Record controller/processor/subprocessor responsibilities, hosting region, international-transfer review, encryption/key ownership, incident response and breach-escalation procedures.
+- Support privacy-by-design reviews and DPIA workflows for high-risk processing, including profiling, sensitive student support records and AI-assisted decisions.
+- Apply purpose-bound access, pseudonymisation where appropriate, and need-to-know defaults across MAC, MAD, support and analytics. Platform operators must not gain unrestricted access to tenant academic records merely because they administer infrastructure.
+
+Primary sources: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en and https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+
+### 12. Application security verification — OWASP ASVS 5.0.0
+
+OWASP identifies ASVS 5.0.0 as its stable release (published 30 May 2025) and positions ASVS as a requirements framework for designing, developing and testing web applications and services.
+
+ULMS design consequence:
+- Use ASVS 5.0.0 as a version-pinned verification catalogue for the web frontend, APIs, administrative control plane, identity flows and integration endpoints.
+- Map each applicable requirement to implementation evidence, automated tests, manual review and an owner; distinguish not applicable from not implemented.
+- Combine ASVS checks with NIST SP 800-207 zero-trust controls, tenant-isolation negative tests, secrets lifecycle checks, dependency review and secure deployment controls.
+- Do not claim ASVS certification: it is a verification standard/checklist, and ULMS must report the exact assessed scope and evidence.
+
+Primary source: https://asvs.owasp.org/ and https://github.com/OWASP/ASVS/releases
+
+### 13. 1EdTech standards maturity and certification discipline
+
+The current 1EdTech standards portal lists Edu-API Specification v1.0 as Final, while the Edu-API Best Practices and Implementation Guide v1.0 is Candidate Final and the Edu-API Gradebook Service v1.0 is Public Candidate Final. The LTI programme describes secure institutional tool integration and grade return. QTI 3.0.1 supports exchange of assessment items, tests, usage data and results. The 1EdTech standards index states that a conformance claim requires membership and completion of the applicable certification process.
+
+ULMS design consequence:
+- Keep an explicit standards register with specification version, status (Final/Candidate/Retired), supported profile, implementation owner, adapter version and last review date.
+- Implement Edu-API v1.0 as a versioned exchange adapter; isolate Candidate Final guidance and Gradebook Service work behind opt-in feature flags until their status is revalidated.
+- Use LTI 1.3/LTI Advantage for approved external learning tools; validate issuer, audience, deployment, key rotation, nonce/state, tenant, user membership, role and resource-link bindings.
+- Use QTI 3.0.1 for portable assessment content and results; preserve ULMS-native grading policy, moderation and academic decision authority.
+- Treat certification as a separate conformance programme. Passing ULMS unit or integration tests is not proof of 1EdTech certification.
+
+Primary sources: https://standards.1edtech.org/edu-api/ ; https://www.1edtech.org/specifications ; https://www.1edtech.org/standards/lti ; https://www.imsglobal.org/spec/qti/v3p0/impl/
+
+### 14. Research-to-implementation traceability gates
+
+| Research area | Required ULMS artefact | Minimum acceptance evidence |
+|---|---|---|
+| GDPR/data protection | Data inventory, purpose/legal-basis register, retention and rights workflows | Tenant-aware access tests, retention/disposal tests, export/correction workflows, audit and privacy review |
+| OWASP ASVS 5.0.0 | Version-pinned security requirements matrix | Requirement-to-code/test evidence, unresolved-risk register, scoped review report |
+| 1EdTech interoperability | Standards registry and versioned adapters | Contract/schema tests, tenant-bound authorization, key lifecycle tests, import/export round trips |
+| LTI 1.3 | Platform/tool registration and launch boundary | OIDC/OAuth/JWT validation, replay and cross-tenant negative tests, grade-return authorization |
+| QTI 3.0.1 | Assessment import/export adapter | Item/test/results round trips, accessibility preservation and scoring equivalence tests |
+
+This research refresh updates the engineering baseline only. It does not mark any ULMS module complete, establish legal compliance, or claim external certification.
