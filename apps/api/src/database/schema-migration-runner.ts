@@ -15,6 +15,7 @@ import { applyAdmissionsSchemaMigration, ADMISSIONS_SCHEMA_MIGRATION_VERSION } f
 import { applyCommunicationsNotificationsMigration, COMMUNICATIONS_NOTIFICATIONS_MIGRATION_VERSION } from './migrations/communications-notifications-20261219';
 import { applyCommunicationsPreferencesMigration, COMMUNICATIONS_PREFERENCES_MIGRATION_VERSION } from './migrations/communications-preferences-20261224';
 import { applyPlatformIntegrationGovernanceMigration, PLATFORM_INTEGRATION_GOVERNANCE_MIGRATION_VERSION } from './migrations/platform-integration-governance-20261221';
+import { applyAcademicCalendarMigration, ACADEMIC_CALENDAR_MIGRATION_VERSION } from './migrations/academic-calendars-20261225';
 import { applyStudentIdentityProjectionMigration, STUDENT_IDENTITY_PROJECTION_MIGRATION_VERSION } from './migrations/student-identity-projection-20261130';
 import { applyTenantAuthorizationPolicyMigration, TENANT_AUTHORIZATION_POLICY_MIGRATION_VERSION } from './migrations/tenant-authorization-policies-20261129';
 import { applyPlatformAdminAuthorizationOutcomeMigration, PLATFORM_ADMIN_AUTHORIZATION_OUTCOME_MIGRATION_VERSION } from './migrations/platform-admin-authorization-outcomes-20261129';
@@ -160,6 +161,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: PLATFORM_INTEGRATION_GOVERNANCE_MIGRATION_VERSION,
     apply: () => applyPlatformIntegrationGovernanceMigration(db),
+  }, {
+    version: ACADEMIC_CALENDAR_MIGRATION_VERSION,
+    apply: () => applyAcademicCalendarMigration(db),
   }];
 
   for (const migration of migrations) {
