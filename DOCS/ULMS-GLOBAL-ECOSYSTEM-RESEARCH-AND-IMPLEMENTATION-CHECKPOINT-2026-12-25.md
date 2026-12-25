@@ -109,3 +109,44 @@ React/TypeScript/Vite/Tailwind/PWA shell; NestJS/Fastify APIs; OIDC/PKCE and ten
 A module is not complete because it has a policy file, migration, test fixture, documentation page, green CI run or open pull request. Whole-module acceptance requires an integrated user lifecycle, trusted authorization and tenant isolation, durable persistence, audit/outbox consistency, failure/recovery behavior, automated tests (including replica-set and browser tests where applicable), operational observability and evidence that the feature works in its target environment.
 
 **No omission policy:** keep all 91 modules in the canonical register, maintain all 16 workstreams, reconcile both repositories semantically, and report only verified commits, merges and checks. Do not force-merge stale branches or bypass required CI.
+
+
+## 8. Later primary/companion parity and official research refresh — 2026-12-25
+
+### Corrected repository access and ownership evidence
+
+The connected GitHub account for `helloinnovators4` now verifies admin, maintain, push, pull and triage permissions on `helloinnovators4/ulms`. The `developulms` account separately verifies admin/write permissions on `developulms/ulms`. Both repositories are therefore writable through their respective authorized connections. Do not retain older statements that the companion is read-only; those statements described a different connection context and are superseded by this access check.
+
+### Latest observed mainline snapshots
+
+- Primary `developulms/ulms` main: `1bc02580d8dd28329f687d09dfdbe7499c7ad011`, 25 December 2026.
+- Companion `helloinnovators4/ulms` main: `8464955bd8185093decb76526dfaaaa40eea045b`, 25 December 2026.
+- Primary open PR count observed: 73. Companion open PR count observed: 13. Counts are point-in-time only.
+- Companion's existing PR #391 is the global research mirror; PR #392 is the canonical 91-module catalogue sync; PR #390 is a tenant-scoped academic calendar API first slice. Keep these separate and review their dependency and acceptance evidence.
+
+### Refreshed global standards and security research
+
+- 1EdTech standards portal identifies Edu-API as higher-education enterprise data exchange across organizations, courses, enrolments and outcomes; LTI covers secure external tool launch and exchange; OneRoster is the K–12 counterpart. ULMS should use Edu-API as the higher-education SIS/LMS exchange target and LTI 1.3 for tool integration. https://standards.1edtech.org/
+- 1EdTech roadmap describes Edu-API early-adopter implementations and certification-suite work, including a planned higher-education Gradebook Service. Keep the gradebook adapter versioned and do not hard-couple to evolving draft profiles. https://www.1edtech.org/standards/roadmap
+- QTI 3.0.1 defines interchange of assessment items, tests, usage data and results reporting, with accessibility-related delivery support. Validate imported packages and never execute imported content as trusted application code. https://www.imsglobal.org/spec/qti/v3p0/impl/
+- CASE 1.1 and Caliper support machine-readable learning outcomes/frameworks and learning activity analytics. Preserve framework identifiers, version/provenance and separation between analytics events and official grades/transcripts. https://www.imsglobal.org/spec/case/v1p1/impl/
+- OWASP Multi-Tenant Security requires trusted server-derived tenant context and considers HTTP, queues, workers, caches, storage, resource controls, offboarding and audit. Re-establish authorization at delayed-work consumption and scope idempotency/deduplication and dead-letter access. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP Secure by Design recommends idempotent handlers, local ACID transactions, saga orchestration and compensating actions. ULMS should use outbox/inbox and reconciliation rather than claiming exactly-once transport across services. https://owasp.github.io/www-project-secure-by-design-framework/
+- OWASP MCP security guidance is a relevant pattern for agent/tool isolation: derive tenant scope from validated identity, isolate model/tool state and require resource-bound authorization for each action; a broad prior approval must not authorize unrelated later operations. https://github.com/OWASP/MCP-Security-Testing-Guide/blob/main/04.%20Secure%20MCP%20Development.md
+
+### Exact-head CI evidence observed in the primary repository
+
+- Primary PR #1162 (COM-004 strict template-render input snapshot) exact head `0ef152d6586c31e76113fb5428ff8c4a8efa935c`: six checks completed successfully, including CI, CodeQL, dependency review, API container build, TypeScript/JavaScript analysis and governance. It remains a draft; this verifies a focused security increment, not COM-004 completion.
+- Primary PR #1143 (offline conflict persistence/review) exact head `a790f6ff15b49acb45ada81d1339c706dde9bf4d`: eight reported checks completed successfully. It remains a draft and is based on the OFF-004 dependency branch rather than main; do not merge without reconciling its dependency stack.
+- Primary PR #1160 research update has advanced to head `5133294874d301ed588f3105579f5167da05b007`; at the latest poll its governance, dependency review, CodeQL and CI runs had been queued. Wait for checks on this exact head before calling it green.
+
+### Required cross-repository reconciliation method
+
+1. Treat primary `docs/modules/catalog.md` and its matching frontend catalogue data as the canonical 91-module register for status reconciliation, while preserving companion-only module implementations and acceptance evidence.
+2. Compare stable module IDs, files, migrations, API routes, tests, documentation and dependency ancestry across both repositories.
+3. Transfer unique source implementations only after reviewing their contracts and dependencies; never overwrite a stronger or more complete implementation with an older mirror.
+4. Keep separate commits and PRs in both repositories. Verify each repository's own CI and exact commit before merging.
+5. Report source-code parity, catalogue parity and live-runtime parity as separate measures. Matching catalogues do not prove matching code or deployed behavior.
+6. Maintain all 91 modules and 16 workstreams; preserve history and mark a module complete only after integrated lifecycle, tenant isolation, durable persistence, audit/outbox, failure recovery and applicable replica-set/browser/accessibility acceptance.
+
+**No omission rule:** reconcile every unique branch and capability by evidence, not PR title or file-name similarity. Do not force-merge stale branches or bypass required CI.
