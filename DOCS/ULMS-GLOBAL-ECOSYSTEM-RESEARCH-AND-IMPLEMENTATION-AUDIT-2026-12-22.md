@@ -1051,3 +1051,52 @@ The 2026-12-23 global standards crosswalk delta records current primary-source c
 
 - The PPL-001 frontend contract branch advanced to exact head `344968ba63d4df0f2a23b26b252b971841f57df9`. In addition to bounded deterministic email validation, response validation now rejects unsupported phone values; command and response contracts are aligned with the API's phone rules.
 - The updated exact-head CI checks had not yet appeared at the latest verification. PR #1032 remains draft and unmerged. The original repository still has no equivalent frontend contract/workspace path, so no source mirror is applicable.
+
+
+## 15. Comparative platform architecture refresh — 25 December 2026
+
+This refresh adds current official product and standards documentation to the comparative research baseline. It is an architecture-learning exercise, not a feature or certification claim.
+
+### Moodle Workplace — multi-tenant governance
+
+Moodle Workplace documents tenant-specific users, hierarchies, roles, themes, reports and learning entities within a shared instance. Its documentation also notes that some organisations may require separate sites when physical data separation is mandatory.
+
+ULMS consequence: retain explicit tenant boundaries for identity, data, configuration, policy and reporting; document the isolation model and offer deployment/data-residency profiles rather than implying that logical partitioning satisfies every institution's sovereignty requirements. Tenant sharing must be an explicit, audited policy—not a default side effect.
+
+Source: https://docs.moodle.org/503/en/Multitenancy
+
+### Open edX — modularity and independently deployed capabilities
+
+Open edX describes a platform combining a central modular platform with independently deployable applications and React micro-frontends, communicating through stable documented APIs. This demonstrates the value of separating specialised experiences while maintaining clear service contracts.
+
+ULMS consequence: keep the React workspace modular and domain-oriented; extract independently deployable services only where ownership, scaling, security boundaries or release independence justify the operational cost. Establish versioned API contracts and avoid a distributed-monolith of tightly coupled services.
+
+Sources: https://docs.openedx.org/en/latest/developers/references/developer_guide/architecture.html ; https://docs.openedx.org/en/latest/developers/concepts/platform_overview.html
+
+### Frappe Education / ERPNext — integrated institutional operations
+
+Frappe Education documents student and teacher management, admissions, courses, fees, scheduling and student self-service, with ERPNext providing adjacent accounting and business capabilities. Its framework also highlights app extensibility and multiple deployment/tenant models.
+
+ULMS consequence: design complete institutional lifecycles across academic, people, finance and service domains, while retaining ULMS-native TypeScript/MongoDB foundations and clear bounded contexts. Reuse workflow and extensibility lessons; do not import another platform's assumptions or couple ULMS to its runtime.
+
+Sources: https://docs.frappe.io/education/introduction ; https://docs.frappe.io/erpnext/education-module-in-erpnext ; https://docs.frappe.io/framework/user/en/basics/why
+
+### Zero-trust implementation guidance
+
+NIST SP 1800-35 (June 2025) provides implementation examples for zero-trust architectures across on-premises and multiple cloud environments, complementing SP 800-207's resource-centred model.
+
+ULMS consequence: treat users, services, workers and devices as separately authenticated principals; bind each request/job to verified tenant and subject context; re-authorize sensitive actions at resource boundaries; and test identity, device, service and tenant claims independently. MAC workers must use narrow service identities, fencing, leases and auditable execution—not administrator credentials reused as automation tokens.
+
+Source: https://pages.nist.gov/zero-trust-architecture/
+
+### Current normative references reconfirmed
+
+- Edu-API v1.0 is Final; the best-practices guide v1.0 is Candidate Final; Gradebook Service v1.0 is Public Candidate Final. Keep maturity status visible in the standards registry: https://standards.1edtech.org/edu-api/ and https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- LTI provides secure institutional tool integration and services for deep linking, grade exchange and names/roles: https://www.1edtech.org/standards/lti
+- QTI supports exchange of assessment items, tests and results: https://www.1edtech.org/standards/qti/index
+- OWASP ASVS 5.0.0 is a stable security verification standard, not an OWASP certification: https://asvs.owasp.org/
+- GDPR principles include lawfulness, purpose limitation, minimisation, accuracy, storage limitation, integrity/confidentiality and accountability: https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en
+- NIST SP 800-207 rejects implicit trust based only on network location or asset ownership: https://www.nist.gov/publications/zero-trust-architecture
+- W3C advises using WCAG 2.2 for current accessibility work: https://www.w3.org/TR/WCAG22/
+
+No research reference above independently establishes ULMS compliance, certification, production readiness or module acceptance. Those claims require implementation-specific evidence and appropriately scoped testing.
