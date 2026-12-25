@@ -33,6 +33,16 @@ export interface TenantMembershipRecord extends TenantDocument {
   roleIds: string[]; validFrom?: Date; validUntil?: Date;
 }
 
+/**
+ * Recognise duplicate-key failures at the persistence boundary so domain services
+ * do not need a runtime dependency on the MongoDB driver.
+ */
+export function isMongoDuplicateKeyError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const code = Object.getOwnPropertyDescriptor(error, 'code')?.value;
+  return typeof code === 'number' && code === 11000;
+}
+
 @Injectable()
 export class MongoDatabaseService implements OnModuleInit, OnModuleDestroy {
   #client?: MongoClient;
