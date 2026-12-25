@@ -176,3 +176,24 @@ Cross-cutting research remains: GDPR and EU data protection; EU AI Act risk clas
 
 ### Next execution order
 Continue independent parallel work in academic, admissions, finance, library, analytics, communications, offline/device and MAC/MAD while keeping shared prerequisites strict: immutable tenant context; route/worker/cache/search/export authorization; MongoDB replica-set integrity and least-privilege roles; audit/outbox; provider secret isolation; exact-head CI; browser/device acceptance; synchronized 91-module evidence. Fix failing checks at their source, re-run exact-head workflows, and only promote a module when its complete acceptance criteria are met.
+
+
+## 8. Official-source verification refresh — 2026-12-25
+
+This refresh rechecked primary standards and vendor documentation. It adds no certification or compliance claim.
+
+- 1EdTech Edu-API v1.0 specifies higher-education enterprise data exchange, including persons, organizations, academic sessions, course offerings and enrolments; retain canonical ULMS entities and implement versioned REST/JSON adapters. https://standards.1edtech.org/edu-api/specifications/standards/v1p0/ and https://www.1edtech.org/standards/edu-api
+- 1EdTech LTI supports secure learning-tool integration, trusted user/role context and assignment/grade exchange; isolate external-tool launch and grade passback behind tenant-authorized adapters. https://www.1edtech.org/standards/lti
+- 1EdTech's standards portal distinguishes integration, content and analytics standards; select standards by actual domain need rather than implementing every specification indiscriminately. https://standards.1edtech.org/
+- OWASP Multi-Tenant Security highlights tenant-context injection, cross-tenant leakage, asynchronous-work isolation, tenant-aware rate/resource controls and onboarding/offboarding risks. Turn these into explicit threat scenarios and negative tests across HTTP, workers, queues, caches and storage. https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html
+- OWASP ASVS 5.0.0 is the current stable release identified by the official project page (published 2025-05-30); use its machine-readable requirements as traceable security acceptance criteria. https://asvs.owasp.org/
+- MongoDB documents multi-document ACID transactions and their configured read/write concern semantics; Change Streams are available on replica sets and sharded clusters. ULMS must test its exact deployment topology, transaction retry behavior, resume-token handling and idempotent downstream effects. https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+- WCAG 2.2 is a W3C Recommendation; use it as the accessibility verification target for web and mobile interfaces, with criterion-level tests and manual assistive-technology review. https://www.w3.org/TR/WCAG22/
+- UCISA HERM provides higher-education business/data reference models for whole-institution capability mapping. Use it as a completeness cross-check, not as a prescriptive ULMS data model. https://www.ucisa.ac.uk/Communities/Enterprise-Architecture/HERM
+
+### Implementation consequences from this refresh
+1. Add explicit tenant-context threat cases for asynchronous work, tenant quotas, offboarding and resource isolation.
+2. Maintain a standards-adapter conformance matrix, including specification version, supported profile, data mapping, provenance, test fixtures and unsupported fields.
+3. Test MongoDB behavior against the actual replica-set deployment, not a standalone database substitute.
+4. Tie accessibility acceptance to WCAG 2.2 success criteria and observable user journeys.
+5. Cross-check all institutional lifecycle capabilities against HERM while retaining ULMS's independent domain model.
