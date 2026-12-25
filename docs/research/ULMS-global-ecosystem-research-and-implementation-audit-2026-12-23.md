@@ -589,3 +589,23 @@ The highest-value shared blockers remain trusted tenant-context propagation acro
 - Keep module status synchronized to implementation evidence. Partial policy, route, screen, scaffold, documentation or isolated CI does not equal module completion.
 - A green check in one repository does not substitute for the other. Recheck exact PR head, base, mergeability, required checks and post-merge workflows.
 - No production deployment, destructive database operation, tenant mutation or credential exposure is implied by this audit.
+
+
+## Additional global research coverage — 2026-12-25
+
+The global standards inventory is expanded beyond LMS-only integration:
+
+- **Higher-education interoperability:** Edu-API v1.0 is listed Final in the 1EdTech standards portal. It targets exchange of organizations, courses, enrollments and outcomes between higher-education administrative and learning systems. The Best Practices and Implementation Guide is listed Candidate Final. Do not describe ULMS as certified without the applicable formal conformance process. https://standards.1edtech.org/edu-api/ https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- **Learning tool integration:** LTI 1.3 and LTI Advantage provide secure tool launch, role/context exchange, deep linking and assignment/grade services. Treat LTI as an adapter boundary; ULMS native learning must remain usable without external tools. Prefer LTI 1.3; avoid introducing deprecated LTI 1.1 for new integrations. https://www.1edtech.org/standards/lti
+- **Roster exchange:** OneRoster 1.2 remains relevant to K-12 and mixed education ecosystems, but it is not a substitute for higher-education Edu-API. Use an explicit mapping adapter only where an institution's partner requires it. https://www.1edtech.org/specifications
+- **Learning analytics:** Caliper Analytics 1.2 provides a common event vocabulary for learning activity analytics. Map internal domain events to Caliper through a governed adapter; do not make analytics depend on a third-party event schema. https://www.1edtech.org/specifications
+- **Learner credentials:** Comprehensive Learner Record and Open Badges provide portable achievement/credential models. Keep issuance, verification, revocation, issuer authority and learner consent in a dedicated credential service. https://www.1edtech.org/specifications
+- **Security and API lifecycle:** NIST SP 800-207 supplies the zero-trust architecture model. NIST SP 800-228 (June 2025) adds practical API protection guidance for cloud-native systems, covering API inventory/contracts, request validation, identity and authorization, service-to-service controls, rate limiting, timeouts and circuit breakers. Map these to ULMS CI and runtime policy checks. https://csrc.nist.gov/pubs/sp/800/207/final https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-228-upd1.pdf
+- **Application security:** OWASP ASVS 5.0.0 is a verification catalogue, not a certification claim. Select applicable controls by risk and link each to code, test and operational evidence. https://asvs.owasp.org/
+- **Accessibility:** WCAG 2.2 is the accessibility engineering target. Automated scanning is insufficient by itself; require keyboard, screen-reader, zoom/reflow and assistive-technology acceptance. https://www.w3.org/TR/WCAG22/
+- **Data and event durability:** MongoDB multi-document transactions are available on replica sets and sharded clusters. ULMS transactional outbox/inbox and idempotent consumers remain the domain-event source of truth; change streams are a delivery/notification mechanism, not a replacement for durable event records. https://www.mongodb.com/docs/manual/core/transactions/ https://www.mongodb.com/docs/manual/changeStreams/
+- **Observability:** OpenTelemetry provides vendor-neutral traces, metrics and logs. Establish tenant-safe correlation and redaction rules; telemetry must not leak student records, tokens, secrets or cross-tenant identifiers. https://opentelemetry.io/docs/
+
+### Research-to-implementation rule
+
+Each adopted standard must have: (1) a bounded ULMS adapter or internal control, (2) versioned contract and ownership, (3) tenant/privacy/security review, (4) automated conformance tests where possible, and (5) an explicit status of planned / partial / implemented / accepted. Standards adoption alone does not establish certification or module completion.
