@@ -5,6 +5,31 @@ export const DEFAULT_REGIONAL_SETTINGS = Object.freeze({
   academicYearStartMonth: 9
 });
 
+const REGIONAL_SETTING_KEYS = new Set(["locale", "timeZone", "currency", "academicYearStartMonth"]);
+
+function snapshotRegionalSettings(value) {
+  try {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return null;
+
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    const keys = Reflect.ownKeys(descriptors);
+    if (keys.some(key => typeof key !== "string" || !REGIONAL_SETTING_KEYS.has(key))) return null;
+
+    const snapshot = Object.create(null);
+    for (const key of keys) {
+      const descriptor = descriptors[key];
+      if (!descriptor.enumerable || !Object.hasOwn(descriptor, "value")) return null;
+      snapshot[key] = descriptor.value;
+    }
+    return snapshot;
+  } catch {
+    // Hostile Proxy traps and reflection failures must not execute getters or escape validation.
+    return null;
+  }
+}
+
 function validLocale(value, fallback) {
   if (typeof value !== "string" || !value.trim()) return fallback;
   try { return Intl.getCanonicalLocales(value.trim())[0] || fallback; }
@@ -25,12 +50,14 @@ function validCurrency(value, fallback) {
 }
 
 export function normalizeRegionalSettings(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return { ...DEFAULT_REGIONAL_SETTINGS };
-  const month = Number(value.academicYearStartMonth);
+  const snapshot = snapshotRegionalSettings(value);
+  if (!snapshot) return { ...DEFAULT_REGIONAL_SETTINGS };
+  const rawMonth = snapshot.academicYearStartMonth;
+  const month = typeof rawMonth === "number" || typeof rawMonth === "string" ? Number(rawMonth) : Number.NaN;
   return {
-    locale: validLocale(value.locale, DEFAULT_REGIONAL_SETTINGS.locale),
-    timeZone: validTimeZone(value.timeZone, DEFAULT_REGIONAL_SETTINGS.timeZone),
-    currency: validCurrency(value.currency, DEFAULT_REGIONAL_SETTINGS.currency),
+    locale: validLocale(snapshot.locale, DEFAULT_REGIONAL_SETTINGS.locale),
+    timeZone: validTimeZone(snapshot.timeZone, DEFAULT_REGIONAL_SETTINGS.timeZone),
+    currency: validCurrency(snapshot.currency, DEFAULT_REGIONAL_SETTINGS.currency),
     academicYearStartMonth: Number.isInteger(month) && month >= 1 && month <= 12
       ? month
       : DEFAULT_REGIONAL_SETTINGS.academicYearStartMonth
@@ -39,7 +66,7 @@ export function normalizeRegionalSettings(value) {
 
 export function formatRegionalDate(value, settings, options = {}) {
   const regional = normalizeRegionalSettings(settings);
-  const dateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const dateOnly = typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
   const date = value instanceof Date ? value : new Date(dateOnly ? value + "T12:00:00.000Z" : value);
   if (Number.isNaN(date.getTime())) throw new RangeError("A valid date is required");
   return new Intl.DateTimeFormat(regional.locale, {
