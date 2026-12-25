@@ -211,3 +211,14 @@ Primary repository PR #1010 merged a partial FIN-002 linked reversal policy. The
 - Primary global research now covers Edu-API, LTI, QTI 3.0/3.0.1, CASE, Caliper, Common Cartridge, Open Badges 3.0, CLR, OIDC, EUDI Wallet, GDPR, WCAG 2.2, EU AI Act education high-risk use cases, PCI DSS, MongoDB transactions/change streams and OpenTelemetry.
 - Primary catalogue remains **91 In progress / 0 Planned / 0 fully accepted / 0 verified complete**. Companion catalogue remains **75 In progress / 16 Planned**.
 - This companion update is documentation parity only. PPL-001 source code, migration 0055 and its tests have **not** been ported here. Do not claim source-code or runtime parity.
+
+
+## Current whole-ecosystem programme checkpoint — 25 December 2026
+
+The canonical development programme is maintained in [developulms/ulms](https://github.com/developulms/ulms), with a 91-row atomic module catalogue across 16 workstreams. Its 25 December 2026 mainline snapshot records **91 In progress, 0 Planned, 0 fully implemented and verified**. “In progress” means active or partial implementation; it does not mean complete, integrated, accepted or production-ready. No module is promoted to complete without module-level acceptance evidence.
+
+The companion repository remains independently maintained and is not assumed to have source-code parity with the primary repository. Its older 75 In progress / 16 Planned catalogue count is a historical companion snapshot, not the current canonical programme count. Open parity work must be reconciled file-by-file and module-by-module; do not blindly copy files, lockfiles, branches or migration histories between repositories.
+
+See the [25 December global ecosystem research and implementation audit](ULMS-global-ecosystem-research-and-implementation-audit-2026-12-25.md) for the complete research landscape, verified implementation boundaries, 16 parallel workstreams, remaining gaps and acceptance policy. See the [primary canonical 91-module catalogue](https://github.com/developulms/ulms/blob/main/docs/modules/catalog.md) for current row-level status.
+
+Latest inspected mainline checks on 25 December passed the companion repository's CI, CodeQL, dependency audit and governance workflows for commit `50251c6d68df67a40b3ec696a14015bcbc8238aa`. This is commit-specific evidence only; it is not a claim of full module acceptance or production readiness.
