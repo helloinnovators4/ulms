@@ -262,3 +262,25 @@ The primary catalogue currently reports 91 modules in progress and zero accepted
 - **European Digital Credentials for Learning (EDC):** Europass provides an infrastructure to issue, view, store, share and verify electronically sealed learning credentials, including diplomas, micro-credentials and transcripts. ULMS should investigate an adapter/issuer pathway, not hardwire a single wallet or credential vendor: https://europass.europa.eu/en/european-digital-credentials and https://europass.europa.eu/en/european-digital-credentials-learning
 
 These requirements should become traceable controls and acceptance tests in IAM, REC, ANA, MAC, AI and credential modules. External standards references are research inputs, not evidence of ULMS compliance.
+
+## Autonomous development checkpoint — 2026-12-25 (continued)
+
+### Newly validated research sources
+- 1EdTech Edu-API v1.0 specifies higher-education data exchange across SIS, LMS and campus applications, including persons, organizations, academic sessions, course offerings and enrollments: https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- 1EdTech LTI Core 1.3 supports secure launches and OAuth 2.0 / OpenID Connect integration: https://standards.1edtech.org/lti/
+- 1EdTech QTI 3.0 enables digital exchange of assessment items, tests, usage data and results: https://www.imsglobal.org/node/196951
+- Open Badges 3.0 aligns with Verifiable Credentials Data Model 2.0 and supports portable achievement credentials: https://www.imsglobal.org/spec/ob/v3p0
+- OWASP ASVS 5.0.0 remains the stable application-security baseline: https://github.com/OWASP/ASVS
+
+### Additional primary-repository implementation increments
+- [PR #1144](https://github.com/developulms/ulms/pull/1144), LIB-004: reservation-hold request and queue input snapshots, strict property allowlists, tenant-bound queue projection, FIFO validation and adversarial tests. Initial CI failed in the test step. The failure was traced to the queue snapshot not checking duplicate idempotency keys while the regression test expects that invariant. The implementation now checks both hold IDs and idempotency keys. Latest rerun on head `5f0885cb72b6e633c006a362a32d42a37197a505`: CI and CodeQL were still running at this checkpoint; API container, dependency review and governance passed. Do not merge until the rerun passes.
+- [PR #1145](https://github.com/developulms/ulms/pull/1145), ACA-006: strict immutable request snapshots for admissions intake, application, lifecycle, withdrawal and decision validation; dense bounded qualification-code arrays; adversarial proxy/accessor/hidden/unknown/symbol/sparse-array tests. Draft PR; exact-head checks queued at this checkpoint. End-to-end admissions provisioning and full lifecycle acceptance remain outstanding.
+- [PR #1143](https://github.com/developulms/ulms/pull/1143), OFF-004: inspected CI, CodeQL, dependency review and governance passed; remains draft and stacked on unresolved OFF-003/OFF-002 dependency chain.
+
+### Research-document PR verification
+- Primary research [PR #1142](https://github.com/developulms/ulms/pull/1142), head `4d71583c06684c3402e9f42665067b756a82587e`: CI, CodeQL, dependency review and governance passed.
+- Companion research [PR #381](https://github.com/helloinnovators4/ulms/pull/381), head `13d117e0d3d4983fe5ddc81096debc442a23bb70`: CI, CodeQL, dependency vulnerability audit and governance passed.
+- These research PRs remain open; passing checks do not imply merged documentation or repository parity.
+
+### Acceptance boundary
+No PR in this checkpoint is claimed merged or deployed. The 91-module catalogue remains a programme inventory, not 91 completed modules. Continue implementation in parallel, preserve dependency order, and promote modules only after functional, security, tenant-isolation and integration acceptance.
