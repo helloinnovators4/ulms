@@ -46,7 +46,7 @@ function dateOnly(value: unknown, label: string): Date {
 }
 function iso(value: Date): string { return value.toISOString(); }
 
-export function normalizeAcademicCalendarDraft(input: unknown): Omit<AcademicCalendar, '_id' | 'tenantId' | 'createdBy' | 'createdAt' | 'updatedBy' | 'updatedAt'> {
+export function normalizeAcademicCalendarDraft(input: unknown): Pick<AcademicCalendar, 'academicYearCode' | 'name' | 'timezone' | 'startDate' | 'endDate' | 'status' | 'terms'> {
   const raw = snapshotRecord(input, 'Academic calendar', [
     'academicYearCode', 'name', 'timezone', 'startDate', 'endDate', 'terms', 'policyId',
   ]);
@@ -62,17 +62,18 @@ export function normalizeAcademicCalendarDraft(input: unknown): Omit<AcademicCal
   const startDate = dateOnly(raw.startDate, 'Calendar start date');
   const endDate = dateOnly(raw.endDate, 'Calendar end date');
   if (startDate > endDate) throw new BadRequestException('Calendar date range is invalid');
-  if (!Array.isArray(raw.terms) || Object.getPrototypeOf(raw.terms) !== Array.prototype || raw.terms.length < 1 || raw.terms.length > 50) {
+  const rawTerms = raw.terms;
+  if (!Array.isArray(rawTerms) || Object.getPrototypeOf(rawTerms) !== Array.prototype || rawTerms.length < 1 || rawTerms.length > 50) {
     throw new BadRequestException('One to fifty calendar terms are required');
   }
-  const termKeys = Reflect.ownKeys(raw.terms);
-  if (termKeys.length !== raw.terms.length + 1 || termKeys.some(key => typeof key !== 'string' ||
+  const termKeys = Reflect.ownKeys(rawTerms);
+  if (termKeys.length !== rawTerms.length + 1 || termKeys.some(key => typeof key !== 'string' ||
     (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= raw.terms.length)))) {
     throw new BadRequestException('Calendar terms must be a dense array without extra properties');
   }
   const denseTerms: unknown[] = [];
   for (let index = 0; index < raw.terms.length; index += 1) {
-    const descriptor = Object.getOwnPropertyDescriptor(raw.terms, String(index));
+    const descriptor = Object.getOwnPropertyDescriptor(rawTerms, String(index));
     if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
       throw new BadRequestException('Calendar terms must contain data elements only');
     }
