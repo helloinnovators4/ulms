@@ -27,6 +27,17 @@ describe('academic calendar draft validation', () => {
     ] })).toThrow(BadRequestException);
   });
 
+  it('rejects sparse or extended term arrays', () => {
+    const sparse = new Array(2);
+    sparse[0] = valid.terms[0];
+    sparse[1] = valid.terms[1];
+    delete sparse[1];
+    expect(() => normalizeAcademicCalendarDraft({ ...valid, terms: sparse })).toThrow(BadRequestException);
+    const extended = [...valid.terms] as typeof valid.terms & { extra?: string };
+    extended.extra = 'not-allowed';
+    expect(() => normalizeAcademicCalendarDraft({ ...valid, terms: extended })).toThrow(BadRequestException);
+  });
+
   it('rejects unknown fields, accessors and caller-supplied policy references', () => {
     expect(() => normalizeAcademicCalendarDraft({ ...valid, tenantId: 'other-tenant' })).toThrow(BadRequestException);
     const accessor = Object.defineProperty({ ...valid }, 'name', { enumerable: true, get: () => 'hostile' });
