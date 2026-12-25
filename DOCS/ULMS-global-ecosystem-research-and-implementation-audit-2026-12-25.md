@@ -388,3 +388,11 @@ The following official references were rechecked for this update. Treat them as 
 3. MAC is the privileged control plane; MAD is an evidence-based observability plane. Keep secrets as references, require scoped authorization and audit privileged actions.
 4. Tenant isolation must cover HTTP, background jobs, outbox/inbox, caches, search, files, analytics, exports and device synchronization.
 5. A module is complete only after authenticated end-to-end workflows, strict persistence/migrations, authorization, audit/outbox, failure recovery, replica-set and cross-tenant tests, frontend accessibility, operations and synchronized documentation pass.
+
+
+## Repository execution update — 25 December 2026
+
+- Companion PR #389 merged as `23a2e54b092e569b6a97ceb22105f2e947be416d` after all four exact-head workflows passed (ULMS CI, CodeQL, dependency vulnerability audit and repository governance). It documents the canonical calendar/term/course-offering API prerequisite before attendance parity; it does not add runtime API behavior.
+- Primary PR #1158 delivered the first attendance API increment and primary PR #1159 delivered the transactionally coupled correction ledger. These primary changes are evidence for domain requirements only; they have not been copied into this repository.
+- The companion academic backend remains incomplete: canonical calendar/term persistence and API, course-offering lifecycle, dependency registry, transactional audit/outbox integration and replica-set HTTP acceptance remain required before attendance parity.
+- Companion and primary package baselines, source layouts, migration runners, security controls and tests remain independently governed.
