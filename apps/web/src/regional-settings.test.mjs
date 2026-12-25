@@ -24,6 +24,29 @@ test("rejects malformed regional settings without trusting caller input", () => 
   assert.deepEqual(normalizeRegionalSettings({ locale: ["en-US"], currency: 123 }), DEFAULT_REGIONAL_SETTINGS);
 });
 
+test("snapshots only plain own data properties and never invokes accessors", () => {
+  let invoked = false;
+  const accessor = { timeZone: "UTC", currency: "EUR", academicYearStartMonth: 9 };
+  Object.defineProperty(accessor, "locale", { enumerable: true, get() { invoked = true; return "nl-NL"; } });
+  assert.deepEqual(normalizeRegionalSettings(accessor), DEFAULT_REGIONAL_SETTINGS);
+  assert.equal(invoked, false);
+
+  const inherited = Object.create({ locale: "nl-NL" });
+  inherited.timeZone = "Europe/Amsterdam";
+  assert.deepEqual(normalizeRegionalSettings(inherited), DEFAULT_REGIONAL_SETTINGS);
+
+  const hidden = { locale: "nl-NL" };
+  Object.defineProperty(hidden, "extra", { value: "ignored", enumerable: false });
+  assert.deepEqual(normalizeRegionalSettings(hidden), DEFAULT_REGIONAL_SETTINGS);
+
+  const symbol = { locale: "nl-NL" };
+  symbol[Symbol("regional")] = true;
+  assert.deepEqual(normalizeRegionalSettings(symbol), DEFAULT_REGIONAL_SETTINGS);
+
+  const hostile = new Proxy({ locale: "nl-NL" }, { ownKeys() { throw new Error("blocked"); } });
+  assert.deepEqual(normalizeRegionalSettings(hostile), DEFAULT_REGIONAL_SETTINGS);
+});
+
 test("formats date-only academic calendar values without timezone day shifts", () => {
   const settings = { locale: "en-GB", timeZone: "Pacific/Kiritimati", currency: "EUR", academicYearStartMonth: 9 };
   assert.equal(formatRegionalDate("2026-09-01", settings), "1 Sept 2026");
