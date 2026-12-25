@@ -68,11 +68,11 @@ export function normalizeAcademicCalendarDraft(input: unknown): Pick<AcademicCal
   }
   const termKeys = Reflect.ownKeys(rawTerms);
   if (termKeys.length !== rawTerms.length + 1 || termKeys.some(key => typeof key !== 'string' ||
-    (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= raw.terms.length)))) {
+    (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= rawTerms.length)))) {
     throw new BadRequestException('Calendar terms must be a dense array without extra properties');
   }
   const denseTerms: unknown[] = [];
-  for (let index = 0; index < raw.terms.length; index += 1) {
+  for (let index = 0; index < rawTerms.length; index += 1) {
     const descriptor = Object.getOwnPropertyDescriptor(rawTerms, String(index));
     if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
       throw new BadRequestException('Calendar terms must contain data elements only');
