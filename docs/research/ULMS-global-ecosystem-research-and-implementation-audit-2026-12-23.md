@@ -510,3 +510,82 @@ Every lane must preserve trusted tenant context, authorization, privacy, audit/o
 
 ---
 Refresh prepared 2026-12-24. Research references are not certification, conformance, legal-compliance or production-deployment claims.
+
+
+## Live repository and standards refresh — 2026-12-25 (08:17 +03:00)
+
+### Current repository evidence
+
+- Both repositories were rechecked through their connected GitHub accounts. Both are public, default branch `main`, and the connected accounts have admin/maintain/push permissions. This confirms write access, not repository parity.
+- Primary `developulms/ulms` main now includes the Gradebook academic-term dependency adapter in the same MongoDB transaction as assessment persistence and the outbox event. It fails closed when the course offering has no valid academic-term reference. Focused service and replica-set HTTP integration coverage was added. This closes the primary assessment-adapter source gap only; it does not complete Gradebook or ACA-001.
+- Companion `helloinnovators4/ulms` has a materially different source tree and package baseline. Its inspected Gradebook API still writes assessments and audit evidence transactionally, but the inspected API source tree has no matching academic-term dependency service, migration or assessment registration adapter.
+- The companion's frontend course-offering contract exposes `academicTermId`, while the inspected institutional-resource authorization projection and strict migration allowlist expose `academicYear` and `termCode`. These fields must not be assumed equivalent. Trace the authoritative course-offering read/write path and canonical term identity before porting or implementing the adapter.
+- Both repositories' current canonical programme model is 91 modules across 16 workstreams, 91 In progress / 0 Planned / 0 fully verified. This is a conservative tracking classification, not a claim that 91 modules are implemented. The older 25/66 execution-PR snapshot is not the current mainline catalogue.
+- Open pull requests at the initial audit observation: primary 71 and companion 11. Subsequent research PRs #1156 and #385 were opened, and the two previously ready term-dependency research PRs #1155 and #384 were merged after all four observed checks passed. PR inventory must be refreshed before later merge decisions.
+
+### Academic-term dependency adapter follow-up
+
+Primary implementation evidence:
+- `services/api/src/academic/academic-term-dependency.service.ts`
+- `services/api/src/academic/gradebook.service.ts`
+- `services/api/test/gradebook-assessment-http.integration.test.cjs`
+- `services/api/test/academic-term-dependency-guard.integration.test.cjs`
+
+Companion source audit evidence:
+- `apps/api/src/academic/gradebook.service.ts`
+- `apps/api/src/academic/gradebook.service.spec.ts`
+- Companion academic API tree currently has no corresponding dependency service or migration.
+
+Required companion work, in order:
+1. Resolve the authoritative course-offering term identity and map it to the canonical academic calendar/term resource without conflating `academicTermId`, `academicYear` and `termCode`.
+2. Define tenant-scoped dependency persistence, strict schema validation and unique/guard indexes using the companion migration conventions.
+3. Implement a shared term dependency registry and serialization guard that is transactionally coupled to Gradebook assessment creation and terminal assessment lifecycle transitions.
+4. Couple domain audit and any event/outbox write to the same transaction, preserving companion-specific authorization, audit and tenant-collection abstractions.
+5. Add rollback, duplicate registration, cross-tenant isolation, concurrent term cancellation, legacy-record and idempotent release tests against the companion's MongoDB replica-set test topology.
+6. Reconcile API/frontend contract and documentation only after the backend identity mapping is established. Do not copy the primary service wholesale or silently change the companion's package/lockfile baseline.
+
+Primary remaining term adapters:
+- Attendance: no registration call was found in the inspected primary source tree.
+- Finance: no registration call was found; define the term-bound fee/invoice/ledger lifecycle before adding a dependency.
+- Course offering and enrolment already have adapters; do not duplicate them. Timetable adapter exists and has focused test evidence. Continue full replica-set lifecycle acceptance.
+
+### Official global research source validation
+
+These current official sources were rechecked as design inputs; they do not establish ULMS certification or compliance:
+
+- 1EdTech Edu-API v1.0 is listed Final; its Best Practices and Implementation Guide v1.0 is Candidate Final; its Conformance & Certification Guide is Final; and its Gradebook Service v1.0 is Public Candidate Final. Keep candidate service support explicitly labelled and do not claim conformance without the formal certification process. https://standards.1edtech.org/edu-api/ and https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- 1EdTech LTI supports secure learning-tool integration, including role/context exchange and grade return. Treat it as an optional adapter, not a dependency for native ULMS learning. https://www.1edtech.org/standards/lti
+- NIST SP 800-207 defines zero-trust architecture around resource-focused access and explicit subject/device authentication and authorization; network location must not confer implicit trust. https://csrc.nist.gov/pubs/sp/800/207/final
+- OWASP ASVS 5.0.0 is the stable application-security verification release. Map applicable requirements to testable ULMS controls; do not describe an internal mapping as OWASP certification. https://asvs.owasp.org/
+- WCAG 2.2 is the W3C-recommended current accessibility target. Retain WCAG 2.2 AA as the engineering baseline and supplement automated checks with manual keyboard, screen-reader and real-browser acceptance. https://www.w3.org/TR/WCAG22/
+- MongoDB documents multi-document ACID transactions and their availability on replica sets and sharded clusters; change streams are available on replica sets and sharded clusters. Keep transactional outbox records as the durable business-event source and use change streams as a delivery/notification mechanism, not as a substitute for outbox/idempotency. https://www.mongodb.com/docs/manual/core/transactions/ and https://www.mongodb.com/docs/manual/changestreams/
+
+### Whole-ecosystem execution priorities
+
+Continue all 16 workstreams in parallel behind shared acceptance gates:
+1. Platform and tenant foundations.
+2. Identity and access management.
+3. Master Admin Console (MAC).
+4. Master Admin Dashboard (MAD).
+5. Admissions.
+6. Academic administration.
+7. Gradebook and academic records.
+8. Learning and assessment.
+9. Finance and payments.
+10. Library services.
+11. Student services.
+12. Staff and faculty.
+13. Communications.
+14. Reporting and analytics.
+15. PWA and offline.
+16. Device SDK and integrations.
+
+The highest-value shared blockers remain trusted tenant-context propagation across HTTP/workers/events/caches/search/files/exports; complete route-level RBAC/ABAC and MFA/privileged identity; MongoDB replica-set lifecycle/rollback/concurrency tests; transactional outbox/inbox and idempotent recovery; API-to-frontend contract parity; provider/deployment and secret governance; accessibility; backup/restore and live authenticated acceptance.
+
+### Reporting and change-control rules
+
+- Keep both repositories independently buildable with their own Node/pnpm versions, lockfiles, scripts, migrations, tests and source layouts.
+- Reconcile file-by-file and subsystem-by-subsystem; never replace one repository wholesale with the other.
+- Keep module status synchronized to implementation evidence. Partial policy, route, screen, scaffold, documentation or isolated CI does not equal module completion.
+- A green check in one repository does not substitute for the other. Recheck exact PR head, base, mergeability, required checks and post-merge workflows.
+- No production deployment, destructive database operation, tenant mutation or credential exposure is implied by this audit.
