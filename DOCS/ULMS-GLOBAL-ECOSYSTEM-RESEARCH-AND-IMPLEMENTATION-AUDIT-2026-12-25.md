@@ -350,3 +350,8 @@ This dated addendum supplements the 25 December research snapshot; it does not r
 ### Research crosswalk remains applicable
 
 The core research references in this report remain the baseline: Moodle and Open edX extensibility patterns; 1EdTech Edu-API/LTI interoperability; MongoDB replica-set transactions/change streams; OAuth 2.0 Security BCP (RFC 9700), WebAuthn Level 3, NIST SP 800-207, OWASP ASVS 5.0, OpenTelemetry, GDPR Article 5 and WCAG 2.2. These are engineering inputs, not evidence that ULMS already conforms to every requirement.
+
+
+### 26 December CI failure analysis and regression repair
+
+A subsequent exact-head run for the LIB-001 catalog workspace branch exposed an additional API test failure in `services/api/test/notice-audiences-service.test.cjs`. The fixture retained a mutable reference to the created audience object; the simulated update mutated that same object, so the test's supposed stale version timestamp was inadvertently advanced along with the stored record. The production service correctly compares the caller's `expectedUpdatedAt` against the current persisted version and raises a conflict on stale updates. The test was corrected to capture the original timestamp as an immutable string before the update and reuse that stale value for the conflict assertion. Repair commit: `2339ee68463ad07dde055a25fee8d1246b9826a7`. This is a test-fixture correction, not a production service change. A new exact-head CI result for this commit had not yet appeared at the time of this addendum; do not treat the repair as passing until the workflow runs.
