@@ -179,28 +179,28 @@ Research updates inform implementation priorities. They do not constitute legal 
 
 ## Sixteen workstream execution snapshot — 2026-12-26 recheck
 
-The original repository's canonical frontend execution register defines these 16 workstreams. Its last detailed frontend status snapshot is dated 2026-12-24; the list below preserves those declared workstream statuses and does not imply a fresh live acceptance run for each workstream. The atomic module catalogue was rechecked on 2026-12-26 at 91 In progress / 0 Planned / 0 fully implemented and verified / 0 production-accepted.
+The 16 workstreams are the programme coordination layer. The canonical frontend execution register in the development repository is dated 2026-12-19 and defines scope/order, but it does not provide a current independently verified In progress / Partial / Planned status classification for all 16 workstreams. Therefore no 5/6/5 status split is asserted here. The atomic 91-module catalogue remains the status source of truth: 91 In progress / 0 Planned / 0 fully implemented and verified / 0 production-accepted.
 
-| # | Workstream | Last recorded execution state | Principal remaining work |
-|---:|---|---|---|
-| 01 | Application Shell | In progress | Browser accessibility and live authenticated lifecycle acceptance |
-| 02 | Authentication and Identity | Planned | Full OIDC/session, tenant membership, logout/revocation, MFA/step-up, recovery and provisioning lifecycle |
-| 03 | Master Admin Console (MAC) | In progress | Full privileged configuration, approvals, environment/secret lifecycle, Vercel sync, deployment and rollback |
-| 04 | Master Admin Dashboard (MAD) | In progress | Authoritative health, resource and financial metrics, alerts, provenance and live acceptance |
-| 05 | Admissions | In progress | ABAC activation, outbox delivery, downstream student/identity provisioning and acceptance |
-| 06 | Academic Administration | In progress | API/schema parity, ABAC, outbox, timetable/attendance and acceptance |
-| 07 | Gradebook and Results | Partial | Moderation, immutable results, release/revocation, transcripts and progression |
-| 08 | Learning and Assessment | Partial | Full course operations, content, activities, assessment and gradebook integration |
-| 09 | Finance | Planned | Fees, billing, payments, receipts, refunds, ledger, reconciliation and reporting |
-| 10 | Library | Planned | Catalogue, holdings, circulation, reservations, fines and digital resources |
-| 11 | Student Services | Partial | Full student services/case/advising workflows and cross-domain integration |
-| 12 | Staff and Faculty | Partial | Full staff lifecycle, appointments, workload, assignments, approvals and workspaces |
-| 13 | Communication | Planned | Durable notices, audience targeting, templates, preferences and delivery |
-| 14 | Reporting and Analytics | Planned | Authorized reporting, scheduled exports, provenance, freshness and privacy-safe aggregation |
-| 15 | PWA and Offline Experience | Partial | Encrypted/scope-bound persistence, durable sync queues, conflict handling and recovery |
-| 16 | Device SDK and Integrations | Partial | Device trust/revocation, SDK contracts, adapters, webhooks, APIs and observability |
+| # | Workstream | Main scope and outstanding delivery |
+|---:|---|---|
+| 01 | Application Shell | Responsive shell, tenant-aware navigation, accessible states, deep links and complete authenticated lifecycle acceptance. |
+| 02 | Authentication and Identity | OIDC/session lifecycle, verified memberships, MFA, revocation, recovery and provisioning. |
+| 03 | Master Admin Console (MAC) | Privileged configuration, tenant governance, secrets, environment management, integrations and deployment. |
+| 04 | Master Admin Dashboard (MAD) | Authoritative health, tenant/service/resource/financial metrics, alerts and drill-down. |
+| 05 | Admissions | Intakes, applicant self-service, eligibility, review, offers and student/identity handoff. |
+| 06 | Academic Administration | Organization hierarchy, calendars, programmes, curriculum, courses, enrolment and timetabling. |
+| 07 | Gradebook and Results | Assessment, grade entry, moderation, publication, revocation, transcripts and progression. |
+| 08 | Learning and Assessment | Course spaces, content, activities, assignments, assessment, feedback and LTI. |
+| 09 | Finance | Fees, billing, payments, receipts, refunds, ledger and reconciliation. |
+| 10 | Library | Catalogue, holdings, digital resources, circulation, reservations, fines and licensing. |
+| 11 | Student Services | Student support, advising, case management and cross-domain workflows. |
+| 12 | Staff and Faculty | Staff lifecycle, appointments, teaching assignments, workload and faculty services. |
+| 13 | Communication | Audience targeting, notices, templates, preferences, consent and durable delivery. |
+| 14 | Reporting and Analytics | Authorized reporting, scheduled exports, provenance, freshness and privacy-safe aggregation. |
+| 15 | PWA and Offline Experience | Installability, approved local data, encryption strategy, durable sync, conflicts and recovery. |
+| 16 | Device SDK and Integrations | Device trust/revocation, SDK contracts, adapters, webhooks, APIs and observability. |
 
-**Status reconciliation rule:** these are frontend workstream execution labels from the 2026-12-24 register, not atomic module roadmap labels. A workstream marked Planned or Partial can still contain modules whose catalogue label is In progress because a foundation increment has started. Neither label establishes module acceptance.
+**Status rule:** a workstream may contain modules at different implementation stages. Do not assign a single workstream status unless the underlying module evidence has been reconciled. The 91-module catalogue is the atomic progress register; the frontend traceability register is a route/acceptance crosswalk, not proof of implementation or acceptance.
 
 ## Browser OAuth architecture review gate
 
