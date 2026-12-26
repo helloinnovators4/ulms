@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import {
+  bindScopedOfflineCacheLifecycle,
+  createScopedOfflineCache,
+} from './scoped-offline-cache.mjs';
+
+function memoryStorage() {
+  const entries = new Map<string, any>();
+  return {
+    entries,
+    async get(key: string) { return entries.get(key) ?? null; },
+    async put(entry: any) { entries.set(entry.key, structuredClone(entry)); },
+    async delete(key: string) { entries.delete(key); },
+    async deleteScope(scope: string) {
+      let count = 0;
+      for (const [key, value] of entries) {
+        if (value.scope === scope) { entries.delete(key); count += 1; }
+      }
+      return count;
+    },
+    async listAll() { return [...entries.values()]; },
+  };
+}
+
+const base = {
+  tenantId: 'tenant-a',
+  subjectId: 'user-1',
+  kind: 'published-learning-content' as const,
+  recordId: 'course-101',
+};
+
+describe('scoped offline cache parity foundation', () => {
+  it('isolates approved published content by tenant and authenticated subject', async () => {
+    const cache = createScopedOfflineCache({ storage: memoryStorage(), now: () => 1000 });
+    await cache.put({ ...base, payload: { title: 'Course overview', sections: ['Week 1'] } });
+    expect(await cache.get(base)).toEqual({ title: 'Course overview', sections: ['Week 1'] });
+    expect(await cache.get({ ...base, subjectId: 'user-2' })).toBeNull();
+    expect(await cache.get({ ...base, tenantId: 'tenant-b' })).toBeNull();
+  });
+
+  it('rejects unapproved kinds, invalid scope identifiers and sensitive payload fields', async () => {
+    const cache = createScopedOfflineCache({ storage: memoryStorage(), now: () => 1000 });
+    await expect(cache.put({ ...base, kind: 'student-grades' as any, payload: { grade: 'A' } })).rejects.toThrow('OFFLINE_RECORD_ID_OR_KIND_INVALID');
+    await expect(cache.put({ ...base, tenantId: '../tenant', payload: { title: 'x' } })).rejects.toThrow('OFFLINE_SCOPE_INVALID');
+    await expect(cache.put({ ...base, payload: { title: 'x', accessToken: 'do-not-cache' } })).rejects.toThrow('OFFLINE_SENSITIVE_FIELD_REJECTED');
+    await expect(cache.put({ ...base, payload: ['not', 'an', 'object'] as any })).rejects.toThrow('OFFLINE_PAYLOAD_INVALID');
+  });
+
+  it('enforces bounded expiry and purges expired records', async () => {
+    const storage = memoryStorage();
+    let now = 1000;
+    const cache = createScopedOfflineCache({ storage, now: () => now });
+    await expect(cache.put({ ...base, payload: { title: 'x' }, ttlMs: 8 * 24 * 60 * 60 * 1000 })).rejects.toThrow('OFFLINE_TTL_INVALID');
+    await cache.put({ ...base, payload: { title: 'x' }, ttlMs: 100 });
+    now = 1100;
+    expect(await cache.get(base)).toBeNull();
+    expect(storage.entries.size).toBe(0);
+  });
+
+  it('rejects accessors and hostile proxy inputs without invoking getters', async () => {
+    const cache = createScopedOfflineCache({ storage: memoryStorage(), now: () => 1000 });
+    let calls = 0;
+    const hostile: Record<string, unknown> = { ...base, payload: { title: 'safe' } };
+    Object.defineProperty(hostile, 'tenantId', {
+      enumerable: true,
+      get() { calls += 1; return 'tenant-b'; },
+    });
+    await expect(cache.put(hostile as any)).rejects.toThrow('OFFLINE_INPUT_INVALID');
+    const proxy = new Proxy({ ...base, payload: { title: 'safe' } }, {
+      ownKeys() { throw new Error('blocked reflection'); },
+    });
+    await expect(cache.put(proxy as any)).rejects.toThrow('OFFLINE_INPUT_INVALID');
+    expect(calls).toBe(0);
+  });
+
+  it('snapshots caller identity before asynchronous storage can observe later mutation', async () => {
+    let release!: () => void;
+    const storage = memoryStorage();
+    const originalPut = storage.put;
+    storage.put = async (entry: any) => {
+      await new Promise<void>(resolve => { release = resolve; });
+      await originalPut(entry);
+    };
+    const cache = createScopedOfflineCache({ storage, now: () => 1000 });
+    const input: any = { ...base, payload: { title: 'safe' } };
+    const pending = cache.put(input);
+    input.tenantId = 'tenant-b';
+    input.subjectId = 'user-2';
+    release();
+    await pending;
+    expect([...storage.entries.values()][0].tenantId).toBe('tenant-a');
+    expect([...storage.entries.values()][0].subjectId).toBe('user-1');
+  });
+
+  it('clears only the previous verified scope after tenant context changes', async () => {
+    const storage = memoryStorage();
+    const cache = createScopedOfflineCache({ storage, now: () => 1000 });
+    await cache.put({ ...base, payload: { title: 'tenant A' } });
+    await cache.put({ ...base, tenantId: 'tenant-b', payload: { title: 'tenant B' } });
+    let scope = { tenantId: 'tenant-a', subjectId: 'user-1' };
+    const listeners = new Map<string, (event?: unknown) => void>();
+    const eventTarget = {
+      addEventListener(name: string, listener: EventListenerOrEventListenerObject) { listeners.set(name, listener as (event?: unknown) => void); },
+      removeEventListener(name: string) { listeners.delete(name); },
+    };
+    const binding = bindScopedOfflineCacheLifecycle({ cache, getScope: () => scope, eventTarget });
+    scope = { tenantId: 'tenant-b', subjectId: 'user-1' };
+    listeners.get('ulms:tenant-context-changed')?.();
+    await binding.flush();
+    expect(await cache.get(base)).toBeNull();
+    expect(await cache.get({ ...base, tenantId: 'tenant-b' })).toEqual({ title: 'tenant B' });
+    await binding.dispose();
+    expect(listeners.size).toBe(0);
+  });
+});
