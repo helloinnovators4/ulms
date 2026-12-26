@@ -197,3 +197,15 @@ The canonical mainline OFF-002 implementation is apps/web/src/scoped-offline-cac
 Draft PR #701 contains a separate branch-only IndexedDB adapter (offline-data-store.mjs) plus additional Library circulation/loan and reservation/hold work. Its separate cache must not be merged as a competing OFF-002 implementation. PR #701 has been explicitly marked for reconciliation: salvage only non-duplicative requirements/tests, and review its Library changes independently against current LIB module contracts. It remains draft and stacked on PR #699.
 
 A separate hardening PR #1173 now targets the canonical mainline adapter. It snapshots and validates public cache method inputs before scope evaluation, rejecting accessors without invoking getters, symbols, hidden/extra fields, custom prototypes and mutation-after-invocation. It remains draft; no exact-head CI result was available at this checkpoint. The canonical OFF-002 module remains In progress and not production-accepted.
+
+## 11. Canonical OFF-002 input-boundary hardening — 2026-12-26
+
+A separate mainline-targeted draft PR, #1173 (`fix/off-002-canonical-input-snapshot-20261226`), now hardens the canonical `apps/web/src/scoped-offline-cache.mjs` rather than promoting the parallel legacy IndexedDB implementation.
+
+Changes on the PR head include exact own-data-property snapshots for `put`, `get`, `delete`, `list` and `clearScope`; strict required/optional key allowlists; rejection of accessors without executing getters, symbols, hidden/extra fields and inherited/custom prototypes; and copied tenant/subject identifiers before asynchronous storage. Regression tests cover all public operations, hostile object shapes, mutation after invocation and throwing proxy reflection traps.
+
+Latest recorded PR head: `fa6f026c4a8e65cafa82bc94609c65dcec574011`. Dependency review passed for this exact head; repository governance, CI and CodeQL were still running at the last recheck. Keep PR #1173 draft and do not claim exact-head CI success until all workflows finish successfully.
+
+Important parity note: the recovered `helloinnovators4/ulms` main branch contains offline design/security contracts but did not contain `apps/web/src/scoped-offline-cache.mjs` at the time of this recheck. The canonical implementation is therefore not yet mirrored there. Do not copy the code blindly; first reconcile package/test/runtime assumptions and then port the same contract with repository-native integration tests.
+
+Security scope remains unchanged: only allowlisted published catalogue/content/calendar categories are cacheable; browser storage is not encrypted by this increment; no student/grade/transcript/assessment/finance/health/personal-contact data may be cached; offline eligibility, server authorization, durable sync and conflict resolution remain separate acceptance gates.
