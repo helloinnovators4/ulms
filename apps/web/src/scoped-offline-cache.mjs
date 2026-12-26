@@ -137,7 +137,8 @@ function assertSafePayload(payload) {
         if (typeof key !== "string" || key === "__proto__" || key === "prototype" || key === "constructor" || SENSITIVE_FIELD.test(key)) {
           throw new TypeError(SENSITIVE_FIELD.test(String(key)) ? "OFFLINE_SENSITIVE_FIELD_REJECTED" : "OFFLINE_PAYLOAD_INVALID");
         }
-        consumeText(key);        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        consumeText(key);
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
         if (!descriptor || descriptor.enumerable !== true || !Object.prototype.hasOwnProperty.call(descriptor, "value")) {
           throw new TypeError("OFFLINE_PAYLOAD_INVALID");
         }
@@ -296,7 +297,8 @@ export function createIndexedDbOfflineStorage({
       transaction.oncomplete = () => resolve(result?.result);
       transaction.onerror = () => reject(transaction.error || new Error("OFFLINE_DATABASE_TRANSACTION_FAILED"));
       transaction.onabort = () => reject(transaction.error || new Error("OFFLINE_DATABASE_TRANSACTION_ABORTED"));
-    });  };
+    });
+  };
   return {
     get: key => run("readonly", store => store.get(key)),
     put: entry => run("readwrite", store => store.put(entry)),
