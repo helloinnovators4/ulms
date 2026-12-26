@@ -5,7 +5,7 @@
 ## Baseline
 
 - Catalogue entries: **91**; unique IDs: **91**.
-- Roadmap labels (reconciled 2026-12-22 against developulms/ulms canonical catalogue): **75 In progress**, **16 Planned**.
+- Current roadmap labels (reconciled 2026-12-26 against the canonical developulms/ulms catalogue): **91 In progress**, **0 Planned**. Older dated reconciliation notes below are historical snapshots, not current status.
 - Modules verified by this register: **0**. No module is promoted to verified.
 - A workspace route is a navigation destination only. It does not prove a dedicated domain UI, API contract, authorization, tenant isolation, audit/outbox behavior, persistence, end-to-end tests or live deployment.
 
