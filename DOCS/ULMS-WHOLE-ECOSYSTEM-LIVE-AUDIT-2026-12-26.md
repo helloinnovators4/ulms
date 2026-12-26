@@ -189,3 +189,11 @@ A defensive hardening increment was committed to the existing OFF-002 IndexedDB 
 - Branch: feature/off-002-indexeddb-local-persistence; PR #701 remains a draft stacked on the LIB-002 branch. The new exact-head CI result was not yet available at the time of this audit. Do not mark OFF-002 verified or merge it based on these commits alone.
 
 The OFF-002 implementation continues to be explicitly limited to approved public/published data categories. IndexedDB in this increment is not encrypted, and no sensitive student, grade, transcript, assessment, financial, health or personal-contact data may be cached. Durable synchronization and conflict resolution remain separate acceptance scopes.
+
+## 11. OFF-002 canonical implementation and duplicate-branch reconciliation — 2026-12-26
+
+The canonical mainline OFF-002 implementation is apps/web/src/scoped-offline-cache.mjs, recorded in the module catalogue and delivered through merged PRs #1112 and #1141. It is the authoritative path for tenant/subject-scoped approved offline content, payload validation, expiry, scope cleanup and lifecycle binding.
+
+Draft PR #701 contains a separate branch-only IndexedDB adapter (offline-data-store.mjs) plus additional Library circulation/loan and reservation/hold work. Its separate cache must not be merged as a competing OFF-002 implementation. PR #701 has been explicitly marked for reconciliation: salvage only non-duplicative requirements/tests, and review its Library changes independently against current LIB module contracts. It remains draft and stacked on PR #699.
+
+A separate hardening PR #1173 now targets the canonical mainline adapter. It snapshots and validates public cache method inputs before scope evaluation, rejecting accessors without invoking getters, symbols, hidden/extra fields, custom prototypes and mutation-after-invocation. It remains draft; no exact-head CI result was available at this checkpoint. The canonical OFF-002 module remains In progress and not production-accepted.
