@@ -133,3 +133,58 @@ A module is complete only when its scope, domain model, API contract, persistenc
 - ISO 28560-1: https://www.iso.org/standard/85148.html
 
 Research informs design; it does not establish certification, legal compliance, security assurance or production readiness.
+
+## 9. Verified standards and regulatory refresh — 2026-12-26
+
+This section records a fresh check against primary standards bodies and regulators. It supplements the earlier crosswalk; it does not certify ULMS or replace institution-specific legal/security review.
+
+### 9.1 Browser authentication — IETF RFC 10017 / BCP 212
+
+RFC 10017, OAuth 2.0 for Browser-Based Applications, is an IETF Best Current Practice published in August 2026. Its BFF pattern keeps OAuth access/refresh tokens server-side, uses a protected cookie session and forwards API requests through a controlled backend. The RFC strongly recommends BFF for business applications, sensitive applications and applications handling personal data. It also documents the higher operational/proxy burden, the need for explicit CSRF protection, secure/HttpOnly cookies, careful SameSite policy, strict outbound destination allowlists and the privacy implications of observing all proxied requests.
+
+ULMS decision: add a formal threat-modelled architecture decision for the React web application and each institutional integration. Compare same-origin server-side sessions/BFF with a token-mediating backend; do not assume PKCE alone eliminates browser token theft. The decision must document token custody, session revocation, CSRF, XSS/CSP, cookie flags, origin/subdomain trust, refresh-token lifecycle, API audiences/scopes, proxy destination/method allowlists, rate limiting, telemetry redaction and privacy impact. The WordPress public OIDC client remains a distinct integration and must not be conflated with the first-party browser session design.
+
+### 9.2 EU AI Act timeline and education use cases
+
+The European Commission's current AI Act page confirms that the AI Act became applicable on 2 August 2026 subject to exceptions. Rules for high-risk AI use cases in Annex III sensitive areas, including education, have been extended to 2 December 2027 following the AI Omnibus entering into force on 27 July 2026. Annex III includes specified education uses such as admissions/access decisions and evaluation of learning outcomes. The Act also prohibits emotion recognition in workplaces and education institutions, subject to the precise statutory scope and exceptions.
+
+ULMS decision: maintain an AI system/use-case inventory with intended purpose, affected users, provider/deployer role, data categories, human oversight, logging, transparency, AI literacy, risk classification and change control. Treat admissions ranking, learner evaluation, progression recommendations, exam monitoring and staff-management use cases as mandatory legal review triggers; do not assume all AI features are high-risk, and do not claim compliance based on this engineering register. Prohibit disallowed emotion-recognition use cases in education contexts.
+
+### 9.3 Interoperability, assessment and accessibility
+
+- 1EdTech Edu-API: target versioned adapters for higher-education transactional data exchanged between student information systems, learning platforms and campus services. Keep ULMS canonical domain models independent from external payloads and validate tenant authorization at adapter boundaries.
+- LTI 1.3 / LTI Advantage: use for secure tool launch and permitted learning-service exchange; validate issuer, deployment, audience, message type, nonce/state and service scopes.
+- QTI 3.0: use for portable assessment items/tests and results interchange; preserve accessibility metadata and validate imported package content before persistence.
+- WCAG 2.2 / ISO/IEC 40500:2025: retain WCAG 2.2 AA as the engineering target. Verify keyboard operation, focus visibility, target size, screen readers, zoom/reflow and mobile interaction with manual as well as automated testing.
+
+### 9.4 Security verification and operations
+
+- OWASP ASVS 5.0.0: translate applicable requirements into testable security controls and release evidence rather than using a generic secure label.
+- NIST SP 800-207 Zero Trust: do not trust a user, service, device or network location implicitly. Re-evaluate identity, device, resource and policy context before access; apply this to workers, event consumers, caches, exports and service-to-service paths.
+- OpenTelemetry: standardize traces, metrics and logs with consistent correlation/context propagation. OpenTelemetry is instrumentation/collection/export infrastructure, not a storage backend, alert manager or SLO implementation; choose and operate those components separately.
+- MongoDB transactions: use transactions for bounded multi-document invariants and test rollback, transient retry, failover, unique-index contention and idempotent outbox delivery against replica sets. Transactions do not replace tenant-scoped filters or application-level authorization.
+
+### 9.5 Primary sources checked
+
+- IETF RFC 10017 / BCP 212 (August 2026): https://www.rfc-editor.org/rfc/rfc10017.html
+- IETF RFC 9700 OAuth 2.0 Security Best Current Practice: https://www.rfc-editor.org/rfc/rfc9700.html
+- European Commission AI Act framework and updated timeline: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- EU AI Act Annex III: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3
+- 1EdTech Edu-API: https://www.1edtech.org/standards/edu-api
+- 1EdTech LTI: https://www.1edtech.org/standards/lti
+- 1EdTech QTI 3.0 implementation guide: https://www.imsglobal.org/spec/qti/v3p0/impl/
+- WCAG 2.2 / ISO/IEC 40500:2025: https://www.w3.org/TR/WCAG22/ and https://www.iso.org/standard/91029.html
+- OWASP ASVS 5.0.0: https://asvs.owasp.org/
+- NIST SP 800-207: https://csrc.nist.gov/pubs/sp/800/207/final
+- OpenTelemetry overview: https://opentelemetry.io/docs/what-is-opentelemetry/
+- MongoDB transactions: https://www.mongodb.com/docs/manual/core/transactions/
+
+## 10. Follow-up implementation activity — 2026-12-26
+
+A defensive hardening increment was committed to the existing OFF-002 IndexedDB branch in the development repository:
+
+- Commit 89acf3332d0b4f25bf90b39d9802683a2ac98dab: snapshot tenant/subject identity using exact own enumerable data properties; reject accessors, symbols, hidden fields, unexpected keys and non-plain identity objects without executing getters.
+- Commit 4d6e03ca22fed01fc059f21487574084065a3ec3: add regression tests for getter non-execution and rejection of noncanonical identity objects.
+- Branch: feature/off-002-indexeddb-local-persistence; PR #701 remains a draft stacked on the LIB-002 branch. The new exact-head CI result was not yet available at the time of this audit. Do not mark OFF-002 verified or merge it based on these commits alone.
+
+The OFF-002 implementation continues to be explicitly limited to approved public/published data categories. IndexedDB in this increment is not encrypted, and no sensitive student, grade, transcript, assessment, financial, health or personal-contact data may be cached. Durable synchronization and conflict resolution remain separate acceptance scopes.
