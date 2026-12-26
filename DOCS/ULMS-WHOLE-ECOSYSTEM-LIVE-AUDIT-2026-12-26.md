@@ -18,11 +18,11 @@ Both repositories were successfully retrieved through their connected GitHub acc
 | Repository size reported by GitHub | 10,963 KB | 14,175 KB |
 | Recursive tree entries | 1,296 | 567 |
 | Frontend source files under apps/web/src | 297 | 102 |
-| API source files under services/api/src / apps/api/src | 318 | 1 direct path inventory count* |
+| API source files under services/api/src / apps/api/src | 318 | 180 |
 | Test-named files in recursive tree | 344 | 113 |
 | Open PRs returned in first page | 26 | 12 |
 
-*The original repository uses `apps/api`; its API source tree was inventoried separately and is not directly comparable to the development repository's `services/api` layout. Its wider `apps/api` subtree contains 193 paths. Counts are repository-tree inventory only, not lines of production code, test pass counts, or feature completeness.
+The development repository uses `services/api`, while the recovered repository uses `apps/api`. Counts are repository-tree inventory only, not lines of production code, test pass counts, or feature completeness.
 
 Both repositories show recent commits with matching commit subjects and close timestamps, but different commit SHAs. This does not establish identical trees or identical source history. The primary development repository uses `services/api`, `docs/`, and a broader monorepo layout. The recovered repository retains `apps/api`, `DOCS/`, additional historical documentation and legacy implementation. Preserve unique capability and test evidence in each repository.
 
