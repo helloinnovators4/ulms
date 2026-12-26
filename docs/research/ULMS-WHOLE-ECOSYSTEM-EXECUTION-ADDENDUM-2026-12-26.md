@@ -146,3 +146,32 @@ A module is complete only when its scope, domain model, API contract, persistenc
 - EU AI Act education and vocational training: https://ai-act-service-desk.ec.europa.eu/en/education-and-vocational-training
 
 Research informs design; it does not establish certification, legal compliance, security assurance or production readiness.
+
+
+## Standards and regulatory refresh — 2026-12-26
+
+This refresh adds material published after the earlier checkpoint and corrects the EU AI Act timeline using the European Commission's current implementation page.
+
+### Browser authentication — RFC 10017 / BCP 212
+
+IETF RFC 10017, *OAuth 2.0 for Browser-Based Applications*, was published in August 2026 as Best Current Practice. ULMS must review its browser OAuth architecture against the documented patterns, including the Backend-for-Frontend (BFF) model. The RFC describes BFF as providing strong security guarantees and strongly recommends it for business applications, sensitive applications and applications handling personal data, while also documenting the operational complexity and proxying burden. ULMS handles student, staff, assessment and financial personal data; therefore the architecture decision must be explicitly threat-modelled. Do not silently assume PKCE alone settles the browser token-storage and refresh-token risks. Record whether each deployment uses same-origin server sessions/BFF or a browser OAuth client, document the trust boundaries, and add tests for CSRF, XSS token exposure, refresh rotation/reuse, logout/revocation and API audience/scope enforcement.
+
+### EU AI Act timeline correction
+
+The European Commission's current AI Act implementation page reports that, following the AI Omnibus Regulation entering into force on 27 July 2026, rules for certain high-risk areas including education are scheduled to apply from **2 December 2027**. The Act's Annex III includes AI used for admissions/access decisions, evaluation of learning outcomes, determining education level/access, and monitoring prohibited behaviour during tests. ULMS must maintain an AI use-case inventory, risk classification, human oversight, logging, data governance and provider documentation. This is a forward-looking readiness obligation; it is not a statement that all ULMS AI features are automatically high-risk or that the system is compliant.
+
+### Accessibility and privacy
+
+WCAG 2.2 remains the W3C Recommendation target and was approved as ISO/IEC 40500:2025. Maintain WCAG 2.2 AA as the engineering target, with manual keyboard, screen-reader, zoom/reflow and mobile testing in addition to automated checks. GDPR Article 5 principles (lawfulness, fairness, transparency, purpose limitation, minimisation, accuracy, storage limitation, integrity/confidentiality and accountability) should be translated into data lifecycle, retention, access, export and audit controls; legal applicability and compliance require qualified review.
+
+### Updated primary sources
+
+- IETF RFC 10017 / BCP 212, OAuth 2.0 for Browser-Based Applications (August 2026): https://www.rfc-editor.org/rfc/rfc10017.html
+- IETF RFC 9700, OAuth 2.0 Security Best Current Practice (January 2025): https://www.rfc-editor.org/rfc/rfc9700.html
+- European Commission, AI Act implementation timeline: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai
+- AI Act Annex III, education and vocational training: https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3
+- W3C WCAG 2.2 Recommendation: https://www.w3.org/TR/WCAG22/
+- W3C, WCAG 2.2 approved as ISO/IEC 40500:2025: https://www.w3.org/press-releases/2025/wcag22-iso-pas/
+- GDPR Regulation (EU) 2016/679, Article 5: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
+
+Research updates inform implementation priorities. They do not constitute legal advice, certification or a compliance assessment.
