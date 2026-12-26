@@ -326,3 +326,27 @@ This addendum records a fresh check of primary standards and authoritative docum
 4. Enforce tenant authority through HTTP, workers, outbox/inbox, cache, storage, search, analytics, export and device paths.
 5. Keep each repository's package manager, lockfile, workspace, migrations, tests and runtime architecture independently coherent. Transfer unique source only after contract and dependency review.
 6. Treat a passing CI run as evidence for its exact commit and covered tests only. Whole-module completion still requires integrated lifecycle and applicable security, tenant, persistence, browser, accessibility, recovery and deployment acceptance.
+
+
+## 15. Evidence refresh — 26 December 2026
+
+This dated addendum supplements the 25 December research snapshot; it does not rewrite historical evidence or imply module acceptance.
+
+### New repository evidence
+
+- The canonical inventory remains 91 atomic modules across 16 workstreams, with 91 tracked In Progress, 0 Planned and 0 fully implemented/verified. Status labels describe active or partial work, not completion.
+- The active Library catalog workspace increment (LIB-001, PR #692) adds a tenant-keyed React workspace using authenticated catalog GET/POST operations, search and material-type filtering, bounded results, loading/empty/error/permission states and validated record creation. Acceptance still requires exact-head CI, browser E2E, replica-set HTTP acceptance, cross-tenant negative tests, pagination, holdings/circulation and digital licensing. The PR is stacked on COM-002 and must be reviewed with its dependency ancestry.
+- The University Gateway WordPress integration (PR #1166) adds a plugin foundation, allowlisted read-only academic API routes, OIDC Authorization Code + PKCE, issuer/state/nonce/PKCE binding, RS256/JWKS token validation and encrypted short-lived access-token storage. It deliberately does not grant ULMS permissions from WordPress roles or expose direct database access. Live IdP validation, token lifecycle/logout, personal/teaching/applicant workflows, stronger tenant/revocation tests, accessibility/security review and production publication remain outstanding.
+- Latest exact-head CI for LIB-001 commit 7c5e00e6c6608c1f27bf8677847d974f0f9bf17d had passed dependency review, repository governance and API container-image workflows; CodeQL and the main CI workflow were still running at the last inspection. Its prior main CI run had 580 tests passing and one stale catalogue traceability assertion failing; that assertion was corrected in the new commit and awaits the replacement run.
+- WordPress Gateway PR #1166 CI workflows were queued at the last inspection. No production release is claimed.
+
+### Continued architecture decisions
+
+- Keep the university platform as the source of truth; external portals and CMS integrations remain adapters, never alternate identity or academic authorities.
+- Do not use status synchronization as a substitute for source-code synchronization between repositories.
+- Keep acceptance gates evidence-driven: exact commit, passing CI, replica-set and tenant-negative tests, browser/device workflows, security/accessibility review and operational runbooks.
+- Continue parallel work across all 16 workstreams, prioritising cross-cutting tenant authority, identity, persistence, audit and event correctness while progressing domain interfaces and integrations.
+
+### Research crosswalk remains applicable
+
+The core research references in this report remain the baseline: Moodle and Open edX extensibility patterns; 1EdTech Edu-API/LTI interoperability; MongoDB replica-set transactions/change streams; OAuth 2.0 Security BCP (RFC 9700), WebAuthn Level 3, NIST SP 800-207, OWASP ASVS 5.0, OpenTelemetry, GDPR Article 5 and WCAG 2.2. These are engineering inputs, not evidence that ULMS already conforms to every requirement.
