@@ -185,6 +185,7 @@ A defensive hardening increment was committed to the existing OFF-002 IndexedDB 
 
 - Commit 89acf3332d0b4f25bf90b39d9802683a2ac98dab: snapshot tenant/subject identity using exact own enumerable data properties; reject accessors, symbols, hidden fields, unexpected keys and non-plain identity objects without executing getters.
 - Commit 4d6e03ca22fed01fc059f21487574084065a3ec3: add regression tests for getter non-execution and rejection of noncanonical identity objects.
+- Commit fb67d90a7b06679cf9fe67f583b07ab27b6d962f: prove that mutating the caller's original identity object cannot retarget an already-created store.
 - Branch: feature/off-002-indexeddb-local-persistence; PR #701 remains a draft stacked on the LIB-002 branch. The new exact-head CI result was not yet available at the time of this audit. Do not mark OFF-002 verified or merge it based on these commits alone.
 
 The OFF-002 implementation continues to be explicitly limited to approved public/published data categories. IndexedDB in this increment is not encrypted, and no sensitive student, grade, transcript, assessment, financial, health or personal-contact data may be cached. Durable synchronization and conflict resolution remain separate acceptance scopes.
