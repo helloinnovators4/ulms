@@ -175,3 +175,33 @@ WCAG 2.2 remains the W3C Recommendation target and was approved as ISO/IEC 40500
 - GDPR Regulation (EU) 2016/679, Article 5: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/
 
 Research updates inform implementation priorities. They do not constitute legal advice, certification or a compliance assessment.
+
+
+## Sixteen workstream execution snapshot — 2026-12-26 recheck
+
+The original repository's canonical frontend execution register defines these 16 workstreams. Its last detailed frontend status snapshot is dated 2026-12-24; the list below preserves those declared workstream statuses and does not imply a fresh live acceptance run for each workstream. The atomic module catalogue was rechecked on 2026-12-26 at 91 In progress / 0 Planned / 0 fully implemented and verified / 0 production-accepted.
+
+| # | Workstream | Last recorded execution state | Principal remaining work |
+|---:|---|---|---|
+| 01 | Application Shell | In progress | Browser accessibility and live authenticated lifecycle acceptance |
+| 02 | Authentication and Identity | Planned | Full OIDC/session, tenant membership, logout/revocation, MFA/step-up, recovery and provisioning lifecycle |
+| 03 | Master Admin Console (MAC) | In progress | Full privileged configuration, approvals, environment/secret lifecycle, Vercel sync, deployment and rollback |
+| 04 | Master Admin Dashboard (MAD) | In progress | Authoritative health, resource and financial metrics, alerts, provenance and live acceptance |
+| 05 | Admissions | In progress | ABAC activation, outbox delivery, downstream student/identity provisioning and acceptance |
+| 06 | Academic Administration | In progress | API/schema parity, ABAC, outbox, timetable/attendance and acceptance |
+| 07 | Gradebook and Results | Partial | Moderation, immutable results, release/revocation, transcripts and progression |
+| 08 | Learning and Assessment | Partial | Full course operations, content, activities, assessment and gradebook integration |
+| 09 | Finance | Planned | Fees, billing, payments, receipts, refunds, ledger, reconciliation and reporting |
+| 10 | Library | Planned | Catalogue, holdings, circulation, reservations, fines and digital resources |
+| 11 | Student Services | Partial | Full student services/case/advising workflows and cross-domain integration |
+| 12 | Staff and Faculty | Partial | Full staff lifecycle, appointments, workload, assignments, approvals and workspaces |
+| 13 | Communication | Planned | Durable notices, audience targeting, templates, preferences and delivery |
+| 14 | Reporting and Analytics | Planned | Authorized reporting, scheduled exports, provenance, freshness and privacy-safe aggregation |
+| 15 | PWA and Offline Experience | Partial | Encrypted/scope-bound persistence, durable sync queues, conflict handling and recovery |
+| 16 | Device SDK and Integrations | Partial | Device trust/revocation, SDK contracts, adapters, webhooks, APIs and observability |
+
+**Status reconciliation rule:** these are frontend workstream execution labels from the 2026-12-24 register, not atomic module roadmap labels. A workstream marked Planned or Partial can still contain modules whose catalogue label is In progress because a foundation increment has started. Neither label establishes module acceptance.
+
+## Browser OAuth architecture review gate
+
+For ULMS browser applications handling student, staff, assessment and finance data, add an explicit RFC 10017 design review to IAM-001/IAM-002 and frontend release gates. Compare a same-origin BFF/session architecture against browser-only OAuth; document token custody, CSRF, XSS, refresh-token rotation/reuse, logout/revocation, cookie policy, API audience/scope, cross-tab lifecycle and operational complexity. The BFF is strongly recommended by RFC 10017 for business/sensitive/personal-data applications, but the selected architecture must be threat-modelled and tested rather than asserted from a standard citation alone.
