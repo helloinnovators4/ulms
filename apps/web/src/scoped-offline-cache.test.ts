@@ -5,11 +5,12 @@ import {
 } from './scoped-offline-cache.mjs';
 
 function memoryStorage() {
-  const entries = new Map<string, any>();
+  type StoredEntry = { key: string; scope: string; tenantId: string; subjectId: string; [key: string]: unknown };
+  const entries = new Map<string, StoredEntry>();
   return {
     entries,
     async get(key: string) { return entries.get(key) ?? null; },
-    async put(entry: any) { entries.set(entry.key, structuredClone(entry)); },
+    async put(entry: unknown) { const stored = entry as StoredEntry; entries.set(stored.key, structuredClone(stored)); },
     async delete(key: string) { entries.delete(key); },
     async deleteScope(scope: string) {
       let count = 0;
@@ -40,10 +41,10 @@ describe('scoped offline cache parity foundation', () => {
 
   it('rejects unapproved kinds, invalid scope identifiers and sensitive payload fields', async () => {
     const cache = createScopedOfflineCache({ storage: memoryStorage(), now: () => 1000 });
-    await expect(cache.put({ ...base, kind: 'student-grades' as any, payload: { grade: 'A' } })).rejects.toThrow('OFFLINE_RECORD_ID_OR_KIND_INVALID');
+    await expect(cache.put({ ...base, kind: 'student-grades' as never, payload: { grade: 'A' } })).rejects.toThrow('OFFLINE_RECORD_ID_OR_KIND_INVALID');
     await expect(cache.put({ ...base, tenantId: '../tenant', payload: { title: 'x' } })).rejects.toThrow('OFFLINE_SCOPE_INVALID');
     await expect(cache.put({ ...base, payload: { title: 'x', accessToken: 'do-not-cache' } })).rejects.toThrow('OFFLINE_SENSITIVE_FIELD_REJECTED');
-    await expect(cache.put({ ...base, payload: ['not', 'an', 'object'] as any })).rejects.toThrow('OFFLINE_PAYLOAD_INVALID');
+    await expect(cache.put({ ...base, payload: ['not', 'an', 'object'] as never })).rejects.toThrow('OFFLINE_PAYLOAD_INVALID');
   });
 
   it('enforces bounded expiry and purges expired records', async () => {
@@ -65,11 +66,11 @@ describe('scoped offline cache parity foundation', () => {
       enumerable: true,
       get() { calls += 1; return 'tenant-b'; },
     });
-    await expect(cache.put(hostile as any)).rejects.toThrow('OFFLINE_INPUT_INVALID');
+    await expect(cache.put(hostile as never)).rejects.toThrow('OFFLINE_INPUT_INVALID');
     const proxy = new Proxy({ ...base, payload: { title: 'safe' } }, {
       ownKeys() { throw new Error('blocked reflection'); },
     });
-    await expect(cache.put(proxy as any)).rejects.toThrow('OFFLINE_INPUT_INVALID');
+    await expect(cache.put(proxy as never)).rejects.toThrow('OFFLINE_INPUT_INVALID');
     expect(calls).toBe(0);
   });
 
@@ -77,12 +78,12 @@ describe('scoped offline cache parity foundation', () => {
     let release!: () => void;
     const storage = memoryStorage();
     const originalPut = storage.put;
-    storage.put = async (entry: any) => {
+    storage.put = async (entry: unknown) => {
       await new Promise<void>(resolve => { release = resolve; });
       await originalPut(entry);
     };
     const cache = createScopedOfflineCache({ storage, now: () => 1000 });
-    const input: any = { ...base, payload: { title: 'safe' } };
+    const input = { ...base, payload: { title: 'safe' } };
     const pending = cache.put(input);
     input.tenantId = 'tenant-b';
     input.subjectId = 'user-2';
