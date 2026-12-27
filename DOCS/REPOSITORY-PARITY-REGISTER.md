@@ -1635,3 +1635,10 @@ Development PR #1193 is open to close a lifecycle gap in the merged provider reg
 ### MAC-004 draft-only provider registration correction merged — 2026-12-27
 
 Development PR #1193 merged as `cbbab8c8dde1c62a6a8512e70f12784c9eb0faae` after exact-head CodeQL, governance, dependency review, API image, typecheck/build and test workflows passed. Migration 0063 expands the strict registry status validator; the API now permits new registrations only in draft, and the provisioning evaluator rejects every non-active provider. Independent approval and lifecycle activation/suspension/retirement remain unimplemented, so no provider can be activated through the registry. This development-repository runtime increment has not yet been ported to the original repository.
+
+
+## Mainline CI and parity checkpoint — 2026-12-27
+
+The latest observed push workflows completed successfully on both repositories' recorded mainline commits. Development `main` `a73f74ac1f9baa05349187edaf9f21db905ffc4a` passed repository governance, ULMS continuous integration and CodeQL. Original `main` `f5c43907e2941982ae529a580447d5f98720d8cb` passed repository governance, ULMS CI, dependency vulnerability audit and CodeQL. These results validate those commits' configured workflows only; they do not prove whole-module completion, cross-repository runtime parity, live authenticated acceptance or production readiness.
+
+Recent original-repository ports now merged: PR #399 (ACA-007 progression policy) at `b541260dc1d5dc4ac65b552edfd5cf137aaf42fb`, and PR #400 (PLT-006 tenant localization policy) at `61e2fe9139ade43ea3b817e3ccf1398075288640`. Development PR #1193 (MAC-004 draft-only provider registration safety correction) merged at `cbbab8c8dde1c62a6a8512e70f12784c9eb0faae`; this runtime correction remains development-only and is not source parity. The original repository still lacks mapped FIN-006 refund-policy and MAC-004 provider-registry runtime ports. Both repositories continue to require architecture-aware subsystem reconciliation.
