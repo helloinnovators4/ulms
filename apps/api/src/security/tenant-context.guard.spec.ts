@@ -118,8 +118,6 @@ describe('TenantContextGuard', () => {
     expect(request).toHaveProperty('membershipId', undefined);
     expect(request).toHaveProperty('roleIds', undefined);
   });
-});
-
 
   it('rejects hostile and revoked principal/header proxies without executing their traps', async () => {
     let invoked = false;
@@ -169,3 +167,4 @@ describe('TenantContextGuard', () => {
     expect(invoked).toBe(false);
     expect(memberships.findActiveMembershipResult).not.toHaveBeenCalled();
   });
+});
