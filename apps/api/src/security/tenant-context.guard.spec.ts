@@ -119,3 +119,53 @@ describe('TenantContextGuard', () => {
     expect(request).toHaveProperty('roleIds', undefined);
   });
 });
+
+
+  it('rejects hostile and revoked principal/header proxies without executing their traps', async () => {
+    let invoked = false;
+    const hostileUser = new Proxy({ sub: 'actor-1' }, {
+      get() { invoked = true; throw new Error('principal getter trap'); },
+      getOwnPropertyDescriptor() { invoked = true; throw new Error('principal descriptor trap'); },
+    });
+    const revokedUser = Proxy.revocable({ sub: 'actor-1' }, {});
+    revokedUser.revoke();
+    const hostileHeaders = new Proxy({ 'x-tenant-id': 'tenant-a' }, {
+      getOwnPropertyDescriptor() { invoked = true; throw new Error('header descriptor trap'); },
+    });
+    const revokedHeaders = Proxy.revocable({ 'x-tenant-id': 'tenant-a' }, {});
+    revokedHeaders.revoke();
+    const memberships = { findActiveMembershipResult: jest.fn() } as unknown as TenantMembershipService;
+    const platformAudit = makePlatformAudit();
+    const guard = new TenantContextGuard(memberships, new TenantRequestContext(),
+      { append: jest.fn() } as unknown as AuditEventService, platformAudit);
+
+    for (const request of [
+      { user: hostileUser, headers: { 'x-tenant-id': 'tenant-a' } },
+      { user: revokedUser.proxy, headers: { 'x-tenant-id': 'tenant-a' } },
+      { user: { sub: 'actor-1' }, headers: hostileHeaders },
+      { user: { sub: 'actor-1' }, headers: revokedHeaders.proxy },
+    ]) {
+      await expect(guard.canActivate(makeContext(request))).rejects.toThrow(UnauthorizedException);
+    }
+    expect(invoked).toBe(false);
+    expect(memberships.findActiveMembershipResult).not.toHaveBeenCalled();
+    expect(platformAudit.recordTenantMembershipSelectionFailure).toHaveBeenCalledTimes(4);
+  });
+
+  it('rejects accessor-backed principal subject claims without invoking the getter', async () => {
+    let invoked = false;
+    const user = {};
+    Object.defineProperty(user, 'sub', {
+      enumerable: true,
+      get() { invoked = true; throw new Error('subject getter trap'); },
+    });
+    const memberships = { findActiveMembershipResult: jest.fn() } as unknown as TenantMembershipService;
+    const platformAudit = makePlatformAudit();
+    const guard = new TenantContextGuard(memberships, new TenantRequestContext(),
+      { append: jest.fn() } as unknown as AuditEventService, platformAudit);
+    await expect(guard.canActivate(makeContext({
+      user, headers: { 'x-tenant-id': 'tenant-a' },
+    }))).rejects.toThrow(UnauthorizedException);
+    expect(invoked).toBe(false);
+    expect(memberships.findActiveMembershipResult).not.toHaveBeenCalled();
+  });
