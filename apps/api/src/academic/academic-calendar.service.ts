@@ -104,7 +104,9 @@ export function normalizeAcademicCalendarDraft(input: unknown): Pick<AcademicCal
       if (from !== undefined && from !== null && from !== '') {
         const fromDate = dateOnly(from, label + ' start date');
         const toDate = dateOnly(to, label + ' end date');
-        if (fromDate > toDate) throw new BadRequestException(label + ' window is invalid');
+        if (fromDate > toDate || fromDate < startDate || toDate > endDate) {
+          throw new BadRequestException(label + ' window must fall inside the academic calendar range');
+        }
         item[fromKey] = fromDate; item[toKey] = toDate;
       }
     }
