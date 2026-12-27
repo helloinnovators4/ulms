@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bindScopedOfflineCacheLifecycle,
   createScopedOfflineCache,
+  createIndexedDbOfflineStorage,
 } from './scoped-offline-cache.mjs';
 
 function memoryStorage() {
@@ -112,5 +113,39 @@ describe('scoped offline cache parity foundation', () => {
     expect(await cache.get({ ...base, tenantId: 'tenant-b' })).toEqual({ title: 'tenant B' });
     await binding.dispose();
     expect(listeners.size).toBe(0);
+  });
+});
+
+
+describe('IndexedDB adapter recovery', () => {
+  it('retries database opening after a transient failure', async () => {
+    let attempts = 0;
+    const database = {
+      transaction() {
+        const transaction = { objectStore() { return { get() { return { result: null }; } }; } };
+        queueMicrotask(() => transaction.oncomplete?.());
+        return transaction;
+      },
+    };
+    const indexedDBFactory = {
+      open() {
+        attempts += 1;
+        const request: { error?: Error; result?: typeof database; onerror?: () => void; onsuccess?: () => void } = {};
+        queueMicrotask(() => {
+          if (attempts === 1) {
+            request.error = new Error('temporary storage failure');
+            request.onerror?.();
+          } else {
+            request.result = database;
+            request.onsuccess?.();
+          }
+        });
+        return request;
+      },
+    };
+    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } as never });
+    await expect(storage.get('offline-key')).rejects.toThrow('temporary storage failure');
+    await expect(storage.get('offline-key')).resolves.toBeNull();
+    expect(attempts).toBe(2);
   });
 });
