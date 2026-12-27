@@ -1718,3 +1718,10 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 
 - **FIN-006 PR #1254** at `188a182ca53bbe5fb11d6e1afbf3ac4475347282`: all six required workflows passed (CodeQL, dependency review, TypeScript/JavaScript analysis, workspace install/typecheck/build, governance and production API image). The PR remains draft and the policy-only scope/acceptance gaps recorded above remain unchanged.
 - **OPS-001 PR #1256** at `a26ec1fb3845f4b8b6bfdc65d03849b3b9ed63b3`: current-mainline hardening adds a 100-item per-array limit and 500-node aggregate traversal budget, with regression tests and docs. All five required workflow checks were queued at the last observation; no pass/fail conclusion is claimed yet. The superseded stale-base draft #1255 was closed with its changes preserved on #1256.
+
+
+## OPS-001 payload-boundary hardening follow-up — 27 December 2026
+
+- Draft PR [#1256](https://github.com/developulms/ulms/pull/1256) was extended on current-mainline branch `feature/ops-001-job-policy-mainline-20261227b` to reject Proxy-backed objects and arrays before reflection, with regression tests asserting no proxy getter/trap invocation. It also caps arrays at 100 items and aggregate payload traversal at 500 nodes, in addition to existing depth/property/serialized-byte bounds.
+- Latest head at this parity update: `c5848af91350c99e5fd5ce9d27402fcaaf81ef41`. Five workflows had been queued/pending; exact-head results were not yet available. No pass/fail claim is made.
+- OPS-001 remains In Progress. Durable jobs, idempotency, claims/leases/heartbeats, retries/dead-letter lifecycle, authorization, outbox integration and replica-set acceptance remain outstanding.
