@@ -1599,3 +1599,10 @@ Original PR #399 — [guarded academic progression policy port](https://github.c
 Development PR #1192 has merged as `32f9168f959f936d08e2e81932e4262d15640eeb`, adding the server-side PLT-006 localization policy and browser regional-formatting foundation. The original repository has its own hardened browser regional helper and the tenant-currency override fix; its server-side localization policy/persistence/API remain outstanding.
 
 The canonical catalogue mirror was refreshed after these changes and currently has matching source/mirror blob SHA `99429a4c0a5c46ff8c7ca9348ad65ff629ca6757`. Documentation parity remains distinct from runtime source parity.
+
+
+## Original PLT-006 server-policy port opened — 2026-12-27
+
+Original PR #400 — [tenant localization policy port](https://github.com/helloinnovators4/ulms/pull/400) — adds a server-side policy under `apps/api/src/platform`, using the original repository's TypeScript/Jest conventions. It validates BCP 47 locale, IANA time zone, ISO 4217 currency and academic-calendar boundaries, rejects Proxy/accessor/hidden/symbol-backed records before reading untrusted settings, and returns immutable settings. Its CI and MongoDB workflows are pending; it is not merged or accepted yet.
+
+Original PR #399 remains open for the ACA-007 progression policy port. Both ports are separate from complete tenant-scoped persistence, authenticated administration APIs, audit/outbox and live acceptance.
