@@ -122,7 +122,7 @@ describe('IndexedDB adapter recovery', () => {
     let attempts = 0;
     const database = {
       transaction() {
-        const transaction = { objectStore() { return { get() { return { result: null }; } }; } };
+        const transaction: { oncomplete?: (() => void) | null; objectStore(): { get(): { result: null } } } = { objectStore() { return { get() { return { result: null }; } }; } };
         queueMicrotask(() => transaction.oncomplete?.());
         return transaction;
       },
@@ -143,7 +143,7 @@ describe('IndexedDB adapter recovery', () => {
         return request;
       },
     };
-    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } as never });
+    const storage = createIndexedDbOfflineStorage({ indexedDBFactory: indexedDBFactory as unknown as IDBFactory, keyRange: { only: (value: string) => value } as never });
     await expect(storage.get('offline-key')).rejects.toThrow('temporary storage failure');
     await expect(storage.get('offline-key')).resolves.toBeNull();
     expect(attempts).toBe(2);
