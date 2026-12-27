@@ -1585,3 +1585,8 @@ This ACA-007 runtime hardening is **development-repository-only** at this checkp
 The original repository tree already contains browser regional-formatting helpers under `apps/web/src/regional-settings.mjs`, but no matching server-side `apps/api` localization policy path was found in the inspected tree. Development PR #1192 adds the current-main server policy plus browser helper/tests; its CI is pending at this checkpoint. This is not yet a source-parity claim.
 
 The canonical 91-module catalogue has been synchronized from development to original repository with matching blob SHA `dac65b9f013bb845a39fdb02d8216347c69ae265`. This is documentation parity only; the per-repository runtime gaps above remain explicit.
+
+
+### Original PLT-006 browser helper hardening — 2026-12-27
+
+The original repository's existing `apps/web/src/regional-settings.mjs` already snapshots plain own data properties, rejects accessors/hidden/symbol/inherited fields and catches hostile Proxy reflection failures. Its currency formatter was further hardened so caller formatting options cannot override the tenant-configured currency. Regression coverage was added in `apps/web/src/regional-settings.test.mjs`. The original repository's CI workflows for the latest commit are queued; this is browser-helper parity only, not the missing server-side localization policy, tenant persistence or full PLT-006 acceptance.
