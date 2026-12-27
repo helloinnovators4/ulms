@@ -1780,3 +1780,10 @@ These are partial implementation increments. They do not change a module to Full
 - **MAC-002:** development PR [#1269](https://github.com/developulms/ulms/pull/1269) had a first post-fix CI failure caused by the Vite dependency scanner reporting a closed/restarted dev server during the parallel workspace test run. The failed CI job has been rerun; the rerun is in progress. This is not yet a green exact-head check.
 - **FIN-001:** development PR [#699](https://github.com/developulms/ulms/pull/699) contains fee-schedule ISO 4217 validation in application input and strict MongoDB schema validators; its new exact-head checks have not yet been observed.
 - No production deployment, data migration execution or module acceptance is claimed by this checkpoint.
+
+
+### FIN-001 migration test extension
+
+- Development PR [#699](https://github.com/developulms/ulms/pull/699) now includes a migration regression test for strict/error-mode validators, ISO 4217 enum membership in schedules, immutable versions and scope guards, rejection of `ZZZ`, exact-schema idempotency, and fail-closed validator-drift handling.
+- The latest PR head is `75c62a2d88ce5175735a6de9ee2a18bfd3fc1ed9`; no workflow run is currently associated with that exact head. Earlier successful runs refer to a different commit and are not evidence for the latest changes.
+- This remains a stacked change on the existing library/analytics dependency chain. No module completion or acceptance is claimed.
