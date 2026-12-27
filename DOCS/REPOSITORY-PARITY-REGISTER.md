@@ -1590,3 +1590,12 @@ The canonical 91-module catalogue has been synchronized from development to orig
 ### Original PLT-006 browser helper hardening — 2026-12-27
 
 The original repository's existing `apps/web/src/regional-settings.mjs` already snapshots plain own data properties, rejects accessors/hidden/symbol/inherited fields and catches hostile Proxy reflection failures. Its currency formatter was further hardened so caller formatting options cannot override the tenant-configured currency. Regression coverage was added in `apps/web/src/regional-settings.test.mjs`. The original repository's CI workflows for the latest commit are queued; this is browser-helper parity only, not the missing server-side localization policy, tenant persistence or full PLT-006 acceptance.
+
+
+## ACA-007 original-repository port opened — 2026-12-27
+
+Original PR #399 — [guarded academic progression policy port](https://github.com/helloinnovators4/ulms/pull/399) — adds the current canonical progression evaluator under the original repository's `apps/api/src/academic` structure with Jest coverage. It preserves the pending-grade, active-appeal and unresolved-transfer-credit human-review blockers, and rejects Proxy/accessor/hidden/symbol-backed inputs before reflection. The PR is open and its original-repository verify, MongoDB replica-set, CodeQL/dependency and register checks are pending. It is not merged or accepted yet.
+
+Development PR #1192 has merged as `32f9168f959f936d08e2e81932e4262d15640eeb`, adding the server-side PLT-006 localization policy and browser regional-formatting foundation. The original repository has its own hardened browser regional helper and the tenant-currency override fix; its server-side localization policy/persistence/API remain outstanding.
+
+The canonical catalogue mirror was refreshed after these changes and currently has matching source/mirror blob SHA `99429a4c0a5c46ff8c7ca9348ad65ff629ca6757`. Documentation parity remains distinct from runtime source parity.
