@@ -76,9 +76,9 @@ export default function CourseOfferingWorkspace({ request }: { request: ApiReque
     const offeringState = failureState(offeringResult, verifiedOfferings);
     setRegistryAvailability({ courses: courseState, offerings: offeringState });
 
-    if (verifiedCourses && courseResult.status === "fulfilled") setCourses(courseResult.value.items);
+    if (verifiedCourses && courseResult.status === "fulfilled") setCourses((courseResult.value as { items: AcademicCourse[] }).items);
     else setCourses([]);
-    if (verifiedOfferings && offeringResult.status === "fulfilled") setOfferings(offeringResult.value.items);
+    if (verifiedOfferings && offeringResult.status === "fulfilled") setOfferings((offeringResult.value as { items: AcademicCourseOffering[] }).items);
     else setOfferings([]);
     if (calendarResult.status === "fulfilled" && isCalendarList(calendarResult.value)) setCalendars(calendarResult.value as Calendar[]);
     else setCalendars([]);
