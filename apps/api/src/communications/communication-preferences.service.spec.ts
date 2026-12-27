@@ -99,12 +99,10 @@ describe("CommunicationPreferencesService", () => {
     const hostile = new Proxy({ expectedVersion: 0, inApp: { academic: true, finance: true, service: true, system: true } },
       { ownKeys() { throw new Error("reflection blocked"); } });
     await expect(service.updateMine(hostile)).rejects.toThrow(BadRequestException);
-    const safeProxy = new Proxy({ expectedVersion: 0, inApp: { academic: false, finance: true, service: true, system: true } }, {
-      get(target, property, receiver) {
-        if (property === "expectedVersion") throw new Error("caller getter must not run");
-        return Reflect.get(target, property, receiver);
-      },
-    });
-    await expect(service.updateMine(safeProxy)).resolves.toMatchObject({ version: 1, inApp: { academic: false } });
+    const safeProxy = new Proxy({ expectedVersion: 0, inApp: { academic: false, finance: true, service: true, system: true } }, {});
+    await expect(service.updateMine(safeProxy)).rejects.toThrow(BadRequestException);
+    const revoked = Proxy.revocable([], {});
+    revoked.revoke();
+    await expect(service.updateMine(revoked.proxy)).rejects.toThrow(BadRequestException);
   });
 });
