@@ -1606,3 +1606,8 @@ The canonical catalogue mirror was refreshed after these changes and currently h
 Original PR #400 — [tenant localization policy port](https://github.com/helloinnovators4/ulms/pull/400) — adds a server-side policy under `apps/api/src/platform`, using the original repository's TypeScript/Jest conventions. It validates BCP 47 locale, IANA time zone, ISO 4217 currency and academic-calendar boundaries, rejects Proxy/accessor/hidden/symbol-backed records before reading untrusted settings, and returns immutable settings. Its CI and MongoDB workflows are pending; it is not merged or accepted yet.
 
 Original PR #399 remains open for the ACA-007 progression policy port. Both ports are separate from complete tenant-scoped persistence, authenticated administration APIs, audit/outbox and live acceptance.
+
+
+### ACA-007 port lint correction — 2026-12-27
+
+Original PR #399's first exact-head CI run exposed one ESLint `no-control-regex` failure in the policy-version control-character check. The implementation was corrected to use an explicit character-code scan (commit `214d2927dfe6a6737b23b4d3cdb0eabb0867c0bf`); fresh exact-head checks have been queued. The earlier failed run is not treated as passing evidence, and the PR remains unmerged pending the new verify and MongoDB workflows.
