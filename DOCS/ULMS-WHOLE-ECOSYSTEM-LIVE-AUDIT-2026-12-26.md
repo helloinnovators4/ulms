@@ -208,3 +208,47 @@ Mainline CI evidence at this checkpoint:
 Duplicate/stacked branch handling: draft PR #701 contains an alternative IndexedDB adapter plus Library circulation/loan and reservation/hold work. Its cache must not be merged as a competing OFF-002 implementation; salvage only non-duplicative requirements/tests, and review its Library changes independently against LIB-003/LIB-004 contracts. It remains stacked on draft PR #699, whose mergeability state is dirty. COM-002 PR #1171 is stacked on draft PR #1169; it must not be merged ahead of its dependency. Other draft branches require their own exact-head checks and dependency review before promotion.
 
 Security scope remains unchanged: only allowlisted public/published content categories may be cached; browser storage is not encrypted by this increment; no student, grade, transcript, assessment, financial, health or personal-contact data may be cached. Server-side authorization/offline eligibility, durable synchronization, conflict resolution, device trust and production acceptance remain separate gates.
+
+
+## 12. Whole-ecosystem standards and repository execution refresh — 2026-12-27
+
+### Official standards and regulatory refresh
+
+This refresh records the official-source position checked on 2026-12-27. It updates implementation guidance; it does not assert certification, legal compliance or production acceptance.
+
+- **OAuth for browser applications:** IETF RFC 10017 / BCP 212, published August 2026, is now the browser-based OAuth Best Current Practice. ULMS handles sensitive student, staff, assessment and finance data; its identity design must therefore threat-model browser token custody and compare a Backend-for-Frontend (BFF) against direct browser clients. Review token exposure, XSS/CSRF, secure cookie attributes, refresh-token rotation and reuse detection, logout/revocation, issuer/JWKS validation, audience/scope binding and cross-tab lifecycle. PKCE alone is not a complete token-storage strategy. Source: https://www.rfc-editor.org/rfc/rfc10017.html
+- **EU AI Act:** the European Commission's current timeline states the Act's general application date is 2026-08-02, with the amended Annex III high-risk obligations applying from 2027-12-02 and Annex I product-related obligations from 2028-08-02. Education-related use cases can include admissions/access, evaluation of learning outcomes, assigning educational level/access, and exam/prohibited-behaviour monitoring. ULMS must maintain an AI use-case inventory, risk classification, human-oversight and contestability controls, provenance/logging, data governance and provider documentation. Classify each use case; do not assume every AI feature is high-risk or claim compliance from this design note. Sources: https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai and https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng
+- **Accessibility:** ISO/IEC 40500:2025 remains the published WCAG 2.2 international standard. ISO now lists ISO/IEC DIS 40500 (Edition 3) as a Draft International Standard under development, intended to replace the 2025 edition; it is not yet a published replacement. Continue engineering and acceptance against WCAG 2.2 AA, monitor the DIS process and reassess when the revised ISO text is final. In Europe, also map applicable EN 301 549 requirements. Sources: https://www.iso.org/standard/91029.html and https://www.iso.org/standard/94018.html
+- **Higher-education interoperability:** 1EdTech Edu-API v1.0 is a Final specification for higher-education administrative exchange, including persons, organizations, academic sessions, course offerings, components and enrollments. Its primary v1.0 binding is synchronous REST/JSON; an asynchronous binding is being developed and is not included in the Final v1.0 specification. Keep the ULMS internal domain model canonical and implement Edu-API as a versioned adapter with mapping, consent/purpose, tenant trust, idempotency and conformance fixtures. Sources: https://standards.1edtech.org/edu-api/ and https://standards.1edtech.org/edu-api/specifications/standards/v1p0/
+- **LTI and QTI:** retain LTI 1.3 / LTI Advantage for secure remote-tool launch, services and grade/assignment exchange, and QTI 3.0 for assessment item/test interchange and accessible assessment workflows. Treat each as a separately versioned and tested adapter rather than conflating their trust or payload models. Sources: https://www.1edtech.org/standards/lti and https://www.imsglobal.org/spec/qti/v3p0/impl/
+- **Observability:** OpenTelemetry semantic conventions have mixed maturity status; reserved service, error and URL attributes are stable while other namespaces may remain development-stage. Pin convention versions, use stable semantic attributes where possible, and explicitly version internal conventions. OpenTelemetry instrumentation is not itself a metrics store, alert manager or SLO implementation. Source: https://opentelemetry.io/docs/specs/otel/semantic-conventions/
+
+### Architecture decisions reaffirmed
+
+1. Keep the ULMS internal domain model canonical; interoperability standards are adapters, not the database schema.
+2. Enforce tenant and subject identity from trusted authentication context on every persistence, event, cache, report and provider boundary.
+3. Separate MAC control-plane authority from MAD observability; both must use shared identity, policy, audit and event foundations.
+4. Require maker-checker approval, immutable audit provenance and idempotent execution for privileged, financial and infrastructure mutations.
+5. Keep offline eligibility classification-driven and allowlisted. Browser storage is not encrypted merely because it is tenant-partitioned.
+6. Keep accessibility, privacy, security, AI governance and disaster recovery as acceptance gates throughout delivery, not post-launch documentation tasks.
+
+### OFF-002 merge and parity evidence — 2026-12-27
+
+The previously documented repository gap has been addressed:
+
+- Development repository PR #1173 merged to `main` as `4bc2d0a8063be272884c2d3714fb6a899bb30a52`.
+- Original repository PR #397 merged to `main` as `6288d37de3b52dc5296bbbcad5890fb79650e932`.
+- Exact source blob SHA is identical in both repositories: `850ed7aacb0b81de247bdb8944e09beb494fec56`.
+- Exact TypeScript declaration blob SHA is identical in both repositories: `25171b881d2a9989cf371f5e0494246d7c536cc7`.
+- Both PR heads passed their exact-head CI, CodeQL, dependency and governance workflows before merge.
+- Post-merge push workflows were still running when this note was written: development CI and CodeQL; original CI and CodeQL. The original dependency audit and both governance workflows had completed successfully. Re-poll before treating post-merge workflows as green.
+
+The change snapshots public OFF-002 inputs before validation and asynchronous storage, rejects getters, symbols, hidden/extra fields, custom prototypes and hostile proxy reflection, and adds regression tests. This is an implementation-hardening increment, not full OFF-002 acceptance. The module remains In Progress; no production browser, encryption, durable synchronization, conflict-resolution or device-trust acceptance is claimed.
+
+### FIN-006 validation caution
+
+Draft PR #1091 (`81762222b02cf7c2bf0dd0cc608c5cd3016ab9b5`) contains a bounded refund-policy input-snapshot hardening increment. Its PR description previously stated that five exact-head workflows passed, but the live GitHub check-run/status query at this audit returned no check runs and a pending commit status. The PR is still draft and mergeability is false. Do not promote it until fresh exact-head checks and base-branch conflict/mergeability are verified. The change is primary-repository-only because no matching finance domain implementation was found in the original repository; do not blindly copy it without mapping and repository-native tests.
+
+### Status interpretation
+
+The canonical catalogue still tracks 91 atomic modules as In Progress, zero Planned, zero whole-module verified and zero production accepted. A green PR pipeline verifies only that change at its tested scope. It does not complete a module, prove all 16 workstreams are complete, or demonstrate live authenticated production operation.
