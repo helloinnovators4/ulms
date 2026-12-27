@@ -144,3 +144,27 @@ This catalog decomposes the initial ULMS scope into individually trackable modul
 - Preserve all 91 atomic IDs, dependencies, workstream labels, acceptance criteria and status semantics when updating this catalogue. Do not silently renumber, merge or delete modules.
 - For each approved catalogue change, update the source and mirror in the same delivery batch, then fetch both files and verify identical content/blob SHA and the complete ordered list of unique module IDs.
 - Keep implementation commits, CI results and live acceptance evidence repository-specific. A synchronized catalogue is not proof of implementation parity or module completion.
+
+
+## Cross-repository implementation checkpoint — 2026-12-27
+
+The canonical 91-module scope and 16-workstream programme are unchanged. The following bounded implementation increments were merged into `developulms/ulms:main` after exact-head checks passed. Each remains a partial module increment; none is evidence of whole-module or production acceptance:
+
+| PR | Module/workstream | Merged implementation increment | Merge commit |
+|---:|---|---|---|
+| #1166 | University Gateway / WordPress integration | Institutional OIDC + PKCE foundation, verified tenant membership selection, self-scoped student/applicant portal APIs, privacy hooks and isolated WordPress runtime tests. Provider registration, staff workflows, review workflows, wider E2E and publication remain open. | `2faa2793af239f7a4db84715e6cd711f8bff3bea` |
+| #1175 | ANA-004 | Proxy-safe tenant-bound search policy inputs and adversarial tests. Search ingestion/backend/API/UI remain open. | `4ae28fd6c6e44c767a4f078368ee4cb3f15778e7` |
+| #1176 | MAD-001 | Proxy-safe health snapshot and component validation with adversarial tests. Telemetry, alerting and dashboard acceptance remain open. | `2f2c8d84b6415ef121aabe1b3b10598a2f68aea0` |
+| #1177 | DEV-002 | Proxy-safe API credential/scope input validation and regression tests. Secret lifecycle, durable registry, distributed quotas and gateway remain open. | `47e9527466f67217571a2a040b5bafd07dabec7b` |
+| #1178 | LIB-005 | Proxy-safe charge evidence and terminal-event validation. Durable finance posting, waivers, disputes and UI remain open. | `5ada5208532898c3fd1f028397bd875e64941e61` |
+| #1179 | ANA-003 | Tenant/job-bound private encrypted export artifact metadata policy. Durable export jobs, encrypted storage, download and delivery remain open. | `afa76ec41f54fd871db3a9ad360767386a1f23bf` |
+| #1180 | OFF-003/OFF-004 | Proxy-safe offline mutation, policy, response and conflict inputs. Durable device queue, sync runtime and user conflict resolution remain open. | `e3e1969fa0eb40aead6f7d3a399fe7c5cbfb05ca` |
+| #1182 | MAC deployment operations | Migration 0061, tenant/actor-bound operation lifecycle, transactional outbox and worker lease/fencing foundations. Persistent worker runtime, privileged queue, provider adapters, execution and rollback remain open. | `17f25de0c5398ceaafc3fcc13249047e0e6eb3d8` |
+| #1183 | LRN attendance | Proxy-safe attendance service boundary and adversarial regression tests. Full attendance lifecycle and acceptance remain open. | `cbea5043500b1675680fbc391eea5e3fd7f41686` |
+| #1184 | PPL-004 | Proxy-safe staff assignment policy inputs and regression tests. Durable assignment lifecycle and acceptance remain open. | `b79f09dfe41aad7e23012ff5fddd32e8eb25dbb4` |
+| #1185 | PPL-003 | Proxy-safe responsibility assignment policy inputs and regression tests. Durable assignment lifecycle and acceptance remain open. | `39ac1aa5815ce47bd0e343328ca3826238d16fef` |
+| #1186 | LRN-001 | Proxy-safe learning content lifecycle policy inputs and regression tests. Storage, scanning, delivery and full content workflow remain open. | `26779e7f1e7bb03eddef87c9edb0b9fdb30e6e7c` |
+
+**Repository parity:** this checkpoint records source changes merged into the development repository only. The original `helloinnovators4/ulms` repository has a different source layout and has not yet received architecture-aware ports of these runtime increments. Its module catalogue is synchronized with the development catalogue, but that is not implementation parity. Do not copy files across the two codebases without adapting imports, architecture, migrations and tests. Each port must pass the original repository's own CI and tenant/replica-set acceptance.
+
+**Acceptance rule:** keep all affected modules In progress. Passing exact-head CI validates only the bounded code increment. Do not mark any module complete until its full persistence, authorization, API/UI, integration, operational and acceptance criteria are independently demonstrated.
