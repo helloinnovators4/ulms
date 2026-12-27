@@ -179,9 +179,17 @@ The following architecture-aware implementation increments were merged into `hel
 | #403 | FIN-006 | Ports the secure refund policy foundation into the original NestJS architecture: trusted-tenant captured-payment and original-ledger evidence, bounded refund reservations, unique refund/idempotency identifiers, maker-checker separation, verified provider outcomes and native Jest coverage. Durable refund persistence, atomic reservation/ledger posting, provider adapters/webhook verification, reconciliation, APIs/UI and replica-set acceptance remain outstanding. | `772ea6d78631119be5f467812136cd531474d8c7` |
 | #405 | COM-002/COM-004 | Rejects Proxy-backed and revoked-Proxy notification commands and preference records before reflective validation, retaining strict descriptor snapshots, tenant-scoped persistence, audit/outbox behavior and adversarial regression tests. Delivery providers, retries, templates, localization and end-to-end communications acceptance remain outstanding. | `d66ab3f6a970f78f9fd090b9e66a7e6a89d73ce9` |
 
-Additional original-repository security work remains under exact-head validation:
-- PR #408: tenant guard claim snapshot hardening. The first CI run exposed test helpers outside the Jest suite scope; the test scope was corrected in commit `7f44fe190a788282dd26e48af8e10425cf7f3124`. Its updated CI is running; no pass is claimed yet.
-- PR #409: rebased IAM authorization input hardening, replacing stale-base PR #406. Exact-head workflows are queued.
-- PR #410: rebased tenant membership input hardening, replacing stale-base PR #407. Exact-head workflows are queued.
+## Latest parallel delivery checkpoint — 2026-12-27
 
-No module status is promoted by these increments. Preserve the 91 atomic IDs, 16 workstreams and acceptance gates; passing CI validates only the specific code increment.
+**Original repository — `helloinnovators4/ulms`:**
+- Merged #403 (FIN-006), #405 (COM-002/COM-004), #411 (tenant guard claim snapshots) and #413 (verified tenant membership snapshots).
+- #411 and #413 passed exact-head ULMS CI, MongoDB replica-set, CodeQL, dependency audit and governance before merge.
+- #414 is the current-main replacement for the IAM authorization-input hardening. Its exact-head checks are pending.
+- Stale IAM PR #412 was superseded by #414. Its MongoDB job encountered a transient Docker Hub 502 during image download; that failure was infrastructure-related, not a failing test assertion.
+
+**Development repository — `developulms/ulms`:**
+- Merged #1208 (transactional outbox event/payload input snapshots) after exact-head continuous integration, container-image, CodeQL, dependency review and governance all passed.
+- #1211 (offline device proof snapshots) and #1212 (offline synchronization/conflict revoked-Proxy guards) are current-main replacement PRs with exact-head checks pending.
+- Stale #1209 and #1210 were closed after the #1208 merge so their changes could be retested against current main.
+
+These are partial implementation increments, not completed modules. Keep all affected modules In progress. No module is promoted to complete or production accepted by these changes. Preserve all 91 atomic module IDs and 16 workstreams; full persistence, tenant isolation, API/UI integration, operational lifecycle, end-to-end workflows and acceptance evidence remain required. Documentation parity does not establish source-code parity between the different repository architectures.
