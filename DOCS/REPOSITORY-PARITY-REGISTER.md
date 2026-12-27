@@ -1545,3 +1545,22 @@ All five increments remain **partial module work**, not module completion. The p
 **Cross-repository parity:** these five policy hardening increments are confirmed on developulms/ulms only at this checkpoint. Their equivalent source/test changes have not been verified in helloinnovators4/ulms; do not claim source-code parity from mirrored documentation. Port each increment only after mapping the companion repository's corresponding module contracts, file layout, tests and toolchain.
 
 The 25 December global research checkpoint is merged in both repositories (primary PR #1160; companion PR #391). Research/documentation parity is not runtime or source parity.
+
+
+## Parallel implementation parity checkpoint — 2026-12-27
+
+The development repository has merged twelve additional bounded implementation increments on its mainline: #1166 (University Gateway OIDC/self-service foundation), #1175 (ANA-004 search input security), #1176 (MAD-001 health snapshot security), #1177 (DEV-002 credential input security), #1178 (LIB-005 charge evidence validation), #1179 (ANA-003 export metadata policy), #1180 (OFF-003/OFF-004 sync/conflict input security), #1182 (MAC deployment operation lifecycle foundation), #1183 (LRN attendance input security), #1184 (PPL-004 staff assignment input security), #1185 (PPL-003 responsibility assignment input security), and #1186 (LRN-001 content policy input security).
+
+These changes are recorded in the synchronized 91-module catalogue, but they are **not source-code parity**. The companion repository has a distinct NestJS application layout under `apps/api`; the development repository's corresponding API paths are under `services/api`. Do not copy source files across repositories without adapting module wiring, persistence contracts, migrations, tests and the CI toolchain.
+
+### Companion architecture-aware port opened
+
+- Companion PR #398 — [LRN-001 learning activity proxy-input hardening](https://github.com/helloinnovators4/ulms/pull/398).
+- Ported the same trust-boundary security concern into the companion's `apps/api/src/learning/learning-activity-policy.ts`, using its own `node:util`/TypeScript/Jest conventions.
+- Added tests asserting Proxy reflection traps are rejected before execution for both create and completion commands.
+- Exact-head checks were queued at opening; do not merge or claim acceptance until the companion's `verify` and `mongo-replica-set` workflows pass.
+- This is a narrow LRN-001 policy increment. It does not complete persistence, authenticated API, tenant isolation, UI or live module acceptance.
+
+### Catalogue synchronization verification
+
+The canonical catalogue source `developulms/ulms/docs/modules/catalog.md` and mirror `helloinnovators4/ulms/DOCS/ULMS-91-Module-Catalog.md` were fetched after the checkpoint update and returned identical blob SHA `d5849a7029b739ee1267eed01ab897ed765a51be`. This verifies catalogue byte parity only; implementation, CI and live-acceptance evidence remain repository-specific.
