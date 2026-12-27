@@ -1736,3 +1736,9 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 ## OPS-001 payload hardening — verification update
 
 - Draft PR [#1256](https://github.com/developulms/ulms/pull/1256) exact head `c5848af91350c99e5fd5ce9d27402fcaaf81ef41` now has all five observed workflows completed successfully: CI, CodeQL, API container build, dependency review and repository governance. It remains draft/unmerged; durable worker lifecycle and replica-set acceptance remain outstanding.
+
+
+### LIB-001 PR head/check refresh
+
+- PR #1257 received a test-only correction to assert the actual safe rejection message for accessor-backed arrays. Current head: `25b3a37b85434cd86fbf430d55450579ef497b59`.
+- Four checks were queued at the latest observation; no exact-head pass/fail claim. API image workflow had not yet appeared in the check-run list.
