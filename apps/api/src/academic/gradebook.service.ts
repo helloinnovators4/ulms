@@ -62,7 +62,7 @@ export class GradebookService {
   const maxScore=input?.maxScore,weight=input?.weightPercentage;
   if(!name||name.length>160||description===null||(description&&description.length>2000)||typeof maxScore!=='number'||!Number.isFinite(maxScore)||maxScore<=0||typeof weight!=='number'||!Number.isFinite(weight)||weight<0||weight>100) throw new BadRequestException('Assessment name, positive maximum score and a weight from 0 to 100 are required');
   let dueAt:Date|undefined;
-  if(input.dueAt!==undefined){if(typeof input.dueAt!=='string'||!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(input.dueAt)||!Number.isFinite(Date.parse(input.dueAt))||new Date(input.dueAt).toISOString()!==input.dueAt)throw new BadRequestException('Assessment dueAt must be a canonical UTC ISO date-time');dueAt=new Date(input.dueAt);}
+  if(input.dueAt!==undefined){if(typeof input.dueAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(input.dueAt)||!Number.isFinite(Date.parse(input.dueAt))||new Date(input.dueAt).toISOString()!==input.dueAt)throw new BadRequestException('Assessment dueAt must be a canonical UTC ISO date-time');dueAt=new Date(input.dueAt);}
   const collection=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
   const now=new Date();
   const assessment:GradeAssessment={tenantId:this.tenant.tenantId,assessmentId:randomUUID(),courseOfferingId:resource.id,name,...(description?{description}:{}),maxScore,weightPercentage:weight,...(dueAt?{dueAt}:{}),status:'DRAFT',createdBy:this.tenant.actorId,createdAt:now,updatedAt:now};
