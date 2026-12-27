@@ -1772,3 +1772,11 @@ These are partial implementation increments. They do not change a module to Full
 - Development repository [PR #699](https://github.com/developulms/ulms/pull/699), current branch `feature/lib-002-digital-library-resources-delivery`, adds supported ISO 4217 currency validation to fee schedule input handling and strict MongoDB validators for schedules and immutable versions.
 - Regression coverage rejects the syntactically plausible but unrecognized `ZZZ` code.
 - This is a partial hardening increment inside a stacked multi-module PR; exact-head CI for the new commits has not yet been observed. No application code was ported into this repository by this documentation update.
+
+
+### Parallel hardening checkpoint — 27 December 2026 (continued)
+
+- **LRN-006 gradebook:** development PR [#694](https://github.com/developulms/ulms/pull/694) now hardens gradebook request validation against accessor properties, symbol keys and hostile proxy traps. The validator reads only own enumerable data properties, fails closed when reflective inspection throws, and tests verify caller getters are never invoked. The change remains on the existing stacked gradebook branch; exact-head workflows for the latest commit are pending. It is not ported as application code into this repository.
+- **MAC-002:** development PR [#1269](https://github.com/developulms/ulms/pull/1269) had a first post-fix CI failure caused by the Vite dependency scanner reporting a closed/restarted dev server during the parallel workspace test run. The failed CI job has been rerun; the rerun is in progress. This is not yet a green exact-head check.
+- **FIN-001:** development PR [#699](https://github.com/developulms/ulms/pull/699) contains fee-schedule ISO 4217 validation in application input and strict MongoDB schema validators; its new exact-head checks have not yet been observed.
+- No production deployment, data migration execution or module acceptance is claimed by this checkpoint.
