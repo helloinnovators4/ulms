@@ -1,4 +1,5 @@
 import { Db, Document, MongoServerError } from 'mongodb';
+import { applyAcademicGradeScoreHistoryMigration, ACADEMIC_GRADE_SCORE_HISTORY_MIGRATION_VERSION } from './migrations/academic-grade-score-history-20261227';
 import { applyAcademicGradingSchemeMigration, ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION } from './migrations/academic-grade-schemes-20261130';
 import { applyAcademicGradingSchemeLifecycleMigration, ACADEMIC_GRADING_SCHEME_LIFECYCLE_MIGRATION_VERSION } from './migrations/academic-grading-scheme-lifecycle-20261130';
 import { applyAcademicCourseResultSnapshotMigration, ACADEMIC_COURSE_RESULT_SNAPSHOT_MIGRATION_VERSION } from './migrations/academic-course-result-snapshots-20261130';
@@ -164,6 +165,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: ACADEMIC_CALENDAR_MIGRATION_VERSION,
     apply: () => applyAcademicCalendarMigration(db),
+  }, {
+    version: ACADEMIC_GRADE_SCORE_HISTORY_MIGRATION_VERSION,
+    apply: () => applyAcademicGradeScoreHistoryMigration(db),
   }];
 
   for (const migration of migrations) {

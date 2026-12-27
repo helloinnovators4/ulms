@@ -56,6 +56,8 @@ export class GradebookController {
  listCourseResults(@Param('courseOfferingId') id:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.calculateCourseResults(id,req.id);}
  @Get('offerings/:courseOfferingId/assessments/:assessmentId/entries')
  listEntries(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listEntries(id,assessmentId,req.id);}
+ @Get('offerings/:courseOfferingId/assessments/:assessmentId/enrollments/:enrollmentId/score-history')
+ listScoreHistory(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Param('enrollmentId') enrollmentId:string,@Req() req:AuthenticatedApiRequest){return this.gradebook.listScoreHistory(id,assessmentId,enrollmentId,req.id);}
  @Put('offerings/:courseOfferingId/assessments/:assessmentId/enrollments/:enrollmentId/score')
  saveDraftScore(@Param('courseOfferingId') id:string,@Param('assessmentId') assessmentId:string,@Param('enrollmentId') enrollmentId:string,@Body() body:{score:unknown},@Req() req:AuthenticatedApiRequest){return this.gradebook.recordDraftScore(id,assessmentId,enrollmentId,body?.score,req.id);}
 }

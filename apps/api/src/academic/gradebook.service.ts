@@ -19,6 +19,10 @@ export interface AcademicResultSnapshot extends TenantDocument {
  createdBy:string;createdAt:Date;sourceHash:string;
 }
 interface GradeEntry extends TenantDocument { entryId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; score:number; status:'DRAFT'; updatedBy:string; createdAt:Date; updatedAt:Date; }
+interface GradeScoreHistory extends TenantDocument {
+ historyId:string; assessmentId:string; courseOfferingId:string; enrollmentId:string; revision:number;
+ previousScore:number|null; score:number; actorId:string; occurredAt:Date;
+}
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
 export class GradebookService {
@@ -635,11 +639,33 @@ export class GradebookService {
   await this.audit.append({action:'academic.gradebook.results.read',resourceType:'grade_assessment',resourceId:assessmentId,outcome:'SUCCESS',requestId});
   return {assessment:{assessmentId,status:assessment.status},items:rows.map(row=>({enrollmentId:row.enrollmentId,score:row.score,updatedAt:row.updatedAt})),limit:200};
  }
+ async listScoreHistory(courseOfferingId:string,assessmentId:string,enrollmentId:string,requestId?:string){
+  const resource=await this.authorize('academic.gradebook.score.history.read',courseOfferingId,requestId);
+  if(!UUID.test(assessmentId)||!UUID.test(enrollmentId))throw new BadRequestException('Valid assessment and enrolment identifiers are required');
+  const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
+  const history=this.database.tenantCollection<GradeScoreHistory>('tenant_grade_score_history',this.tenant);
+  return this.database.withTenantTransaction(async session=>{
+   const enrollment=await this.database.findTenantInstitutionalResource(enrollmentId,this.tenant,session);
+   if(!enrollment||enrollment.resourceType!=='enrollment'||enrollment.status!=='ACTIVE'||
+     enrollment.attributes.parentResourceId!==resource.id)throw new NotFoundException('An active enrolment in this course offering was not found');
+   const assessment=await assessments.findOne({assessmentId,courseOfferingId:resource.id},{session});
+   if(!assessment)throw new NotFoundException('Assessment not found');
+   const rows=await history.find({assessmentId,courseOfferingId:resource.id,enrollmentId},{session})
+    .sort({revision:-1}).limit(100).toArray();
+   await this.audit.append({action:'academic.gradebook.score.history.read',resourceType:'grade_entry',resourceId:enrollmentId,outcome:'SUCCESS',requestId},session);
+   return {items:rows.reverse().map(row=>({
+    historyId:row.historyId,assessmentId:row.assessmentId,courseOfferingId:row.courseOfferingId,
+    enrollmentId:row.enrollmentId,revision:row.revision,previousScore:row.previousScore,
+    score:row.score,actorId:row.actorId,occurredAt:row.occurredAt,
+   })),limit:100};
+  });
+ }
  async recordDraftScore(courseOfferingId:string,assessmentId:string,enrollmentId:string,rawScore:unknown,requestId?:string){
   const resource=await this.authorize('academic.gradebook.score.write',courseOfferingId,requestId);
   if(!UUID.test(assessmentId)||!UUID.test(enrollmentId)||typeof rawScore!=='number'||!Number.isFinite(rawScore)||rawScore<0)throw new BadRequestException('Valid assessment and enrolment identifiers and a non-negative numeric score are required');
   const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
   const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
+  const history=this.database.tenantCollection<GradeScoreHistory>('tenant_grade_score_history',this.tenant);
   const now=new Date();
   await this.database.withTenantTransaction(async session=>{
    // Read eligibility from the same transaction snapshot as the score and audit.
@@ -657,11 +683,19 @@ export class GradebookService {
    const lock=await assessments.updateOne({assessmentId,courseOfferingId:resource.id,status:'OPEN'},
     {$set:{updatedAt:new Date(Math.max(now.getTime(),assessment.updatedAt.getTime()+1))}},{session});
    if(lock.matchedCount!==1)throw new NotFoundException('An open assessment for this course offering was not found');
-   await entries.updateOne({assessmentId,enrollmentId,courseOfferingId:resource.id},
+   const entryFilter={assessmentId,enrollmentId,courseOfferingId:resource.id};
+   const existing=await entries.findOne(entryFilter,{session});
+   const latest=await history.find(entryFilter,{session}).sort({revision:-1}).limit(1).toArray();
+   const revision=(latest[0]?.revision??0)+1;
+   await entries.updateOne(entryFilter,
     {$set:{score:rawScore,updatedBy:this.tenant.actorId,updatedAt:now},
      $setOnInsert:{entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,status:'DRAFT',createdAt:now}},
     {upsert:true,session});
-   // Keep the success event atomic with the score mutation; failure aborts both.
+   await history.insertOne({
+    tenantId:this.tenant.tenantId,historyId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,revision,
+    previousScore:existing?.score??null,score:rawScore,actorId:this.tenant.actorId,occurredAt:now,
+   },{session});
+   // Keep score, immutable history and the success audit atomic; failure aborts all three.
    await this.audit.append({action:'academic.gradebook.score.draft_saved',resourceType:'grade_entry',resourceId:enrollmentId,outcome:'SUCCESS',requestId},session);
   });
   return {assessmentId,enrollmentId,score:rawScore,status:'DRAFT' as const};
