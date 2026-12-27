@@ -1,10 +1,24 @@
 import { CanActivate, ExecutionContext, Injectable, ServiceUnavailableException, UnauthorizedException } from '@nestjs/common';
+import { types as utilTypes } from 'node:util';
 import { AuthenticatedApiRequest } from './oidc-authentication.guard';
 import { MembershipSelectionResult, TenantMembershipService } from './tenant-membership.service';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
 import { PlatformAuditEventService } from './platform-audit-event.service';
 import { MembershipSelectionFailureCode } from './platform-audit-event.types';
+
+function readOwnDataProperty(source: unknown, key: string): unknown {
+  if (!source || typeof source !== 'object' || utilTypes.isProxy(source)) return undefined;
+  try {
+    const descriptor = Object.getOwnPropertyDescriptor(source, key);
+    if (!descriptor || descriptor.enumerable !== true || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+      return undefined;
+    }
+    return descriptor.value;
+  } catch {
+    return undefined;
+  }
+}
 
 @Injectable()
 export class TenantContextGuard implements CanActivate {
@@ -22,9 +36,10 @@ export class TenantContextGuard implements CanActivate {
     request.roleIds = undefined;
     this.tenantContext.clear();
 
-    const actorId = typeof request.user?.sub === 'string' &&
-      request.user.sub.trim().length > 0 && request.user.sub.trim().length <= 256 ? request.user.sub.trim() : undefined;
-    const requestedTenant = request.headers?.['x-tenant-id'];
+    const actorClaim = readOwnDataProperty(request.user, 'sub');
+    const actorId = typeof actorClaim === 'string' &&
+      actorClaim.trim().length > 0 && actorClaim.trim().length <= 256 ? actorClaim.trim() : undefined;
+    const requestedTenant = readOwnDataProperty(request.headers, 'x-tenant-id');
     const requestId = typeof request.id === 'string' && request.id.trim().length > 0 &&
       request.id.trim().length <= 128 ? request.id.trim() : undefined;
 
