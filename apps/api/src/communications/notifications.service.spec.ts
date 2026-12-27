@@ -191,4 +191,42 @@ describe("NotificationsService", () => {
     expect(authorization.evaluate).not.toHaveBeenCalled();
     expect(mongo.withTenantTransaction).not.toHaveBeenCalled();
   });
+  it("uses a stable createdAt and notificationId cursor for inbox pagination", async () => {
+    const first = { _id: "9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10", createdAt: new Date("2026-12-27T10:00:00.000Z"), title: "First", body: "First body", category: "academic", readAt: null };
+    collection.find.mockReturnValueOnce({
+      sort: jest.fn().mockReturnValue({
+        limit: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([first, { ...first, _id: "8f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10" }]) })
+      })
+    });
+    const page = await service.listMine("1");
+    const expectedCursor = Buffer.from(JSON.stringify({
+      createdAt: first.createdAt.toISOString(), notificationId: first._id,
+    }), "utf8").toString("base64url");
+    expect(page.nextCursor).toBe(expectedCursor);
+    expect(collection.find).toHaveBeenCalledWith({ recipientActorId: "sender-1" });
+
+    collection.find.mockReturnValueOnce({
+      sort: jest.fn().mockReturnValue({
+        limit: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([]) })
+      })
+    });
+    await service.listMine("1", expectedCursor);
+    expect(collection.find).toHaveBeenLastCalledWith({
+      recipientActorId: "sender-1",
+      $or: [
+        { createdAt: { $lt: first.createdAt } },
+        { createdAt: first.createdAt, _id: { $lt: first._id } },
+      ],
+    });
+  });
+
+  it("rejects malformed and non-canonical inbox cursors before querying", async () => {
+    const malformed = Buffer.from('{"createdAt":"not-a-date","notificationId":"9f0b5b8a-7b6e-4e8d-a5a2-5f6f7a8b9c10"}').toString("base64url");
+    const nonCanonical = malformed + "=";
+    for (const cursor of ["!", "A", malformed, nonCanonical, "x".repeat(513)]) {
+      await expect(service.listMine("10", cursor)).rejects.toThrow(BadRequestException);
+    }
+    expect(collection.find).not.toHaveBeenCalled();
+  });
+
 });

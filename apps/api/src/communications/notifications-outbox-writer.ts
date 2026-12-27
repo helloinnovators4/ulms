@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
+import { types as utilTypes } from "node:util";
 import type { ClientSession } from "mongodb";
 import { MongoDatabaseService } from "../database/mongo-database.service";
 import { TenantDocument } from "../database/tenant-scoped-collection";
@@ -43,6 +44,7 @@ function snapshotJsonValue(value: unknown, budget: SnapshotBudget, depth: number
     return value;
   }
   if (typeof value !== "object") throw new Error("Communications outbox payload must contain JSON values only");
+  if (utilTypes.isProxy(value)) throw new Error("Communications outbox payload cannot contain proxies");
   if (budget.seen.has(value)) throw new Error("Communications outbox payload cannot contain cycles");
   budget.seen.add(value);
   try {
@@ -98,7 +100,7 @@ function snapshotEventInput(input: unknown): {
   eventType: string; aggregateId: string; payload: Record<string, unknown>;
 } {
   try {
-    if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("Invalid event record");
+    if (!input || typeof input !== "object" || utilTypes.isProxy(input) || Array.isArray(input)) throw new Error("Invalid event record");
     const prototype = Object.getPrototypeOf(input);
     if (prototype !== Object.prototype && prototype !== null) throw new Error("Invalid event record prototype");
     const keys = Reflect.ownKeys(input);

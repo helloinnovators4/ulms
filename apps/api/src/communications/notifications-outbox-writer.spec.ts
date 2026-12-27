@@ -107,6 +107,23 @@ describe("NotificationsOutboxWriter", () => {
     expect(audit.append).not.toHaveBeenCalled();
   });
 
+  it("rejects transparent proxies at the event, payload, nested-object and array boundaries", async () => {
+    const eventProxy = new Proxy(validEvent(), {});
+    const payloadProxy = new Proxy({ recipientActorId: "student-1" }, {});
+    const nestedProxy = { metadata: new Proxy({ channel: "in-app" }, {}) };
+    const arrayProxy = { items: new Proxy(["academic"], {}) };
+    for (const candidate of [
+      eventProxy,
+      validEvent(payloadProxy),
+      validEvent(nestedProxy),
+      validEvent(arrayProxy),
+    ] as unknown as Parameters<NotificationsOutboxWriter["append"]>[0][]) {
+      await expect(writer.append(candidate, session)).rejects.toThrow("Invalid communications outbox event");
+    }
+    expect(collection.insertOne).not.toHaveBeenCalled();
+    expect(audit.append).not.toHaveBeenCalled();
+  });
+
   it("requires a verified tenant before writing", async () => {
     const untrusted = new NotificationsOutboxWriter(database, { isEstablished: false } as TenantRequestContext, audit);
     await expect(untrusted.append(validEvent(), session)).rejects.toThrow(/verified tenant context/i);
