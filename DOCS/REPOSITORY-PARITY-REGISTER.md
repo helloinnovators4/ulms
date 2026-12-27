@@ -1787,3 +1787,10 @@ These are partial implementation increments. They do not change a module to Full
 - Development PR [#699](https://github.com/developulms/ulms/pull/699) now includes a migration regression test for strict/error-mode validators, ISO 4217 enum membership in schedules, immutable versions and scope guards, rejection of `ZZZ`, exact-schema idempotency, and fail-closed validator-drift handling.
 - The latest PR head is `75c62a2d88ce5175735a6de9ee2a18bfd3fc1ed9`; no workflow run is currently associated with that exact head. Earlier successful runs refer to a different commit and are not evidence for the latest changes.
 - This remains a stacked change on the existing library/analytics dependency chain. No module completion or acceptance is claimed.
+
+
+### CI reliability workstream
+
+- Development PR [#1271](https://github.com/developulms/ulms/pull/1271) introduces serialized pnpm workspace test execution after repeated CI runs failed with Vite's dependency scanner reporting that its server was restarting/closing while workspace tests ran concurrently.
+- The change preserves all package test commands and test coverage; it changes only recursive workspace scheduling. Exact-head workflows have been queued and are not yet verified.
+- This is a development-repository change; the original repository receives this parity/evidence record only, not a blind application-code port.
