@@ -80,3 +80,14 @@ Continue parallel delivery across: platform/tenancy; identity/security; academic
 - The older development #691/#1169/#1171 stack remains historical/stacked; it is not a mainline merge path.
 
 No module completion or production deployment is claimed by these increments.
+
+ 
+## Verified follow-up — 27 December 2026, 20:06 UTC+03
+
+- Development repository PR #1286 merged as `4faf98e4f1fbfc79e2dcf6569b106e32a01aa3b2` after exact-head ULMS CI (including replica-set HTTP integration tests), TypeScript typecheck/build, CodeQL, dependency review, repository governance and production API image workflows all passed.
+- The development increment resolves explicit role and individual-user selectors against active tenant memberships, binds resolution to scheduling/publication transactions, fails closed for unsupported/empty/foreign/oversized audiences, and excludes recipient identifiers from outbox payloads.
+- Development PR #1285 was superseded and closed; #1286 is the clean latest-main replacement. The older #691/#1169/#1171 stack remains historical and was not merged wholesale.
+- This is not source parity in the recovered repository. Its current `apps/api/src` architecture still lacks the production announcement lifecycle API/service inspected in this pass; existing notifications/inbox and frontend announcement foundations remain separate. Any port must use the companion's native tenant request context, MongoDB transaction, authorization, audit and outbox boundaries.
+- REC-001 backend and frontend increments are merged in both repositories (#436/#438 and #1283/#1284); REC-001 remains In Progress pending live acceptance and downstream integrations.
+
+No module completion or production deployment is claimed.
