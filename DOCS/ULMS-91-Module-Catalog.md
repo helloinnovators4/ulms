@@ -168,3 +168,8 @@ The canonical 91-module scope and 16-workstream programme are unchanged. The fol
 **Repository parity:** this checkpoint records source changes merged into the development repository only. The original `helloinnovators4/ulms` repository has a different source layout and has not yet received architecture-aware ports of these runtime increments. Its module catalogue is synchronized with the development catalogue, but that is not implementation parity. Do not copy files across the two codebases without adapting imports, architecture, migrations and tests. Each port must pass the original repository's own CI and tenant/replica-set acceptance.
 
 **Acceptance rule:** keep all affected modules In progress. Passing exact-head CI validates only the bounded code increment. Do not mark any module complete until its full persistence, authorization, API/UI, integration, operational and acceptance criteria are independently demonstrated.
+
+
+## Cross-module integration capabilities
+
+WooCommerce commerce is tracked as a cross-module integration vertical slice, not as a separate atomic module. Its implementation and acceptance evidence is allocated to existing INT-001–INT-005, FIN-002/FIN-003, IAM, PLT and COM module owners. The canonical product-module inventory remains 91. See [the WooCommerce commerce capability specification](../docs/integrations/woocommerce-commerce-capability.md).
