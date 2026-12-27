@@ -30,13 +30,14 @@ function snapshotRecord(value:unknown,fields:readonly string[]):Record<string,un
   return snapshot;
  }catch{return undefined;}
 }
+function hasControlCharacters(value:string):boolean{for(let index=0;index<value.length;index+=1){const code=value.charCodeAt(index);if(code<=0x1f||code===0x7f)return true;}return false;}
 function finiteNonNegative(value:unknown):value is number{return typeof value==='number'&&Number.isFinite(value)&&value>=0;}
 function wholeNonNegative(value:unknown):value is number{return finiteNonNegative(value)&&Number.isSafeInteger(value);}
 /** Advisory evaluator for verified academic evidence; caller must enforce trusted tenant/record scope. */
 export function evaluateAcademicProgression(policyInput:AcademicProgressionPolicy,snapshotInput:AcademicProgressionSnapshot):ProgressionDecision|{readonly outcome:'invalid_input'}{
  const policy=snapshotRecord(policyInput,POLICY_FIELDS),snapshot=snapshotRecord(snapshotInput,SNAPSHOT_FIELDS);
  if(!policy||!snapshot||typeof policy.version!=='string'||policy.version.trim().length===0||policy.version.length>64||
-  /[\u0000-\u001f\u007f]/.test(policy.version)||!finiteNonNegative(policy.gpaScaleMaximum)||policy.gpaScaleMaximum===0||
+  hasControlCharacters(policy.version)||!finiteNonNegative(policy.gpaScaleMaximum)||policy.gpaScaleMaximum===0||
   !finiteNonNegative(policy.minimumGpa)||policy.minimumGpa>policy.gpaScaleMaximum||
   !finiteNonNegative(policy.minimumEarnedCredits)||!finiteNonNegative(policy.maximumOutstandingCredits)||
   !wholeNonNegative(policy.minimumCompletedTerms)||!finiteNonNegative(snapshot.cumulativeGpa)||
