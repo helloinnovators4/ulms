@@ -63,3 +63,13 @@ export function isCourseOfferingLifecycleResult(value, resourceId, status) {
   return isCourseOfferingList({ items: [value], limit: 1 }) &&
     value._id === resourceId && value.status === status;
 }
+
+
+export function isSingleTenantAcademicRegistryPair(courseList, offeringList) {
+  if (!isAcademicCourseList(courseList) || !isCourseOfferingList(offeringList)) return false;
+  const tenantIds = new Set([
+    ...courseList.items.map(item => item.tenantId),
+    ...offeringList.items.map(item => item.tenantId)
+  ]);
+  return tenantIds.size <= 1;
+}
