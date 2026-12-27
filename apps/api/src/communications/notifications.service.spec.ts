@@ -173,7 +173,10 @@ describe("NotificationsService", () => {
         return Reflect.get(target, property, receiver);
       },
     });
-    await expect(service.create(safeProxy as never)).resolves.toMatchObject({ deliveryState: "in-app-persisted" });
+    await expect(service.create(safeProxy as never)).rejects.toThrow(BadRequestException);
+    const revoked = Proxy.revocable([], {});
+    revoked.revoke();
+    await expect(service.create(revoked.proxy as never)).rejects.toThrow(BadRequestException);
   });
 
   it("fails closed when proxy descriptor or prototype inspection traps throw", async () => {
