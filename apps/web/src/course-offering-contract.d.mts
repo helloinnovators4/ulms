@@ -18,3 +18,5 @@ export function isCourseOfferingList(value: unknown): value is CourseOfferingLis
 export function isAcademicCourseMutationResult(value: unknown, expected: Record<string, unknown>): value is AcademicCourse;
 export function isCourseOfferingMutationResult(value: unknown, expected: Record<string, unknown>): value is AcademicCourseOffering;
 export function isCourseOfferingLifecycleResult(value: unknown, resourceId: string, status: AcademicCourseOfferingStatus): boolean;
+
+export function isSingleTenantAcademicRegistryPair(courseList: unknown, offeringList: unknown): boolean;
