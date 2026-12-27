@@ -99,7 +99,6 @@ export class GradebookService {
   if(!UUID.test(assessmentId))throw new BadRequestException('A valid assessment identifier is required');
   const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
   const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
-  const history=this.database.tenantCollection<GradeScoreHistory>('tenant_grade_score_history',this.tenant);
   const now=new Date();
   await this.database.withTenantTransaction(async session=>{
    // Claim the OPEN -> SUBMITTED transition before checking scores. Score writes
@@ -666,6 +665,7 @@ export class GradebookService {
   if(!UUID.test(assessmentId)||!UUID.test(enrollmentId)||typeof rawScore!=='number'||!Number.isFinite(rawScore)||rawScore<0)throw new BadRequestException('Valid assessment and enrolment identifiers and a non-negative numeric score are required');
   const assessments=this.database.tenantCollection<GradeAssessment>('tenant_grade_assessments',this.tenant);
   const entries=this.database.tenantCollection<GradeEntry>('tenant_grade_entries',this.tenant);
+  const history=this.database.tenantCollection<GradeScoreHistory>('tenant_grade_score_history',this.tenant);
   const now=new Date();
   await this.database.withTenantTransaction(async session=>{
    // Read eligibility from the same transaction snapshot as the score and audit.
