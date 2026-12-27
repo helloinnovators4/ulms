@@ -5,8 +5,21 @@ import { AuthorizationService } from './authorization.service';
 import { AuthorizationResource } from './authorization.types';
 import { TenantRequestContext } from './tenant-request-context';
 import { AuditEventService } from './audit-event.service';
+import { types as utilTypes } from 'node:util';
 
 const REQUIRED_PERMISSION = 'ulms:required-permission';
+
+function isPlainRoleArray(value: unknown): value is readonly string[] {
+  if (utilTypes.isProxy(value) || !Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > 100) return false;
+  const keys = Reflect.ownKeys(value);
+  if (keys.length !== value.length + 1) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+    if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value') ||
+      typeof descriptor.value !== 'string' || !descriptor.value.trim() || descriptor.value.length > 128) return false;
+  }
+  return true;
+}
 export interface RequiredPermission { action: string; resourceType: string; }
 export const RequirePermission = (action: string, resourceType: string) =>
   SetMetadata(REQUIRED_PERMISSION, { action, resourceType } satisfies RequiredPermission);
@@ -48,7 +61,7 @@ export class AuthorizationGuard implements CanActivate {
       request.user?.sub === this.tenantContext.actorId &&
       request.tenantId === this.tenantContext.tenantId &&
       request.membershipId === this.tenantContext.membershipId &&
-      Array.isArray(request.roleIds);
+      isPlainRoleArray(request.roleIds);
     const trustedTenantId = contextMatches ? this.tenantContext.tenantId : undefined;
     const resourceMatches = !!resource && resource.type === required.resourceType &&
       resource.tenantId === trustedTenantId &&
