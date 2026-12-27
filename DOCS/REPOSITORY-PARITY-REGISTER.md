@@ -1804,3 +1804,20 @@ Reconciliation protocol for each listed row:
 5. Update both catalogue rows and both workstream registers from the reconciled evidence, retaining dated history rather than overwriting valid implementation records.
 
 The 36-row queue is now explicit and bounded. No module status was changed by this text audit, and no completion or production acceptance is inferred.
+
+
+### Cross-repository parity execution update — 27 December 2026
+
+- Original repository PR #430 merged to `main` as `d5d53231e79ac8e44c7df8d35c3852b81487b554` after all four exact-head workflows passed: ULMS CI, CodeQL, dependency vulnerability audit and repository governance. The PR records the 36-row catalogue evidence-drift inventory and the row-by-row reconciliation protocol.
+- Development repository PR #1273 remains merged as `83d808aac9d83891df0f2faaa1feab36106bb13f` and records the matching 36-row inventory. The two documentation changes now exist on their respective default branches.
+- This closes the documentation-inventory parity task only. It does not reconcile the 36 row descriptions, synchronize source code, complete any module, or establish production acceptance. Continue source-and-test verification row by row; retain repository-specific evidence.
+
+
+### 16-workstream execution-register parity finding — 27 December 2026
+
+A direct inspection of both current mainline workstream registers found a further documentation-shape divergence beyond the 36 module-row evidence differences:
+- Development path: `docs/roadmap/16-workstream-frontend-execution-register-2026-12-19.md`.
+- Original path: `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md`.
+- Both enumerate the same 16 workstream scopes, but the original register's 16-row overview includes explicit per-workstream execution status and evidence summaries (for example, PLANNED, PARTIAL and IN PROGRESS), while the development overview lists the 16 scopes without a corresponding status column. The development register has detailed implementation records in later sections, but the overview does not provide equivalent status visibility.
+
+Reconciliation action: preserve the richer detailed records from both repositories, then align a concise status/evidence field for all 16 workstreams in both native register formats. Derive each status from current mainline source and tests; do not infer completion from roadmap labels, frontend screens or stacked draft PRs. This is an additional parity item and does not change module or workstream completion status.
