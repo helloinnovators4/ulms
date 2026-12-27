@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bindScopedOfflineCacheLifecycle,
   createScopedOfflineCache,
+  createIndexedDbOfflineStorage,
 } from './scoped-offline-cache.mjs';
 
 function memoryStorage() {
@@ -113,4 +114,69 @@ describe('scoped offline cache parity foundation', () => {
     await binding.dispose();
     expect(listeners.size).toBe(0);
   });
+
+  it('retries IndexedDB database opening after a transient failure', async () => {
+    let attempts = 0;
+    const database = {
+      transaction() {
+        const transaction = { objectStore() { return { get() { return { result: null }; } }; } };
+        queueMicrotask(() => transaction.oncomplete?.());
+        return transaction;
+      },
+    };
+    const indexedDBFactory = {
+      open() {
+        attempts += 1;
+        const request: Record<string, any> = {};
+        queueMicrotask(() => {
+          if (attempts === 1) {
+            request.error = new Error('temporary storage failure');
+            request.onerror?.();
+          } else {
+            request.result = database;
+            request.onsuccess?.();
+          }
+        });
+        return request;
+      },
+    };
+    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } });
+    await expect(storage.get('offline-key')).rejects.toThrow('temporary storage failure');
+    await expect(storage.get('offline-key')).resolves.toBeNull();
+    expect(attempts).toBe(2);
+  });
+
+  it('reopens the IndexedDB connection after a version-change event', async () => {
+    let attempts = 0;
+    const connections: Array<{ closed: boolean; onversionchange?: () => void; close: () => void }> = [];
+    const indexedDBFactory = {
+      open() {
+        attempts += 1;
+        const database = {
+          closed: false,
+          close() { this.closed = true; },
+          transaction() {
+            const transaction = { objectStore() { return { get() { return { result: null }; } }; } };
+            queueMicrotask(() => transaction.oncomplete?.());
+            return transaction;
+          },
+        };
+        connections.push(database);
+        const request: Record<string, any> = {};
+        queueMicrotask(() => {
+          request.result = database;
+          request.onsuccess?.();
+        });
+        return request;
+      },
+    };
+    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } });
+    await expect(storage.get('offline-key')).resolves.toBeNull();
+    expect(attempts).toBe(1);
+    connections[0].onversionchange?.();
+    expect(connections[0].closed).toBe(true);
+    await expect(storage.get('offline-key')).resolves.toBeNull();
+    expect(attempts).toBe(2);
+  });
+
 });
