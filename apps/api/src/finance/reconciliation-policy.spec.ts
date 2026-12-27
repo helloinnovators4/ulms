@@ -98,4 +98,16 @@ describe("FIN-007 reconciliation preview policy", () => {
     const hostile = new Proxy({}, { getPrototypeOf() { throw new Error("proxy trap"); } });
     expect(() => createReconciliationPreview(hostile)).toThrow(BadRequestException);
   });
+  it("uses locale-independent code-point ordering for line IDs and currency totals", () => {
+    const result = preview([
+      line({ lineId: "a-2", currency: "USD" }),
+      line({ lineId: "a-10", currency: "EUR" }),
+      line({ lineId: "A-1", currency: "GBP" })
+    ], [
+      source({ providerReference: "invoice-2026-001", expectedAmountMinor: 37_500 })
+    ]);
+    expect(result.lines.map(row => row.lineId)).toEqual(["A-1", "a-10", "a-2"]);
+    expect(result.totalsByCurrency.map(row => row.currency)).toEqual(["EUR", "GBP", "USD"]);
+  });
+
 });
