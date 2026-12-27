@@ -1564,3 +1564,10 @@ These changes are recorded in the synchronized 91-module catalogue, but they are
 ### Catalogue synchronization verification
 
 The canonical catalogue source `developulms/ulms/docs/modules/catalog.md` and mirror `helloinnovators4/ulms/DOCS/ULMS-91-Module-Catalog.md` were fetched after the checkpoint update and returned identical blob SHA `d5849a7029b739ee1267eed01ab897ed765a51be`. This verifies catalogue byte parity only; implementation, CI and live-acceptance evidence remain repository-specific.
+
+
+## ACA-007 progression-policy parity status — 2026-12-27
+
+Development repository PR #1189 merged as `770fb7be0dc6d87e7bc2f45efa0a8103c3b4e99c`, hardening its existing academic progression evaluator against Proxy-backed, accessor, hidden, symbol-bearing and unsupported-prototype inputs. It preserves the canonical policy semantics that pending grades, active appeals and unresolved transfer credits require human review.
+
+This ACA-007 runtime hardening is **development-repository-only** at this checkpoint. The original repository has not yet received an architecture-aware port of the corresponding evaluator. Do not infer source parity from the synchronized catalogue or documentation. Map the original academic-record and progression-policy structures before porting; preserve the review blockers and advisory-only/no-automatic-sanctions rule.
