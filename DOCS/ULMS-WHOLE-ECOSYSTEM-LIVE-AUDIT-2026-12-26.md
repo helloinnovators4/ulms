@@ -292,3 +292,38 @@ Draft PR #1091 remains unmerged and unverified at its current head. The GitHub c
 ### Standards tracking note
 
 ISO currently lists ISO/IEC 40500:2025 as the published WCAG 2.2 standard and ISO/IEC DIS 40500 Edition 3 as a draft replacement under development. Continue using WCAG 2.2 AA as the engineering baseline until the replacement is published. RFC 10017 (August 2026) remains the current IETF Best Current Practice for OAuth 2.0 browser-based applications; its BFF recommendation is especially relevant to ULMS personal-data and business workflows. See the official source links in section 12.
+
+
+## 13. Parallel engineering execution checkpoint — 2026-12-27
+
+### Merged independent hardening increments
+
+The following independently scoped changes were reviewed against their PR diffs and exact-head automated checks, then merged to the development repository mainline:
+
+| PR | Area | Merge commit | Verified scope |
+|---|---|---|---|
+| #1183 | Attendance session input boundary | `cbea5043500b1675680fbc391eea5e3fd7f41686` | Rejects Proxy-backed session input before reflection; snapshots supported own data fields and adds hostile-proxy tests. |
+| #1184 | Staff assignment input boundary | `b79f09dfe41aad7e23012ff5fddd32e8eb25dbb4` | Rejects Proxy-backed assignment records and arrays; validates bounded dense arrays and accessor-free entries. |
+| #1185 | Academic responsibility assignments | `39ac1aa5815ce47bd0e343328ca3826238d16fef` | Rejects Proxy-backed responsibility records and arrays; tests no trap execution. |
+| #1186 | Learning-content policy | `26779e7f1e7bb03eddef87c9edb0b9fdb30e6e7c` | Rejects Proxy-backed content and permissions inputs; validates lifecycle metadata and snapshots permission lists. |
+| #1178 | Library fines and charges | `5ada5208532898c3fd1f028397bd875e64941e61` | Adds strict record/array snapshots and rejects hostile charge-evidence inputs. |
+| #1177 | Developer API credentials | `47e9527466f67217571a2a040b5bafd07dabec7b` | Snapshots credential policy records and rejects Proxy-backed credential/scope input. |
+| #1180 | Offline sync and conflict policies | `e3e1969fa0eb40aead6f7d3a399fe7c5cbfb05ca` | Hardens OFF-003 mutation envelopes/outcome transitions and OFF-004 conflict evaluation against Proxy/accessor/array-shape attacks. |
+
+Each listed PR had successful exact-head ULMS CI, API container, CodeQL, dependency review and repository governance checks before merge. These are bounded security/input-validation increments. They do not complete the associated modules or establish production acceptance.
+
+### Repository parity — explicit current gap
+
+The above seven code changes are merged to `developulms/ulms`. A symbol/path search of `helloinnovators4/ulms` did not find matching native policy implementations for these exact staff-assignment, responsibility-assignment, attendance, learning-content, library-charge, developer-credential and OFF-003/OFF-004 policy functions. The companion repository has related requirements, UI and architecture documentation, but its API layout and implementation lineage differ (`apps/api` versus `services/api` in the development repository). Therefore these changes have **not** been blindly copied into the original repository. Porting requires mapping each policy to the companion's actual module boundaries and writing repository-native tests. Do not count this as full two-repository code parity.
+
+The OFF-002 scoped offline cache remains the exception with exact source and declaration blob parity already recorded in section 12.
+
+### Additional open parallel work
+
+- **ANA-003 private export artifact metadata:** PR #1179 adds a bounded metadata policy requiring tenant/job/format binding, private encrypted designation, opaque storage reference, digest, byte/row ceilings and retention-window checks. Its exact-head automated checks passed, but the PR remains draft pending deeper review of its trusted execution context and artifact lifecycle. Metadata validation does not prove that bytes were encrypted or that the digest matches stored bytes.
+- **FIN-006 refund input snapshots:** PR #1091 remains draft and unverified at the current head; the live check endpoint did not expose completed exact-head checks. It is not merge-ready.
+- **PPL-005:** the canonical document lifecycle policy is already on development mainline; the separate, narrower PR #730 was closed as superseded and was not merged. The remaining work is object storage, scanning, authenticated authorization, retention/legal-hold execution, signed credential verification, user workspaces and replica-set/browser acceptance.
+
+### Programme status remains unchanged
+
+The canonical programme still contains 91 modules labelled In Progress, zero Planned, zero whole modules fully verified, and zero production accepted. The 16 workstreams continue to be executed in parallel, with shared dependencies sequenced explicitly. A passing PR verifies only the tested increment. Module completion requires its full API, persistence, authorization, UI, audit/event, operational, security, accessibility and end-to-end acceptance criteria.
