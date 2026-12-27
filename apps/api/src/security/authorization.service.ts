@@ -1,4 +1,5 @@
 import { Optional } from '@nestjs/common';
+import { types as utilTypes } from 'node:util';
 import { MongoDatabaseService } from '../database/mongo-database.service';
 import { Injectable, Logger } from '@nestjs/common';
 import {
@@ -49,7 +50,7 @@ function isPolicyScalar(value: unknown): value is PolicyScalar {
 }
 
 function snapshotPlainRecord(input: unknown, label: string, allowedKeys?: readonly string[]): Record<string, unknown> {
-  if (input === null || typeof input !== 'object' || Array.isArray(input)) throw new Error(`${label} must be a plain record`);
+  if (input === null || typeof input !== 'object' || utilTypes.isProxy(input) || Array.isArray(input)) throw new Error(`${label} must be a plain record`);
   const prototype = Object.getPrototypeOf(input);
   if (prototype !== Object.prototype && prototype !== null) throw new Error(`${label} must be a plain record`);
   const allowed = allowedKeys ? new Set(allowedKeys) : undefined;
@@ -66,7 +67,7 @@ function snapshotPlainRecord(input: unknown, label: string, allowedKeys?: readon
 }
 
 function snapshotDenseArray(input: unknown, label: string, maximum: number): unknown[] {
-  if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype) throw new Error(`${label} must be a plain array`);
+  if (utilTypes.isProxy(input) || !Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype) throw new Error(`${label} must be a plain array`);
   const lengthDescriptor = Object.getOwnPropertyDescriptor(input, 'length');
   if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, 'value') ||
     !Number.isInteger(lengthDescriptor.value) || lengthDescriptor.value < 0 || lengthDescriptor.value > maximum) {
