@@ -110,18 +110,23 @@ describe('AuthorizationGuard', () => {
       action: 'authorization.evaluation_failed', resourceType: 'course', resourceId: 'course-1', outcome: 'FAILURE',
     }));
   });
-});
-
-
-  it('rejects revoked Proxy-backed request role arrays before reflection', async () => {
+  it('rejects hostile and revoked request role arrays before authorization evaluation', async () => {
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
+    const hostile = new Proxy(['role-1'], {
+      getPrototypeOf() { throw new Error('prototype trap'); },
+      ownKeys() { throw new Error('keys trap'); },
+    });
     const revoked = Proxy.revocable(['role-1'], {});
     revoked.revoke();
-    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
-    const request = {
-      user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: revoked.proxy,
-      authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
-    };
-    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock()).canActivate(makeContext(request)))
-      .rejects.toThrow(ForbiddenException);
+    for (const roleIds of [hostile, revoked.proxy]) {
+      const request = {
+        user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds,
+        authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
+      };
+      await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock())
+        .canActivate(makeContext(request))).rejects.toThrow(ForbiddenException);
+    }
     expect(authz.evaluate).not.toHaveBeenCalled();
   });
+
+});
