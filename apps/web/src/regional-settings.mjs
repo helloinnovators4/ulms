@@ -96,9 +96,9 @@ export function formatRegionalCurrency(amount, settings, options = {}) {
   if (typeof amount !== "number" || !Number.isFinite(amount)) throw new TypeError("A finite monetary amount is required");
   const regional = normalizeRegionalSettings(settings);
   return new Intl.NumberFormat(regional.locale, {
+    ...options,
     style: "currency",
-    currency: regional.currency,
-    ...options
+    currency: regional.currency
   }).format(amount);
 }
 
