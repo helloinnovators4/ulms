@@ -142,3 +142,27 @@ describe('TenantRequestContext', () => {
     expect(() => context.tenantId).toThrow('Verified tenant request context is not established');
   });
 });
+
+
+  it('rejects hostile and revoked Proxy membership envelopes and role arrays before reflection', () => {
+    const valid = { actorId: 'actor-1', tenantId: 'tenant-a', membershipId: 'm1', roleIds: ['student'] };
+    const hostileInput = new Proxy(valid, {
+      getPrototypeOf() { throw new Error('prototype trap'); },
+      ownKeys() { throw new Error('keys trap'); },
+    });
+    const revokedInput = Proxy.revocable(valid, {});
+    revokedInput.revoke();
+    expect(() => new TenantRequestContext().establishVerifiedMembership(hostileInput)).toThrow(/valid verified membership/i);
+    expect(() => new TenantRequestContext().establishVerifiedMembership(revokedInput.proxy)).toThrow(/valid verified membership/i);
+
+    const hostileRoles = new Proxy(['student'], {
+      getPrototypeOf() { throw new Error('role prototype trap'); },
+      ownKeys() { throw new Error('role keys trap'); },
+    });
+    const revokedRoles = Proxy.revocable(['student'], {});
+    revokedRoles.revoke();
+    for (const roleIds of [hostileRoles, revokedRoles.proxy]) {
+      expect(() => new TenantRequestContext().establishVerifiedMembership({ ...valid, roleIds }))
+        .toThrow(/valid verified membership/i);
+    }
+  });
