@@ -1630,3 +1630,8 @@ This supersedes the earlier entry that described PR #399 as open/pending.
 ## MAC-004 provider activation safety correction — 2026-12-27
 
 Development PR #1193 is open to close a lifecycle gap in the merged provider registry: MAC-004's policy contract requires independent approval before activation, while the initial registry API accepted active/suspended registration with only one platform grant and MFA. The correction restricts new registrations to draft, expands the strict registry status validator in migration 0063, and keeps the provisioning evaluator closed to non-active providers. Activation/suspension/retirement approval is still not implemented; no provider should be treated as active through this registry until the governed lifecycle workflow exists. PR #1193 CI is pending; no merge/acceptance claim is made.
+
+
+### MAC-004 draft-only provider registration correction merged — 2026-12-27
+
+Development PR #1193 merged as `cbbab8c8dde1c62a6a8512e70f12784c9eb0faae` after exact-head CodeQL, governance, dependency review, API image, typecheck/build and test workflows passed. Migration 0063 expands the strict registry status validator; the API now permits new registrations only in draft, and the provisioning evaluator rejects every non-active provider. Independent approval and lifecycle activation/suspension/retirement remain unimplemented, so no provider can be activated through the registry. This development-repository runtime increment has not yet been ported to the original repository.
