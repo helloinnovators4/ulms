@@ -1618,3 +1618,10 @@ Original PR #399's first exact-head CI run exposed one ESLint `no-control-regex`
 Original PR #400 merged as `61e2fe9139ade43ea3b817e3ccf1398075288640` after exact-head checks passed: CodeQL, canonical-register verification, dependency audit, both verify workflows, and both MongoDB replica-set workflows. The original repository now has the server-side tenant localization policy under `apps/api/src/platform`, in addition to its hardened browser regional helper. Tenant-scoped persistence, versioned administration, audit/outbox, MAC configuration management and cross-domain adoption remain outstanding.
 
 This supersedes the earlier entry that described PR #400 as open/pending.
+
+
+### ACA-007 original port merged — 2026-12-27
+
+Original PR #399 merged as `b541260dc1d5dc4ac65b552edfd5cf137aaf42fb` after exact-head CodeQL, canonical-register, dependency, both verify and both MongoDB replica-set workflows passed. The original `apps/api/src/academic/academic-progression-policy.ts` now mirrors the canonical progression decision semantics with Proxy/accessor/hidden/symbol input rejection and Jest regression coverage. Tenant-scoped policy persistence/versioning, authenticated integration, registrar review/appeals, audit/outbox, frontend and live acceptance remain outstanding.
+
+This supersedes the earlier entry that described PR #399 as open/pending.
