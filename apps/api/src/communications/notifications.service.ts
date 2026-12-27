@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
+import { types as utilTypes } from "node:util";
 import { TenantScopedCollection, TenantDocument } from "../database/tenant-scoped-collection";
 import { MongoDatabaseService } from "../database/mongo-database.service";
 import { AuthorizationService } from "../security/authorization.service";
@@ -26,7 +27,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 
 function strictRecord(value: unknown, allowed: readonly string[], field: string): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new BadRequestException(field + " must be a plain object.");
+  if (!value || typeof value !== "object" || utilTypes.isProxy(value) || Array.isArray(value)) throw new BadRequestException(field + " must be a plain object.");
   try {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) throw new BadRequestException(field + " must be a plain object.");
