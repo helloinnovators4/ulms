@@ -88,6 +88,11 @@ function snapshotInput(input: AdmissionsOutboxInput): AdmissionsOutboxInput {
     snapshot[key] = key === 'payload' ? snapshotJsonValue(descriptor.value) : descriptor.value;
   }
   if (Object.keys(snapshot).length !== allowed.size) throw new Error('Invalid admissions outbox event');
+  const payload = snapshot.payload;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Invalid admissions outbox payload');
+  if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > 256 * 1024) {
+    throw new Error('Admissions outbox payload exceeds the 256 KiB event limit');
+  }
   return snapshot as unknown as AdmissionsOutboxInput;
 }
 
@@ -100,8 +105,8 @@ export class AdmissionsOutboxWriter {
   ) {}
 
   async append(input: AdmissionsOutboxInput, session?: ClientSession): Promise<void> {
-    input = snapshotInput(input);
     if (!this.tenant.isEstablished) throw new Error('Verified tenant context is required for outbox writes');
+    input = snapshotInput(input);
     if (!input || typeof input.eventType !== 'string' || !input.eventType.startsWith('admissions.') ||
       input.schemaVersion !== 1 || typeof input.aggregateType !== 'string' || !input.aggregateType.trim() ||
       typeof input.aggregateId !== 'string' || !input.aggregateId.trim() ||
