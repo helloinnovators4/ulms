@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { isAcademicCourseList, isCourseOfferingList, isAcademicCourseMutationResult, isCourseOfferingMutationResult, isCourseOfferingLifecycleResult, type AcademicCourse, type AcademicCourseOffering } from "./course-offering-contract.mjs";
+import { isAcademicCourseList, isCourseOfferingList, isAcademicCourseMutationResult, isCourseOfferingMutationResult, isCourseOfferingLifecycleResult, isSingleTenantAcademicRegistryPair, type AcademicCourse, type AcademicCourseOffering } from "./course-offering-contract.mjs";
 import { isCalendarList, isOrganizationList } from "./academic-admin-contract.mjs";
 import { buildCoursePayload, buildCourseOfferingPayload } from "./course-offering-input.mjs";
 
@@ -65,12 +65,15 @@ export default function CourseOfferingWorkspace({ request }: { request: ApiReque
     if (current !== sequence.current) return false;
     const coursesValid = courseResult.status === "fulfilled" && isAcademicCourseList(courseResult.value);
     const offeringsValid = offeringResult.status === "fulfilled" && isCourseOfferingList(offeringResult.value);
+    const registryTenantConsistent = !(verifiedCourses && verifiedOfferings) || isSingleTenantAcademicRegistryPair(courseResult.status === "fulfilled" ? courseResult.value : null, offeringResult.status === "fulfilled" ? offeringResult.value : null);
+    const verifiedCourses = verifiedCourses && registryTenantConsistent;
+    const verifiedOfferings = verifiedOfferings && registryTenantConsistent;
     const calendarsValid = calendarResult.status === "fulfilled" && isCalendarList(calendarResult.value);
     const rootOrganizationsValid = rootOrganizationResult.status === "fulfilled" && isOrganizationList(rootOrganizationResult.value);
     const failureState = (result: PromiseSettledResult<unknown>, valid: boolean) =>
       valid ? "ready" as const : result.status === "rejected" && result.reason instanceof Error && result.reason.message === "AUTH" ? "unauthorized" as const : "unavailable" as const;
-    const courseState = failureState(courseResult, coursesValid);
-    const offeringState = failureState(offeringResult, offeringsValid);
+    const courseState = failureState(courseResult, verifiedCourses);
+    const offeringState = failureState(offeringResult, verifiedOfferings);
     setRegistryAvailability({ courses: courseState, offerings: offeringState });
 
     if (courseResult.status === "fulfilled" && isAcademicCourseList(courseResult.value)) setCourses(courseResult.value.items);
