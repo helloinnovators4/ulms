@@ -135,14 +135,14 @@ describe('scoped offline cache parity foundation', () => {
             request.error = new Error('temporary storage failure');
             request.onerror?.();
           } else {
-            request.result = database;
+            request.result = database as unknown as IDBDatabase;
             request.onsuccess?.();
           }
         });
         return request;
       },
     } as unknown as IDBFactory;
-    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } as unknown as IDBKeyRange });
+    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } as unknown as typeof IDBKeyRange });
     await expect(storage.get('offline-key')).rejects.toThrow('temporary storage failure');
     await expect(storage.get('offline-key')).resolves.toBeNull();
     expect(attempts).toBe(2);
@@ -174,7 +174,7 @@ describe('scoped offline cache parity foundation', () => {
         return request;
       },
     } as unknown as IDBFactory;
-    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } as unknown as IDBKeyRange });
+    const storage = createIndexedDbOfflineStorage({ indexedDBFactory, keyRange: { only: (value: string) => value } as unknown as typeof IDBKeyRange });
     await expect(storage.get('offline-key')).resolves.toBeNull();
     expect(attempts).toBe(1);
     connections[0].onversionchange?.();
