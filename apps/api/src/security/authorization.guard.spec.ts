@@ -111,3 +111,17 @@ describe('AuthorizationGuard', () => {
     }));
   });
 });
+
+
+  it('rejects revoked Proxy-backed request role arrays before reflection', async () => {
+    const revoked = Proxy.revocable(['role-1'], {});
+    revoked.revoke();
+    const authz = { evaluate: jest.fn().mockResolvedValue({ allowed: true, outcome: 'SUCCESS' }) } as unknown as AuthorizationService;
+    const request = {
+      user: { sub: 'actor-1' }, tenantId: 'tenant-a', membershipId: 'membership-1', roleIds: revoked.proxy,
+      authorizationResource: { tenantId: 'tenant-a', type: 'course', id: 'course-1', attributes: {} },
+    };
+    await expect(new AuthorizationGuard(reflectorFor(), authz, establishedContext(), auditMock()).canActivate(makeContext(request)))
+      .rejects.toThrow(ForbiddenException);
+    expect(authz.evaluate).not.toHaveBeenCalled();
+  });
