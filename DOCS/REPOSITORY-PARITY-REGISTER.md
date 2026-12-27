@@ -1765,3 +1765,10 @@ The above implementation commits are in `developulms/ulms`; this original-reposi
 ### Programme accounting
 
 These are partial implementation increments. They do not change a module to Fully implemented/verified, do not establish live university acceptance, and do not establish production deployment. Keep module status synchronized with the canonical 91-module catalogue and frontend traceability source after evidence-based acceptance only.
+
+
+### Additional FIN-001 hardening — fee schedule currency validation
+
+- Development repository [PR #699](https://github.com/developulms/ulms/pull/699), current branch `feature/lib-002-digital-library-resources-delivery`, adds supported ISO 4217 currency validation to fee schedule input handling and strict MongoDB validators for schedules and immutable versions.
+- Regression coverage rejects the syntactically plausible but unrecognized `ZZZ` code.
+- This is a partial hardening increment inside a stacked multi-module PR; exact-head CI for the new commits has not yet been observed. No application code was ported into this repository by this documentation update.
