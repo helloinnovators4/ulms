@@ -1712,3 +1712,9 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 - Acceptance remains outstanding for tenant-scoped persistence, idempotency reservation, atomic partial-refund concurrency, IAM-004 approval/MFA/SoD, audit/outbox, FIN-002 balanced ledger reversal, FIN-003 provider disbursement/reconciliation, chargebacks/retries, finance/student UI, and cross-tenant/replica-set/HTTP/browser tests.
 - PR is draft and unmerged. At this checkpoint no exact-head workflow runs/check results have been confirmed. No refund authorization, fund reservation, ledger reversal, payout, or live acceptance is claimed. FIN-006 remains In Progress.
 - As with other work, this is parity evidence, not blind copying of source into the legacy repository; the two code layouts remain separately reconciled.
+
+
+## Follow-up exact-head verification — 27 December 2026
+
+- **FIN-006 PR #1254** at `188a182ca53bbe5fb11d6e1afbf3ac4475347282`: all six required workflows passed (CodeQL, dependency review, TypeScript/JavaScript analysis, workspace install/typecheck/build, governance and production API image). The PR remains draft and the policy-only scope/acceptance gaps recorded above remain unchanged.
+- **OPS-001 PR #1256** at `a26ec1fb3845f4b8b6bfdc65d03849b3b9ed63b3`: current-mainline hardening adds a 100-item per-array limit and 500-node aggregate traversal budget, with regression tests and docs. All five required workflow checks were queued at the last observation; no pass/fail conclusion is claimed yet. The superseded stale-base draft #1255 was closed with its changes preserved on #1256.
