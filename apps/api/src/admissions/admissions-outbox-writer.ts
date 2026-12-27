@@ -90,7 +90,8 @@ function snapshotInput(input: AdmissionsOutboxInput): AdmissionsOutboxInput {
   if (Object.keys(snapshot).length !== allowed.size) throw new Error('Invalid admissions outbox event');
   const payload = snapshot.payload;
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Invalid admissions outbox payload');
-  if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > 256 * 1024) {
+  const serializedPayload = JSON.stringify(payload);
+  if (typeof serializedPayload !== 'string' || Buffer.byteLength(serializedPayload, 'utf8') > 256 * 1024) {
     throw new Error('Admissions outbox payload exceeds the 256 KiB event limit');
   }
   return snapshot as unknown as AdmissionsOutboxInput;
