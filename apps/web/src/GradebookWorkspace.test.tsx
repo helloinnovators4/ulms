@@ -64,6 +64,35 @@ describe('GradebookWorkspace',()=>{
   expect(await screen.findByText(/draft score saved and audited/i)).toBeTruthy();
   expect(fetchMock).toHaveBeenLastCalledWith(`/api/academic/gradebook/offerings/${offeringId}/assessments/${assessmentId}/enrollments/${enrollmentId}/score`,expect.objectContaining({method:'PUT',body:JSON.stringify({score:88})}));
  });
+
+ it('loads validated immutable score history for the selected active enrolment',async()=>{
+  const historyId='123e4567-e89b-42d3-a456-426614174099';
+  fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[assessment],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{enrollmentId}],limit:200})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessmentId,enrollmentId,score:88,status:'DRAFT'})})
+   .mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[{
+    historyId,assessmentId,courseOfferingId:offeringId,enrollmentId,revision:1,
+    previousScore:null,score:88,actorId:'lecturer-1',occurredAt:'2026-12-27T10:00:00.000Z'
+   }],limit:100})});
+  render(<GradebookWorkspace accessToken="verified-token"/>);
+  fireEvent.change(screen.getByLabelText(/tenant identifier/i),{target:{value:'tenant-a'}});
+  fireEvent.change(screen.getByLabelText(/course-offering identifier/i),{target:{value:offeringId}});
+  fireEvent.click(screen.getByRole('button',{name:/load assessments/i}));
+  fireEvent.click(await screen.findByRole('button',{name:/enter draft score/i}));
+  fireEvent.click(screen.getByRole('button',{name:/load roster/i}));
+  fireEvent.click(await screen.findByRole('button',{name:/select for draft score/i}));
+  fireEvent.change(screen.getByLabelText(/^score$/i),{target:{value:'88'}});
+  fireEvent.click(screen.getByRole('button',{name:/save draft score/i}));
+  expect(await screen.findByText(/draft score saved and audited/i)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:/view score history/i}));
+  expect(await screen.findByText(/Revision 1/i)).toBeTruthy();
+  expect(screen.getByText(/Initial score → 88/i)).toBeTruthy();
+  expect(screen.getByText(/Recorded by lecturer-1/i)).toBeTruthy();
+  expect(fetchMock).toHaveBeenLastCalledWith(
+   '/api/academic/gradebook/offerings/'+offeringId+'/assessments/'+assessmentId+'/enrollments/'+enrollmentId+'/score-history',
+   expect.objectContaining({headers:expect.objectContaining({Authorization:'Bearer verified-token','X-Tenant-ID':'tenant-a'})})
+  );
+ });
  it('submits an assessment for moderation through the guarded workflow endpoint',async()=>{
   fetchMock.mockResolvedValueOnce({ok:true,status:200,json:async()=>({items:[assessment],limit:200})})
    .mockResolvedValueOnce({ok:true,status:200,json:async()=>({assessmentId,status:'SUBMITTED'})})

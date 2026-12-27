@@ -8,8 +8,35 @@ type Assessment = {
 };
 type AssessmentList = { items: Assessment[]; limit: number };
 type ResultEntry = { enrollmentId: string; score: number; updatedAt: string };
+type GradeScoreHistoryEntry = {
+  historyId: string; assessmentId: string; courseOfferingId: string; enrollmentId: string;
+  revision: number; previousScore: number | null; score: number; actorId: string; occurredAt: string;
+};
+type GradeScoreHistoryList = { items: GradeScoreHistoryEntry[]; limit: 100 };
 type StudentIdentity = { enrollmentId: string; student: { displayName: string; studentNumber?: string } | null };
 type StudentIdentityList = { items: StudentIdentity[]; limit: number };
+function isGradeScoreHistoryList(value: unknown, offeringId: string, assessmentId: string, enrollmentId: string): value is GradeScoreHistoryList {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const page = value as Record<string, unknown>;
+  if (Object.keys(page).some(key => key !== 'items' && key !== 'limit') ||
+      !Array.isArray(page.items) || page.items.length > 100 || page.limit !== 100) return false;
+  const revisions = new Set<number>();
+  return page.items.every(raw => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    const item = raw as Record<string, unknown>;
+    if (Object.keys(item).some(key => !['historyId','assessmentId','courseOfferingId','enrollmentId','revision','previousScore','score','actorId','occurredAt'].includes(key)) ||
+        typeof item.historyId !== 'string' || !UUID.test(item.historyId) ||
+        item.assessmentId !== assessmentId || item.courseOfferingId !== offeringId || item.enrollmentId !== enrollmentId ||
+        !Number.isSafeInteger(item.revision) || (item.revision as number) < 1 || revisions.has(item.revision as number) ||
+        !(item.previousScore === null || (typeof item.previousScore === 'number' && Number.isFinite(item.previousScore) && item.previousScore >= 0)) ||
+        typeof item.score !== 'number' || !Number.isFinite(item.score) || item.score < 0 ||
+        typeof item.actorId !== 'string' || !item.actorId.trim() || item.actorId.length > 256 ||
+        typeof item.occurredAt !== 'string' || !Number.isFinite(Date.parse(item.occurredAt))) return false;
+    revisions.add(item.revision as number);
+    return true;
+  });
+}
+
 function isStudentIdentityList(value: unknown): value is StudentIdentityList {
   if (!value || typeof value !== 'object') return false;
   const result = value as Record<string, unknown>;
@@ -295,11 +322,16 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   const [gradeBandsJson, setGradeBandsJson] = useState('[{"grade":"F","minimumPercentage":0,"gradePoint":0},{"grade":"A","minimumPercentage":80,"gradePoint":4}]');
   const [moderationNote, setModerationNote] = useState('');
   const [score, setScore] = useState('');
+  const [scoreHistory, setScoreHistory] = useState<GradeScoreHistoryEntry[]>([]);
+  const [scoreHistoryLoadedFor, setScoreHistoryLoadedFor] = useState('');
+  const [scoreHistoryLoading, setScoreHistoryLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const releaseScopeRef = useRef({ tenantId: '', courseOfferingId: '' });
   const releasedHistoryScopeRef = useRef({ tenantId: '', studentResourceId: '' });
+  const scoreHistoryScopeRef = useRef({ tenantId: '', courseOfferingId: '', assessmentId: '', enrollmentId: '' });
+  const scoreHistorySequenceRef = useRef(0);
   const pendingReleaseIntentRef = useRef<PendingReleaseIntent | null>(null);
   const isCurrentReleaseScope = (tenant: string, offeringId: string) =>
     releaseScopeRef.current.tenantId.trim() === tenant && releaseScopeRef.current.courseOfferingId.trim() === offeringId;
@@ -630,6 +662,9 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   };
 
   const loadEntries = async (assessment: Assessment) => {
+    scoreHistorySequenceRef.current += 1;
+    scoreHistoryScopeRef.current = { tenantId: tenantId.trim(), courseOfferingId: courseOfferingId.trim(), assessmentId: assessment.assessmentId, enrollmentId: '' };
+    setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false);
     setBusy(true); setError(''); setNotice(''); setResultEntries([]); setActiveAssessment(assessment);
     try {
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
@@ -704,9 +739,50 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       if (score.trim() === '' || !Number.isFinite(Number(score)) || Number(score) < 0) throw new Error('Enter a valid non-negative score.');
       await request(`/api/academic/gradebook/offerings/${encodeURIComponent(courseOfferingId.trim())}/assessments/${encodeURIComponent(activeAssessment.assessmentId)}/enrollments/${encodeURIComponent(enrollmentId.trim())}/score`, 'PUT', { score: Number(score) });
       setNotice('Draft score saved and audited. It is not a published result.');
+      setScoreHistory([]);
+      setScoreHistoryLoadedFor('');
       setScore('');
+      
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save draft score.'); }
     finally { setBusy(false); }
+  };
+
+  const loadScoreHistory = async () => {
+    if (!activeAssessment || !UUID.test(enrollmentId.trim()) ||
+        !UUID.test(courseOfferingId.trim()) || !tenantId.trim()) {
+      setError('Select an active assessment and enrolment before viewing score history.');
+      return;
+    }
+    const target = {
+      tenantId: tenantId.trim(), courseOfferingId: courseOfferingId.trim(),
+      assessmentId: activeAssessment.assessmentId, enrollmentId: enrollmentId.trim(),
+    };
+    scoreHistoryScopeRef.current = target;
+    const sequence = ++scoreHistorySequenceRef.current;
+    setScoreHistoryLoading(true);
+    setError('');
+    try {
+      const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(target.courseOfferingId) +
+        '/assessments/' + encodeURIComponent(target.assessmentId) +
+        '/enrollments/' + encodeURIComponent(target.enrollmentId) + '/score-history');
+      const current = scoreHistoryScopeRef.current;
+      if (sequence !== scoreHistorySequenceRef.current || current.tenantId !== target.tenantId ||
+          current.courseOfferingId !== target.courseOfferingId || current.assessmentId !== target.assessmentId ||
+          current.enrollmentId !== target.enrollmentId) return;
+      if (!isGradeScoreHistoryList(result, target.courseOfferingId, target.assessmentId, target.enrollmentId)) {
+        throw new Error('The score history API returned invalid or mismatched records.');
+      }
+      setScoreHistory(result.items);
+      setScoreHistoryLoadedFor([target.tenantId,target.courseOfferingId,target.assessmentId,target.enrollmentId].join(':'));
+      setNotice('Loaded ' + result.items.length + ' immutable score revision record(s).');
+    } catch (cause) {
+      if (sequence !== scoreHistorySequenceRef.current) return;
+      setScoreHistory([]);
+      setScoreHistoryLoadedFor('');
+      setError(cause instanceof Error ? cause.message : 'Unable to load score history.');
+    } finally {
+      if (sequence === scoreHistorySequenceRef.current) setScoreHistoryLoading(false);
+    }
   };
 
   const studentIdentityByEnrollment = new Map(studentIdentities.map(item => [item.enrollmentId, item.student]));
@@ -725,10 +801,10 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
       {notice && <FeedbackPanel kind="info" title="Gradebook update" message={notice} />}
       <SectionCard title="Academic scope" description="The tenant selector is verified by the API against your active membership. The course offering is resolved from the trusted institutional resource registry.">
         <FormField id="gradebook-tenant" label="Tenant identifier">
-          <input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" />
+          <input value={tenantId} onChange={event => { releaseScopeRef.current = { tenantId: event.target.value, courseOfferingId }; pendingReleaseIntentRef.current = null; releasedHistoryScopeRef.current = { tenantId: event.target.value, studentResourceId: historyStudentResourceId }; setTenantId(event.target.value); scoreHistorySequenceRef.current += 1; scoreHistoryScopeRef.current = { tenantId: event.target.value, courseOfferingId, assessmentId: '', enrollmentId: '' }; setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setActiveAssessment(undefined); setEnrollmentId(''); setHistoryStudentResourceId(''); setStudentHistory([]); setHistoryHasMore(false); setHistoryNextCursor(null); setReleasedStudentHistory([]); setReleasedHistoryHasMore(false); setReleasedHistoryNextCursor(null); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={128} autoComplete="off" />
         </FormField>
         <FormField id="gradebook-course-offering" label="Course-offering identifier">
-          <input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" />
+          <input value={courseOfferingId} onChange={event => { releaseScopeRef.current = { tenantId, courseOfferingId: event.target.value }; pendingReleaseIntentRef.current = null; setCourseOfferingId(event.target.value); scoreHistorySequenceRef.current += 1; scoreHistoryScopeRef.current = { tenantId, courseOfferingId: event.target.value, assessmentId: '', enrollmentId: '' }; setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false); setItems([]); setEnrollments([]); setStudentIdentities([]); setResultEntries([]); setActiveAssessment(undefined); setEnrollmentId(''); setCourseResults(undefined); setResultSnapshots([]); setResultSnapshotsHasMore(false); setResultSnapshotsNextCursor(null); setGradingSchemes([]); setReleasedResults(undefined); setReleaseHistory([]); setReleaseHistoryHasMore(false); setReleaseHistoryNextCursor(null); setReleaseReason(''); }} maxLength={36} autoComplete="off" />
         </FormField>
         <div className="mac-actions"><button type="button" onClick={() => void loadAssessments()} disabled={busy || !accessToken}>Load assessments</button><button type="button" onClick={() => void loadCourseResults()} disabled={busy || !accessToken}>Calculate weighted course results</button></div>
       </SectionCard>
@@ -779,7 +855,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
             { key: 'student', header: 'Verified student identity', render: id => { const identity = studentIdentityByEnrollment.get(id); return studentIdentities.length === 0 ? 'Not loaded' : identity?.displayName ?? 'No verified identity linked'; } },
             { key: 'student-number', header: 'Student number', render: id => studentIdentityByEnrollment.get(id)?.studentNumber ?? '—' },
             { key: 'actions', header: 'Actions', render: id => activeAssessment?.status === 'OPEN'
-              ? <button type="button" disabled={busy} onClick={() => setEnrollmentId(id)}>Select for draft score</button>
+              ? <button type="button" disabled={busy} onClick={() => { scoreHistorySequenceRef.current += 1; scoreHistoryScopeRef.current = { tenantId, courseOfferingId, assessmentId: activeAssessment?.assessmentId ?? '', enrollmentId: id }; setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false); setEnrollmentId(id); }}>Select for draft score</button>
               : <span className="mac-muted">Select an open assessment to enter marks</span> },
           ]}
           rows={enrollments}
@@ -934,11 +1010,26 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         </>}
       </section>}
       {activeAssessment && activeAssessment.status === 'OPEN' && <section className="mac-panel" aria-labelledby="gradebook-entry-title">
-        <div className="mac-section-heading"><div><h2 id="gradebook-entry-title">Draft score entry</h2><p className="mac-muted">{activeAssessment.name} · Maximum {activeAssessment.maxScore}</p></div><button type="button" onClick={() => setActiveAssessment(undefined)}>Close</button></div>
+        <div className="mac-section-heading"><div><h2 id="gradebook-entry-title">Draft score entry</h2><p className="mac-muted">{activeAssessment.name} · Maximum {activeAssessment.maxScore}</p></div><button type="button" onClick={() => { scoreHistorySequenceRef.current += 1; setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false); setActiveAssessment(undefined); }}>Close</button></div>
         <p className="mac-muted">Select an enrolment from the active course roster above. The API independently verifies that the active enrolment belongs to this course offering.</p>
         <label className="mac-field">Enrolment identifier<input value={enrollmentId} readOnly maxLength={36} autoComplete="off" /></label>
         <label className="mac-field">Score<input type="number" min="0" max={activeAssessment.maxScore} step="any" value={score} onChange={event => setScore(event.target.value)} /></label>
-        <button type="button" disabled={busy || !accessToken} onClick={() => void saveDraftScore()}>Save draft score</button>
+        <div className="mac-actions">
+          <button type="button" disabled={busy || !accessToken} onClick={() => void saveDraftScore()}>Save draft score</button>
+          <button type="button" disabled={busy || scoreHistoryLoading || !accessToken || !enrollmentId} onClick={() => void loadScoreHistory()}>
+            {scoreHistoryLoading ? 'Loading score history…' : 'View score history'}
+          </button>
+        </div>
+        {scoreHistoryLoadedFor === [tenantId.trim(),courseOfferingId.trim(),activeAssessment.assessmentId,enrollmentId.trim()].join(':') &&
+          <div className="mac-dataset-list" aria-live="polite">
+            {scoreHistory.length === 0 ? <p className="mac-muted">No score revisions have been recorded for this enrolment.</p> :
+              scoreHistory.map(item => <article className="mac-dataset" key={item.historyId}>
+                <div className="mac-dataset-top"><div><h3>Revision {item.revision}</h3>
+                  <p className="mac-muted">{item.previousScore === null ? 'Initial score' : 'Previous score ' + item.previousScore} → {item.score}</p></div>
+                  <span className="mac-count">{new Date(item.occurredAt).toLocaleString()}</span></div>
+                <p className="mac-muted">Recorded by {item.actorId}</p>
+              </article>)}
+          </div>}
       </section>}
       <p className="mac-footnote">Draft marks are not approved or published results. Assessment publication is distinct from institutional result release; official transcript generation and student-facing released-results access remain separate delivery steps. All gradebook actions are tenant-scoped, permission-checked and audited.</p>
     </main>
