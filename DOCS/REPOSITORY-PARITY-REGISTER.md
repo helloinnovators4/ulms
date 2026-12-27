@@ -1611,3 +1611,10 @@ Original PR #399 remains open for the ACA-007 progression policy port. Both port
 ### ACA-007 port lint correction — 2026-12-27
 
 Original PR #399's first exact-head CI run exposed one ESLint `no-control-regex` failure in the policy-version control-character check. The implementation was corrected to use an explicit character-code scan (commit `214d2927dfe6a6737b23b4d3cdb0eabb0867c0bf`); fresh exact-head checks have been queued. The earlier failed run is not treated as passing evidence, and the PR remains unmerged pending the new verify and MongoDB workflows.
+
+
+### PLT-006 original server policy merge — 2026-12-27
+
+Original PR #400 merged as `61e2fe9139ade43ea3b817e3ccf1398075288640` after exact-head checks passed: CodeQL, canonical-register verification, dependency audit, both verify workflows, and both MongoDB replica-set workflows. The original repository now has the server-side tenant localization policy under `apps/api/src/platform`, in addition to its hardened browser regional helper. Tenant-scoped persistence, versioned administration, audit/outbox, MAC configuration management and cross-domain adoption remain outstanding.
+
+This supersedes the earlier entry that described PR #400 as open/pending.
