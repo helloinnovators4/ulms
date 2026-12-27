@@ -1742,3 +1742,26 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 
 - PR #1257 received a test-only correction to assert the actual safe rejection message for accessor-backed arrays. Current head: `25b3a37b85434cd86fbf430d55450579ef497b59`.
 - Four checks were queued at the latest observation; no exact-head pass/fail claim. API image workflow had not yet appeared in the check-run list.
+
+
+## Parallel engineering checkpoint — 27 December 2026
+
+This checkpoint records verified work advanced in the connected development repository `developulms/ulms`. It is a parity ledger, not a claim that the original repository contains identical code or that the modules are production accepted.
+
+### Verified development-repository increments
+
+- **OFF-002 — IndexedDB local persistence:** [development PR #705](https://github.com/developulms/ulms/pull/705), exact head `35b98c0fc56d2658938bc1af78d042ad2524878b`. CI, CodeQL and repository governance passed. The contact-pattern detection expressions were corrected and existing email/phone rejection regressions retained. Encryption/key lifecycle, logout/tenant-switch purge, browser integration and protected-data consumers remain unaccepted.
+- **OPS-001 — tenant-aware job policy:** [development PR #721](https://github.com/developulms/ulms/pull/721), exact head `650a1963dd1336aad6a135a17f285441d4fa1749`. CI, CodeQL, repository governance and dependency review passed. Retry-policy input is revalidated at the exported calculation boundary. Durable worker lifecycle, leases, tenant-context rehydration, dead-letter handling and replica-set acceptance remain open.
+- **FIN-006 — refunds and adjustments:** [development PR #740](https://github.com/developulms/ulms/pull/740), exact head `ec06edac180c2cf27d096c5ffcae974b60748aec`. CI, CodeQL and repository governance passed. Currency validation rejects unrecognized three-letter codes. Atomic reservations, independent live authorization, ledger reversal and provider disbursement remain open.
+- **COM-002 — audience targeting:** [development PR #1169](https://github.com/developulms/ulms/pull/1169), exact head `077fb8ee3c9699ab284573d005502c35bfd8f51d`. All five reported checks passed. Recipient resolution is tenant-scoped and fails closed; cohort source integration, delivery dispatch and provider receipts remain open.
+- **University event publishing:** [development PR #1172](https://github.com/developulms/ulms/pull/1172), exact head `1bba0b9f72dc6b2d5db64e84ca7648b6fbae8de7`. WordPress plugin CI passed. The public upcoming-event listing regression excludes expired and undated records. The PR remains stacked on the standalone publishing branch.
+- **FIN-003 and LIB-005 currency validation:** [development PR #1270](https://github.com/developulms/ulms/pull/1270), exact head `d13bec1244d32ed964715a7db47865ea82901541`. All five reported checks passed. Payment intent/provider outcome and library fine assessment reject unrecognized currency codes. Payment provider integration, ledger/reconciliation, loan-state authorization and fine lifecycle remain open.
+- **MAC-002 Vercel sync approval binding:** [development PR #1269](https://github.com/developulms/ulms/pull/1269), current head `b503140687b9c5d8ad43b7ff27f3f70532d108ec`. The first CI run failed because a timestamp-format regression test still used the pre-approval function signature; that test was corrected on the current head and a fresh exact-head CI/security run is pending. Do not treat this PR as green until that run completes.
+
+### Cross-repository parity boundary
+
+The above implementation commits are in `developulms/ulms`; this original-repository checkpoint records their existence and acceptance gaps only. No unverified bulk copy or architecture-blind port was performed. The original repository's corresponding module paths and persistence boundaries must be mapped and reviewed before equivalent code changes are proposed here.
+
+### Programme accounting
+
+These are partial implementation increments. They do not change a module to Fully implemented/verified, do not establish live university acceptance, and do not establish production deployment. Keep module status synchronized with the canonical 91-module catalogue and frontend traceability source after evidence-based acceptance only.
