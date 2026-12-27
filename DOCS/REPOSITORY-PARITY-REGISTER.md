@@ -1742,3 +1742,47 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 
 - PR #1257 received a test-only correction to assert the actual safe rejection message for accessor-backed arrays. Current head: `25b3a37b85434cd86fbf430d55450579ef497b59`.
 - Four checks were queued at the latest observation; no exact-head pass/fail claim. API image workflow had not yet appeared in the check-run list.
+
+
+
+## Verified parallel engineering merge update — 27 December 2026
+
+This entry supersedes the earlier same-day draft/pending statements for the exact pull requests listed below. Merge status and CI status are distinct: all PR-head checks listed here passed before merge, while the latest post-merge mainline workflows are still running where noted.
+
+### Development repository merges
+
+- **CI reliability — PR #1271:** merged to `developulms/ulms` as `03cabb451f3d6c846df23f4ffa33fa2c3c7157cd`. Exact PR-head checks passed: ULMS continuous integration, CodeQL, dependency review, repository governance and API container image. Root recursive workspace tests now run with workspace concurrency 1; individual package test commands and coverage are retained.
+- **MAC-002 approval-to-sync binding — PR #1269:** merged as `858de5a62f718f43e40f7687c5355376a3a89536`. Exact PR-head checks passed: CI, CodeQL, dependency review, repository governance and API image. Sync intent is bound to the exact pending change ID/revision/environment and requires distinct requester/approver identities plus ordered authorization/audit evidence. This is a policy boundary, not persisted MAC configuration, secret resolution, privileged MFA/authorization or live Vercel sync acceptance.
+- **FIN-003 / LIB-005 currency validation — PR #1270:** merged as `bcc041028cbb2b7fc21efe42c07a865b504b0f33`. Exact PR-head checks passed: CI, CodeQL, dependency review, repository governance and API image. Payment attempts, normalized provider outcomes and library fine assessments now reject currency strings outside the runtime's supported ISO currency values, including `ZZZ`. Durable payment/provider integration, ledger, loan-state and fine lifecycle acceptance remain open.
+- **FIN-007 deterministic reconciliation preview — PR #1268:** merged as `d479f4388e5fe08e2b910389cc595fddbaf6cfe8`. Exact PR-head checks passed: CI, CodeQL, dependency review, repository governance and API image. Preview line IDs and currency totals now use locale-independent code-point ordering.
+- **COM-002 explicit audience gate — PR #1169:** merged as `1eb7e272298482a6ae1b4c36f7282046d0c16a4f`. Exact PR-head checks passed: CI, CodeQL, dependency review, repository governance and API image. Publishing/scheduling requires a valid explicit tenant-owned audience; recipient resolution is bounded and fails closed for unresolved cohort selectors. Cohort integration, actual dispatch, provider receipts and live acceptance remain open.
+
+### Original repository merges
+
+- **FIN-007 deterministic reconciliation preview — PR #423:** merged as `3263b971a5ef1ab50bd25cb11fd68ff96ffd1ce2`. Exact PR-head checks passed: ULMS CI, CodeQL, dependency vulnerability audit and repository governance.
+- **CI reliability — PR #426:** merged as `b480b2331f83ad01d06de005aea79ea3b6bf8fd3`. Exact PR-head checks passed: ULMS CI, CodeQL, dependency vulnerability audit and repository governance. Recursive workspace test execution is serialized with pnpm workspace concurrency 1.
+
+### Latest mainline workflow state at observation
+
+- Development main: `d479f4388e5fe08e2b910389cc595fddbaf6cfe8`. Repository governance and API image completed successfully; ULMS continuous integration and CodeQL were still in progress.
+- Original main: `b480b2331f83ad01d06de005aea79ea3b6bf8fd3`. Dependency vulnerability audit completed successfully; ULMS CI, CodeQL and repository governance were still in progress.
+
+### Cross-repository parity and acceptance boundary
+
+The CI scheduling correction and FIN-007 deterministic ordering change have now been applied in both repositories through their native layouts. The MAC-002 approval-to-sync and COM-002 audience-recipient changes, and the FIN-003/LIB-005 currency validation change, were merged only in the development repository in this batch. The original repository does not currently expose matching `payment-attempt-policy` or `library-fine-policy` files in its mainline tree; no source parity is claimed for those policy modules. The original and development repository structures, package toolchains, migration systems and tests remain distinct.
+
+These merges are bounded engineering increments, not module completion. No production deployment, external payment/configuration operation, or live university acceptance was performed. Keep the 91-module register evidence-gated; do not promote partial foundations to complete based on these merges.
+
+
+
+### Canonical 91-module register comparison — 27 December 2026
+
+A direct comparison of both default-branch Markdown catalogues confirms:
+- Both catalogues contain 91 module rows.
+- All 91 module IDs match exactly; neither repository has a missing or extra module ID.
+- Both catalogues currently classify all 91 rows as **In progress**, with 0 Planned and 0 Fully implemented/verified.
+- The module metadata fields (ID, workstream, module name, dependencies and status) match for all 91 rows.
+- Acceptance/evidence descriptions differ for 36 rows. These differences are meaningful evidence drift, not missing module IDs; the richer repository-specific implementation and acceptance history must be reconciled row by row rather than overwriting either catalogue.
+- The canonical 16-workstream execution register is also stored at different paths: `docs/roadmap/16-workstream-frontend-execution-register-2026-12-19.md` in the development repository and `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md` in the original repository.
+
+The 91 In progress labels describe active/partial foundations, not 91 completed modules. Live acceptance remains 0 verified in the canonical register. The next parity task is acceptance-evidence reconciliation across the 36 differing rows and the 16 workstream execution registers.
