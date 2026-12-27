@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
+import { types as utilTypes } from "node:util";
 import { TenantScopedCollection, TenantDocument } from "../database/tenant-scoped-collection";
 import { MongoDatabaseService } from "../database/mongo-database.service";
 import { TenantRequestContext } from "../security/tenant-request-context";
@@ -22,7 +23,7 @@ const CATEGORIES = ["academic", "finance", "service", "system"] as const;
 
 
 function strictRecord(value: unknown, allowed: readonly string[], field: string): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new BadRequestException(field + " must be a plain object.");
+  if (!value || typeof value !== "object" || utilTypes.isProxy(value) || Array.isArray(value)) throw new BadRequestException(field + " must be a plain object.");
   try {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) throw new BadRequestException(field + " must be a plain object.");
