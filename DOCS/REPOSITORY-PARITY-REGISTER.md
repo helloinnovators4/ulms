@@ -1571,3 +1571,17 @@ The canonical catalogue source `developulms/ulms/docs/modules/catalog.md` and mi
 Development repository PR #1189 merged as `770fb7be0dc6d87e7bc2f45efa0a8103c3b4e99c`, hardening its existing academic progression evaluator against Proxy-backed, accessor, hidden, symbol-bearing and unsupported-prototype inputs. It preserves the canonical policy semantics that pending grades, active appeals and unresolved transfer credits require human review.
 
 This ACA-007 runtime hardening is **development-repository-only** at this checkpoint. The original repository has not yet received an architecture-aware port of the corresponding evaluator. Do not infer source parity from the synchronized catalogue or documentation. Map the original academic-record and progression-policy structures before porting; preserve the review blockers and advisory-only/no-automatic-sanctions rule.
+
+
+## Parallel module security and MAC infrastructure checkpoint — 2026-12-27
+
+### Development-repository merges
+- **FIN-006:** development PR #1191 merged as `dac3f9fb3c2bd46f6ea1f8b8ca50260cc466c1ba`. Refund policy now rejects Proxy-backed records before reflection and snapshots payment-event/prior-refund arrays as dense own-data arrays. The original repository has no mapped finance refund-policy source path; this increment is not ported.
+- **MAC-004:** development PR #1190 merged as `6ee8182daf4235f4c38308923ec30cab5f4780d8`. Adds a privileged provider registry API, MongoDB Native migration 0062, strict provider manifests, secret-reference-only metadata, platform grant/recent-MFA authorization, bounded inventory and integrity-hashed audit. The original repository does not yet have an equivalent source path; this increment is not ported. It does not connect providers or execute deployments.
+- **ACA-007:** development PR #1189 merged as `770fb7be0dc6d87e7bc2f45efa0a8103c3b4e99c`; its hardened evaluator is not yet ported to the original repository.
+- **LRN-001:** original PR #398 merged as `02915209268734b0733717839d13e7266255abd8`; both repository catalogues now record the companion-side policy hardening, while its broader learning-workspace acceptance remains open.
+
+### PLT-006 localization
+The original repository tree already contains browser regional-formatting helpers under `apps/web/src/regional-settings.mjs`, but no matching server-side `apps/api` localization policy path was found in the inspected tree. Development PR #1192 adds the current-main server policy plus browser helper/tests; its CI is pending at this checkpoint. This is not yet a source-parity claim.
+
+The canonical 91-module catalogue has been synchronized from development to original repository with matching blob SHA `dac65b9f013bb845a39fdb02d8216347c69ae265`. This is documentation parity only; the per-repository runtime gaps above remain explicit.
