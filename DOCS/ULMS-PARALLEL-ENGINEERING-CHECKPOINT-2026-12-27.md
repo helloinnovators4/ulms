@@ -32,22 +32,16 @@ The repositories are not byte-identical and have distinct history and architectu
 
 ## Current parallel delivery evidence
 
-The following open companion-repository PRs were observed on 2026-12-27. They remain drafts unless separately changed; no completion claim is made:
+The following open original-repository PRs were observed on 2026-12-27. They remain drafts unless separately changed; no completion claim is made:
 
-- #1264 — OFF-002 IndexedDB transient-open and version-change recovery.
-- #1263 — FIN-006 canonical UTC refund timestamps.
-- #1262 — ACA-007 canonical UTC assessment due dates.
-- #1261 — OPS-005 deployment-plan hostile-input hardening.
-- #1260 — MAC/IAM-008 secret-reference policy input hardening.
-- #1259 — PLT-001 tenant-selector header inspection hardening.
-- #1258 — FIN-007 reconciliation policy acceptance coverage.
-- #1257 — LIB-001 tenant catalog write-boundary hardening.
-- #1256 — OPS-001 bounded tenant-aware job payload traversal.
-- #1254 — FIN-006 refund request policy on current main.
-- #1253 — LIB-005 deterministic fine assessment policy.
-- #1252 — FIN-003 provider-neutral payment attempt policy.
+- #421 — OFF-002 IndexedDB transient-open and version-change recovery.
+- #420 — OFF-002 transient-open retry (older overlapping increment; inspect supersession before merging).
+- #419 — ACA-007 canonical UTC assessment due dates.
+- #418 — admissions transactional outbox payload snapshot hardening.
+- #417 — COM-001 notification outbox proxy-input hardening.
+- #416 — FIN-007 provider/account reconciliation policy.
 
-Corresponding development-repository work observed includes #1264 (OFF-002), #1262 (ACA-007), #1261 (OPS-005), #1259 (PLT-001) and #1257 (LIB-001). Similar titles do not prove semantic parity. These PRs are independent, repository-specific increments. Similar titles do not prove semantic parity.
+Corresponding development-repository work observed includes #1264 (OFF-002), #1262 (ACA-007), #1258 (FIN-007), #1257 (LIB-001) and #1259 (PLT-001). Similar titles do not prove semantic parity. These PRs are independent, repository-specific increments. Similar titles do not prove semantic parity.
 
 ## Sixteen parallel workstreams
 
