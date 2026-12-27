@@ -32,21 +32,21 @@ describe('academic calendar draft validation', () => {
       ...valid,
       terms: [{
         ...valid.terms[0],
-        registrationStartDate: '2026-08-20',
-        registrationEndDate: '2026-08-31',
+        registrationStartDate: '2026-09-01',
+        registrationEndDate: '2026-09-15',
         examinationStartDate: '2026-12-21',
         examinationEndDate: '2027-01-05',
       }],
     };
     expect(normalizeAcademicCalendarDraft(withinCalendar).terms[0].registrationStartDate?.toISOString())
-      .toBe('2026-08-20T00:00:00.000Z');
+      .toBe('2026-09-01T00:00:00.000Z');
     expect(() => normalizeAcademicCalendarDraft({
       ...valid,
-      terms: [{ ...valid.terms[0], registrationStartDate: '2026-08-31', registrationEndDate: '2027-09-01' }],
+      terms: [{ ...valid.terms[0], registrationStartDate: '2026-09-01', registrationEndDate: '2027-09-01' }],
     })).toThrow(BadRequestException);
     expect(() => normalizeAcademicCalendarDraft({
       ...valid,
-      terms: [{ ...valid.terms[0], examinationStartDate: '2026-08-31', examinationEndDate: '2027-09-01' }],
+      terms: [{ ...valid.terms[0], examinationStartDate: '2026-09-01', examinationEndDate: '2027-09-01' }],
     })).toThrow(BadRequestException);
   });
 
