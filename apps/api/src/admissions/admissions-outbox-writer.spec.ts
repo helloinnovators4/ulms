@@ -92,9 +92,11 @@ describe('AdmissionsOutboxWriter', () => {
     const sparse = new Array(2);
     const cyclic: Record<string, unknown> = {};
     cyclic.self = cyclic;
-    for (const payload of [accessor, { values: sparse }, cyclic, { value: Number.POSITIVE_INFINITY }, { value: new Date() }, { value: 'x'.repeat(256 * 1024 + 1) }]) {
+    for (const payload of [accessor, { values: sparse }, cyclic, { value: Number.POSITIVE_INFINITY }, { value: new Date() }]) {
       await expect(writer.append({ ...base, payload })).rejects.toThrow(/invalid admissions outbox payload/i);
     }
+    await expect(writer.append({ ...base, payload: { value: 'x'.repeat(256 * 1024 + 1) } }))
+      .rejects.toThrow(/256 KiB event limit/i);
     expect(invoked).toBe(false);
     expect(insertOne).not.toHaveBeenCalled();
   });
