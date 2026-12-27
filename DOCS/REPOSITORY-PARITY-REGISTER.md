@@ -1625,3 +1625,8 @@ This supersedes the earlier entry that described PR #400 as open/pending.
 Original PR #399 merged as `b541260dc1d5dc4ac65b552edfd5cf137aaf42fb` after exact-head CodeQL, canonical-register, dependency, both verify and both MongoDB replica-set workflows passed. The original `apps/api/src/academic/academic-progression-policy.ts` now mirrors the canonical progression decision semantics with Proxy/accessor/hidden/symbol input rejection and Jest regression coverage. Tenant-scoped policy persistence/versioning, authenticated integration, registrar review/appeals, audit/outbox, frontend and live acceptance remain outstanding.
 
 This supersedes the earlier entry that described PR #399 as open/pending.
+
+
+## MAC-004 provider activation safety correction — 2026-12-27
+
+Development PR #1193 is open to close a lifecycle gap in the merged provider registry: MAC-004's policy contract requires independent approval before activation, while the initial registry API accepted active/suspended registration with only one platform grant and MFA. The correction restricts new registrations to draft, expands the strict registry status validator in migration 0063, and keeps the provisioning evaluator closed to non-active providers. Activation/suspension/retirement approval is still not implemented; no provider should be treated as active through this registry until the governed lifecycle workflow exists. PR #1193 CI is pending; no merge/acceptance claim is made.
