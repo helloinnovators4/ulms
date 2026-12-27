@@ -1667,3 +1667,13 @@ The current development-repository delivery programme has three concurrent backe
 **Repository parity boundary:** the original repository's current tree uses the legacy `DOCS/` layout and does not contain the corresponding development-repository paths `services/api/src/library/library-digital.service.ts`, `services/api/src/notifications/notice-audience-recipient-resolver.ts` or `services/api/src/platform/platform-config-policy.ts`. Therefore the source-code increments above are currently committed only to `developulms/ulms`; this checkpoint mirrors their evidence and acceptance status, not executable source parity. Do not copy these files into the original repository without reconciling its distinct package layout, API architecture, toolchain, tests and tenant foundation.
 
 The 91-module catalogue remains 91 In Progress / 0 Planned / 0 fully verified at the current recorded checkpoint. In Progress includes partial foundations. No module completion, production deployment, or live replica-set/provider acceptance is inferred from these PRs. No draft PR was merged in this checkpoint.
+
+
+### Exact-head verification follow-up — 27 December 2026
+
+- **COM-002 / PR #1169:** exact-head workflows passed on `991b318814ecc88c751f7d4df3b7c56418dbf8c8`: CodeQL, production API container, repository governance, TypeScript/JavaScript analysis, and workspace install/typecheck/build. The draft remains on its prerequisite branch; no merge or cohort-enrolment acceptance is claimed.
+- **MAC-002 / PR #743:** exact-head CodeQL, governance, TypeScript/JavaScript analysis, and workspace install/test/typecheck/build passed on `cc40e8a677723f86dcfc7387b6eb924817068543`. PR remains dirty/non-mergeable because it targets the older execution branch. This is a branch ancestry blocker; no merge or live MAC control-plane acceptance is claimed.
+- **LIB-002 / PR #1249:** exact-head `d402852fb571a792e7cf1720ad64235714f69383` has API image, dependency review and governance passed; TypeScript/JavaScript analysis and workspace install/typecheck/build are still running. PR is mergeable but remains draft; no module acceptance is claimed.
+- **WordPress / PR #1167:** exact-head checks remain green as previously recorded; PR remains draft.
+
+These verification results update the earlier same-day checkpoint; historical snapshots above remain unchanged. The source-code parity boundary between the repositories is unchanged: implementation changes above are in the development repository, while this companion register records their evidence and outstanding acceptance scope.
