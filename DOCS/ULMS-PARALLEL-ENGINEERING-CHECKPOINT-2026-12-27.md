@@ -20,7 +20,7 @@ The current mainline catalogue mirror identifies the 91-module status as of 2026
 
 ## Repository state observed
 
-| Measure | helloinnovators4/ulms (original repository) | helloinnovators4/ulms |
+| Measure | developulms/ulms | helloinnovators4/ulms |
 |---|---|---|
 | Default branch | main | main |
 | GitHub write permission | verified | verified |
@@ -28,7 +28,7 @@ The current mainline catalogue mirror identifies the 91-module status as of 2026
 | Catalogue baseline | 91 In progress | synchronized 91 In progress |
 | Live acceptance | 0 verified | 0 verified |
 
-The repositories are not byte-identical and have distinct history and architecture. The development repository uses `apps/api`, `apps/web` and `DOCS/` and `docs/`; the original repository uses `apps/api` and retains `DOCS/` plus additional historical implementation and acceptance evidence. Reconcile by domain contract, behavior, security boundary, tests and acceptance evidence. Do not copy entire trees or overwrite repository-specific implementations.
+The repositories are not byte-identical and have distinct history and architecture. The development repository uses `services/api`, `apps/web` and lower-case `docs/`; the original repository uses `apps/api` and retains `DOCS/` plus additional historical implementation and acceptance evidence. Reconcile by domain contract, behavior, security boundary, tests and acceptance evidence. Do not copy entire trees or overwrite repository-specific implementations.
 
 ## Current parallel delivery evidence
 
