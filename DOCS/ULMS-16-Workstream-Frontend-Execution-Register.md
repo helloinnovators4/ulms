@@ -404,3 +404,17 @@ No production deployment or production acceptance was performed in this checkpoi
 - Notification creation now checks the recipient's persisted in-app category preference inside the same transaction. Optional categories opted out by the recipient are suppressed and produce a durable suppression event; mandatory system notifications remain deliverable.
 - Added service tests for defaults, malformed/system opt-out rejection, persistence/audit/outbox, stale versions, optional suppression and mandatory system delivery.
 - Companion PR #362 merged as a0675e80893942a0b86c1666d8afad03b0b8c5e1 after exact-head ULMS CI, three-member MongoDB replica-set, CodeQL, dependency audit and governance workflows passed. The preference workspace is now implemented. Consent/version history, external channel adapters, provider receipts/retries/dead-letter, full authenticated browser acceptance and production acceptance remain open. No email, push or SMS delivery is claimed.
+
+
+## Canonical programme status refresh — 27 December 2026
+
+This companion-repository refresh uses the canonical development repository's current catalogue and acceptance register. It does not imply implementation parity between the different backend/frontend repository layouts.
+
+- Canonical scope: **91 atomic modules across 16 workstreams**.
+- Current canonical module labels: **91 In Progress / 0 Planned / 0 fully implemented and verified**.
+- Current live-acceptance register: **0 modules verified**. In Progress includes partial foundations and is not a completion claim.
+- Canonical mainline commit inspected: `378748e1376b44726213b68aeee075d7a13801d1`; CI, CodeQL and repository governance passed on that exact commit.
+- The 16 workstream scopes and their frontend execution responsibilities remain unchanged. Preserve all module IDs, dependencies, security/tenant constraints, MAC/MAD, PWA/offline/device scope and acceptance gates.
+- The canonical module catalogue mirror was synchronized and re-fetched byte-identical on 27 December 2026. Runtime/source parity remains an independent, subsystem-by-subsystem task.
+
+Do not treat this dated refresh as evidence of production deployment, external provider conformance, live replica-set acceptance or module completion.
