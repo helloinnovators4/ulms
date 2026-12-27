@@ -64,3 +64,19 @@ Continue parallel delivery across: platform/tenancy; identity/security; academic
 - Development finance commit 6142d7b5f200dc024627f8ce7cb21a4b95797c8b rejects proxy-backed payment receipt/settlement objects and unsupported currency code ZZZ. This is a policy-hardening increment, not full finance acceptance and not evidence of parity in this repository.
 - Development checkpoint PR #1280: dependency review and repository governance passed; CodeQL passed; ULMS CI remained in progress at last poll. Original-repository checkpoint PR #435: dependency audit and governance passed; CodeQL and ULMS CI remained in progress at last poll. Neither checkpoint PR is yet cleared for merge.
 - Correct the earlier stale reference to PR #1276 as open: it was closed as superseded; #1277 is the merged replacement.
+
+ 
+## Additional parallel delivery — 27 December 2026, 19:58 UTC+03
+
+### REC-001 — immutable grade-score history
+- Recovered repository PR #436 merged tenant-scoped transactional score-history storage/API as commit `dae2243d97e8499dbb7cd16bd77fc0119277aef9`; PR #438 merged the authenticated gradebook history UI as `d359292df2c4604af322f218bdd7882c10d979a5`.
+- Development repository PR #1283 merged the backend as `192d4b01b203a26eff56da15f361a9a34dec644e`; PR #1284 merged its frontend as `b19374a263e54786e8343b41c55ebcd0c2742bf7`.
+- Exact-head CI, CodeQL, dependency review and governance passed for the relevant UI/API increments. The repositories use distinct API layouts and contracts; this does not assert byte-identical parity.
+- REC-001 remains In Progress pending live replica-set concurrency, institutional role/ABAC mapping, browser accessibility/E2E and downstream appeals/academic-record integration.
+
+### COM-002 reconciliation
+- Development PR #1285 is a new current-main implementation for the development repository's native announcements service. Its CI/security workflows were queued/running at the time of this update; it is not merged and is not evidence of source parity in this recovered repository.
+- The recovered repository's current architecture still has notification/inbox services and frontend announcement/policy foundations, but the inspected mainline does not yet expose the corresponding production announcement API/service. Do not copy the development implementation blindly; build the recovered API around its native `apps/api/src/communications`, tenant context, audit and MongoDB transaction boundaries.
+- The older development #691/#1169/#1171 stack remains historical/stacked; it is not a mainline merge path.
+
+No module completion or production deployment is claimed by these increments.
