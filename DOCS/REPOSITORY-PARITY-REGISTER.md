@@ -1687,3 +1687,19 @@ These verification results update the earlier same-day checkpoint; historical sn
 - **WordPress event validation:** PR #1172's historical pull-request run has a source/log discrepancy. Its branch source at head `eaacfc0cf0bd3d15483c15e0f246decccc088ecc` does not contain the invalid notification-preferences regex reported by the PR merge-run log; the current #1167 source has since replaced the regex assertion with a string-inclusion assertion and its own exact-head CI is green. The PR merge-run log also reports the older unsanitized preferences warning. Do not mark #1172 fixed or green until its merge ref is refreshed and exact-head pull-request CI passes.
 
 All of these remain partial increments; the 91-module register is not a live acceptance certificate. No draft PR was merged and no deployment/live provider acceptance is claimed. Source-code parity with the legacy `helloinnovators4/ulms` repository remains separate; this entry records evidence and known layout divergence, not blind source copying.
+
+
+## Additional parallel module increments — 27 December 2026
+
+Four isolated current-main work branches now run independently of the older execution branch:
+
+| Module | Draft PR | Scope | Verification at this checkpoint |
+|---|---|---|---|
+| LIB-002 | [#1249](https://github.com/developulms/ulms/pull/1249) | Digital resource lifecycle, transactional outbox, licence/parent reactivation gates, status-filtered management reads and permission separation | All six exact-head checks passed; GitHub reports mergeable/clean. Partial module only. |
+| MAC-002 | [#1251](https://github.com/developulms/ulms/pull/1251) | Isolated platform configuration policy hardening on current main | All six exact-head checks passed; GitHub reports mergeable/clean. Policy foundation only. |
+| FIN-003 | [#1252](https://github.com/developulms/ulms/pull/1252) | Provider-neutral payment intent validation and normalized outcome transition policy | Governance/dependency checks passed; API image, code analysis and workspace CI still running at checkpoint. |
+| LIB-005 | [#1253](https://github.com/developulms/ulms/pull/1253) | Deterministic library fine assessment policy with UTC, grace-period, minor-unit and cap validation | Governance/dependency checks passed; API image, code analysis and workspace CI still running at checkpoint. |
+
+These are policy/lifecycle increments, not full module deliveries. FIN-003 still needs durable idempotency, provider authentication/adapters, callbacks, atomic FIN-002 ledger posting and replica-set acceptance. LIB-005 still needs authoritative loan/policy integration, waiver/dispute workflow, FIN-002 ledger posting, persistence and replica-set acceptance. MAC-002 still needs privileged operator authentication/MFA/dual approval, secret resolution, persisted config and Vercel synchronization. LIB-002 still needs provider adapters/allowlists, frontend controls, entitlement integration, real provider tests and replica-set cross-tenant acceptance.
+
+The original stacked MAC PR #743 was not force-rebased; it contains substantial unrelated history and remains open while isolated replacement #1251 is verified. Source code is not blindly copied into the legacy repository; both repositories receive this parity evidence, while their distinct source layouts remain separately reconciled. All four PRs are drafts; none were merged. The 91-module register remains In Progress and live acceptance remains unverified for these increments.
