@@ -1742,3 +1742,65 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 
 - PR #1257 received a test-only correction to assert the actual safe rejection message for accessor-backed arrays. Current head: `25b3a37b85434cd86fbf430d55450579ef497b59`.
 - Four checks were queued at the latest observation; no exact-head pass/fail claim. API image workflow had not yet appeared in the check-run list.
+
+
+## Parallel engineering checkpoint — 27 December 2026
+
+This checkpoint records verified work advanced in the connected development repository `developulms/ulms`. It is a parity ledger, not a claim that the original repository contains identical code or that the modules are production accepted.
+
+### Verified development-repository increments
+
+- **OFF-002 — IndexedDB local persistence:** [development PR #705](https://github.com/developulms/ulms/pull/705), exact head `35b98c0fc56d2658938bc1af78d042ad2524878b`. CI, CodeQL and repository governance passed. The contact-pattern detection expressions were corrected and existing email/phone rejection regressions retained. Encryption/key lifecycle, logout/tenant-switch purge, browser integration and protected-data consumers remain unaccepted.
+- **OPS-001 — tenant-aware job policy:** [development PR #721](https://github.com/developulms/ulms/pull/721), exact head `650a1963dd1336aad6a135a17f285441d4fa1749`. CI, CodeQL, repository governance and dependency review passed. Retry-policy input is revalidated at the exported calculation boundary. Durable worker lifecycle, leases, tenant-context rehydration, dead-letter handling and replica-set acceptance remain open.
+- **FIN-006 — refunds and adjustments:** [development PR #740](https://github.com/developulms/ulms/pull/740), exact head `ec06edac180c2cf27d096c5ffcae974b60748aec`. CI, CodeQL and repository governance passed. Currency validation rejects unrecognized three-letter codes. Atomic reservations, independent live authorization, ledger reversal and provider disbursement remain open.
+- **COM-002 — audience targeting:** [development PR #1169](https://github.com/developulms/ulms/pull/1169), exact head `077fb8ee3c9699ab284573d005502c35bfd8f51d`. All five reported checks passed. Recipient resolution is tenant-scoped and fails closed; cohort source integration, delivery dispatch and provider receipts remain open.
+- **University event publishing:** [development PR #1172](https://github.com/developulms/ulms/pull/1172), exact head `1bba0b9f72dc6b2d5db64e84ca7648b6fbae8de7`. WordPress plugin CI passed. The public upcoming-event listing regression excludes expired and undated records. The PR remains stacked on the standalone publishing branch.
+- **FIN-003 and LIB-005 currency validation:** [development PR #1270](https://github.com/developulms/ulms/pull/1270), exact head `d13bec1244d32ed964715a7db47865ea82901541`. All five reported checks passed. Payment intent/provider outcome and library fine assessment reject unrecognized currency codes. Payment provider integration, ledger/reconciliation, loan-state authorization and fine lifecycle remain open.
+- **MAC-002 Vercel sync approval binding:** [development PR #1269](https://github.com/developulms/ulms/pull/1269), current head `5e7c07ed34342d914514f263d45ce2c1868e05df`. Exact-head CI previously exposed duplicate declarations in the canonical timestamp regression test; those declarations were removed on this head. The follow-up CI is still in progress, with CodeQL also running and dependency review pending. Do not treat this PR as green until that run completes.
+
+### Cross-repository parity boundary
+
+The above implementation commits are in `developulms/ulms`; this original-repository checkpoint records their existence and acceptance gaps only. No unverified bulk copy or architecture-blind port was performed. The original repository's corresponding module paths and persistence boundaries must be mapped and reviewed before equivalent code changes are proposed here.
+
+### Programme accounting
+
+These are partial implementation increments. They do not change a module to Fully implemented/verified, do not establish live university acceptance, and do not establish production deployment. Keep module status synchronized with the canonical 91-module catalogue and frontend traceability source after evidence-based acceptance only.
+
+
+### Additional FIN-001 hardening — fee schedule currency validation
+
+- Development repository [PR #699](https://github.com/developulms/ulms/pull/699), current branch `feature/lib-002-digital-library-resources-delivery`, adds supported ISO 4217 currency validation to fee schedule input handling and strict MongoDB validators for schedules and immutable versions.
+- Regression coverage rejects the syntactically plausible but unrecognized `ZZZ` code.
+- This is a partial hardening increment inside a stacked multi-module PR; exact-head CI for the new commits has not yet been observed. No application code was ported into this repository by this documentation update.
+
+
+### Parallel hardening checkpoint — 27 December 2026 (continued)
+
+- **LRN-006 gradebook:** development PR [#694](https://github.com/developulms/ulms/pull/694) now hardens gradebook request validation against accessor properties, symbol keys and hostile proxy traps. The validator reads only own enumerable data properties, fails closed when reflective inspection throws, and tests verify caller getters are never invoked. The change remains on the existing stacked gradebook branch; exact-head workflows for the latest commit are pending. It is not ported as application code into this repository.
+- **MAC-002:** development PR [#1269](https://github.com/developulms/ulms/pull/1269) had a first post-fix CI failure caused by the Vite dependency scanner reporting a closed/restarted dev server during the parallel workspace test run. The failed CI job has been rerun; the rerun is in progress. This is not yet a green exact-head check.
+- **FIN-001:** development PR [#699](https://github.com/developulms/ulms/pull/699) contains fee-schedule ISO 4217 validation in application input and strict MongoDB schema validators; its new exact-head checks have not yet been observed.
+- No production deployment, data migration execution or module acceptance is claimed by this checkpoint.
+
+
+### FIN-001 migration test extension
+
+- Development PR [#699](https://github.com/developulms/ulms/pull/699) now includes a migration regression test for strict/error-mode validators, ISO 4217 enum membership in schedules, immutable versions and scope guards, rejection of `ZZZ`, exact-schema idempotency, and fail-closed validator-drift handling.
+- The latest PR head is `75c62a2d88ce5175735a6de9ee2a18bfd3fc1ed9`; no workflow run is currently associated with that exact head. Earlier successful runs refer to a different commit and are not evidence for the latest changes.
+- This remains a stacked change on the existing library/analytics dependency chain. No module completion or acceptance is claimed.
+
+
+### CI reliability workstream
+
+- Development PR [#1271](https://github.com/developulms/ulms/pull/1271) introduces serialized pnpm workspace test execution after repeated CI runs failed with Vite's dependency scanner reporting that its server was restarting/closing while workspace tests ran concurrently.
+- The change preserves all package test commands and test coverage; it changes only recursive workspace scheduling. Exact-head workflows have been queued and are not yet verified.
+- This is a development-repository change; the original repository receives this parity/evidence record only, not a blind application-code port.
+
+
+### Exact-head verification refresh — 27 December 2026 (latest)
+
+- **CI reliability — development PR #1271:** exact head `15dc5b1071e69844948d98908aa491a2e654cb17` now has all five observed workflows completed successfully: ULMS continuous integration, CodeQL, dependency review, repository governance and API container image. The test command serializes recursive workspace execution; this is a verified CI increment, not a merge or module acceptance.
+- **LRN-006 — development PR #694:** exact head `1d63b4b960084abe71529caf9825969b3ad833a9` now has all five observed workflows completed successfully, including CI, CodeQL, dependency review, governance and API container image. The branch remains stacked and draft; its broader gradebook lifecycle and replica-set/browser acceptance are outstanding.
+- **MAC-002 — development PR #1269:** the previous CI failure was traced to one regression assertion expecting the phrase “independent approval” when the existing canonical validator correctly reports “requester and approver must be different people.” The assertion was corrected and pushed as `0ba52af67d69daf72c2e73aca821ffe03b517058`. No workflow run is yet associated with this new exact head; re-verification is pending. Other checks on the previous head had passed, but they do not validate this new commit.
+- **FIN-001 / LIB-002 stacked work — development PR #699:** exact head `75c62a2d88ce5175735a6de9ee2a18bfd3fc1ed9` has no associated pull-request workflow run in the current check. Do not reuse earlier checks from different commits as evidence. Its base branch is `feature/ana-001-institutional-reporting`, and GitHub currently reports the PR as not mergeable; dependency-stack reconciliation and exact-head verification are required.
+- **Original repository parity documentation — PR #425:** exact head `5d6f4fef6af8e1b6c0c537f1556e51de0d5c8181` has all four observed workflows completed successfully: ULMS CI, CodeQL, dependency vulnerability audit and repository governance.
+- All PRs above remain drafts. No draft was merged, no production deployment or production configuration change was made, and no module was promoted to fully implemented/verified.
