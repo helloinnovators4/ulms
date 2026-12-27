@@ -69,3 +69,11 @@ test("derives academic-year start year in the configured timezone", () => {
   assert.equal(getAcademicYearStartYear("2026-09-01T00:00:00.000Z", settings), 2026);
   assert.equal(getAcademicYearStartYear("2026-08-31T20:00:00.000Z", settings), 2025);
 });
+
+test("formatting options cannot override the tenant-configured currency", () => {
+  const result = formatRegionalCurrency(100, {
+    locale: "en-GB", timeZone: "UTC", currency: "EUR", academicYearStartMonth: 9
+  }, { currency: "USD", style: "decimal" });
+  assert.match(result, /€/);
+  assert.doesNotMatch(result, /\$/);
+});
