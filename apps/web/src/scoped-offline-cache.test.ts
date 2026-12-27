@@ -168,7 +168,7 @@ describe('scoped offline cache parity foundation', () => {
         connections.push(database);
         const request: { result?: IDBDatabase; onsuccess?: () => void; onerror?: () => void } = {};
         queueMicrotask(() => {
-          request.result = database;
+          request.result = database as unknown as IDBDatabase;
           request.onsuccess?.();
         });
         return request;
