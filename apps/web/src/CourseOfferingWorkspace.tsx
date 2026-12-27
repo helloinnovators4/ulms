@@ -65,9 +65,9 @@ export default function CourseOfferingWorkspace({ request }: { request: ApiReque
     if (current !== sequence.current) return false;
     const coursesValid = courseResult.status === "fulfilled" && isAcademicCourseList(courseResult.value);
     const offeringsValid = offeringResult.status === "fulfilled" && isCourseOfferingList(offeringResult.value);
-    const registryTenantConsistent = !(verifiedCourses && verifiedOfferings) || isSingleTenantAcademicRegistryPair(courseResult.status === "fulfilled" ? courseResult.value : null, offeringResult.status === "fulfilled" ? offeringResult.value : null);
-    const verifiedCourses = verifiedCourses && registryTenantConsistent;
-    const verifiedOfferings = verifiedOfferings && registryTenantConsistent;
+    const registryTenantConsistent = !(coursesValid && offeringsValid) || isSingleTenantAcademicRegistryPair(courseResult.status === "fulfilled" ? courseResult.value : null, offeringResult.status === "fulfilled" ? offeringResult.value : null);
+    const verifiedCourses = coursesValid && registryTenantConsistent;
+    const verifiedOfferings = offeringsValid && registryTenantConsistent;
     const calendarsValid = calendarResult.status === "fulfilled" && isCalendarList(calendarResult.value);
     const rootOrganizationsValid = rootOrganizationResult.status === "fulfilled" && isOrganizationList(rootOrganizationResult.value);
     const failureState = (result: PromiseSettledResult<unknown>, valid: boolean) =>
@@ -76,9 +76,9 @@ export default function CourseOfferingWorkspace({ request }: { request: ApiReque
     const offeringState = failureState(offeringResult, verifiedOfferings);
     setRegistryAvailability({ courses: courseState, offerings: offeringState });
 
-    if (courseResult.status === "fulfilled" && isAcademicCourseList(courseResult.value)) setCourses(courseResult.value.items);
+    if (verifiedCourses && courseResult.status === "fulfilled") setCourses(courseResult.value.items);
     else setCourses([]);
-    if (offeringResult.status === "fulfilled" && isCourseOfferingList(offeringResult.value)) setOfferings(offeringResult.value.items);
+    if (verifiedOfferings && offeringResult.status === "fulfilled") setOfferings(offeringResult.value.items);
     else setOfferings([]);
     if (calendarResult.status === "fulfilled" && isCalendarList(calendarResult.value)) setCalendars(calendarResult.value as Calendar[]);
     else setCalendars([]);
@@ -120,21 +120,22 @@ export default function CourseOfferingWorkspace({ request }: { request: ApiReque
     setSupportAvailability({ calendars: calendarState, organizations: organizationState });
 
     const coreFailures = [
-      !coursesValid ? "The course catalogue is unavailable or could not be verified." : "",
-      !offeringsValid ? "The course-offering register is unavailable or could not be verified." : ""
+      !registryTenantConsistent ? "The course and course-offering registries returned different tenant identities; both datasets were hidden." : "",
+      !verifiedCourses ? "The course catalogue is unavailable or could not be verified." : "",
+      !verifiedOfferings ? "The course-offering register is unavailable or could not be verified." : ""
     ].filter(Boolean);
-    if (!coursesValid || !offeringsValid) {
+    if (!verifiedCourses || !verifiedOfferings) {
       const unauthorized = [courseState, offeringState].includes("unauthorized");
       // Keep the workspace usable when either primary registry is verified.
       // The unavailable registry is isolated to its own tab instead of blocking
       // the independently verified catalogue/register.
-      setState(coursesValid || offeringsValid ? "ready" : unauthorized ? "unauthorized" : "unavailable");
+      setState(verifiedCourses || verifiedOfferings ? "ready" : unauthorized ? "unauthorized" : "unavailable");
       setMessage([...coreFailures,
         calendarState !== "ready" ? "Calendar registry unavailable; offering creation is disabled." : "",
         organizationState !== "ready" ? "Organization hierarchy unavailable; organization-dependent actions are disabled." : ""
       ].filter(Boolean).join(" "));
-      if (!coursesValid) setCourses([]);
-      if (!offeringsValid) setOfferings([]);
+      if (!verifiedCourses) setCourses([]);
+      if (!verifiedOfferings) setOfferings([]);
       return false;
     }
     setState("ready");
