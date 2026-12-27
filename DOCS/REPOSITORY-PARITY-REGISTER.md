@@ -1772,3 +1772,17 @@ This entry supersedes the earlier same-day draft/pending statements for the exac
 The CI scheduling correction and FIN-007 deterministic ordering change have now been applied in both repositories through their native layouts. The MAC-002 approval-to-sync and COM-002 audience-recipient changes, and the FIN-003/LIB-005 currency validation change, were merged only in the development repository in this batch. The original repository does not currently expose matching `payment-attempt-policy` or `library-fine-policy` files in its mainline tree; no source parity is claimed for those policy modules. The original and development repository structures, package toolchains, migration systems and tests remain distinct.
 
 These merges are bounded engineering increments, not module completion. No production deployment, external payment/configuration operation, or live university acceptance was performed. Keep the 91-module register evidence-gated; do not promote partial foundations to complete based on these merges.
+
+
+
+### Canonical 91-module register comparison — 27 December 2026
+
+A direct comparison of both default-branch Markdown catalogues confirms:
+- Both catalogues contain 91 module rows.
+- All 91 module IDs match exactly; neither repository has a missing or extra module ID.
+- Both catalogues currently classify all 91 rows as **In progress**, with 0 Planned and 0 Fully implemented/verified.
+- The module metadata fields (ID, workstream, module name, dependencies and status) match for all 91 rows.
+- Acceptance/evidence descriptions differ for 36 rows. These differences are meaningful evidence drift, not missing module IDs; the richer repository-specific implementation and acceptance history must be reconciled row by row rather than overwriting either catalogue.
+- The canonical 16-workstream execution register is also stored at different paths: `docs/roadmap/16-workstream-frontend-execution-register-2026-12-19.md` in the development repository and `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md` in the original repository.
+
+The 91 In progress labels describe active/partial foundations, not 91 completed modules. Live acceptance remains 0 verified in the canonical register. The next parity task is acceptance-evidence reconciliation across the 36 differing rows and the 16 workstream execution registers.
