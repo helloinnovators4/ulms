@@ -1786,3 +1786,21 @@ A direct comparison of both default-branch Markdown catalogues confirms:
 - The canonical 16-workstream execution register is also stored at different paths: `docs/roadmap/16-workstream-frontend-execution-register-2026-12-19.md` in the development repository and `DOCS/ULMS-16-Workstream-Frontend-Execution-Register.md` in the original repository.
 
 The 91 In progress labels describe active/partial foundations, not 91 completed modules. Live acceptance remains 0 verified in the canonical register. The next parity task is acceptance-evidence reconciliation across the 36 differing rows and the 16 workstream execution registers.
+
+
+### Module-catalogue evidence drift inventory — 27 December 2026
+
+A row-by-row comparison of the two current mainline Markdown catalogues confirms 91 rows in each repository, identical module IDs and identical ID/workstream/name/dependency/status metadata. The 36 rows below have non-identical acceptance/evidence text:
+
+ACA-001, ACA-006, ACA-007, ACA-008, ANA-003, COM-001, COM-002, COM-003, COM-005, DEV-002, FIN-002, FIN-003, FIN-006, IAM-004, INT-001, INT-002, LIB-003, LIB-004, LIB-005, LRN-001, LRN-002, LRN-007, MAC-004, OFF-002, OFF-003, OFF-004, OPS-001, OPS-002, PLT-001, PLT-003, PLT-006, PPL-001, PPL-002, PPL-003, PPL-004, PPL-005.
+
+This is a documentation/evidence reconciliation queue, not a finding that either repository's source is complete or that the longer row is automatically more authoritative. In the sampled differences, the original repository often carries additional merged-PR references and historical implementation detail, while the development catalogue often has a shorter current-scope/acceptance summary. Both types of information must be retained where still valid.
+
+Reconciliation protocol for each listed row:
+1. Trace every claimed capability to current mainline source paths and merged commits in each repository; exclude stale draft/stacked branch claims.
+2. Verify exact-head CI/security results and identify whether tests are unit, HTTP, replica-set, cross-tenant or browser-level; do not treat one category as another.
+3. Preserve repository-specific implementation facts and identify true source-parity gaps explicitly.
+4. Keep module status In progress until all applicable lifecycle, security, persistence, operations, accessibility and live acceptance gates are evidenced.
+5. Update both catalogue rows and both workstream registers from the reconciled evidence, retaining dated history rather than overwriting valid implementation records.
+
+The 36-row queue is now explicit and bounded. No module status was changed by this text audit, and no completion or production acceptance is inferred.
