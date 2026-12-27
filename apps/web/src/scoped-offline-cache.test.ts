@@ -127,7 +127,7 @@ describe('scoped offline cache parity foundation', () => {
     const indexedDBFactory = {
       open() {
         attempts += 1;
-        const request: Record<string, any> = {};
+        const request: Record<string, unknown> & { onerror?: () => void; onsuccess?: () => void; error?: Error; result?: unknown } = {};
         queueMicrotask(() => {
           if (attempts === 1) {
             request.error = new Error('temporary storage failure');
