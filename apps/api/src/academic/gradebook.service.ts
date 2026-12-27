@@ -692,7 +692,7 @@ export class GradebookService {
      $setOnInsert:{entryId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,status:'DRAFT',createdAt:now}},
     {upsert:true,session});
    await history.insertOne({
-    historyId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,revision,
+    tenantId:this.tenant.tenantId,historyId:randomUUID(),assessmentId,courseOfferingId:resource.id,enrollmentId,revision,
     previousScore:existing?.score??null,score:rawScore,actorId:this.tenant.actorId,occurredAt:now,
    },{session});
    // Keep score, immutable history and the success audit atomic; failure aborts all three.
