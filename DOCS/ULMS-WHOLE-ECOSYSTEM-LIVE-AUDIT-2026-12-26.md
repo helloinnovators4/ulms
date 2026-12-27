@@ -266,3 +266,29 @@ A bounded correction was committed to the PR branch:
 This is not ready to merge. The PR remains draft and GitHub reports its mergeability as false/dirty against its recorded base. The updated head has no verified CI/typecheck/build/CodeQL/dependency/governance or replica-set test result at this checkpoint. The service-layer `create` input and nested payload still need a separate strict snapshot/validation boundary; trusted caller identity derivation, audit/outbox integration and durable worker execution also require review. The branch must be reconciled with current `main`, then all exact-head checks and security review repeated.
 
 No deployment capability or production acceptance is claimed from this policy/persistence foundation.
+
+## 13. Parallel-module review and post-merge verification — 2026-12-27
+
+### OFF-002 cross-repository completion of the parity increment
+
+The post-merge workflow rerun is now complete for both repositories:
+
+- Development main merge commit 4bc2d0a8063be272884c2d3714fb6a899bb30a52: ULMS CI, repository governance and CodeQL all passed.
+- Original main merge commit 6288d37de3b52dc5296bbbcad5890fb79650e932: ULMS CI, repository governance, CodeQL and dependency vulnerability audit all passed.
+- The development repository governance job was initially cancelled by a superseding run; it was rerun and passed. Do not retain the earlier cancelled result as the final status.
+
+The source and declaration files are byte-identical across the two repositories at the verified Git blob SHAs recorded in section 12. This is scoped file parity, not a claim that the full repositories or all modules are identical.
+
+### PPL-005 stale-branch cleanup
+
+A review of current mainline found that the canonical PPL-005 implementation is already present at services/api/src/people/person-document-policy.ts. It includes tenant-bound metadata, restrictive access policy, quarantine/release/revocation lifecycle, descriptor-based own-property snapshots and Proxy rejection. PR #1051 added persisted lifecycle revalidation and monotonic lifecycle timestamps; PR #1147 merged on 2026-12-25 as eceea522167a251cb5b26c2267881a32a6b75eec, adding Proxy rejection before reflection and adversarial tests. Its exact-head ULMS CI, CodeQL, API container and governance workflows passed after merge.
+
+The older PR #730 branch contained a separate, narrower people-document-policy.ts implementation. It was compared against current main and closed as superseded on 2026-12-27 without merging. This avoids introducing a duplicate PPL-005 policy alongside the canonical lifecycle implementation. PPL-005 remains In Progress: encrypted object storage, malware scanning/content sniffing, fully authenticated authorization, durable persistence, retention/legal-hold execution, signed credential verification, user workspaces and replica-set/browser acceptance remain open.
+
+### FIN-006 check status
+
+Draft PR #1091 remains unmerged and unverified at its current head. The GitHub commit check/status endpoint returned no check runs and a pending status for the current PR head at the latest audit. Do not describe the PR as passing or promote it until fresh exact-head checks and mergeability are available.
+
+### Standards tracking note
+
+ISO currently lists ISO/IEC 40500:2025 as the published WCAG 2.2 standard and ISO/IEC DIS 40500 Edition 3 as a draft replacement under development. Continue using WCAG 2.2 AA as the engineering baseline until the replacement is published. RFC 10017 (August 2026) remains the current IETF Best Current Practice for OAuth 2.0 browser-based applications; its BFF recommendation is especially relevant to ULMS personal-data and business workflows. See the official source links in section 12.
