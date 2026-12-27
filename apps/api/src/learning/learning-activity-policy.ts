@@ -1,3 +1,5 @@
+import { types as utilTypes } from "node:util";
+
 export const LEARNING_ACTIVITY_TYPES = ["lesson", "reading", "video", "link", "resource"] as const;
 export const LEARNING_ACTIVITY_COMPLETION_MODES = ["self_attested", "instructor_marked"] as const;
 
@@ -45,7 +47,7 @@ const COMPLETION_STATES = new Set<LearningActivityCompletionState>(["not_started
 /** Snapshot an untrusted command using own enumerable data descriptors only. */
 function snapshotRecord(value: unknown, allowedFields: readonly string[]): Record<string, unknown> | undefined {
   try {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+    if (!value || typeof value !== "object" || Array.isArray(value) || utilTypes.isProxy(value)) return undefined;
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return undefined;
     const keys = Reflect.ownKeys(value);

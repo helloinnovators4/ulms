@@ -78,6 +78,26 @@ describe("learning activity policy", () => {
     expect(() => createLearningActivityDraft(hostile)).toThrow(TypeError);
   });
 
+
+  it("rejects proxy-backed learning activity commands before invoking reflection traps", () => {
+    let invoked = false;
+    const hostileCreate = new Proxy(draft(), {
+      getPrototypeOf() { invoked = true; throw new Error("prototype trap must not run"); },
+      ownKeys() { invoked = true; throw new Error("ownKeys trap must not run"); }
+    });
+    expect(() => createLearningActivityDraft(hostileCreate)).toThrow(/plain data record/);
+    expect(invoked).toBe(false);
+
+    const hostileCompletion = new Proxy(completion(), {
+      getPrototypeOf() { invoked = true; throw new Error("completion prototype trap must not run"); },
+      ownKeys() { invoked = true; throw new Error("completion ownKeys trap must not run"); }
+    });
+    expect(evaluateLearningActivityCompletion(hostileCompletion)).toEqual({
+      allowed: false, code: "INVALID_INPUT"
+    });
+    expect(invoked).toBe(false);
+  });
+
   it("allows an enrolled learner to start and complete an available self-attested activity", () => {
     expect(evaluateLearningActivityCompletion(completion({ requestedState: "in_progress" }))).toEqual({
       allowed: true, action: "start", state: "in_progress"
