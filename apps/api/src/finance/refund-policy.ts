@@ -3,7 +3,9 @@ import { types as utilTypes } from "node:util";
 
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,127}$/;
 const IDEMPOTENCY = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$/;
-const CURRENCY = /^[A-Z]{3}$/;
+const ISO_4217_CURRENCIES = new Set(Intl.supportedValuesOf("currency"));
+const isSupportedCurrency = (value: unknown): value is string =>
+  typeof value === "string" && ISO_4217_CURRENCIES.has(value);
 const REASONS = new Set(["duplicate_payment","service_not_delivered","withdrawal","billing_error","other"]);
 const RESERVED = new Set(["requested","approved","submitted","settled"]);
 const VERIFICATION_METHODS = new Set(["webhook-signature","signed-payload","provider-api-readback"]);
@@ -114,7 +116,7 @@ function paymentEvidence(payment: unknown, tenantId: string, ledgerEntry: unknow
   const intentId=identifier(p.intentId,"payment.intentId"), studentAccountId=identifier(p.studentAccountId,"payment.studentAccountId");
   const providerId=identifier(p.providerId,"payment.providerId"), providerAccountRef=identifier(p.providerAccountRef,"payment.providerAccountRef");
   const providerPaymentRef=identifier(p.providerPaymentRef,"payment.providerPaymentRef"), amountMinor=amount(p.amountMinor,"payment.amountMinor");
-  if (typeof p.currency !== "string" || !CURRENCY.test(p.currency)) fail("Payment currency must be resolved through PLT-006.");
+  if (!isSupportedCurrency(p.currency)) fail("Payment currency must be a supported ISO 4217 currency resolved through PLT-006.");
   const paymentEvents = safeArray(p.events, "payment.events");
   if (!paymentEvents.some(hasCapturedEvent)) fail("Refund requires a verified captured payment event.");
   const entry = strictRecord(ledgerEntry,

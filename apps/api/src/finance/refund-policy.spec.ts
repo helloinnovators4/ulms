@@ -22,6 +22,10 @@ describe('FIN-006 refund policy', () => {
     const prior = [{ tenantId: tenant, refundId: 'prior-1', paymentIntentId: 'payment-001', studentAccountId: 'account-001', currency: 'EUR', amountMinor: 8000, idempotencyKey: 'prior-key-0001', status: 'settled' }];
     expect(() => createRefundRequest(input({ amountMinor: 2500 }), tenant, 'maker', payment(), ledger(), prior)).toThrow(BadRequestException);
   });
+  it('rejects unrecognized currency codes even when they match the three-letter shape', () => {
+    expect(() => createRefundRequest(input(), tenant, 'maker', { ...payment(), currency: 'ZZZ' }, { ...ledger(), currency: 'ZZZ' })).toThrow(BadRequestException);
+    expect(() => request({ currency: 'ZZZ' })).toThrow(BadRequestException);
+  });
   it('rejects proxy and accessor-backed input without executing getters', () => {
     let invoked = false;
     const hostile = new Proxy(input(), { getPrototypeOf() { invoked = true; throw new Error('blocked'); } });
