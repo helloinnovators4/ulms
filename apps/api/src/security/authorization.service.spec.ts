@@ -170,3 +170,19 @@ describe('AuthorizationService', () => {
   });
 
 });
+
+  it('fails closed on Proxy-backed and revoked authorization records and role arrays', async () => {
+    const hostileRecord = new Proxy({ ...input }, {
+      getPrototypeOf() { throw new Error('prototype trap'); },
+      ownKeys() { throw new Error('keys trap'); },
+    });
+    const { service: hostileService } = serviceWith([{ id: 'p1', effect: 'ALLOW', action: 'course.read', resourceType: 'course' }]);
+    await expect(hostileService.evaluate(hostileRecord as unknown as AuthorizationDecisionInput))
+      .resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+
+    const revokedRoles = Proxy.revocable(['role-learner'], {});
+    revokedRoles.revoke();
+    const unsafe = { ...input, subject: { ...input.subject, roleIds: revokedRoles.proxy } };
+    await expect(hostileService.evaluate(unsafe as unknown as AuthorizationDecisionInput))
+      .resolves.toEqual({ allowed: false, outcome: 'FAILURE' });
+  });
