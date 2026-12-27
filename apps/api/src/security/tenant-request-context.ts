@@ -1,4 +1,5 @@
 import { Injectable, Scope } from '@nestjs/common';
+import { types as utilTypes } from 'node:util';
 
 /**
  * Per-request capability established only after OIDC identity and active
@@ -23,7 +24,7 @@ export class TenantRequestContext {
     if (this.#verified) throw new Error('Tenant request context is already established');
 
     try {
-      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error();
+      if (!input || typeof input !== 'object' || utilTypes.isProxy(input) || Array.isArray(input)) throw new Error();
       const prototype = Object.getPrototypeOf(input);
       if (prototype !== Object.prototype && prototype !== null) throw new Error();
       const keys = Reflect.ownKeys(input);
@@ -64,7 +65,7 @@ export class TenantRequestContext {
   }
 
   private snapshotRoleIds(input: unknown): string[] {
-    if (!Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype) throw new Error();
+    if (utilTypes.isProxy(input) || !Array.isArray(input) || Object.getPrototypeOf(input) !== Array.prototype) throw new Error();
     const lengthDescriptor = Object.getOwnPropertyDescriptor(input, 'length');
     if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, 'value') ||
       !Number.isSafeInteger(lengthDescriptor.value) || lengthDescriptor.value < 0 || lengthDescriptor.value > 100) {
