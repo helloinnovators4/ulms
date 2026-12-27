@@ -1804,3 +1804,10 @@ Reconciliation protocol for each listed row:
 5. Update both catalogue rows and both workstream registers from the reconciled evidence, retaining dated history rather than overwriting valid implementation records.
 
 The 36-row queue is now explicit and bounded. No module status was changed by this text audit, and no completion or production acceptance is inferred.
+
+
+### Cross-repository parity execution update — 27 December 2026
+
+- Original repository PR #430 merged to `main` as `d5d53231e79ac8e44c7df8d35c3852b81487b554` after all four exact-head workflows passed: ULMS CI, CodeQL, dependency vulnerability audit and repository governance. The PR records the 36-row catalogue evidence-drift inventory and the row-by-row reconciliation protocol.
+- Development repository PR #1273 remains merged as `83d808aac9d83891df0f2faaa1feab36106bb13f` and records the matching 36-row inventory. The two documentation changes now exist on their respective default branches.
+- This closes the documentation-inventory parity task only. It does not reconcile the 36 row descriptions, synchronize source code, complete any module, or establish production acceptance. Continue source-and-test verification row by row; retain repository-specific evidence.
