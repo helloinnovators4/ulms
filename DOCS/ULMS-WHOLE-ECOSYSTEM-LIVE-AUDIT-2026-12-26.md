@@ -252,3 +252,17 @@ Draft PR #1091 (`81762222b02cf7c2bf0dd0cc608c5cd3016ab9b5`) contains a bounded r
 ### Status interpretation
 
 The canonical catalogue still tracks 91 atomic modules as In Progress, zero Planned, zero whole-module verified and zero production accepted. A green PR pipeline verifies only that change at its tested scope. It does not complete a module, prove all 16 workstreams are complete, or demonstrate live authenticated production operation.
+
+
+## 13. MAC deployment operation security review — 2026-12-27
+
+Draft PR #1066 (`implementation/mac-deployment-operation-policy`) adds deployment operation state transitions, worker lease fencing, a tenant-scoped persistence service, migration 0059 and replica-set integration tests. A targeted review identified a security hardening gap in the original pure-policy boundary: its plain-record predicate performed reflection on caller-supplied values and did not reject Proxy objects before reflective inspection; nested worker-lease records were also not snapshotted.
+
+A bounded correction was committed to the PR branch:
+- Commit `a2563554ed34bfd2d5f88c8562a4bcca6bbb3a45`: own-data-property snapshot helper for allowlisted records, proxy rejection before reflection, safe failure on reflection exceptions, and nested lease snapshots.
+- Commit `2e7ceced7dd18f437b482c40f8b5b8cb4fd2cc35`: regression tests for proxy reflection traps, nested proxy leases, hidden fields and getters that must not execute.
+- PR description updated to accurately state that the new head has no returned exact-head workflow runs yet.
+
+This is not ready to merge. The PR remains draft and GitHub reports its mergeability as false/dirty against its recorded base. The updated head has no verified CI/typecheck/build/CodeQL/dependency/governance or replica-set test result at this checkpoint. The service-layer `create` input and nested payload still need a separate strict snapshot/validation boundary; trusted caller identity derivation, audit/outbox integration and durable worker execution also require review. The branch must be reconciled with current `main`, then all exact-head checks and security review repeated.
+
+No deployment capability or production acceptance is claimed from this policy/persistence foundation.
