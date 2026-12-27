@@ -56,3 +56,11 @@ Continue parallel delivery across: platform/tenancy; identity/security; academic
 4. Reconcile the 36 differing module evidence rows.
 5. Align status/evidence summaries across all 16 workstreams.
 6. Continue independent implementation and verification across all remaining workstreams.
+
+
+## Subsequent verified development-repository updates — 27 December 2026
+
+- LRN-001's old diverged PR #1276 was superseded by clean current-main PR #1277, which merged as commit a567b38956bed744e934722265b65bc097309c07. It adds a tenant-validated active course-offering selector to instructor assignment workflows. This is a bounded development-repository increment, not evidence that the same source change is present in this recovered repository.
+- Development finance commit 6142d7b5f200dc024627f8ce7cb21a4b95797c8b rejects proxy-backed payment receipt/settlement objects and unsupported currency code ZZZ. This is a policy-hardening increment, not full finance acceptance and not evidence of parity in this repository.
+- Development checkpoint PR #1280: dependency review and repository governance passed; CodeQL passed; ULMS CI remained in progress at last poll. Original-repository checkpoint PR #435: dependency audit and governance passed; CodeQL and ULMS CI remained in progress at last poll. Neither checkpoint PR is yet cleared for merge.
+- Correct the earlier stale reference to PR #1276 as open: it was closed as superseded; #1277 is the merged replacement.
