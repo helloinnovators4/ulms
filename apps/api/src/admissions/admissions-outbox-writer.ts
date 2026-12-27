@@ -41,7 +41,7 @@ function snapshotJsonValue(input: unknown, seen = new WeakSet<object>(), depth =
       if (!Number.isInteger(length) || length < 0 || length > 500) throw new Error('Invalid admissions outbox payload');
       const keys = Reflect.ownKeys(input);
       if (keys.length !== length + 1 || keys.some(key => typeof key !== 'string' ||
-          (key !== 'length' && (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= length)))) {
+          (key !== 'length' && (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= length)))) {
         throw new Error('Invalid admissions outbox payload');
       }
       const result: unknown[] = [];
