@@ -162,7 +162,7 @@ describe('scoped offline cache parity foundation', () => {
           },
         };
         connections.push(database);
-        const request: Record<string, any> = {};
+        const request: { result?: unknown; onsuccess?: () => void; onerror?: () => void } = {};
         queueMicrotask(() => {
           request.result = database;
           request.onsuccess?.();
