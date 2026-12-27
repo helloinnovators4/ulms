@@ -662,6 +662,9 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
   };
 
   const loadEntries = async (assessment: Assessment) => {
+    scoreHistorySequenceRef.current += 1;
+    scoreHistoryScopeRef.current = { tenantId: tenantId.trim(), courseOfferingId: courseOfferingId.trim(), assessmentId: assessment.assessmentId, enrollmentId: '' };
+    setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false);
     setBusy(true); setError(''); setNotice(''); setResultEntries([]); setActiveAssessment(assessment);
     try {
       const result = await request('/api/academic/gradebook/offerings/' + encodeURIComponent(courseOfferingId.trim()) +
@@ -1007,7 +1010,7 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
         </>}
       </section>}
       {activeAssessment && activeAssessment.status === 'OPEN' && <section className="mac-panel" aria-labelledby="gradebook-entry-title">
-        <div className="mac-section-heading"><div><h2 id="gradebook-entry-title">Draft score entry</h2><p className="mac-muted">{activeAssessment.name} · Maximum {activeAssessment.maxScore}</p></div><button type="button" onClick={() => setActiveAssessment(undefined)}>Close</button></div>
+        <div className="mac-section-heading"><div><h2 id="gradebook-entry-title">Draft score entry</h2><p className="mac-muted">{activeAssessment.name} · Maximum {activeAssessment.maxScore}</p></div><button type="button" onClick={() => { scoreHistorySequenceRef.current += 1; setScoreHistory([]); setScoreHistoryLoadedFor(''); setScoreHistoryLoading(false); setActiveAssessment(undefined); }}>Close</button></div>
         <p className="mac-muted">Select an enrolment from the active course roster above. The API independently verifies that the active enrolment belongs to this course offering.</p>
         <label className="mac-field">Enrolment identifier<input value={enrollmentId} readOnly maxLength={36} autoComplete="off" /></label>
         <label className="mac-field">Score<input type="number" min="0" max={activeAssessment.maxScore} step="any" value={score} onChange={event => setScore(event.target.value)} /></label>
