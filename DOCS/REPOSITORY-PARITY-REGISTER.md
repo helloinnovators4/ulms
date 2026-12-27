@@ -1725,3 +1725,14 @@ The original stacked MAC PR #743 was not force-rebased; it contains substantial 
 - Draft PR [#1256](https://github.com/developulms/ulms/pull/1256) was extended on current-mainline branch `feature/ops-001-job-policy-mainline-20261227b` to reject Proxy-backed objects and arrays before reflection, with regression tests asserting no proxy getter/trap invocation. It also caps arrays at 100 items and aggregate payload traversal at 500 nodes, in addition to existing depth/property/serialized-byte bounds.
 - Latest head at this parity update: `c5848af91350c99e5fd5ce9d27402fcaaf81ef41`. Five workflows had been queued/pending; exact-head results were not yet available. No pass/fail claim is made.
 - OPS-001 remains In Progress. Durable jobs, idempotency, claims/leases/heartbeats, retries/dead-letter lifecycle, authorization, outbox integration and replica-set acceptance remain outstanding.
+
+
+## LIB-001 catalog input-boundary hardening — 27 December 2026
+
+- Draft PR [#1257](https://github.com/developulms/ulms/pull/1257) isolates a current-mainline improvement to tenant library catalog creation: plain own-data-property snapshots; unknown-field rejection including caller-supplied tenant identity; rejection of accessor- and Proxy-backed records/arrays; dense bounded creator/subject arrays; persistence and transactional outbox use only the validated detached snapshot.
+- Exact head: `b73975803d8d7627d3a55489397e0ceb96219f9a`. All five workflows were queued at the last observation; no pass/fail claim yet.
+- LIB-001 remains In Progress. Holdings, circulation persistence, catalogue lifecycle management, cross-tenant replica-set acceptance and browser E2E remain open.
+
+## OPS-001 payload hardening — verification update
+
+- Draft PR [#1256](https://github.com/developulms/ulms/pull/1256) exact head `c5848af91350c99e5fd5ce9d27402fcaaf81ef41` now has all five observed workflows completed successfully: CI, CodeQL, API container build, dependency review and repository governance. It remains draft/unmerged; durable worker lifecycle and replica-set acceptance remain outstanding.
