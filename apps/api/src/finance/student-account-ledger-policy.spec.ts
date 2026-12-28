@@ -153,7 +153,7 @@ describe('FIN-002 append-only student account ledger policy', () => {
   it('rejects revoked current-ledger and history-array proxies before reflection', () => {
     const revokedLedger = Proxy.revocable({}, {});
     revokedLedger.revoke();
-    expect(() => appendStudentLedgerEntry(revokedLedger.proxy, entry())).toThrow(BadRequestException);
+    expect(() => appendStudentLedgerEntry(revokedLedger.proxy as never, entry())).toThrow(BadRequestException);
     const valid = appendStudentLedgerEntry(null, entry());
     const revokedEntries = Proxy.revocable([...valid.entries], {});
     revokedEntries.revoke();
