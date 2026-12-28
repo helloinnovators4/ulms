@@ -49,7 +49,7 @@ describe('AdmissionsOutboxWriter', () => {
       aggregateType: 'admission-application',
       aggregateId: 'application-1',
       payload: {}
-    })).rejects.toThrow(/verified tenant context/i);
+    }, session)).rejects.toThrow(/verified tenant context/i);
   });
   it('rejects proxy-backed event envelopes and nested payload values before persistence', async () => {
     const insertOne = jest.fn();
