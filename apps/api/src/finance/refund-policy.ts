@@ -107,6 +107,32 @@ function boundedReason(value: unknown, field: string): string {
   if (typeof value !== "string" || value.trim() !== value || value.length < 1 || value.length > 500) fail(field + " must be non-empty trimmed text of at most 500 characters.");
   return value;
 }
+
+const REFUND_RECORD_FIELDS = ["tenantId","refundId","paymentIntentId","studentAccountId","providerId","providerAccountRef","providerPaymentRef","amountMinor","currency","reasonCode","reason","idempotencyKey","requestedBy","requestedAt","status","reviewedBy","reviewedAt","reviewReason","providerRefundRef","providerEventId","verificationId","verificationMethod","processedAt"] as const;
+const REFUND_REQUIRED_FIELDS = ["tenantId","refundId","paymentIntentId","studentAccountId","providerId","providerAccountRef","providerPaymentRef","amountMinor","currency","reasonCode","reason","idempotencyKey","requestedBy","requestedAt","status"] as const;
+
+/** Re-snapshot persisted/current transition evidence before reading any field. */
+function snapshotCurrentRefund(value: unknown): RefundRequest {
+  const current = strictRecord(value, REFUND_RECORD_FIELDS, REFUND_REQUIRED_FIELDS, "current refund");
+  for (const field of ["tenantId","refundId","paymentIntentId","studentAccountId","providerId","providerAccountRef","providerPaymentRef","requestedBy"] as const) {
+    identifier(current[field], "current refund." + field);
+  }
+  amount(current.amountMinor, "current refund.amountMinor");
+  if (!isSupportedCurrency(current.currency)) fail("Current refund currency is unsupported.");
+  if (typeof current.reasonCode !== "string" || !REASONS.has(current.reasonCode)) fail("Current refund reason code is unsupported.");
+  boundedReason(current.reason, "current refund.reason");
+  if (typeof current.idempotencyKey !== "string" || !IDEMPOTENCY.test(current.idempotencyKey)) fail("Current refund idempotency key is invalid.");
+  timestamp(current.requestedAt, "current refund.requestedAt");
+  if (!["requested","approved","rejected","submitted","settled","failed","cancelled"].includes(String(current.status))) fail("Current refund status is unsupported.");
+  for (const field of ["reviewedAt","processedAt"] as const) {
+    if (current[field] !== undefined) timestamp(current[field], "current refund." + field);
+  }
+  for (const field of ["reviewedBy","providerRefundRef","providerEventId","verificationId","verificationMethod","reviewReason"] as const) {
+    if (current[field] !== undefined && typeof current[field] !== "string") fail("Current refund." + field + " is invalid.");
+  }
+  return Object.freeze(current) as unknown as RefundRequest;
+}
+
 interface CapturedPaymentEvidence { tenantId: string; intentId: string; studentAccountId: string; providerId: string; providerAccountRef: string; providerPaymentRef: string; amountMinor: number; currency: string; }
 function paymentEvidence(payment: unknown, tenantId: string, ledgerEntry: unknown): CapturedPaymentEvidence {
   const p = strictRecord(payment,
@@ -172,46 +198,49 @@ export function createRefundRequest(input: unknown, trustedTenantId: unknown, tr
 /** Enforces maker-checker separation. This policy records a decision; authorization must be checked by the service layer. */
 export function reviewRefundRequest(current: RefundRequest, trustedTenantId: unknown, trustedReviewerId: unknown, input: unknown): RefundRequest {
   const tenantId=identifier(trustedTenantId,"trustedTenantId"), reviewerId=identifier(trustedReviewerId,"trustedReviewerId");
-  if (current.tenantId!==tenantId) fail("Refund request is outside the trusted tenant scope.");
-  if (current.status!=="requested") fail("Only requested refunds can be reviewed.");
-  if (reviewerId===current.requestedBy) fail("Refund requester cannot approve or reject their own request.");
+  const currentRecord = snapshotCurrentRefund(current);
+  if (currentRecord.tenantId!==tenantId) fail("Refund request is outside the trusted tenant scope.");
+  if (currentRecord.status!=="requested") fail("Only requested refunds can be reviewed.");
+  if (reviewerId===currentRecord.requestedBy) fail("Refund requester cannot approve or reject their own request.");
   const source=strictRecord(input,["decision","reviewedAt","reason"],["decision","reviewedAt","reason"],"refund review");
   if (source.decision!=="approved" && source.decision!=="rejected") fail("Refund decision must be approved or rejected.");
   const reviewedAt=timestamp(source.reviewedAt,"reviewedAt");
-  if (reviewedAt<current.requestedAt) fail("Refund review cannot predate the refund request.");
-  return Object.freeze({...current,status:source.decision,reviewedBy:reviewerId,reviewedAt,reviewReason:boundedReason(source.reason,"review reason")});
+  if (reviewedAt<currentRecord.requestedAt) fail("Refund review cannot predate the refund request.");
+  return Object.freeze({...currentRecord,status:source.decision,reviewedBy:reviewerId,reviewedAt,reviewReason:boundedReason(source.reason,"review reason")});
 }
 
 /** Records a provider-created refund reference from the trusted provider adapter. */
 export function markRefundSubmitted(current: RefundRequest, trustedTenantId: unknown, trustedProviderAccountRef: unknown, input: unknown): RefundRequest {
   const tenantId=identifier(trustedTenantId,"trustedTenantId"), accountRef=identifier(trustedProviderAccountRef,"trustedProviderAccountRef");
-  if (current.tenantId!==tenantId || current.providerAccountRef!==accountRef) fail("Refund submission is outside the trusted tenant/provider account scope.");
-  if (current.status!=="approved" || current.providerRefundRef) fail("Only approved refunds without an existing provider reference can be submitted.");
+  const currentRecord = snapshotCurrentRefund(current);
+  if (currentRecord.tenantId!==tenantId || currentRecord.providerAccountRef!==accountRef) fail("Refund submission is outside the trusted tenant/provider account scope.");
+  if (currentRecord.status!=="approved" || currentRecord.providerRefundRef) fail("Only approved refunds without an existing provider reference can be submitted.");
   const source=strictRecord(input,["providerRefundRef","submittedAt"],["providerRefundRef","submittedAt"],"provider refund submission");
   const submittedAt=timestamp(source.submittedAt,"submittedAt");
-  if (!current.reviewedAt || submittedAt<current.reviewedAt) fail("Refund submission cannot predate its approval.");
-  return Object.freeze({...current,status:"submitted",providerRefundRef:identifier(source.providerRefundRef,"providerRefundRef"),processedAt:submittedAt});
+  if (!currentRecord.reviewedAt || submittedAt<currentRecord.reviewedAt) fail("Refund submission cannot predate its approval.");
+  return Object.freeze({...currentRecord,status:"submitted",providerRefundRef:identifier(source.providerRefundRef,"providerRefundRef"),processedAt:submittedAt});
 }
 
 /** Applies a provider refund outcome only with matching trusted-adapter verification evidence. No cryptography is performed here. */
 export function applyVerifiedRefundEvent(current: RefundRequest, input: unknown, trustedTenantId: unknown, verification: unknown): RefundRequest {
   const tenantId=identifier(trustedTenantId,"trustedTenantId");
-  if (current.tenantId!==tenantId) fail("Refund request is outside the trusted tenant scope.");
-  if (current.status!=="submitted" || !current.providerRefundRef) fail("Only submitted refunds with a bound provider reference can receive a provider outcome.");
+  const currentRecord = snapshotCurrentRefund(current);
+  if (currentRecord.tenantId!==tenantId) fail("Refund request is outside the trusted tenant scope.");
+  if (currentRecord.status!=="submitted" || !currentRecord.providerRefundRef) fail("Only submitted refunds with a bound provider reference can receive a provider outcome.");
   const event=strictRecord(input,["providerRefundRef","providerEventId","providerPaymentRef","eventType","amountMinor","currency","occurredAt","receivedAt"],
     ["providerRefundRef","providerEventId","providerPaymentRef","eventType","amountMinor","currency","occurredAt","receivedAt"],"provider refund event");
   const proof=strictRecord(verification,["outcome","providerId","providerAccountRef","providerRefundRef","providerEventId","providerPaymentRef","verificationId","method","verifiedAt"],
     ["outcome","providerId","providerAccountRef","providerRefundRef","providerEventId","providerPaymentRef","verificationId","method","verifiedAt"],"provider refund verification");
-  if (proof.outcome!=="verified" || proof.providerId!==current.providerId || proof.providerAccountRef!==current.providerAccountRef ||
-      proof.providerRefundRef!==event.providerRefundRef || proof.providerRefundRef!==current.providerRefundRef || proof.providerEventId!==event.providerEventId ||
-      proof.providerPaymentRef!==current.providerPaymentRef || event.providerPaymentRef!==current.providerPaymentRef) fail("Refund verification evidence does not match the trusted payment/provider scope.");
+  if (proof.outcome!=="verified" || proof.providerId!==currentRecord.providerId || proof.providerAccountRef!==currentRecord.providerAccountRef ||
+      proof.providerRefundRef!==event.providerRefundRef || proof.providerRefundRef!==currentRecord.providerRefundRef || proof.providerEventId!==event.providerEventId ||
+      proof.providerPaymentRef!==currentRecord.providerPaymentRef || event.providerPaymentRef!==currentRecord.providerPaymentRef) fail("Refund verification evidence does not match the trusted payment/provider scope.");
   if (typeof proof.method!=="string" || !VERIFICATION_METHODS.has(proof.method)) fail("Refund verification method is unsupported.");
   if (event.eventType!=="succeeded" && event.eventType!=="failed") fail("Provider refund event type is unsupported.");
-  if (amount(event.amountMinor)!==current.amountMinor || event.currency!==current.currency) fail("Verified refund amount and currency must exactly match the approved request.");
+  if (amount(event.amountMinor)!==currentRecord.amountMinor || event.currency!==currentRecord.currency) fail("Verified refund amount and currency must exactly match the approved request.");
   const occurredAt=timestamp(event.occurredAt,"occurredAt"),receivedAt=timestamp(event.receivedAt,"receivedAt"),verifiedAt=timestamp(proof.verifiedAt,"verifiedAt");
   if (occurredAt>receivedAt || verifiedAt>receivedAt) fail("Refund event and verification timestamps cannot follow receipt time.");
-  if (!current.processedAt || occurredAt<current.processedAt || verifiedAt<current.processedAt) fail("Verified refund outcome cannot predate provider submission.");
-  return Object.freeze({...current,status:event.eventType==="succeeded"?"settled":"failed",
+  if (!currentRecord.processedAt || occurredAt<currentRecord.processedAt || verifiedAt<currentRecord.processedAt) fail("Verified refund outcome cannot predate provider submission.");
+  return Object.freeze({...currentRecord,status:event.eventType==="succeeded"?"settled":"failed",
     providerRefundRef:identifier(event.providerRefundRef,"providerRefundRef"),
     providerEventId:identifier(event.providerEventId,"providerEventId"),
     verificationId:identifier(proof.verificationId,"verificationId"),verificationMethod:proof.method,processedAt:receivedAt});
