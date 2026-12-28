@@ -45,7 +45,7 @@ describe('FIN-002 append-only student account ledger policy', () => {
     for (const change of [
       { tenantId: 'tenant-b' }, { accountId: 'account-b' }, { currency: 'USD' },
       { amountMinor: 0 }, { amountMinor: 1.5 }, { amountMinor: -1 },
-      { direction: 'refund' }, { currency: 'eur' }, { unexpected: true },
+      { direction: 'refund' }, { currency: 'eur' }, { currency: 'ZZZ' }, { unexpected: true },
     ]) {
       expect(() => appendStudentLedgerEntry(first, entry({
         entryId: 'entry-002', idempotencyKey: 'key-002', ...change,
