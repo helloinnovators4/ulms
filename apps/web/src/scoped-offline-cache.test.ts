@@ -48,6 +48,14 @@ describe('scoped offline cache parity foundation', () => {
     await expect(cache.put({ ...base, payload: ['not', 'an', 'object'] as never })).rejects.toThrow('OFFLINE_PAYLOAD_INVALID');
   });
 
+  it('rejects contact-like values inside otherwise allowed text fields', async () => {
+    const cache = createScopedOfflineCache({ storage: memoryStorage(), now: () => 1000 });
+    await expect(cache.put({ ...base, payload: { title: 'Contact: person@example.test' } })).rejects.toThrow('OFFLINE_SENSITIVE_TEXT_REJECTED');
+    await expect(cache.put({ ...base, payload: { description: 'Call +31 6 1234 5678' } })).rejects.toThrow('OFFLINE_SENSITIVE_TEXT_REJECTED');
+    await expect(cache.put({ ...base, payload: { title: 'Private contact: 0612345678' } })).rejects.toThrow('OFFLINE_SENSITIVE_TEXT_REJECTED');
+    await expect(cache.put({ ...base, payload: { title: 'Course overview', description: 'Study materials for term 1.' } })).resolves.toBeDefined();
+  });
+
   it('enforces bounded expiry and purges expired records', async () => {
     const storage = memoryStorage();
     let now = 1000;
