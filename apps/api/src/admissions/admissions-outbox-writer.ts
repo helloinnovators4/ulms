@@ -105,8 +105,9 @@ export class AdmissionsOutboxWriter {
     private readonly audit: AuditEventService,
   ) {}
 
-  async append(input: AdmissionsOutboxInput, session?: ClientSession): Promise<void> {
+  async append(input: AdmissionsOutboxInput, session: ClientSession): Promise<void> {
     if (!this.tenant.isEstablished) throw new Error('Verified tenant context is required for outbox writes');
+    if (!session) throw new Error('A transaction session is required for admissions outbox writes');
     input = snapshotInput(input);
     if (!input || typeof input.eventType !== 'string' || !input.eventType.startsWith('admissions.') ||
       input.schemaVersion !== 1 || typeof input.aggregateType !== 'string' || !input.aggregateType.trim() ||
@@ -129,7 +130,7 @@ export class AdmissionsOutboxWriter {
       createdAt: now,
     };
     const collection = this.database.tenantCollection<TenantOutboxEvent>('tenant_outbox_events', this.tenant);
-    await collection.insertOne(event, session ? { session } : undefined);
+    await collection.insertOne(event, { session });
     await this.audit.append({ action: input.eventType, resourceType: input.aggregateType, resourceId: input.aggregateId, outcome: 'SUCCESS' }, session);
   }
 }
