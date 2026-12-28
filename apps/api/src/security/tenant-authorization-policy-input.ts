@@ -1,5 +1,5 @@
-import { TenantAuthorizationPolicyInput } from './platform-authorization-policy.service';
-import { PolicyScalar } from './authorization.types';
+import type { TenantAuthorizationPolicyInput } from './platform-authorization-policy.service';
+import type { PolicyScalar } from './authorization.types';
 
 const POLICY_KEYS = ['tenantId','id','effect','action','resourceType','roleIds','conditions','status','validFrom','validUntil'] as const;
 const CONDITION_KEYS = ['equals','oneOf','exists'] as const;
