@@ -24,7 +24,7 @@ export interface RefundRequest {
 }
 function fail(message: string): never { throw new BadRequestException(message); }
 function strictRecord(value: unknown, allowed: readonly string[], required: readonly string[], field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value) || utilTypes.isProxy(value)) fail(field + " must be a plain object.");
+  if (typeof value !== "object" || value === null || utilTypes.isProxy(value) || Array.isArray(value)) fail(field + " must be a plain object.");
   // Snapshot own data properties instead of returning the caller's object.
   // This rejects non-enumerable fields and prevents proxy/getter-backed values
   // from being re-read after validation.
@@ -55,7 +55,7 @@ function strictRecord(value: unknown, allowed: readonly string[], required: read
   return snapshot;
 }
 function safeArray(value: unknown, field: string): readonly unknown[] {
-  if (!Array.isArray(value) || utilTypes.isProxy(value)) fail(field + " must be a plain data array.");
+  if (utilTypes.isProxy(value) || !Array.isArray(value)) fail(field + " must be a plain data array.");
   try {
     if (Object.getPrototypeOf(value) !== Array.prototype) fail(field + " must be a plain data array.");
     const keys = Reflect.ownKeys(value);
@@ -75,7 +75,7 @@ function safeArray(value: unknown, field: string): readonly unknown[] {
   }
 }
 function hasCapturedEvent(value: unknown): boolean {
-  if (typeof value !== "object" || value === null || Array.isArray(value) || utilTypes.isProxy(value)) return false;
+  if (typeof value !== "object" || value === null || utilTypes.isProxy(value) || Array.isArray(value)) return false;
   try {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return false;
