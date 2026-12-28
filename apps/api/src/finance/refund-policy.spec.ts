@@ -54,7 +54,7 @@ describe('FIN-006 refund policy', () => {
     expect(() => applyVerifiedRefundEvent(queued, event(), 'tenant-b', proof())).toThrow(BadRequestException);
     expect(() => applyVerifiedRefundEvent(queued, event({ occurredAt: '2026-12-22T10:07:59.999Z' }), tenant, proof())).toThrow(BadRequestException);
   });
-});
+
 
   it('rejects prior refund reservations with malformed idempotency keys', () => {
     const prior = [{ tenantId: tenant, refundId: 'prior-refund-001', paymentIntentId: 'payment-001', studentAccountId: 'account-001', currency: 'EUR', amountMinor: 1000, idempotencyKey: 'short', status: 'settled' }];
