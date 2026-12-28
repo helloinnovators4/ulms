@@ -1959,3 +1959,14 @@ A focused defensive validation increment was committed to the development reposi
 - Regression coverage asserts proxy reflection traps are never invoked and the service rejects the token as a bad request.
 
 Verification: exact-head workflow lookup for `94586f03d93cccb508e53223460bfb59aa132e9c` returned no runs at this checkpoint; no test/CI pass is claimed. PR #701 remains draft, stacked on draft PR #699, and reports `mergeable=false`. This is branch-only LIB-003 candidate hardening, not a mainline release or module acceptance. The duplicate OFF-002 adapter in the same branch remains excluded from canonical integration.
+
+
+### MAC credential broker input-boundary hardening — 2026-12-28
+
+Development repository PR #1079, branch `implementation/mac-credential-broker-boundary`, received an additional security and correctness increment:
+
+- `services/api/src/mac/mac-credential-broker.ts`, commit `56e95a8efa40a83bbfe4e20539de7ce97bfc33a7`: credential scope is now snapshotted from exactly five enumerable own data properties; Proxy objects, accessors, inherited/non-plain objects and extra/missing keys are rejected before resolver invocation. The frozen snapshot, not caller-owned mutable input, is passed to the secret resolver.
+- The canonical vault reference prefix now uses the same validated identifier representation as its path matcher. This fixes a mismatch where colon-bearing tenant/account IDs were permitted by validation and the regex but were percent-encoded by the prefix check and rejected.
+- Regression tests in `services/api/test/mac-credential-broker.test.cjs`, final branch head `88fa8268f07a2520ef95a3130b79d0af89afbded`, cover proxy/accessor non-execution and valid colon-bearing identifiers.
+
+Verification: exact-head push workflow lookup returned no runs at this checkpoint; tests and CI are therefore **not yet verified**. PR #1079 remains draft and stacked on `implementation/mac-privileged-queue-claims`; no live secret-manager adapter is connected, and deployment remains default-deny. This branch increment does not complete IAM-008, MAC credential governance or any deployment lifecycle module.
