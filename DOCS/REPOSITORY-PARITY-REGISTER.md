@@ -1850,3 +1850,16 @@ These are partial implementation increments. They do not change a module to Full
 - Added regression coverage using a hostile `toString()` object and a Symbol. The test asserts coercion is not invoked and invalid inputs do not emit audit events.
 - Exact PR head: `bb5ba6811be855888af44e6ffa02bc16015ce2e4`. No workflow runs were returned for this exact head at the latest poll; exact-head CI/CodeQL/dependency/governance checks are pending.
 - PR #723 remains draft and stacked on REC-001; it is not merged or independently accepted. The recovered repository receives this evidence update only; no application code was blindly copied.
+
+
+### FIN-007 reconciliation currency validation — 28 December 2026
+
+- **Development PR #1301:** `services/api/src/finance/reconciliation-policy.ts` now validates settlement-line and source-record currencies against `Intl.supportedValuesOf("currency")`, replacing a permissive three-uppercase-letter regex.
+- Added regression tests rejecting unsupported `ZZZ` currency values for both settlement and source records.
+- Exact PR head: `6e19d9182242f9950f5a296a474b3d6f6f2a6f8a`. Workflow runs had not yet appeared at the latest poll; validation is pending. PR #1301 is draft and unmerged.
+- This is a focused FIN-007 policy hardening increment, not full reconciliation acceptance. Durable tenant-scoped batches, provider adapters, authorization/segregation of duties, approval and reversal lifecycle, audit/outbox, ledger integration, replica-set and browser acceptance remain outstanding.
+
+### REC-002 independent review queue identifier validation refresh — 28 December 2026
+
+- Development PR #723 exact head `bb5ba6811be855888af44e6ffa02bc16015ce2e4`: dependency review, repository governance, CodeQL and API container image passed; ULMS CI remained in progress at the latest poll.
+- PR #723 remains draft and stacked on REC-001. No merge or full module acceptance is claimed.
