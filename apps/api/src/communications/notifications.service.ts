@@ -175,7 +175,7 @@ export class NotificationsService {
           (!(recipient.validUntil instanceof Date) || !Number.isFinite(recipient.validUntil.getTime()) ||
             recipient.validUntil.getTime() <= membershipCheckedAt.getTime()))
       );
-      if (recipients.length !== 1 || recipient.tenantId !== tenantId || invalidEffectiveWindow) {
+      if (recipients.length !== 1 || !recipient || recipient.tenantId !== tenantId || invalidEffectiveWindow) {
         throw new NotFoundException("A single currently effective active recipient membership was not found in this institution.");
       }
       const preference = await this.mongo.tenantCollection<TenantCommunicationPreference>(
