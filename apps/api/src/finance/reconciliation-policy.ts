@@ -38,7 +38,7 @@ export type ReconciliationPreview = Readonly<{
 
 function fail(message: string): never { throw new BadRequestException(message); }
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value) || utilTypes.isProxy(value)) {
+  if (typeof value !== "object" || value === null || utilTypes.isProxy(value) || Array.isArray(value)) {
     return fail(label + " must be a plain object.");
   }
   try {
