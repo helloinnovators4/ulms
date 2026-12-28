@@ -1914,3 +1914,17 @@ A focused implementation correction was committed on the development repository'
 - Corrected a literal escaped newline sequence in the source declaration while editing the same boundary; the resulting source now contains ordinary line separation.
 
 Acceptance boundary: OFF-002 remains In Progress. This does not complete authenticated session lifecycle integration, secure logout/tenant-switch clearing, durable sync queue/conflict handling, service-worker coordination, quota/eviction strategy, browser IndexedDB E2E, or replica-set/server reconciliation acceptance. The original repository has not received a code port because its matching OFF-002 implementation and dependency structure have not been established. Exact-head CI lookup returned no workflow runs at the checkpoint; no test/CI pass is claimed.
+
+
+### Follow-up CI evidence — COM-002 and COM-004 — 2026-12-28
+
+The COM-002 exact-head workflows for regression-test commit `d64e266842254033feaa4d6f235399577ac0aad3` subsequently completed successfully:
+- ULMS CI: `52210988758` — success (workspace install, typecheck, build and tests).
+- CodeQL: `52210988788` — success.
+- Repository governance: `52210988739` — success.
+- API container image: `52210988769` — success.
+- Dependency review: `52210988719` — success.
+
+The earlier COM-004 test commit also completed ULMS CI successfully (run `52210798791`) and API container build successfully (run `52210798848`); repository governance had passed. CodeQL run `52210798839` was still running at the last recorded poll.
+
+These are CI results only. The corresponding draft PRs remain unmerged and reported mergeability false at the latest PR inspection; no module acceptance promotion or production deployment is claimed. COM-002 still requires live end-to-end recipient/consent/delivery acceptance; COM-004 still requires persistence, approval, IAM/ABAC, delivery-provider and browser acceptance.
