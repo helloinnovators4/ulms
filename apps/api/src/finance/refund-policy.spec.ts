@@ -55,3 +55,35 @@ describe('FIN-006 refund policy', () => {
     expect(() => applyVerifiedRefundEvent(queued, event({ occurredAt: '2026-12-22T10:07:59.999Z' }), tenant, proof())).toThrow(BadRequestException);
   });
 });
+
+
+describe('FIN-006 current transition evidence boundary', () => {
+  it('rejects Proxy-backed current refund records before executing traps in every transition', () => {
+    let invoked = false;
+    const hostile = new Proxy(request(), {
+      getPrototypeOf() { invoked = true; throw new Error('current refund trap'); },
+      ownKeys() { invoked = true; throw new Error('current refund trap'); },
+      get() { invoked = true; throw new Error('current refund trap'); }
+    });
+    expect(() => reviewRefundRequest(hostile, tenant, 'finance-checker', {
+      decision: 'approved', reviewedAt: '2026-12-22T10:05:00.000Z', reason: 'Reviewed'
+    })).toThrow(BadRequestException);
+    expect(() => markRefundSubmitted(hostile, tenant, 'merchant-a', {
+      providerRefundRef: 'provider-refund-001', submittedAt: '2026-12-22T10:08:00.000Z'
+    })).toThrow(BadRequestException);
+    expect(() => applyVerifiedRefundEvent(hostile, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(invoked).toBe(false);
+  });
+
+  it('rejects accessor-backed and decorated current refund evidence', () => {
+    const accessor = { ...request() };
+    Object.defineProperty(accessor, 'status', { enumerable: true, get() { throw new Error('getter executed'); } });
+    expect(() => reviewRefundRequest(accessor as any, tenant, 'finance-checker', {
+      decision: 'approved', reviewedAt: '2026-12-22T10:05:00.000Z', reason: 'Reviewed'
+    })).toThrow(BadRequestException);
+    const decorated = { ...request(), unexpected: true };
+    expect(() => markRefundSubmitted(decorated as any, tenant, 'merchant-a', {
+      providerRefundRef: 'provider-refund-001', submittedAt: '2026-12-22T10:08:00.000Z'
+    })).toThrow(BadRequestException);
+  });
+});
