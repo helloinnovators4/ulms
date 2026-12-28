@@ -30,7 +30,7 @@ function denseArray(value: unknown, maximum: number): unknown[] | null {
     if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || value.length > maximum) return null;
     const keys = Reflect.ownKeys(value);
     if (keys.length !== value.length + 1 ||
-      keys.some(key => key !== 'length' && (typeof key !== 'string' || !/^(0|[1-9]\\d*)$/.test(key)))) return null;
+      keys.some(key => key !== 'length' && (typeof key !== 'string' || !/^(0|[1-9]\d*)$/.test(key)))) return null;
     const result: unknown[] = [];
     for (let index = 0; index < value.length; index++) {
       const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
