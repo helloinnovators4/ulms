@@ -19,6 +19,8 @@ interface ActiveMembership extends TenantDocument {
   membershipId: string;
   status: "ACTIVE" | "SUSPENDED" | "REVOKED";
   roleIds: string[];
+  validFrom?: Date;
+  validUntil?: Date;
 }
 type NotificationCursor = { createdAt: Date; notificationId: string };
 const CATEGORIES = new Set<NotificationCategory>(["academic", "finance", "service", "system"]);
@@ -154,10 +156,27 @@ export class NotificationsService {
     await this.authorize(recipientActorId, "communications.notification.send");
 
     return this.mongo.withTenantTransaction(async session => {
+      const membershipCheckedAt = new Date();
       const memberships = this.mongo.tenantCollection<ActiveMembership>("tenant_memberships", this.tenant);
-      const recipients = await memberships.find({ actorId: recipientActorId, status: "ACTIVE" }, { session }).limit(2).toArray();
-      if (recipients.length !== 1 || recipients[0].tenantId !== tenantId) {
-        throw new NotFoundException("A single active recipient membership was not found in this institution.");
+      const recipients = await memberships.find({
+        actorId: recipientActorId,
+        status: "ACTIVE",
+        $and: [
+          { $or: [{ validFrom: { $exists: false } }, { validFrom: { $lte: membershipCheckedAt } }] },
+          { $or: [{ validUntil: { $exists: false } }, { validUntil: { $gt: membershipCheckedAt } }] }
+        ]
+      }, { session }).limit(2).toArray();
+      const recipient = recipients[0];
+      const invalidEffectiveWindow = recipient && (
+        (recipient.validFrom !== undefined &&
+          (!(recipient.validFrom instanceof Date) || !Number.isFinite(recipient.validFrom.getTime()) ||
+            recipient.validFrom.getTime() > membershipCheckedAt.getTime())) ||
+        (recipient.validUntil !== undefined &&
+          (!(recipient.validUntil instanceof Date) || !Number.isFinite(recipient.validUntil.getTime()) ||
+            recipient.validUntil.getTime() <= membershipCheckedAt.getTime()))
+      );
+      if (recipients.length !== 1 || !recipient || recipient.tenantId !== tenantId || invalidEffectiveWindow) {
+        throw new NotFoundException("A single currently effective active recipient membership was not found in this institution.");
       }
       const preference = await this.mongo.tenantCollection<TenantCommunicationPreference>(
         "tenant_communication_preferences", this.tenant,

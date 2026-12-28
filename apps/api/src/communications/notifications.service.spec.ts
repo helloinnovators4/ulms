@@ -76,11 +76,33 @@ describe("NotificationsService", () => {
     await expect(service.create({ recipientActorId: "recipient-1", title: "Exam timetable", body: "The timetable is available.", category: "academic" }))
       .resolves.toMatchObject({ deliveryState: "in-app-persisted" });
     expect(mongo.withTenantTransaction).toHaveBeenCalledTimes(1);
-    expect(memberships.find).toHaveBeenCalledWith({ actorId: "recipient-1", status: "ACTIVE" }, { session });
+    expect(memberships.find).toHaveBeenCalledWith(expect.objectContaining({
+      actorId: "recipient-1",
+      status: "ACTIVE",
+      $and: [
+        { $or: [{ validFrom: { $exists: false } }, { validFrom: { $lte: expect.any(Date) } }] },
+        { $or: [{ validUntil: { $exists: false } }, { validUntil: { $gt: expect.any(Date) } }] }
+      ]
+    }), { session });
     expect(collection.insertOne).toHaveBeenCalledWith(expect.objectContaining({
       tenantId: "tenant-1", recipientActorId: "recipient-1", senderActorId: "sender-1", readAt: null,
     }), { session });
     expect(outbox.append).toHaveBeenCalledWith(expect.objectContaining({ eventType: "communications.notification.created" }), session);
+  });
+
+  it("rejects memberships with future start or expired end dates before writing", async () => {
+    for (const membership of [
+      { tenantId: "tenant-1", actorId: "recipient-1", membershipId: "future", status: "ACTIVE", roleIds: ["student"], validFrom: new Date(Date.now() + 60_000) },
+      { tenantId: "tenant-1", actorId: "recipient-1", membershipId: "expired", status: "ACTIVE", roleIds: ["student"], validUntil: new Date(Date.now() - 60_000) }
+    ]) {
+      memberships.find.mockReturnValue({ limit: jest.fn().mockReturnValue({ toArray: jest.fn().mockResolvedValue([membership]) }) });
+      await expect(service.create({
+        recipientActorId: "recipient-1", title: "Exam timetable",
+        body: "The timetable is available.", category: "academic",
+      })).rejects.toThrow(/currently effective active recipient membership/);
+      expect(collection.insertOne).not.toHaveBeenCalled();
+      expect(outbox.append).not.toHaveBeenCalled();
+    }
   });
 
   it("suppresses optional in-app notifications when the recipient opted out and records the suppression", async () => {
