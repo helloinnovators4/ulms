@@ -1,5 +1,8 @@
 import { BadRequestException } from "@nestjs/common";
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,127}$/;
+const ISO_4217_CURRENCIES = new Set(Intl.supportedValuesOf("currency"));
+const isCurrency = (value: unknown): value is string =>
+  typeof value === "string" && ISO_4217_CURRENCIES.has(value);
 const TIMESTAMP = (value: unknown): value is string => {
   if (typeof value !== "string" || value.length > 40) return false;
   const parsed = new Date(value);
@@ -73,7 +76,7 @@ function snapshotStudentLedger(value: unknown): StudentLedger {
     }
     const tenantId = id(snapshot.tenantId, "ledger.tenantId");
     const accountId = id(snapshot.accountId, "ledger.accountId");
-    if (typeof snapshot.currency !== "string" || !/^[A-Z]{3}$/.test(snapshot.currency)) return fail();
+    if (!isCurrency(snapshot.currency)) return fail();
     if (!Array.isArray(snapshot.entries) || Object.getPrototypeOf(snapshot.entries) !== Array.prototype || !Number.isSafeInteger(snapshot.balanceMinor)) return fail();
     for (const key of Reflect.ownKeys(snapshot.entries)) {
       if (key === "length") continue;
@@ -97,7 +100,7 @@ function snapshotStudentLedger(value: unknown): StudentLedger {
       const idempotencyKey = id(source.idempotencyKey, "entry.idempotencyKey");
       if (entryTenantId !== tenantId || entryAccountId !== accountId || source.currency !== snapshot.currency ||
           (source.direction !== "debit" && source.direction !== "credit") ||
-          typeof source.currency !== "string" || !/^[A-Z]{3}$/.test(source.currency) ||
+          !isCurrency(source.currency) ||
           !Number.isSafeInteger(source.amountMinor) || (source.amountMinor as number) <= 0 ||
           !["fee_charge", "payment", "scholarship", "waiver", "adjustment", "refund", "reversal"].includes(String(source.sourceType)) ||
           !TIMESTAMP(source.effectiveAt) || !TIMESTAMP(source.recordedAt) || source.effectiveAt > source.recordedAt ||
@@ -141,7 +144,7 @@ export function appendStudentLedgerEntry(current: StudentLedger | null, input: u
   }
   const tenantId=id(source.tenantId,"tenantId"), accountId=id(source.accountId,"accountId"), entryId=id(source.entryId,"entryId");
   const actorId=id(source.actorId,"actorId"), sourceId=id(source.sourceId,"sourceId"), idempotencyKey=id(source.idempotencyKey,"idempotencyKey");
-  if (typeof source.currency !== "string" || !/^[A-Z]{3}$/.test(source.currency)) throw new BadRequestException("currency must be a three-letter uppercase code resolved against PLT-006.");
+  if (!isCurrency(source.currency)) throw new BadRequestException("currency must be a recognized ISO 4217 code.");
   if (source.direction !== "debit" && source.direction !== "credit") throw new BadRequestException("direction must be debit or credit.");
   const amountMinor=amount(source.amountMinor);
   const sourceTypes=new Set(["fee_charge","payment","scholarship","waiver","adjustment","refund","reversal"]);
