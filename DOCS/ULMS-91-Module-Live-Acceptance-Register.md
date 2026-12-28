@@ -144,3 +144,7 @@ All 91 per-module roadmap labels in this register have been reconciled against `
 ## Canonical status reconciliation — 22 December 2026
 
 All 91 per-module roadmap labels in this register have been synchronized to the canonical `developulms/ulms` catalogue: **75 In progress / 16 Planned**. FIN-004, OFF-005 and FIN-002 have partial foundations on main; none is whole-module complete. All 91 live-acceptance states remain **Not verified**. This update changes roadmap traceability only; it does not assert source-code parity, production readiness or module acceptance. Historical dated snapshots above remain historical.
+
+## COM-003 focused security increment — 2026-12-28
+
+Companion PR [#440](https://github.com/helloinnovators4/ulms/pull/440) merged to `main` as `96d1c0c1641c134eb6eab72b16f633eb83396ef8`. Exact-head CodeQL, canonical-register verification, dependency audit, TypeScript/JavaScript analysis, MongoDB replica-set and verification workflows passed. Notification creation now filters optional `validFrom` / `validUntil` membership bounds within the tenant transaction and revalidates the returned date values before inbox or outbox writes. This is a focused security increment only: delivery adapters, retries/receipts, provider lifecycle, full preference/announcement integration and end-to-end acceptance remain outstanding; COM-003 remains In progress and Not verified.
