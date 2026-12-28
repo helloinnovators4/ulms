@@ -19,6 +19,11 @@ describe('normalizeTenantAuthorizationPolicy', () => {
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result?.roleIds)).toBe(true);
     expect(Object.isFrozen(result?.conditions)).toBe(true);
+    const firstCondition = result?.conditions?.['resource.attributes.visibility'];
+    expect(Object.isFrozen(firstCondition?.oneOf)).toBe(true);
+    const exposedDate = result?.validFrom;
+    exposedDate?.setUTCFullYear(2035);
+    expect(result?.validFrom.toISOString()).toBe('2026-11-01T00:00:00.000Z');
     source.roleIds[0] = 'mutated';
     expect(result?.roleIds).toEqual(['student']);
   });
