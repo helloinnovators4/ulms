@@ -166,3 +166,26 @@ The primary and companion repositories remain distinct implementations. Shared c
 6. Re-run the 91-row catalogue and live-acceptance audit from current main in both repositories. The latest inspected catalogue snapshot remains 91 In progress / 0 Planned / 0 verified; this is a dated snapshot, not evidence that every module has been independently re-audited today.
 
 No production deployment, live authenticated end-to-end acceptance, replica-set acceptance, or module completion is claimed by this refresh.
+
+
+## Subsequent execution update — 28 December 2026
+
+### Offline privacy hardening merged to both main branches
+
+- Primary PR #1310 merged successfully as `e8a8e49b2f7436a1747265c01ca010a62a984873`.
+- Companion PR #451 merged successfully as `ce204aa272702457daa31f0953de9ad2dba13b79`.
+- Both increments reject email-address and phone-like contact strings inside otherwise allowlisted offline-cache text values. The canonical tenant/subject-scoped IndexedDB implementation remains unchanged; no competing storage adapter was introduced.
+- Exact-head PR workflows observed before merge: all four reported checks succeeded in each repository (CI, CodeQL, dependency audit/review, repository governance). The changes remain defense-in-depth, not a complete PII classifier or approval to cache regulated personal/academic/financial data.
+
+### FIN-004 date-validation regression found and corrected
+
+- Review of PR #1309 found the date regex had been double-escaped (`^\\\\d` in the source), which would reject valid ISO date strings.
+- Corrected the source expression to the normal digit matcher (`^\\d{4}-\\d{2}-\\d{2}$`) in commit `da2e0330f75dab9ef2f266925ac710aa7b6787d6`.
+- Retargeted PR #1309 from its stale base to current `main`. GitHub now reports mergeable=false after retargeting; treat it as requiring base reconciliation rather than merging.
+- At the latest check, API container image and dependency review succeeded, repository governance succeeded, while ULMS CI and CodeQL were still running. No full verification or merge is claimed for FIN-004 yet.
+
+### Current execution boundaries
+
+- PR #1308 still requires tenant-topology branch/base reconciliation and exact-head verification.
+- PR #1311 and companion #452 remain draft documentation updates; their workflow evidence must be checked on the final head before merging.
+- Preserve the 91-module scope and the current dated catalogue status; the offline cache security increment does not change module completion counts.
