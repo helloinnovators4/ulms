@@ -1871,3 +1871,17 @@ A fresh default-branch source inspection supersedes the earlier stacked-branch n
 - The recovered/original repository's inspected default-branch path inventory lists `LearningWorkspace.tsx` and the learning-offerings helper as development-only paths, so source parity in the original repository is not established by this finding.
 
 Reconciliation action: retain the development implementation and its tests; do not re-port the stale PR branch or duplicate the helper. Update the original repository's learning frontend only through a deliberate architecture/toolchain-aware port after reviewing its current App routing, API contracts, package scripts and test conventions. Keep LRN-001 In Progress until backend and replica-set/browser/tenant acceptance gates pass.
+
+
+### COM-004 render-boundary hardening — 2026-12-28
+
+A current-main implementation increment was committed directly to `developulms/ulms`:
+
+- Source: `services/api/src/notifications/communication-template.policy.ts`, commit `387452527f9c5fdfa547b7b5fbf21395fd2f2fed`.
+- Tests: `services/api/test/communication-template.policy.test.cjs`, commit `9319f346d40c7bdfee1b9476228a6f51390358af`.
+- The renderer now re-normalizes the supplied template at the final render boundary and uses only the validated immutable snapshot for declared/required-variable checks and final subject/body rendering.
+- Regression tests cover forged duplicate variable declarations, accessor-backed template fields and proxy reflection traps; the test asserts hostile getters/traps are not executed.
+
+Security boundary: this hardens the in-process rendering policy only. It does not complete COM-004 persistence, template CRUD/approval, IAM/ABAC, audit/outbox, channel-specific output encoding, delivery-provider integration, browser E2E or replica-set tenant-isolation acceptance. COM-004 remains In Progress.
+
+Verification: the GitHub workflow lookup for exact test commit `9319f346d40c7bdfee1b9476228a6f51390358af` returned no associated workflow runs at the time of this check. Do not treat the source/test commits as CI-verified until exact-head CI and security workflows are observed passing.
