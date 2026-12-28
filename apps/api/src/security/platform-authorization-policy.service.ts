@@ -31,7 +31,7 @@ export class PlatformAuthorizationPolicyService {
   }): Promise<string | null> {
     const now = input.now ?? new Date();
     const policy = normalizeTenantAuthorizationPolicy(input.policy);
-    if (!policy || !this.approvals.hasRecentMfa(input.requester, now)) return null;
+    if (!Number.isFinite(now.getTime()) || !policy || !this.approvals.hasRecentMfa(input.requester, now)) return null;
     const targetId = this.target(policy);
     return this.approvals.request({
       requester: input.requester, operation: 'platform.policy.update',
@@ -48,7 +48,7 @@ export class PlatformAuthorizationPolicyService {
     const now = input.now ?? new Date();
     const actorId = this.actor(input.administrator);
     const policy = normalizeTenantAuthorizationPolicy(input.policy);
-    if (!actorId || !policy ||
+    if (!Number.isFinite(now.getTime()) || !actorId || !policy ||
       !this.approvals.hasRecentMfa(input.administrator, now) ||
       typeof input.approvalId !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.approvalId)) return false;
     const targetId = this.target(policy);
