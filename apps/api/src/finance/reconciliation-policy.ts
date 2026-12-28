@@ -70,7 +70,7 @@ function snapshotRecord(value: unknown, allowed: readonly string[], label: strin
   }
 }
 function safeArray(value: unknown, label: string): readonly unknown[] {
-  if (!Array.isArray(value) || utilTypes.isProxy(value)) return fail(label + " must be a dense native array.");
+  if (utilTypes.isProxy(value) || !Array.isArray(value)) return fail(label + " must be a dense native array.");
   try {
     if (Object.getPrototypeOf(value) !== Array.prototype) return fail(label + " must be a dense native array.");
     const keys = Reflect.ownKeys(value);
