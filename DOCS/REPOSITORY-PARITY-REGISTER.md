@@ -1970,3 +1970,15 @@ Development repository PR #1079, branch `implementation/mac-credential-broker-bo
 - Regression tests in `services/api/test/mac-credential-broker.test.cjs`, final branch head `88fa8268f07a2520ef95a3130b79d0af89afbded`, cover proxy/accessor non-execution and valid colon-bearing identifiers.
 
 Verification: exact-head push workflow lookup returned no runs at this checkpoint; tests and CI are therefore **not yet verified**. PR #1079 remains draft and stacked on `implementation/mac-privileged-queue-claims`; no live secret-manager adapter is connected, and deployment remains default-deny. This branch increment does not complete IAM-008, MAC credential governance or any deployment lifecycle module.
+
+
+### MAC provider-topology input-boundary hardening — 2026-12-28
+
+Development repository PR #1075, branch `implementation/mac-topology-selection-policy`, received defensive input normalization:
+
+- Source commit `980bb9c3d329c3c80c8a249983cdaf8906856a98`, `services/api/src/integrations/hosting-topology-selection-policy.ts`: plain records now reject proxies, symbols, non-enumerable/accessor properties and inherited/non-plain prototypes before property reads. Provider inventory, request components, provider capability arrays and workload capability arrays are copied from dense bounded native arrays; proxy arrays, sparse arrays and decorated arrays fail closed before policy evaluation.
+- Regression test commit / branch head `7d08cde4579f41d816d2993736e92b71d351029e`, `services/api/test/hosting-topology-selection-policy.test.cjs`: covers proxy provider/request arrays, proxy provider objects, accessor-backed request fields and proxy capability arrays, asserting traps/getters do not execute.
+
+Verification: no exact-head workflow runs were returned for this PR #1075 branch at this checkpoint. The change is committed but not test/CI-verified. PR #1075 remains draft and stacked on the hosting-provider registry branch. Provider topology selection still reports `executionAuthorized: false`; it does not provision infrastructure or establish live provider connectivity.
+
+MAC credential broker PR #1079 has governance, dependency-review and API-container checks successful for commit `88fa8268f07a2520ef95a3130b79d0af89afbded`; ULMS CI/typecheck/build and CodeQL were still in progress at the last poll. No complete CI/security pass is claimed yet.
