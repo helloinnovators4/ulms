@@ -147,8 +147,43 @@ export function createPaymentIntent(input: unknown, trustedTenantId: unknown): P
   });
 }
 
+/** Validates and detaches persisted/current state before any property access. */
+function snapshotPaymentIntent(value: unknown): PaymentIntent {
+  const source = strictRecord(value,
+    ["tenantId","intentId","studentAccountId","providerId","providerAccountRef","amountMinor","currency","idempotencyKey","purposeRef","createdBy","createdAt","expiresAt","providerPaymentRef","status","events"],
+    ["tenantId","intentId","studentAccountId","providerId","providerAccountRef","amountMinor","currency","idempotencyKey","purposeRef","createdBy","createdAt","status","events"],
+    "current payment intent");
+  if (typeof source.currency !== "string" || !ISO_4217_CURRENCIES.has(source.currency)) fail("Current payment intent currency is unsupported.");
+  if (typeof source.idempotencyKey !== "string" || !IDEMPOTENCY.test(source.idempotencyKey)) fail("Current payment intent idempotency key is invalid.");
+  const status = source.status;
+  if (status !== "pending" && status !== "authorized" && status !== "captured" &&
+      status !== "failed" && status !== "cancelled" && status !== "voided") fail("Current payment intent status is invalid.");
+  const createdAt = timestamp(source.createdAt, "createdAt");
+  const expiresAt = source.expiresAt === undefined ? undefined : timestamp(source.expiresAt, "expiresAt");
+  if (expiresAt && expiresAt <= createdAt) fail("Current payment intent expiry is invalid.");
+  const providerPaymentRef = source.providerPaymentRef === undefined ? undefined : identifier(source.providerPaymentRef, "providerPaymentRef");
+  return Object.freeze({
+    tenantId: identifier(source.tenantId, "tenantId"),
+    intentId: identifier(source.intentId, "intentId"),
+    studentAccountId: identifier(source.studentAccountId, "studentAccountId"),
+    providerId: identifier(source.providerId, "providerId"),
+    providerAccountRef: identifier(source.providerAccountRef, "providerAccountRef"),
+    amountMinor: amount(source.amountMinor),
+    currency: source.currency,
+    idempotencyKey: source.idempotencyKey,
+    purposeRef: identifier(source.purposeRef, "purposeRef"),
+    createdBy: identifier(source.createdBy, "createdBy"),
+    createdAt,
+    ...(expiresAt ? { expiresAt } : {}),
+    ...(providerPaymentRef ? { providerPaymentRef } : {}),
+    status,
+    events: safeEventHistory(source.events),
+  });
+}
+
 /** Binds the provider-created payment reference. The adapter must supply the provider's authoritative response. */
 export function bindProviderPaymentReference(current: PaymentIntent, trustedTenantId: unknown, input: unknown): PaymentIntent {
+  current = snapshotPaymentIntent(current);
   const tenantId=identifier(trustedTenantId,"trustedTenantId");
   if (current.tenantId!==tenantId) fail("Payment intent is outside the trusted tenant scope.");
   const source=strictRecord(input,["providerPaymentRef"],["providerPaymentRef"],"provider reference");
@@ -158,6 +193,7 @@ export function bindProviderPaymentReference(current: PaymentIntent, trustedTena
 
 /** Applies a provider event only when a trusted adapter supplies matching verification evidence. This function does not perform cryptography. */
 export function applyVerifiedPaymentEvent(current: PaymentIntent, input: unknown, trustedTenantId: unknown, verification: unknown): PaymentIntent {
+  current = snapshotPaymentIntent(current);
   const tenantId=identifier(trustedTenantId,"trustedTenantId");
   if (current.tenantId!==tenantId) fail("Payment intent is outside the trusted tenant scope.");
   if (!current.providerPaymentRef) fail("Provider payment reference must be bound before processing events.");
