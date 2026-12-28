@@ -87,7 +87,7 @@ describe('FIN-002 append-only student account ledger policy', () => {
     delete inherited.tenantId;
     expect(() => appendStudentLedgerEntry(null, inherited)).toThrow(BadRequestException);
     const symbol = entry();
-    symbol[Symbol('hidden')] = 'unexpected';
+    (symbol as Record<PropertyKey, unknown>)[Symbol('hidden')] = 'unexpected';
     expect(() => appendStudentLedgerEntry(null, symbol)).toThrow(BadRequestException);
     const hidden = entry();
     Object.defineProperty(hidden, 'actorId', { value: 'billing-worker', enumerable: false });
@@ -142,7 +142,7 @@ describe('FIN-002 append-only student account ledger policy', () => {
       entryId: 'entry-002', direction: 'credit', sourceType: 'payment',
       sourceId: 'payment-002', idempotencyKey: 'payment-002', reason: 'Payment settled',
     }));
-    mutable.entries[0].amountMinor = 1;
+    (mutable.entries[0] as { amountMinor: number }).amountMinor = 1;
     expect(appended.entries[0].amountMinor).toBe(125000);
     const badHistory = { ...valid, entries: [{ ...valid.entries[0], sourceType: 'reversal' as const }] };
     expect(() => appendStudentLedgerEntry(badHistory, entry({
