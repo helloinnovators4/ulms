@@ -104,7 +104,7 @@ export function normalizeTenantAuthorizationPolicy(value: unknown): TenantAuthor
         if (Object.prototype.hasOwnProperty.call(condition, 'oneOf')) {
           const values = denseArray(condition.oneOf, 100);
           if (!values || values.length === 0 || values.some(item => !validScalar(item))) return null;
-          normalized.oneOf = values as PolicyScalar[];
+          normalized.oneOf = Object.freeze(values as PolicyScalar[]) as unknown as PolicyScalar[];
         }
         if (Object.prototype.hasOwnProperty.call(condition, 'exists')) {
           if (typeof condition.exists !== 'boolean') return null;
@@ -115,12 +115,18 @@ export function normalizeTenantAuthorizationPolicy(value: unknown): TenantAuthor
       conditions = Object.freeze(normalizedConditions);
     }
 
+    const validFromTime = validFrom.getTime();
+    const validUntilTime = validUntil.getTime();
+    // Date objects remain internally mutable even when Object.freeze is applied.
+    // Return fresh Date instances so callers can only mutate their own copies.
     return Object.freeze({
       tenantId: source.tenantId.trim(), id: source.id.trim(),
       effect: source.effect, action: source.action.trim(), resourceType: source.resourceType.trim(),
       ...(roleIds === undefined ? {} : { roleIds: Object.freeze(roleIds) as unknown as string[] }),
       ...(conditions === undefined ? {} : { conditions: Object.freeze(conditions) }),
-      status: source.status, validFrom, validUntil,
+      status: source.status,
+      get validFrom() { return new Date(validFromTime); },
+      get validUntil() { return new Date(validUntilTime); },
     });
   } catch {
     return null;
