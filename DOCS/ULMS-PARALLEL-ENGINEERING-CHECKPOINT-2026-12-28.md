@@ -197,3 +197,22 @@ No production deployment, live authenticated end-to-end acceptance, replica-set 
 - Added a retirement-state check requiring the persisted publisher to differ from `createdBy`, committed as `cfbb85c5438ff83c834491eeae340b5819750e35` on `fix/fin-004-fee-schedule-input-boundaries`.
 - Fresh exact-head workflows for `cfbb85c5438ff83c834491eeae340b5819750e35` have not yet appeared at this checkpoint. Do not merge until the full required CI/security/governance set passes and GitHub reports the PR mergeable.
 - Tenant-isolation architecture PR #1308 now reports mergeable=true and its four observed exact-head workflows (CI, CodeQL, dependency review, repository governance) succeeded. It remains a draft; no merge or module acceptance is claimed.
+
+
+### Additional parallel delivery merged — 28 December 2026
+
+Primary repository merges (squash commits; exact-head required workflows passed):
+- PR #1305 communication preference transaction-input snapshot hardening — merge commit `327b273bcd2cbf35c46189666c84cd5ac4b28647`.
+- PR #1306 supported ISO 4217 currency validation — merge commit `1ccd7ab6bfe31aeab1d57d5aef4930b9127663bf`.
+- PR #1307 tenant membership validation at the COM-002 recipient boundary — merge commit `0f222541cfd6674e66eb829ae61b23cfd5356a0c`.
+
+Companion repository merge:
+- PR #449 bounded proxy-safe FIN-002 student-account ledger policy — merge commit `f1a2f16b5348b2e12b43a7c514da51eb491ef822`; exact-head CI, lint/typecheck/build/test, CodeQL, dependency audit and governance workflows passed as reported by the repository's four workflow runs.
+
+These merges are bounded implementation increments only. COM-002, FIN-002 and FIN-007 retain their broader integration, authorization, persistence, UI and live acceptance requirements; no full-module completion is claimed.
+
+### Current gates
+- FIN-004 PR #1309 head `cfbb85c5438ff83c834491eeae340b5819750e35`: CodeQL, dependency review, API image and governance passed; ULMS CI remains in progress at the latest poll. Do not merge until it completes successfully and mergeability is rechecked.
+- Tenant-isolation architecture PR #1308 is no longer mergeable after primary `main` advanced; its base snapshot is stale and must be reconciled before merging.
+- PR #1311 and companion #452 remain draft documentation branches with merge conflicts/stale bases; their workflow runs have not appeared. Do not claim parity or merge until reconciled.
+- MAC credential broker #1079, REC-002 #723, OPS-001 #721 and LRN-006 #694 remain drafts. They are intentionally stacked on prerequisite feature branches and must not be merged independently of their dependency order. OPS-001 exact-head CI/CodeQL were still running at the last recorded check.
