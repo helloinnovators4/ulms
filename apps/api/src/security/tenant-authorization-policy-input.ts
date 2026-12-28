@@ -88,7 +88,7 @@ export function normalizeTenantAuthorizationPolicy(value: unknown): TenantAuthor
     if (source.conditions !== undefined) {
       const rawConditions = ownDataRecord(source.conditions, Reflect.ownKeys(source.conditions as object).filter(key => typeof key === 'string') as string[]);
       if (!rawConditions || Object.keys(rawConditions).length > 50) return null;
-      conditions = Object.create(null) as typeof conditions;
+      const normalizedConditions: NonNullable<typeof conditions> = Object.create(null) as NonNullable<typeof conditions>;
       for (const [path, rawCondition] of Object.entries(rawConditions)) {
         const segments = path.split('.');
         if (!path.trim() || path.length > 256 || segments.length < 2 ||
@@ -110,8 +110,9 @@ export function normalizeTenantAuthorizationPolicy(value: unknown): TenantAuthor
           if (typeof condition.exists !== 'boolean') return null;
           normalized.exists = condition.exists;
         }
-        conditions[path] = Object.freeze(normalized);
+        normalizedConditions[path] = Object.freeze(normalized);
       }
+      conditions = Object.freeze(normalizedConditions);
     }
 
     return Object.freeze({
