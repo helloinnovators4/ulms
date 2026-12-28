@@ -137,3 +137,12 @@ This is a live repository and workflow refresh, not a claim that code for every 
 - The companion repository currently has no matching library circulation/hold policy source paths; this is an architecture/catalogue parity gap, not evidence that the primary implementation has been ported. Do not copy primary files into the different companion architecture without a native module design.
 - OFF-003 remains In Progress: this field-path policy does not supply authenticated device/session binding, durable mutation receipts, transactional version revalidation, tenant isolation, audit, replay controls or browser/device acceptance.
 - LIB-001 remains In Progress: hold/circulation policy hardening does not provide durable transactional queue sequencing, copy inventory, fine/fee integration, audited service endpoints, replica-set concurrency acceptance or browser workflows.
+
+
+### 09:30 UTC parallel delivery — companion FIN-006 and primary LIB-001
+
+- Primary OFF-003 PR #1313 is merged as `5afc7899639665e50706c84ab1315e53491840f3`.
+- Primary LIB-001 PR #1314 corrected its regression test after CI exposed a legacy test that expected a benign Proxy to be accepted. The policy intentionally rejects Proxy-backed evidence before reflection, so the test was updated to assert fail-closed behavior. Corrected head: `4d9729e47dce2590a70c3d649cd7a76be2677f61`. Governance passed; other exact-head workflows were still running. Previous head CI failed on the contradictory test; hold merge until all corrected checks pass.
+- Companion FIN-006 PR #454 adds detached strict snapshots and validation of current refund transition records before lifecycle field reads, with tests for Proxy/accessor/inherited/decorated records across review, submission and verified provider outcome transitions. Head: `f1fe87388bbe205569d6c85d36e58dbb055b17cd`. CI/security workflows were queued or running; no merge yet.
+- Companion implementation is native to `apps/api`; primary library work is native to `services/api`. Do not copy architecture-specific files across repositories.
+- Both module increments remain partial pending durable transactional persistence, authorization, audit/outbox and replica-set/browser acceptance.
