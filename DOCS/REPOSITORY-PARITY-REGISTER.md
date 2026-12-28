@@ -1928,3 +1928,8 @@ The COM-002 exact-head workflows for regression-test commit `d64e266842254033fea
 The earlier COM-004 test commit also completed ULMS CI successfully (run `52210798791`) and API container build successfully (run `52210798848`); repository governance had passed. CodeQL run `52210798839` was still running at the last recorded poll.
 
 These are CI results only. The corresponding draft PRs remain unmerged and reported mergeability false at the latest PR inspection; no module acceptance promotion or production deployment is claimed. COM-002 still requires live end-to-end recipient/consent/delivery acceptance; COM-004 still requires persistence, approval, IAM/ABAC, delivery-provider and browser acceptance.
+
+
+### COM-004 CodeQL follow-up — 2026-12-28
+
+CodeQL run `52210798839` for the COM-004 test commit `9319f346d40c7bdfee1b9476228a6f51390358af` subsequently completed successfully. Combined with previously recorded successful ULMS CI, API container build and repository governance, all observed automated checks for that commit are green. This does not resolve the PR's mergeability conflict or outstanding runtime acceptance gates.
