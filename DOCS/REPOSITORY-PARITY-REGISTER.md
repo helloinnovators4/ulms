@@ -1835,3 +1835,10 @@ These are partial implementation increments. They do not change a module to Full
 - Exact head: `4ba4f041e71b9fdacabb1fbac83081a94aeb295f`. At the latest poll, no workflow runs were yet associated with this new PR head; exact-head CI/CodeQL/dependency/governance validation is pending.
 - COM-004 remains In Progress. Tenant-scoped immutable persistence, CRUD and approval/publication lifecycle, RBAC/ABAC, audit/outbox, channel-specific safe output encoding, delivery-provider integration, browser E2E and replica-set acceptance remain outstanding.
 - Evidence-only parity update; no unreviewed application-code copy was made into the recovered repository. PR #1300 remains draft/unmerged.
+
+
+### MAC-002 test correction — 28 December 2026
+
+- **MAC-002 — development PR #743:** corrected a regression assertion that expected an obsolete error phrase. The canonical approval validator correctly rejects same-person approval with the message that requester and approver must be different people.
+- Updated exact head: `65899d4d8cc5e987ee74a0b19224160a8097d953`. No workflow runs were returned for this exact head at the latest poll; revalidation remains pending.
+- PR #743 remains draft and unmerged, based on the parallel execution branch. Runtime IAM/MFA authorization, persistent approval/audit lookups, secret-provider access, transactional outbox and actual Vercel execution remain outstanding.
