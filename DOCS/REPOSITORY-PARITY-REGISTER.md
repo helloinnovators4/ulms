@@ -1947,3 +1947,15 @@ A fresh read of the development repository's default-branch canonical catalogue 
 - Current exact-head checks were also observed successful for COM-002 (head `d64e266842254033feaa4d6f235399577ac0aad3`) and FIN-007 (head `6e19d9182242f9950f5a296a474b3d6f6f2a6f8a`): ULMS CI, CodeQL, API container image, repository governance and dependency review. COM-004 head `4ba4f041e71b9fdacabb1fbac83081a94aeb295f` has the same five check categories successful. All three PRs remain draft/unmerged and currently report `mergeable=false`; green checks do not override the mergeability/dependency and acceptance gates.
 
 Reconciliation rule: do not promote or port branch-only work until it is compared to the canonical mainline source and exact module row. Do not mark any module complete based on a policy helper, draft PR or green CI alone. Keep both repositories' catalogues and parity registers synchronized only with verified, path-specific evidence.
+
+
+### LIB-003 loan-token boundary hardening — 2026-12-28
+
+A focused defensive validation increment was committed to the development repository's stacked library/offline branch `feature/off-002-indexeddb-local-persistence` (PR #701):
+
+- Service commit: `2d25dc68b43bb1ff8320fa317b1d0520acb8eb26` in `services/api/src/library/library-loan.service.ts`.
+- Regression-test commit / current branch head: `94586f03d93cccb508e53223460bfb59aa132e9c` in `services/api/test/library-loan-service.test.cjs`.
+- Loan mutation concurrency-token validation now rejects JavaScript Proxy objects before prototype/key/descriptor reflection, preventing hostile proxy traps from running while parsing `expectedUpdatedAt`.
+- Regression coverage asserts proxy reflection traps are never invoked and the service rejects the token as a bad request.
+
+Verification: exact-head workflow lookup for `94586f03d93cccb508e53223460bfb59aa132e9c` returned no runs at this checkpoint; no test/CI pass is claimed. PR #701 remains draft, stacked on draft PR #699, and reports `mergeable=false`. This is branch-only LIB-003 candidate hardening, not a mainline release or module acceptance. The duplicate OFF-002 adapter in the same branch remains excluded from canonical integration.
