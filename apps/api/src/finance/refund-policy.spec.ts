@@ -78,11 +78,11 @@ describe('FIN-006 current transition evidence boundary', () => {
   it('rejects accessor-backed and decorated current refund evidence', () => {
     const accessor = { ...request() };
     Object.defineProperty(accessor, 'status', { enumerable: true, get() { throw new Error('getter executed'); } });
-    expect(() => reviewRefundRequest(accessor as any, tenant, 'finance-checker', {
+    expect(() => reviewRefundRequest(accessor as never, tenant, 'finance-checker', {
       decision: 'approved', reviewedAt: '2026-12-22T10:05:00.000Z', reason: 'Reviewed'
     })).toThrow(BadRequestException);
     const decorated = { ...request(), unexpected: true };
-    expect(() => markRefundSubmitted(decorated as any, tenant, 'merchant-a', {
+    expect(() => markRefundSubmitted(decorated as never, tenant, 'merchant-a', {
       providerRefundRef: 'provider-refund-001', submittedAt: '2026-12-22T10:08:00.000Z'
     })).toThrow(BadRequestException);
   });
