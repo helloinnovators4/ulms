@@ -1859,3 +1859,15 @@ This checkpoint records the latest mainline commit evidence observed during the 
 3. Align status/evidence visibility for all 16 workstreams in each repository's native register.
 4. Select independent current-mainline module increments across platform/security, academic/learning, finance/library, MAC/MAD, integrations/offline and operations; avoid stale stacked branches.
 5. Keep every module In Progress until its complete lifecycle, tenant/security, persistence, UI/API, automated, operational and live acceptance gates are demonstrated.
+
+
+### Learning-workspace selective-port recheck — 2026-12-28
+
+A fresh default-branch source inspection supersedes the earlier stacked-branch note that described the course-offering helper as merely a candidate for selective port:
+
+- Development mainline now contains `apps/web/src/learning-offerings.mjs` (blob `804073329269bae372169bff2731a3af1c1a0874`), its declaration `learning-offerings.d.mts`, and focused tests `learning-offerings.test.mjs` (blob `f0720e6482187783526c82e7c24295fe5248c9d9`).
+- Current `LearningWorkspace.tsx` imports and uses `parseActiveLearningOfferings` and `learningOfferingLabel`. It loads active offerings from the authenticated academic API, rejects invalid/mixed-tenant offering responses, scopes instructor assignment loads and mutations to the selected verified offering, and invalidates pending requests and tenant-scoped state on tenant/session changes.
+- The development workspace regression suite also covers offering-bound responses and stale asynchronous work. These are frontend contract/workspace safeguards; they do not prove backend authorization, database tenant isolation, or live authenticated acceptance.
+- The recovered/original repository's inspected default-branch path inventory lists `LearningWorkspace.tsx` and the learning-offerings helper as development-only paths, so source parity in the original repository is not established by this finding.
+
+Reconciliation action: retain the development implementation and its tests; do not re-port the stale PR branch or duplicate the helper. Update the original repository's learning frontend only through a deliberate architecture/toolchain-aware port after reviewing its current App routing, API contracts, package scripts and test conventions. Keep LRN-001 In Progress until backend and replica-set/browser/tenant acceptance gates pass.
