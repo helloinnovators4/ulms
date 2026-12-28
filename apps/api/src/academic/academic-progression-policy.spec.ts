@@ -15,3 +15,12 @@ describe('evaluateAcademicProgression',()=>{
  it('rejects accessors, hidden fields, symbols and unsupported prototypes',()=>{let invoked=false;const accessor=snapshot();Object.defineProperty(accessor,'cumulativeGpa',{enumerable:true,get(){invoked=true;return 4;}});expect(evaluateAcademicProgression(policy,accessor)).toEqual({outcome:'invalid_input'});const hidden=snapshot() as unknown as Record<string,unknown>;Object.defineProperty(hidden,'internal',{enumerable:false,value:true});expect(evaluateAcademicProgression(policy,hidden as unknown as AcademicProgressionSnapshot)).toEqual({outcome:'invalid_input'});const symbolic={...snapshot(),[Symbol('extra')]:true};expect(evaluateAcademicProgression(policy,symbolic as unknown as AcademicProgressionSnapshot)).toEqual({outcome:'invalid_input'});expect(evaluateAcademicProgression(policy,Object.assign(Object.create({inherited:true}),snapshot()))).toEqual({outcome:'invalid_input'});expect(invoked).toBe(false);});
  it('freezes decisions and reason arrays',()=>{const result=evaluateAcademicProgression(policy,snapshot({activeAppeal:true}));expect(Object.isFrozen(result)).toBe(true);if(result.outcome==='review_required')expect(Object.isFrozen(result.reasons)).toBe(true);});
 });
+
+  it('rejects revoked policy and snapshot proxies without throwing',()=>{
+    const policyProxy=Proxy.revocable({...policy},{});
+    const snapshotProxy=Proxy.revocable(snapshot(),{});
+    policyProxy.revoke();
+    snapshotProxy.revoke();
+    expect(evaluateAcademicProgression(policyProxy.proxy as unknown as AcademicProgressionPolicy,snapshot())).toEqual({outcome:'invalid_input'});
+    expect(evaluateAcademicProgression(policy,snapshotProxy.proxy as unknown as AcademicProgressionSnapshot)).toEqual({outcome:'invalid_input'});
+  });
