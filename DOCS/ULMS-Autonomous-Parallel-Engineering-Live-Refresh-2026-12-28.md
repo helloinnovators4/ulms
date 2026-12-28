@@ -46,3 +46,33 @@ This is a live repository and workflow refresh, not a claim that code for every 
 - Companion parity: the companion tree currently has MAC authorization/demo-data controllers and runtime configuration, but no matching versioned platform-configuration policy/service. Do not copy the primary `services/api` implementation into `apps/api`; implement a native companion equivalent against its own service, tenant-context and audit abstractions before claiming parity.
 
 - Follow-up hardening commit: `bcbf414ac90b390a1df65375fb4b1d58326562a5` caps configuration-array length at 100 before snapshot iteration. The exact-head CI, CodeQL, API-image and governance runs for this final code head were queued at the last inspection; no passing result is claimed.
+
+
+## Superseding parallel implementation refresh — 2026-12-28 04:45 UTC
+
+### Current mainline references
+- Primary `developulms/ulms`: main `b476fef595cb714efe08da4443cec6f0cfca8768`.
+- Companion `helloinnovators4/ulms`: main `586747f43bb7f59a8478b88a125ae8519ef31e30`.
+- This section supersedes earlier main-SHA and pending-CI statements above where they conflict. The 91-module programme count remains a scope inventory, not acceptance evidence.
+
+### New primary-repository implementation branches
+- PR #1305 (COMM preference patch snapshotting), exact head `3a919d73225ecc347aa90f5e472c380dea859e57`: CI, CodeQL, dependency review, API container and governance all completed successfully. PR remains draft; no merge or module acceptance claimed.
+- PR #1306 (FIN-007 supported ISO 4217 validation), exact head `70342810e00ee28b69549955390fe31febab972d`: current-main replacement for stale draft PR #1301; exact-head workflows were in progress at refresh.
+- PR #1307 (COM-002 persisted membership recipient validation), exact head `4dbfab5313446e4d65a5a1a6b366db9775a56044`: current-main replacement for stale draft PR #1299; exact-head workflows were queued at refresh.
+- Older draft PRs #1299 and #1301 remain open pending validation of their current-main replacements. They must not be merged on their stale bases.
+
+### New companion-repository implementation branch
+- PR #448 (native `apps/api` MAC tenant authorization policy input normalization), exact head `190e02d89fad01180540b7294c58bf339b2b4906`: ULMS CI (`pnpm docs:check`, lint, typecheck, test, build and three-member MongoDB replica-set transactional rollback acceptance), CodeQL, dependency audit and repository governance all completed successfully.
+- PR #448 remains draft. This is focused policy-input hardening, not full MAC or platform acceptance.
+
+### Cross-repository implementation boundary
+- The primary communications and finance/announcement increments remain native to `services/api`; companion MAC work remains native to `apps/api`. No wholesale code copying was performed.
+- Draft status is preserved even where focused CI passes. Merge only eligible non-draft changes after exact-head checks and required reviews; no draft has been merged by this refresh.
+- No new module was promoted to fully implemented/verified. Remaining acceptance gaps include end-to-end authenticated journeys, durable persistence and lifecycle integration, cross-tenant replica-set tests for each module, dispatch-time recipient re-resolution and consent enforcement, provider live certification, browser/device acceptance, deployment and operational runbooks.
+
+### Next parallel lanes
+1. Finish exact-head CI for primary PRs #1306 and #1307; fix any failures and close stale duplicate drafts only after their replacements are verified.
+2. Continue MAC/MAD configuration, worker identity, audit and native companion parity beyond policy input validation.
+3. Continue identity/session, tenant-context and authorization integration; expand replica-set isolation and outbox/inbox recovery acceptance.
+4. Continue finance ledger/reconciliation lifecycle, academic progression, learning/gradebook, library, communications dispatch and offline sync as independent workstreams.
+5. Reconcile all code increments and test evidence into the canonical 91-module register and both repository-specific workstream records.
