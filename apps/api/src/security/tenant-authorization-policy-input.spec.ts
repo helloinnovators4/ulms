@@ -38,7 +38,9 @@ describe('normalizeTenantAuthorizationPolicy', () => {
   });
 
   it('rejects sparse, decorated, and oversized role arrays', () => {
-    const sparse = ['student', , 'faculty'];
+    const sparse = new Array(3);
+    sparse[0] = 'student';
+    sparse[2] = 'faculty';
     expect(normalizeTenantAuthorizationPolicy({ ...valid(), roleIds: sparse })).toBeNull();
     const decorated = ['student'] as string[] & { extra?: string };
     decorated.extra = 'unexpected';
@@ -62,8 +64,11 @@ describe('normalizeTenantAuthorizationPolicy', () => {
     expect(normalizeTenantAuthorizationPolicy({
       ...valid(), conditions: { 'resource.flags.enabled': { equals: true, injected: 'x' } },
     })).toBeNull();
+    const sparseValues = new Array(3);
+    sparseValues[0] = 'yes';
+    sparseValues[2] = 'no';
     expect(normalizeTenantAuthorizationPolicy({
-      ...valid(), conditions: { 'resource.flags.enabled': { oneOf: ['yes', , 'no'] } },
+      ...valid(), conditions: { 'resource.flags.enabled': { oneOf: sparseValues } },
     })).toBeNull();
   });
 
