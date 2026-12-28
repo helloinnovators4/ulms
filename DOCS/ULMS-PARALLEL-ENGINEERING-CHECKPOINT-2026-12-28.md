@@ -216,3 +216,10 @@ These merges are bounded implementation increments only. COM-002, FIN-002 and FI
 - Tenant-isolation architecture PR #1308 is no longer mergeable after primary `main` advanced; its base snapshot is stale and must be reconciled before merging.
 - PR #1311 and companion #452 remain draft documentation branches with merge conflicts/stale bases; their workflow runs have not appeared. Do not claim parity or merge until reconciled.
 - MAC credential broker #1079, REC-002 #723, OPS-001 #721 and LRN-006 #694 remain drafts. They are intentionally stacked on prerequisite feature branches and must not be merged independently of their dependency order. OPS-001 exact-head CI/CodeQL were still running at the last recorded check.
+
+
+### FIN-004 exact-head verification and merge — 28 December 2026
+
+- After the persisted-state regression was fixed in commit `cfbb85c5438ff83c834491eeae340b5819750e35`, all five exact-head workflows completed successfully: ULMS continuous integration, CodeQL, dependency review, API container image and repository governance.
+- PR #1309 was marked ready, rechecked as mergeable against `main`, and squash-merged. Merge commit: `1bec49e2c47e16fc7da5c5a370f5863eb897e4c3`.
+- FIN-004 remains a bounded policy increment, not full module acceptance. Service persistence/version concurrency, authoritative reference resolution, permissions, transactional audit/outbox, frontend lifecycle and live replica-set/browser acceptance remain open.
