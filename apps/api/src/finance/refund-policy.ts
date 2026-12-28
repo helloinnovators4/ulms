@@ -149,7 +149,9 @@ export function createRefundRequest(input: unknown, trustedTenantId: unknown, tr
     const prior=strictRecord(item,["tenantId","refundId","paymentIntentId","studentAccountId","currency","amountMinor","idempotencyKey","status"],
       ["tenantId","refundId","paymentIntentId","studentAccountId","currency","amountMinor","idempotencyKey","status"],"prior refund");
     if (prior.tenantId!==tenantId || prior.paymentIntentId!==payment.intentId || prior.studentAccountId!==payment.studentAccountId || prior.currency!==payment.currency) fail("Prior refund reservation is outside the captured payment scope.");
-    const priorId=identifier(prior.refundId,"priorRefund.refundId"), priorKey=identifier(prior.idempotencyKey,"priorRefund.idempotencyKey");
+    const priorId=identifier(prior.refundId,"priorRefund.refundId");
+    if (typeof prior.idempotencyKey!=="string" || !IDEMPOTENCY.test(prior.idempotencyKey)) fail("priorRefund.idempotencyKey must be a valid refund idempotency key.");
+    const priorKey=prior.idempotencyKey;
     if (seenIds.has(priorId) || seenKeys.has(priorKey)) fail("Prior refund records contain duplicate identifiers or idempotency keys.");
     seenIds.add(priorId); seenKeys.add(priorKey);
     if (priorId===refundId || priorKey===source.idempotencyKey) fail("Duplicate refund ID or idempotency key.");
