@@ -7,6 +7,7 @@ const MAX_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_PAYLOAD_BYTES = 256 * 1024;
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const SENSITIVE_FIELD = /(password|secret|token|authorization|cookie|session|credential|private.?key|access.?key|refresh.?token|student|person|email|phone|address|grade|score|attendance|payment|invoice|financial)/i;
+const SENSITIVE_TEXT = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?:\+?\d[\s().-]*){10,}/i;
 const MAX_PAYLOAD_NODES = 5000;
 const MAX_PAYLOAD_DEPTH = 16;
 const MAX_OBJECT_FIELDS = 200;
@@ -99,7 +100,11 @@ function assertSafePayload(payload) {
     budget.nodes += 1;
     if (budget.nodes > MAX_PAYLOAD_NODES || depth > MAX_PAYLOAD_DEPTH) throw new TypeError("OFFLINE_PAYLOAD_RESOURCE_LIMIT");
     if (value === null || typeof value === "boolean") return value;
-    if (typeof value === "string") { consumeText(value); return value; }
+    if (typeof value === "string") {
+      if (SENSITIVE_TEXT.test(value)) throw new TypeError("OFFLINE_SENSITIVE_TEXT_REJECTED");
+      consumeText(value);
+      return value;
+    }
     if (typeof value === "number") {
       if (!Number.isFinite(value)) throw new TypeError("OFFLINE_PAYLOAD_INVALID");
       return value;
