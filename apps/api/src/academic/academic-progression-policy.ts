@@ -16,7 +16,7 @@ export type ProgressionDecision=
 const POLICY_FIELDS=['version','gpaScaleMaximum','minimumGpa','minimumEarnedCredits','maximumOutstandingCredits','minimumCompletedTerms'] as const;
 const SNAPSHOT_FIELDS=['cumulativeGpa','earnedCredits','outstandingCredits','completedTerms','pendingGradeCount','activeAppeal','transferCreditPending'] as const;
 function snapshotRecord(value:unknown,fields:readonly string[]):Record<string,unknown>|undefined{
- if(typeof value!=='object'||value===null||Array.isArray(value)||utilTypes.isProxy(value))return undefined;
+ if(typeof value!=='object'||value===null||utilTypes.isProxy(value)||Array.isArray(value))return undefined;
  try{
   const prototype=Object.getPrototypeOf(value);if(prototype!==Object.prototype&&prototype!==null)return undefined;
   const keys=Reflect.ownKeys(value);if(keys.length!==fields.length)return undefined;
