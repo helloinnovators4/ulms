@@ -23,7 +23,8 @@ function fail(message: string): never {
 }
 
 function snapshotRecord(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== 'object' || Array.isArray(value) || utilTypes.isProxy(value)) {
+  // Check Proxy-ness before any reflective operation: Array.isArray throws for a revoked Proxy.
+  if (!value || typeof value !== 'object' || utilTypes.isProxy(value) || Array.isArray(value)) {
     fail('Catalog entry must be a non-proxy plain object.');
   }
   try {
@@ -60,10 +61,12 @@ function boundedText(value: unknown, field: string, maximum: number): string {
 }
 
 function boundedList(value: unknown, field: string, maximumItems: number, maximumLength: number): string[] {
-  if (!Array.isArray(value) || utilTypes.isProxy(value) || Object.getPrototypeOf(value) !== Array.prototype) {
+  // utilTypes.isProxy is safe for revoked proxies; Array.isArray is not.
+  if (utilTypes.isProxy(value) || !Array.isArray(value)) {
     fail(field + ' must be a plain array.');
   }
   try {
+    if (Object.getPrototypeOf(value) !== Array.prototype) fail(field + ' must be a plain array.');
     const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
     if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, 'value') ||
         !Number.isSafeInteger(lengthDescriptor.value) || lengthDescriptor.value < 1 ||
