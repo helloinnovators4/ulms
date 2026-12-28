@@ -36,3 +36,11 @@ A module remains In Progress until implementation, API/persistence integration, 
 
 ## Evidence boundary
 This is a live repository and workflow refresh, not a claim that code for every workstream was changed in this turn, all 91 modules are complete, or a production deployment is accepted. External credentials, institution policy decisions and live infrastructure acceptance remain explicit dependencies.
+
+
+## Follow-on code increment — MAC-002 configuration input hardening
+- Primary main received a focused implementation increment in `services/api/src/platform-admin/platform-configuration-policy.ts`: strict allowlisted data-record snapshots, rejection of unknown/symbol/accessor/non-enumerable properties, rejection of sparse or decorated arrays, explicit normalized output fields (no caller object spread), strict scope/value schemas, and safe policy evaluation without reading untrusted getters.
+- Added regression coverage in `services/api/test/platform-configuration-policy.test.cjs` for injected fields, accessors, sparse arrays, explicit immutable output and non-propagation of untrusted properties.
+- Primary code commits: `8ceae31ed5321ec1b6786700394ea98da5d8a835` (policy and tests), followed by `ef4c2199f2c6fe22c19dd6c58211f2f6c7019a61` (proxy/accessor trap hardening).
+- Verification boundary at refresh: the primary CI workflow is still running its three-member MongoDB replica-set setup; TypeScript typecheck, workspace build and test steps have not yet started. CodeQL, API image and governance workflows are queued/pending. No passing result is claimed yet.
+- Companion parity: the companion tree currently has MAC authorization/demo-data controllers and runtime configuration, but no matching versioned platform-configuration policy/service. Do not copy the primary `services/api` implementation into `apps/api`; implement a native companion equivalent against its own service, tenant-context and audit abstractions before claiming parity.
