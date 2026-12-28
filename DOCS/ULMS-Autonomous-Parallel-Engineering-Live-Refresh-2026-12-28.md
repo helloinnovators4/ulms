@@ -104,3 +104,14 @@ This is a live repository and workflow refresh, not a claim that code for every 
 ### Parallel work continues
 - Continue identity/session and trusted tenant-context integration, MAC/MAD governance and worker audit, finance ledger-to-payment/refund/reconciliation integration, academic progression and gradebook lifecycle, communications dispatch and consent, library circulation, offline device synchronization and deployment operations as distinct work lanes.
 - Reconcile implementation and acceptance evidence to the canonical 91-module register; policy-level CI alone is not module completion.
+
+
+### 08:45 UTC parallel delivery refresh
+
+- Primary FIN-007 PR #1306 and COM-002 persisted-recipient validation PR #1307 are now merged to primary main (merge commits `1ccd7ab6bfe31aeab1d57d5aef4930b9127663bf` and `0f222541cfd6674e66eb829ae61b23cfd5356a0c`). Their exact-head CI, CodeQL, dependency review, API image and governance checks passed before merge.
+- Primary FIN-004 PR #1309 is also merged; its separate acceptance gaps remain tracked in the module documentation.
+- Primary draft PR #1312 (`fix/fin-002-iso4217-ledger-currency`, head `54d350a20d2e76dcdc2a4cda479660b70383bf4a`) adds ISO 4217 runtime currency membership checks to both new student-ledger entries and historical ledger reconstruction, plus a forged-history regression and FIN-002 doc update. Governance, dependency review and API image passed at this refresh; ULMS CI and CodeQL were still running. Do not mark the PR green until those exact-head checks conclude.
+- Companion FIN-002 ledger policy PR #449 is merged. Superseded stale-base predecessor PR #446 was closed; its additional historical-currency regression was preserved as companion draft PR #453 (head `b6333d3cab2490da6ab017990cdd32a34521b8ec`). All PR #453 checks were queued at this refresh.
+- Companion MAC policy PR #448 remains open and draft; its code-head checks passed. It is not a merged or accepted module.
+- FIN-002 remains In Progress in both repositories. Currency validation and append-only pure policy are not transactional posting: tenant-bound authenticated services, durable idempotency, replica-set transactions, immutable audit/outbox, fee/payment integration, finance UI and end-to-end acceptance remain outstanding.
+- Catalogue status must be evidence-based; no module is upgraded to fully implemented solely from policy-level tests or a green pull request.
