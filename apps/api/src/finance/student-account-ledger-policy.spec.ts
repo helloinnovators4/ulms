@@ -204,3 +204,16 @@ describe('FIN-002 append-only student account ledger policy', () => {
       entryId: 'entry-002', idempotencyKey: 'second-entry'
     }))).toThrow(BadRequestException);
   });
+
+
+  it('rejects unsupported currency codes in reconstructed historical ledger state', () => {
+    const valid = appendStudentLedgerEntry(null, entry());
+    const forged = {
+      ...valid,
+      currency: 'ZZZ',
+      entries: valid.entries.map(item => ({ ...item, currency: 'ZZZ' })),
+    };
+    expect(() => appendStudentLedgerEntry(forged, entry({
+      entryId: 'entry-002', idempotencyKey: 'second-entry', currency: 'ZZZ',
+    }))).toThrow(BadRequestException);
+  });
