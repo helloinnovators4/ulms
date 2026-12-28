@@ -1842,3 +1842,11 @@ These are partial implementation increments. They do not change a module to Full
 - **MAC-002 — development PR #743:** corrected a regression assertion that expected an obsolete error phrase. The canonical approval validator correctly rejects same-person approval with the message that requester and approver must be different people.
 - Updated exact head: `65899d4d8cc5e987ee74a0b19224160a8097d953`. No workflow runs were returned for this exact head at the latest poll; revalidation remains pending.
 - PR #743 remains draft and unmerged, based on the parallel execution branch. Runtime IAM/MFA authorization, persistent approval/audit lookups, secret-provider access, transactional outbox and actual Vercel execution remain outstanding.
+
+
+### REC-002 independent review queue identifier-boundary hardening — 28 December 2026
+
+- **REC-002 — development PR #723:** the Gradebook service now rejects non-string course-offering identifiers before regex validation or MongoDB access. This prevents implicit object-to-string coercion at the service boundary and converts Symbol/object inputs into a controlled Bad Request.
+- Added regression coverage using a hostile `toString()` object and a Symbol. The test asserts coercion is not invoked and invalid inputs do not emit audit events.
+- Exact PR head: `bb5ba6811be855888af44e6ffa02bc16015ce2e4`. No workflow runs were returned for this exact head at the latest poll; exact-head CI/CodeQL/dependency/governance checks are pending.
+- PR #723 remains draft and stacked on REC-001; it is not merged or independently accepted. The recovered repository receives this evidence update only; no application code was blindly copied.
