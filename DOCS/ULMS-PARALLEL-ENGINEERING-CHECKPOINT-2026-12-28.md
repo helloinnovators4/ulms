@@ -126,3 +126,43 @@ This checkpoint does not claim that all 91 modules are complete, that a live aut
 - Companion canonical catalogue: https://github.com/helloinnovators4/ulms/blob/main/DOCS/ULMS-91-Module-Catalog.md
 - Companion previous checkpoint: https://github.com/helloinnovators4/ulms/blob/main/DOCS/ULMS-PARALLEL-ENGINEERING-CHECKPOINT-2026-12-27.md
 - Development whole-project frontend acceptance issue: https://github.com/developulms/ulms/issues/641
+
+
+## Live repository refresh — 28 December 2026, 07:49 UTC+3
+
+### Exact-head pull-request evidence
+
+Primary repository `developulms/ulms`:
+
+- PR #1305 — communication-preference patch snapshot: all five observed exact-head workflows (ULMS CI, CodeQL, Dependency Review, API container image and Repository governance) completed successfully at `3a919d73225ecc347aa90f5e472c380dea859e57`. Draft; not merged.
+- PR #1306 — FIN-007 supported ISO 4217 currency validation: all five observed exact-head workflows completed successfully at `70342810e00ee28b69549955390fe31febab972d`. Draft; not merged.
+- PR #1307 — COM-002 persisted membership recipient-boundary validation: all five observed exact-head workflows completed successfully at `4dbfab5313446e4d65a5a1a6b366db9775a56044`. Draft; not merged.
+- PR #1308 — tiered tenant-isolation architecture decision: governance, dependency review and CodeQL passed; ULMS CI was still in progress at `e822ac3a1036fbdbff53f3213df27a23b35580a0`. Its recorded base SHA `89d18d341f0b079fce1a86ea98277fefc8bc9516` is older than the current base observed on PRs #1305–#1307 (`b476fef595cb714efe08da4443cec6f0cfca8768`); GitHub reported mergeable=false. Reconcile/rebase before merge.
+- PR #1309 — FIN-004 fee-schedule input/lifecycle hardening: governance, dependency review and API container image passed; ULMS CI and CodeQL were still in progress at `4f5c7afc48f54e741022f753dc7adf18bd3bfa29`. Its recorded base SHA is likewise `89d18d341f0b079fce1a86ea98277fefc8bc9516`, older than the current `b476fef595cb714efe08da4443cec6f0cfca8768` base; GitHub reported mergeable=false. Reconcile/rebase and re-run exact-head checks before merge.
+
+All five PRs above remain drafts. Passing checks on #1305–#1307 do not complete COM-002, FIN-007 or the communications-preference lifecycle. Their PR descriptions explicitly retain outstanding service integration, authorization, transactional persistence, tenant/replica-set tests and authenticated browser acceptance.
+
+The primary repository's earlier PR #448 (MAD missing-overview readiness fallback) is closed and superseded by PR #449; do not treat the closed PR as active work or duplicate it.
+
+### Companion repository reconciliation
+
+The current open companion PR search returned:
+
+- #448 — MAC tenant-policy input normalization hardening.
+- #449 — FIN-002 bounded proxy-safe student-ledger policy on current main.
+- #450 — mirror of the tiered tenant-isolation architecture decision.
+- #446 — finance ledger rebase predecessor; inspect for supersession before any promotion.
+- #425, #439, #424 and older documentation/parity PRs remain open drafts; reconcile them against current main and newer checkpoint records rather than bulk-merging historical snapshots.
+
+The primary and companion repositories remain distinct implementations. Shared concepts and acceptance evidence should be mirrored, but path-level or architecture-level parity must be demonstrated, not assumed.
+
+### Cross-cutting branch hygiene and next actions
+
+1. Preserve the green exact-head results on #1305–#1307; keep the PRs draft until required review and integration acceptance are satisfied.
+2. Reconcile #1308 and #1309 against current main before any merge attempt; do not force-push or merge their stale-base heads.
+3. Continue finance work across fee schedules, student ledger, refunds and reconciliation while preserving balanced-ledger, immutable posting, authorization, idempotency and replica-set acceptance boundaries.
+4. Continue communications across preferences, recipient resolution, dispatch-time revalidation, consent, receipts and retries; a recipient resolver increment alone is not COM-002 acceptance.
+5. Continue MAC/MAD, academic/records, library/offline, student/staff, analytics and device/integration lanes in parallel, resolving stacked branches and duplicate implementations first.
+6. Re-run the 91-row catalogue and live-acceptance audit from current main in both repositories. The latest inspected catalogue snapshot remains 91 In progress / 0 Planned / 0 verified; this is a dated snapshot, not evidence that every module has been independently re-audited today.
+
+No production deployment, live authenticated end-to-end acceptance, replica-set acceptance, or module completion is claimed by this refresh.
