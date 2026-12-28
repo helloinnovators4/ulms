@@ -60,6 +60,17 @@ describe('LIB-001 catalog input policy', () => {
       .toThrow(BadRequestException);
   });
 
+  it('rejects revoked record and nested-array proxies without leaking reflection errors', () => {
+    const revokedRecord = Proxy.revocable(valid(), {});
+    revokedRecord.revoke();
+    expect(() => snapshotLibraryCatalogEntry(revokedRecord.proxy, tenant)).toThrow(BadRequestException);
+
+    const revokedCreators = Proxy.revocable(['A. Author'], {});
+    revokedCreators.revoke();
+    expect(() => snapshotLibraryCatalogEntry({ ...valid(), creators: revokedCreators.proxy }, tenant))
+      .toThrow(BadRequestException);
+  });
+
   it('validates ISBN checksums and publication year bounds', () => {
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), isbn: '9780306406158' }, tenant))
       .toThrow(BadRequestException);
