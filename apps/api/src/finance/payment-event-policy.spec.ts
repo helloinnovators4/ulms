@@ -214,6 +214,34 @@ describe('FIN-003 tenant-bound payment intent and verified event policy', () => 
     expect(getterCalls).toBe(0);
   });
 
+  it('rejects Proxy-backed current payment intents before reading their properties', () => {
+    let trapCalls = 0;
+    const hostile = new Proxy(intent(), {
+      get() { trapCalls += 1; throw new Error('current intent get trap'); },
+      getPrototypeOf() { trapCalls += 1; throw new Error('current intent prototype trap'); },
+      ownKeys() { trapCalls += 1; throw new Error('current intent keys trap'); },
+    });
+    expect(() => bindProviderPaymentReference(hostile as never, tenant, {
+      providerPaymentRef: 'provider-payment-002',
+    })).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent(hostile as never, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(trapCalls).toBe(0);
+  });
+
+  it('rejects malformed or accessor-backed current payment intent state without invoking getters', () => {
+    let getterCalls = 0;
+    const accessor = { ...intent() };
+    Object.defineProperty(accessor, 'tenantId', {
+      enumerable: true, get() { getterCalls += 1; return tenant; },
+    });
+    expect(() => bindProviderPaymentReference(accessor as never, tenant, {
+      providerPaymentRef: 'provider-payment-002',
+    })).toThrow(BadRequestException);
+    const inherited = Object.assign(Object.create({ privileged: true }), intent());
+    expect(() => applyVerifiedPaymentEvent(inherited as never, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(getterCalls).toBe(0);
+  });
+
   it('rejects revoked Proxy records and event arrays as controlled policy errors', () => {
     const revokedRecord = Proxy.revocable(intentInput(), {});
     revokedRecord.revoke();
