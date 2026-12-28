@@ -189,3 +189,11 @@ No production deployment, live authenticated end-to-end acceptance, replica-set 
 - PR #1308 still requires tenant-topology branch/base reconciliation and exact-head verification.
 - PR #1311 and companion #452 remain draft documentation updates; their workflow evidence must be checked on the final head before merging.
 - Preserve the 91-module scope and the current dated catalogue status; the offline cache security increment does not change module completion counts.
+
+
+### FIN-004 exact-head CI failure and follow-up correction — 28 December 2026
+
+- The first exact-head CI run for FIN-004 commit `da2e0330f75dab9ef2f266925ac710aa7b6787d6` completed with 1,578/1,579 tests passing. The failing regression test exposed that retirement accepted a persisted `publishedBy` value equal to the original schedule creator, violating the independent-approver rule.
+- Added a retirement-state check requiring the persisted publisher to differ from `createdBy`, committed as `cfbb85c5438ff83c834491eeae340b5819750e35` on `fix/fin-004-fee-schedule-input-boundaries`.
+- Fresh exact-head workflows for `cfbb85c5438ff83c834491eeae340b5819750e35` have not yet appeared at this checkpoint. Do not merge until the full required CI/security/governance set passes and GitHub reports the PR mergeable.
+- Tenant-isolation architecture PR #1308 now reports mergeable=true and its four observed exact-head workflows (CI, CodeQL, dependency review, repository governance) succeeded. It remains a draft; no merge or module acceptance is claimed.
