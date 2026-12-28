@@ -76,3 +76,31 @@ This is a live repository and workflow refresh, not a claim that code for every 
 3. Continue identity/session, tenant-context and authorization integration; expand replica-set isolation and outbox/inbox recovery acceptance.
 4. Continue finance ledger/reconciliation lifecycle, academic progression, learning/gradebook, library, communications dispatch and offline sync as independent workstreams.
 5. Reconcile all code increments and test evidence into the canonical 91-module register and both repository-specific workstream records.
+
+
+## Further parallel implementation refresh — 2026-12-28 04:50 UTC
+
+### New companion FIN-002 lane
+- Draft PR #449: `feat/fin-002-ledger-policy-current-main`, exact head `d76f2f3a3efcc5382b71314704fe1acc0eaaef26`, based on current companion main `66ce261773f717e0993b9a52bba28238cd7c8dfc`.
+- Adds native append-only student-account ledger policy and Jest coverage: debit/credit minor units, tenant/account/currency scope, canonical chronology, duplicate entry/idempotency identifiers, safe balance arithmetic, exact one-time reversals, historical integrity, defensive snapshots and supported ISO 4217 currencies.
+- Additional hardening rejects proxies before reflection, detached/frozen history snapshots, decorated/sparse/subclassed arrays and history exceeding 10,000 entries.
+- Exact-head companion CI passed, including typecheck/lint/tests/build and three-member MongoDB replica-set transactional audit rollback; CodeQL, dependency audit and governance passed.
+- PR #446 remains open as a stale-base predecessor and is not the active branch for this change. FIN-002 is still In Progress: no transactional service, durable idempotency, tenant/account authorization, audit/outbox integration, finance UI or full acceptance is claimed.
+
+### New primary FIN-004 lane
+- Draft PR #1309: `fix/fin-004-fee-schedule-input-boundaries`, exact head `4f5c7afc48f54e741022f753dc7adf18bd3bfa29`, based on current primary main `89d18d341f0b079fce1a86ea98277fefc8bc9516`.
+- Hardens fee-schedule and fee-line input normalization and publish/retire transitions: own-data-property snapshots, allowlists, proxy/accessor rejection, dense native arrays bounded to 100 lines, integer minor-unit totals, current-state total revalidation and lifecycle audit-state validation.
+- Regression tests cover hostile proxies/accessors, sparse/decorated/subclassed arrays and forged persisted totals.
+- Exact-head CI, CodeQL, dependency review, API image and governance were queued/in progress at this refresh; do not mark as passed until all exact-head workflows conclude successfully.
+- FIN-004 remains In Progress: authorized service integration, reference resolution, durable version concurrency, MongoDB transactional audit/outbox, permissions, UI and replica-set/browser acceptance remain open.
+
+### Current exact-head status for earlier primary lanes
+- PR #1306 FIN-007 ISO 4217 validation, head `70342810e00ee28b69549955390fe31febab972d`: CI, CodeQL, dependency review, API image and governance passed.
+- PR #1307 COM-002 membership recipient boundary validation, head `4dbfab5313446e4d65a5a1a6b366db9775a56044`: CI, CodeQL, dependency review, API image and governance passed.
+- PR #1305 communication preference snapshot hardening, head `3a919d73225ecc347aa90f5e472c380dea859e57`: all required exact-head checks passed.
+- PR #448 companion MAC tenant policy normalization, head `190e02d89fad01180540b7294c58bf339b2b4906`: all required exact-head checks passed.
+- All remain draft PRs; no merge or full-module acceptance is asserted.
+
+### Parallel work continues
+- Continue identity/session and trusted tenant-context integration, MAC/MAD governance and worker audit, finance ledger-to-payment/refund/reconciliation integration, academic progression and gradebook lifecycle, communications dispatch and consent, library circulation, offline device synchronization and deployment operations as distinct work lanes.
+- Reconcile implementation and acceptance evidence to the canonical 91-module register; policy-level CI alone is not module completion.
