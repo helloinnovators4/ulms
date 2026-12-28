@@ -127,3 +127,13 @@ This is a live repository and workflow refresh, not a claim that code for every 
 - FIN-002 remains In Progress despite the merged deterministic ledger policies and currency validation. Transactional posting, durable idempotency, tenant/account authorization, audit/outbox, payment/refund integration, finance UI and end-to-end acceptance remain outstanding.
 - OFF-003 remains In Progress. The policy does not itself persist or synchronize mutations; authenticated device binding, durable mutation receipts, transactional version revalidation, tenant isolation, audit, quota/replay handling and browser/device acceptance remain open.
 - MAC tenant policy normalization is merged as a bounded input-policy increment, not full MAC acceptance. Privileged control-plane service integration, authorization enforcement, audit, persistence and authenticated UI acceptance remain separate work.
+
+
+### 09:15 UTC OFF-003 merge and library security follow-up
+
+- Primary OFF-003 PR #1313 passed all five exact-head workflows (ULMS CI, API container image, CodeQL, dependency review and repository governance) and was merged to primary main as `5afc7899639665e50706c84ab1315e53491840f3`.
+- Primary PR #1314 (`fix/library-proxy-evidence-boundary`) adds Proxy rejection before reflection/property access in library hold and circulation command/evidence parsing, current lifecycle records, and trusted hold queue arrays. Added regression tests that assert hostile proxy traps are not invoked, and documented the boundary in LIB-001.
+- PR #1314 head at this checkpoint: `b1f6a8ad2fbe475951eff4abcbe7650ad63ea478`. Governance, dependency review, API container image and CodeQL passed; ULMS CI was still executing its test suite. Typecheck and workspace build had passed. Keep the PR draft and do not merge until the complete exact-head CI run passes.
+- The companion repository currently has no matching library circulation/hold policy source paths; this is an architecture/catalogue parity gap, not evidence that the primary implementation has been ported. Do not copy primary files into the different companion architecture without a native module design.
+- OFF-003 remains In Progress: this field-path policy does not supply authenticated device/session binding, durable mutation receipts, transactional version revalidation, tenant isolation, audit, replay controls or browser/device acceptance.
+- LIB-001 remains In Progress: hold/circulation policy hardening does not provide durable transactional queue sequencing, copy inventory, fine/fee integration, audited service endpoints, replica-set concurrency acceptance or browser workflows.
