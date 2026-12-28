@@ -1885,3 +1885,19 @@ A current-main implementation increment was committed directly to `developulms/u
 Security boundary: this hardens the in-process rendering policy only. It does not complete COM-004 persistence, template CRUD/approval, IAM/ABAC, audit/outbox, channel-specific output encoding, delivery-provider integration, browser E2E or replica-set tenant-isolation acceptance. COM-004 remains In Progress.
 
 Verification: the GitHub workflow lookup for exact test commit `9319f346d40c7bdfee1b9476228a6f51390358af` returned no associated workflow runs at the time of this check. Do not treat the source/test commits as CI-verified until exact-head CI and security workflows are observed passing.
+
+
+### COM-002 persisted-membership snapshot hardening — 2026-12-28
+
+A further implementation increment is present on the development repository's open COM-002 branch `fix/com-002-persisted-membership-validation-20261228` (PR #1299), not yet merged to main and not yet ported to the original repository.
+
+- Source commit: `b540ce9516d168980892db82983a7f43a41ec48c`.
+- Regression-test commit: `d64e266842254033feaa4d6f235399577ac0aad3`.
+- Membership documents are snapshotted from own data descriptors; accessors, inherited records and proxies are rejected without invoking their traps.
+- Persisted role arrays are bounded to 200 canonical role codes and must be dense native arrays containing only own data entries; sparse, accessor-backed, decorated and proxied arrays cannot qualify a recipient through a role selector.
+- Existing trusted-tenant, active-membership, selector bounds, 5,000-recipient limit and optional transaction-session behavior are preserved.
+- Direct explicit-user resolution remains supported when a membership has no role assignments.
+
+Acceptance boundary: this is recipient-boundary hardening only. It does not complete canonical cohort/department/campus membership sources, dispatch-time re-resolution, preferences/consent enforcement, delivery receipts/retries, live replica-set cross-tenant acceptance or authenticated browser E2E. COM-002 remains In Progress.
+
+Verification: exact-head workflow lookup for `d64e266842254033feaa4d6f235399577ac0aad3` returned no associated runs at the time of this checkpoint. The branch remains draft/unmerged; no CI pass or module completion is claimed.
