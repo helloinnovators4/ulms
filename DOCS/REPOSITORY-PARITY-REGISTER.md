@@ -1901,3 +1901,16 @@ A further implementation increment is present on the development repository's op
 Acceptance boundary: this is recipient-boundary hardening only. It does not complete canonical cohort/department/campus membership sources, dispatch-time re-resolution, preferences/consent enforcement, delivery receipts/retries, live replica-set cross-tenant acceptance or authenticated browser E2E. COM-002 remains In Progress.
 
 Verification: exact-head workflow lookup for `d64e266842254033feaa4d6f235399577ac0aad3` returned no associated runs at the time of this checkpoint. The branch remains draft/unmerged; no CI pass or module completion is claimed.
+
+
+### OFF-002 IndexedDB identity-snapshot correction — 2026-12-28
+
+A focused implementation correction was committed on the development repository's existing OFF-002 branch `feature/off-002-indexeddb-local-persistence` (PR #701), which is stacked on the digital-library delivery branch and is not merge-ready.
+
+- Implementation commit: `2ab04f05e5b0b61dcb0e96d5ddcbfe7d3a5e21f8`.
+- Regression-test commit: `dd7c254450107df8d66df4a5104c2c8aadd7de82`.
+- Corrected the store's captured-identity usage: writes now persist tenant and subject identifiers from the immutable identity snapshot, rather than rereading a caller-mutable identity object after store creation.
+- Extended the identity-mutation regression test to assert persisted tenant, subject and compound scope metadata remain bound to the original authenticated identity.
+- Corrected a literal escaped newline sequence in the source declaration while editing the same boundary; the resulting source now contains ordinary line separation.
+
+Acceptance boundary: OFF-002 remains In Progress. This does not complete authenticated session lifecycle integration, secure logout/tenant-switch clearing, durable sync queue/conflict handling, service-worker coordination, quota/eviction strategy, browser IndexedDB E2E, or replica-set/server reconciliation acceptance. The original repository has not received a code port because its matching OFF-002 implementation and dependency structure have not been established. Exact-head CI lookup returned no workflow runs at the checkpoint; no test/CI pass is claimed.
