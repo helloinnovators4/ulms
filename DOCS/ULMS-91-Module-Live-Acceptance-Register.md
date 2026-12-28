@@ -152,3 +152,7 @@ Companion PR [#440](https://github.com/helloinnovators4/ulms/pull/440) merged to
 ## COM-003 focused security increment — 2026-12-28
 
 Companion PR [#440](https://github.com/helloinnovators4/ulms/pull/440) merged to `main` as `96d1c0c1641c134eb6eab72b16f633eb83396ef8`. Exact-head CodeQL, canonical-register verification, dependency audit, TypeScript/JavaScript analysis, MongoDB replica-set and verification workflows passed. Notification creation now filters optional `validFrom` / `validUntil` membership bounds within the tenant transaction and revalidates the returned date values before inbox or outbox writes. This is a focused security increment only: delivery adapters, retries/receipts, provider lifecycle, full preference/announcement integration and end-to-end acceptance remain outstanding; COM-003 remains In Progress and Not verified.
+
+## ACA-006 admissions outbox transaction guard — 2026-12-28
+
+Companion PR [#441](https://github.com/helloinnovators4/ulms/pull/441) merged as `bdd936df7f629eb21f7727163b2d73a0cdf3cba2`. Exact-head CodeQL, dependency audit, canonical-register verification, TypeScript/JavaScript analysis, docs/lint/typecheck/test/build verification and MongoDB replica-set transactional-audit rollback tests passed. Admissions outbox append now requires a live transaction session and uses it for both tenant-scoped event persistence and audit. ACA-006 remains In Progress and Not verified; admission-to-student provisioning and full lifecycle acceptance remain open.
