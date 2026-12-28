@@ -1826,3 +1826,12 @@ These are partial implementation increments. They do not change a module to Full
 - Exact head: `f3c5a27597ca7f87ee32197af4216063dfd62a94`. At the latest poll, ULMS CI and repository governance were running; CodeQL, dependency review and API container image were queued. No exact-head green result is claimed yet.
 - COM-002 remains In Progress. Cohort/department/campus source integration, dispatch-time recipient re-resolution, consent/preferences enforcement, delivery receipts/retries and live replica-set/browser acceptance remain outstanding.
 - This companion-repository update records implementation and verification evidence only; it does not blindly copy application code into the recovered repository. PR #1299 remains draft/unmerged; no production delivery or module completion is claimed.
+
+
+### COM-004 rendering-boundary hardening — 28 December 2026
+
+- **COM-004 — development PR #1300:** the plain-text communication template renderer now revalidates the runtime template object through the canonical normalizer at render time and uses only the normalized immutable snapshot for variable checks and interpolation. This prevents callers from bypassing the compile-time TypeScript type with forged metadata, accessors or proxies.
+- Regression tests cover accessor-backed template fields, proxy reflection traps and duplicate/invalid variable metadata.
+- Exact head: `4ba4f041e71b9fdacabb1fbac83081a94aeb295f`. At the latest poll, no workflow runs were yet associated with this new PR head; exact-head CI/CodeQL/dependency/governance validation is pending.
+- COM-004 remains In Progress. Tenant-scoped immutable persistence, CRUD and approval/publication lifecycle, RBAC/ABAC, audit/outbox, channel-specific safe output encoding, delivery-provider integration, browser E2E and replica-set acceptance remain outstanding.
+- Evidence-only parity update; no unreviewed application-code copy was made into the recovered repository. PR #1300 remains draft/unmerged.
