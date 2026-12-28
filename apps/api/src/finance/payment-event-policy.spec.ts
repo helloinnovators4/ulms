@@ -198,18 +198,18 @@ describe('FIN-003 tenant-bound payment intent and verified event policy', () => 
       ownKeys() { trapCalls += 1; throw new Error('array keys trap'); },
     });
     const base = intent();
-    expect(() => applyVerifiedPaymentEvent({ ...base, events: proxyEvents }, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: proxyEvents } as never, event(), tenant, proof())).toThrow(BadRequestException);
     const sparse: unknown[] = [];
     sparse.length = 1;
-    expect(() => applyVerifiedPaymentEvent({ ...base, events: sparse }, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: sparse } as never, event(), tenant, proof())).toThrow(BadRequestException);
     const accessorEvent = [{ providerEventId: 'prior-event' }];
     Object.defineProperty(accessorEvent, '0', {
       enumerable: true, get() { getterCalls += 1; return { providerEventId: 'prior-event' }; },
     });
-    expect(() => applyVerifiedPaymentEvent({ ...base, events: accessorEvent }, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: accessorEvent } as never, event(), tenant, proof())).toThrow(BadRequestException);
     const decorated: unknown[] & { extra?: string } = [];
     decorated.extra = 'unexpected';
-    expect(() => applyVerifiedPaymentEvent({ ...base, events: decorated }, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: decorated } as never, event(), tenant, proof())).toThrow(BadRequestException);
     expect(trapCalls).toBe(0);
     expect(getterCalls).toBe(0);
   });
@@ -220,6 +220,6 @@ describe('FIN-003 tenant-bound payment intent and verified event policy', () => 
     expect(() => createPaymentIntent(revokedRecord.proxy, tenant)).toThrow(BadRequestException);
     const revokedArray = Proxy.revocable([], {});
     revokedArray.revoke();
-    expect(() => applyVerifiedPaymentEvent({ ...intent(), events: revokedArray.proxy }, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent({ ...intent(), events: revokedArray.proxy } as never, event(), tenant, proof())).toThrow(BadRequestException);
   });
 });
