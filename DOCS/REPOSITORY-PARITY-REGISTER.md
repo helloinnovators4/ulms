@@ -1834,3 +1834,28 @@ The development repository's historical LIB-001/LRN-001/COM-002 stacked branch c
 - Development PR #692 contains the stacked learning/communications changes plus a library UI implementation that duplicates an already more integrated mainline `LibraryWorkspace`. Do not merge the stacked branch directly; extract only still-missing learning and communications increments after current-main integration and tests.
 
 The original stacked branches are hundreds of commits ahead and hundreds behind current main with a merge base at the 20 December execution snapshot. They are unsafe to merge wholesale. PR #687's superseded code is retained as historical evidence; PRs #689, #691 and #692 remain under selective reconciliation. No module completion or production acceptance is inferred from this audit.
+
+
+## Live parallel-engineering checkpoint — 2026-12-28
+
+This checkpoint records the latest mainline commit evidence observed during the 2026-12-28 repository inspection. It is an incremental status receipt, not a full tree-parity audit or a module-acceptance declaration.
+
+### Current mainline activity observed
+
+- Development repository `developulms/ulms`: latest observed commit `b6084c5d54471c6233ce95f7e5fc3ce950fbc30c` — `fix(fin): validate current student ledger state before append (#1298)`. The immediately preceding observed increments include MAC deployment-worker append-only lease history (#1297), payment-intent current-state validation (#1296), fee/refund ISO currency validation (#1295/#1294), and tenant-scoped MongoDB filter snapshot hardening (#1293).
+- Original repository `helloinnovators4/ulms`: latest observed commit `170e4d0fc368dc83c210f967b4e143ed5d88222a` — `feat(finance): add tenant-bound payment intent and verified events (#443)`. Nearby observed increments include immutable receipt policy (#442), admissions transactional outbox enforcement (#441), and programme evidence updates.
+
+### Reconciliation implications
+
+- Both repositories remain active and contain distinct, valuable implementation histories. Continue to preserve each repository's native API, frontend, migration, test-runner, workflow and package-manager conventions.
+- The latest observations show finance, platform operations/MAC and tenant-data-boundary work progressing in parallel. They do not prove all 16 workstreams are equally advanced or that the two repositories are source-equivalent.
+- The existing 91-module register remains evidence-gated: In Progress denotes partial/active implementation, not completion. No module is promoted by this checkpoint.
+- Exact-head workflow results, current open-PR mergeability, full tree-level path/blob comparison, all 36 known catalogue evidence differences, all 16 workstream status parity and live deployment/tenant acceptance still require separate verification. No CI pass, merge, deployment or production acceptance is inferred from commit search alone.
+
+### Next execution batch
+
+1. Refresh both default-branch heads and enumerate open/draft PRs with exact-head checks.
+2. Reconcile the 36 module evidence-drift rows against current source, tests and merged commits; preserve repository-specific evidence.
+3. Align status/evidence visibility for all 16 workstreams in each repository's native register.
+4. Select independent current-mainline module increments across platform/security, academic/learning, finance/library, MAC/MAD, integrations/offline and operations; avoid stale stacked branches.
+5. Keep every module In Progress until its complete lifecycle, tenant/security, persistence, UI/API, automated, operational and live acceptance gates are demonstrated.
