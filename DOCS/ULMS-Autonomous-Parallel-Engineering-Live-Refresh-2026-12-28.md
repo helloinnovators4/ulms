@@ -115,3 +115,15 @@ This is a live repository and workflow refresh, not a claim that code for every 
 - Companion MAC policy PR #448 remains open and draft; its code-head checks passed. It is not a merged or accepted module.
 - FIN-002 remains In Progress in both repositories. Currency validation and append-only pure policy are not transactional posting: tenant-bound authenticated services, durable idempotency, replica-set transactions, immutable audit/outbox, fee/payment integration, finance UI and end-to-end acceptance remain outstanding.
 - Catalogue status must be evidence-based; no module is upgraded to fully implemented solely from policy-level tests or a green pull request.
+
+
+### 09:00 UTC parallel engineering delivery refresh
+
+- Primary FIN-002 currency-validation PR #1312 was promoted from draft after all five exact-head workflows passed (ULMS CI, API image, CodeQL, dependency review and repository governance), then merged to main as `32a8b10865b72a0ea1185eac2d769783559ec253`.
+- Companion FIN-002 historical-currency regression PR #453 passed both ULMS CI runs, CodeQL, dependency vulnerability audit and repository governance; promoted to ready and merged as `8d2d869fee7bcbb6c547d8cc02e3ad1a5561247c`.
+- Companion MAC tenant-authorization input normalization PR #448 passed exact-head CI, CodeQL, dependency audit and governance; promoted to ready and merged as `34280107cbab6ea43a0f14e8a83b5684a3629350`.
+- Primary OFF-003 PR #1313 adds structured dotted-field-path validation to offline conflict decisions. It rejects empty segments and prototype-sensitive segments in both local and server change sets and includes regression coverage plus architecture documentation. The first container build exposed a malformed escaped newline in the helper; this was corrected on the PR branch. Exact-head head `9c13c2088a72edd35922f5a3db7e750a23be6c3e`: governance and dependency review passed; ULMS CI, API image and CodeQL were still running at this refresh. Do not merge until all exact-head checks pass.
+- Superseded primary stale-base PRs #1299 (COM-002) and #1301 (FIN-007) were closed after their current-main replacements #1307 and #1306 were merged; no unique implementation files were discarded.
+- FIN-002 remains In Progress despite the merged deterministic ledger policies and currency validation. Transactional posting, durable idempotency, tenant/account authorization, audit/outbox, payment/refund integration, finance UI and end-to-end acceptance remain outstanding.
+- OFF-003 remains In Progress. The policy does not itself persist or synchronize mutations; authenticated device binding, durable mutation receipts, transactional version revalidation, tenant isolation, audit, quota/replay handling and browser/device acceptance remain open.
+- MAC tenant policy normalization is merged as a bounded input-policy increment, not full MAC acceptance. Privileged control-plane service integration, authorization enforcement, audit, persistence and authenticated UI acceptance remain separate work.
