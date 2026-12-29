@@ -25,7 +25,7 @@ describe("student course registration search accessibility", () => {
     expect(screen.getByText("Showing 0 of 1 eligible course offering(s)")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-    expect(search).toHaveValue("");
+    expect((search as HTMLInputElement).value).toBe("");
     expect(screen.getByText("Showing 1 of 1 eligible course offering(s)")).toBeTruthy();
   });
 });
