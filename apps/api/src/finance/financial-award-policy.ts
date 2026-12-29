@@ -2,7 +2,7 @@ import { types as utilTypes } from 'node:util';
 
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
 const CURRENCY = /^[A-Z]{3}$/;
-const UTC_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;
+const UTC_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = new Set(['scholarship', 'sponsorship', 'waiver']);
 
 function snapshotRecord(value: unknown, allowedFields: readonly string[], label: string): Record<string, unknown> {
@@ -41,7 +41,7 @@ function isUtcDate(value: unknown): value is string {
 
 function isBoundedText(value: unknown, max = 500): value is string {
   return typeof value === 'string' && value.trim().length > 0 &&
-    value.trim().length <= max && !/[\\u0000-\\u001f\\u007f]/.test(value);
+    value.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(value);
 }
 
 /** Validates a proposed award; it does not authorize or post the award. */
