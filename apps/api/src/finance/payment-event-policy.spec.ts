@@ -250,4 +250,37 @@ describe('FIN-003 tenant-bound payment intent and verified event policy', () => 
     revokedArray.revoke();
     expect(() => applyVerifiedPaymentEvent({ ...intent(), events: revokedArray.proxy } as never, event(), tenant, proof())).toThrow(BadRequestException);
   });
+
+  it('detaches and freezes every prior payment event history entry', () => {
+    const first = applyVerifiedPaymentEvent(intent(), event(), tenant, proof());
+    const mutablePrior = { ...first.events[0] };
+    const next = applyVerifiedPaymentEvent(
+      { ...first, events: [mutablePrior] } as never,
+      event({ providerEventId: 'provider-event-002', eventType: 'captured', occurredAt: '2026-12-01T10:06:00.000Z', receivedAt: '2026-12-01T10:06:01.000Z' }),
+      tenant,
+      proof({ providerEventId: 'provider-event-002', verificationId: 'verification-002', verifiedAt: '2026-12-01T10:06:00.500Z' }),
+    );
+    mutablePrior.providerEventId = 'tampered-after-validation';
+    mutablePrior.eventType = 'failed';
+    expect(next.events[0].providerEventId).toBe('provider-event-001');
+    expect(next.events[0].eventType).toBe('authorized');
+    expect(Object.isFrozen(next.events[0])).toBe(true);
+  });
+
+  it('rejects malformed, duplicate and accessor-backed prior event history', () => {
+    const base = intent();
+    const validEvent = {
+      providerEventId: 'provider-event-001', providerPaymentRef: 'provider-payment-001',
+      eventType: 'authorized', amountMinor: 12500, currency: 'EUR',
+      occurredAt: '2026-12-01T10:05:00.000Z', receivedAt: '2026-12-01T10:05:01.000Z',
+      verificationId: 'verification-001', verificationMethod: 'webhook-signature',
+      verifiedAt: '2026-12-01T10:05:00.500Z',
+    };
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: [validEvent] } as never, event(), tenant, proof())).toThrow(BadRequestException);
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: [validEvent, { ...validEvent }] } as never, event(), tenant, proof())).toThrow(/duplicate provider event IDs/i);
+    const accessor = { ...validEvent };
+    Object.defineProperty(accessor, 'verificationId', { enumerable: true, get() { throw new Error('history getter executed'); } });
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: [accessor] } as never, event(), tenant, proof())).toThrow(BadRequestException);
+  });
+
 });
