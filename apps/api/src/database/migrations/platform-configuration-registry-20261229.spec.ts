@@ -40,6 +40,7 @@ describe('platform configuration registry schema migration', () => {
     const { db, collections, indexes } = database();
     await applyPlatformConfigurationRegistryMigration(db);
     expect(PLATFORM_CONFIGURATION_REGISTRY_MIGRATION_VERSION).toBe('202612290002');
+    expect((PLATFORM_CONFIGURATION_VALIDATOR.$jsonSchema as { properties: { revision: { maximum: number } } }).properties.revision.maximum).toBe(2_147_483_647);
     expect(collections.get(PLATFORM_CONFIGURATION_COLLECTION)?.options).toEqual(expect.objectContaining({
       validator: PLATFORM_CONFIGURATION_VALIDATOR,
       validationLevel: 'strict',
