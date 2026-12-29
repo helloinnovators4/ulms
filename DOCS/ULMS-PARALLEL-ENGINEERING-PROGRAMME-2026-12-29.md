@@ -302,3 +302,32 @@ GitHub's authoritative PR metadata confirms #1270 was already merged on 2026-12-
 - **MAC-003 primary PR #1340**, exact head `77e19148d00a85d3ccbdbb6f574d88d4bbebefcd`: all five observed exact-head workflows succeeded — ULMS continuous integration, API container image, CodeQL, dependency review and repository governance. PR remains draft and unmerged. This is hostile-input hardening only; authenticated MAC workspace, persistent policy registry, live IAM grants, transaction-coupled audit/outbox, tenant administration UI and deployment integration remain outstanding. MAC-003 remains In Progress.
 - **ANA-004 primary PR #1338**, exact head `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e`: all six observed workflows succeeded, including TypeScript/JavaScript analysis. It remains draft and unmerged. Companion ANA source parity is not present in the inspected tree.
 - These are commit-scoped workflow results, not full module acceptance or production evidence. No module status is promoted; replica-set, authenticated API/browser lifecycle, transaction/audit/outbox, operational and cross-repository parity gates remain applicable.
+
+
+## Live repository reconciliation — 2026-12-29 17:00 UTC
+
+### Mainline snapshot
+- Primary `developulms/ulms` main: `b87ecbba5c246d6eb40dfd31b787b322020df873` (latest observed commit 2026-12-29 08:38:53 UTC); recursive tree: 1,406 entries.
+- Companion `helloinnovators4/ulms` main: `7f155d4bf49438940ddc1cab184f8661616feddd` (latest observed commit 2026-12-29 08:38:56 UTC); recursive tree: 616 entries.
+- Open pull requests observed: primary 47; companion 18. These counts describe the review queue, not implementation completion.
+- The latest canonical 91-module catalogue snapshot inspected still records 91 In Progress, 0 Planned and 0 fully verified. This is the current label distribution, not a claim that 91 modules have complete implementations.
+
+### Exact-head checks revalidated
+- Primary PR #1340 / MAC-003 hostile policy-input hardening, head `77e19148d00a85d3ccbdbb6f574d88d4bbebefcd`: ULMS continuous integration, API container image, CodeQL, dependency review and repository governance all completed successfully.
+- Primary PR #1339 / ANA-001 report-definition input hardening, head `b55247de926368816297ecf03b96d2989e7eec45`: the same five observed pull-request workflows completed successfully.
+- Primary PR #1338 / analytics metric sensitive-field guard, head `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e`: the same five observed pull-request workflows completed successfully in this recheck.
+- All three PRs remain draft and unmerged. Focused exact-head CI success is not module acceptance; preserve the outstanding persistence, authenticated authorization, tenant isolation, transaction-coupled audit/outbox, frontend, operational and live-deployment gates.
+
+### Cross-repository parity findings
+- The companion main tree has a native platform configuration policy foundation under `apps/api/src/platform/platform-config-registry-policy.ts`, but no matching security-policy-administration policy, institutional report-definition policy or analytics metric-definition policy was found in the inspected tree.
+- Primary #1340, #1339 and #1338 therefore have explicit companion parity work outstanding. Do not copy primary repository paths blindly: implement against companion `apps/api` modules, Jest conventions, native authorization/audit services and existing API boundaries.
+- The companion's existing first-party learning-event policy is not a substitute for governed metric definitions or report definitions.
+
+### Next parallel execution queue
+1. Close the three identified companion policy parity gaps with native implementations and adversarial tests; run companion typecheck, Jest, build, CodeQL, dependency audit and repository governance on exact heads.
+2. Refresh the primary #686 stacked 91-module execution branch and all open implementation PRs for base ancestry, merge conflicts, review threads and exact-head workflows before promoting any branch.
+3. Continue finance refund/payment persistence and ledger atomicity; grade-entry/review/publication integration; library catalogue-to-circulation lifecycle; offline queue/conflict/replay; communications delivery/outbox; tenant-aware job execution; and MAC/MAD authenticated operational lifecycle in parallel.
+4. Reconcile every accepted increment into the canonical 91-module catalogue, 16-workstream registers and both repositories' frontend/API traceability. Keep module status In Progress until complete acceptance evidence exists.
+
+### Evidence boundary
+This update records read-only repository and workflow observations plus explicit parity gaps. It does not claim that code was changed in all workstreams, that any of the three draft PRs was merged, or that any module or production deployment is accepted.
