@@ -160,3 +160,16 @@ Commits for the ledger/list hardening include 0aeb567d5afe691f56c86bf6850ca8e3b1
 CI for the latest fee-schedule list-contract head is running. An earlier head passed TypeScript and workspace build but its web test run exposed the case-sensitive assertion mismatch; CodeQL passed on that earlier head. Do not mark the latest head green until its own CI and CodeQL runs finish.
 
 The recovered companion repository still lacks a matching dedicated finance workspace in its inspected frontend tree. This batch is currently implemented in developulms/ulms; cross-repository finance parity and live acceptance remain outstanding.
+
+
+## Execution checkpoint — admissions list identity hardening (2026-12-30)
+
+The primary repository's admissions contract now rejects duplicate persisted identifiers in both intake-list and application-list responses. This prevents duplicate records from being rendered as separate admissions entities when a server response is malformed. The list validators continue to enforce record schemas and bounded page limits.
+
+Regression tests cover valid single-record lists, duplicate intake IDs, duplicate application IDs, and invalid page limits. Changes are committed as:
+- Contract: 4def3fd5a2b7ced06734aacf5d1d20dffa714a23
+- Tests: 1aacffe948b8c26f23754bc8eefa2373b79f6b71
+
+The preceding primary head d651fdb0cd3ab865110ff842c1b1f1061ab66214 completed ULMS CI successfully and CodeQL successfully. The admissions hardening commits have their own CI/CodeQL runs queued or in progress; they are not yet acceptance-verified. These frontend contracts are defense-in-depth and do not replace server-side authorization, tenant scoping, uniqueness constraints, or audit enforcement.
+
+No production deployment or end-to-end institutional admissions acceptance is claimed. Companion-repository code parity remains a separate reconciliation task.
