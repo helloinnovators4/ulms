@@ -222,3 +222,8 @@ Primary mainline canonical catalogue commit `4bf37394858916cacd7f053ac6dc3c6a1be
 - **Companion finance/academic hardening PRs #454, #456 and #457** remain drafts with eight successful exact-head checks apiece; these do not promote FIN-006 or ACA-007 to complete.
 
 Keep both repository catalogues aligned at 91/0/0 and preserve the distinction between implementation status and verified acceptance. Do not merge stale stacked branches on the strength of feature CI alone.
+
+
+## Explicit cross-repository parity gap — 2026-12-29 06:35 UTC
+
+The companion open programme PR #291 remains an older documentation/catalogue snapshot (its description states 25 In progress / 66 Planned) and does not include the new primary REC-002 review queue or LRN-006 assignment-gradebook implementation. The companion canonical catalogue has 91 rows at 91 In progress / 0 Planned / 0 verified complete; this is status parity only, not implementation parity. Both REC-002 and LRN-006 still require companion-native NestJS/TypeScript service/controller work, MongoDB Native validators/indexes/transactions, matching frontend workspaces, tests and exact-head CI. Do not copy primary code blindly or report parity before those deliverables are implemented and verified.
