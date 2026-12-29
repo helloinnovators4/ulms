@@ -1,6 +1,6 @@
 # Whole-ecosystem frontend acceptance matrix
 
-**Checkpoint:** 29 December 2026  
+**Checkpoint:** 30 December 2026  
 **Scope:** All 91 atomic modules and all 16 engineering workstreams  
 **Status rule:** This document is an acceptance control, not a completion claim. A module remains *In progress* until every applicable gate below is evidenced against the current repository head and a live authenticated tenant.
 
@@ -74,13 +74,14 @@ The following increments have been merged into their respective repository main 
 | developulms/ulms | #1351 | Announcement register search accessibility | Tenant audience and delivery lifecycle remain separate gates. |
 | developulms/ulms | #1352 | Course register filter accessibility | Browser acceptance for course and offering filters. |
 | developulms/ulms | #1346 | Whole-ecosystem frontend acceptance matrix | Documentation control only; it does not itself implement modules. |
+| developulms/ulms | #1347 | Route-coverage tests for generic domain fallback destinations | Proves route resolution only; generic fallback is not a dedicated operational workspace. |
 | helloinnovators4/ulms | #473 | Enrolment register search accessibility | Browser acceptance in an authenticated tenant. |
 | helloinnovators4/ulms | #474 | Student course registration search accessibility | Student self-registration lifecycle acceptance. |
 | helloinnovators4/ulms | #475 | Student notification readiness correction | Notification inbox/preferences end-to-end acceptance. |
 | helloinnovators4/ulms | #476 | Course register filter accessibility | Browser acceptance for course and offering filters. |
 | helloinnovators4/ulms | #471 | Mirrored whole-ecosystem frontend acceptance matrix | Documentation control only; it does not itself implement modules. |
 
-The primary repository also has a route-coverage test increment (#1347) and whole-ecosystem programme documentation (#1341) still under review. Successful CI, merge status, and a mounted route are not proof of a complete module. No increment above should be promoted to *Verified complete* without its module-specific live acceptance evidence.
+The whole-ecosystem programme documentation PR (#1341) remains under review. PR #1347 is merged and tests route resolution for generic fallback destinations; it does not convert those destinations into dedicated operational workspaces. Successful CI, merge status, and a mounted route are not proof of a complete module. No increment above should be promoted to *Verified complete* without its module-specific live acceptance evidence.
 
 ## 5. Whole-ecosystem frontend inventory
 
@@ -131,11 +132,13 @@ Maintain one row per atomic module ID in the programme tracker, using this minim
 
 ## 8. Immediate next engineering sequence
 
-- Continue the four active frontend PR lanes without pausing existing backend/security work.
-- Expand frontend delivery to the remaining modules by dependency-aware workstream batches, not by treating the catalog as one sequential queue.
-- Prioritize modules with real, implemented API contracts for end-to-end UI integration.
-- For modules whose API is absent, create a clearly tracked backend/API prerequisite rather than a deceptive frontend simulation.
-- Run a route/component-to-91-module traceability audit and publish exact missing route, API, test and acceptance evidence.
+- Run the 91-module route/component/API/permission/test traceability audit and replace the uninformative all-`In progress` catalogue labels with evidence-backed Planned, In progress, Blocked, Integrated, Live accepted and Verified complete states. Preserve all module IDs and dependencies.
+- Deliver finance as a coordinated API + frontend workstream: first tenant-scoped fee-schedule and student-ledger HTTP services with authorization, MongoDB persistence/migrations/indexes, transaction/audit/outbox and replica-set tests; then connect dedicated Finance workspace screens to those verified contracts. Add payment-provider orchestration only behind explicit adapter, idempotency, webhook verification and reconciliation controls.
+- Deliver the ten AI product workspaces as separate, typed product journeys on shared governed agent infrastructure; do not relabel the generic Chat Agent as ten completed products.
+- Integrate the stacked learning/records/communications feature chains in dependency order. Update each base to current main, resolve conflicts, rerun required workflows on the exact head, and merge only after review and mergeability checks.
+- Replace generic DomainWorkspace fallbacks with dedicated workspaces as each API contract becomes available; keep unavailable transactions explicitly disabled until the backend exists.
+- Continue the other workstreams in parallel: library lifecycle, student services, reporting, MAC/MAD, PWA/offline synchronization, integrations and institutional records.
+- Mirror accepted documentation and code changes into the original repository after checking its independent history and file layout.
 - Validate the complete authenticated lifecycle in a real non-production tenant before any ecosystem-wide completion claim.
 
 **Completion statement:** ULMS is a fully operational whole ecosystem only when all 91 atomic modules have passed their applicable module criteria and frontend acceptance gates, and the integrated system has passed authenticated tenant-isolated end-to-end acceptance. This checkpoint does not claim that state.
