@@ -237,3 +237,12 @@ A log-level review of the failed workspace test job for primary FIN-006 PR #740 
 - Regression tests already cover whole-second and one-, two- and three-digit fractional UTC seconds, plus impossible dates.
 - New exact-head CI was triggered at 2026-12-29 12:06 UTC. At this checkpoint, the three-member MongoDB replica-set startup was still in progress; the test fix is **not yet CI-verified**.
 - PR #740 remains draft and based on the stale execution branch. Do not merge or claim FIN-006 complete; reconcile its feature branch and finish durable refund reservation, IAM/MFA approval, ledger/outbox, provider and browser/replica-set acceptance.
+
+
+## Further parallel policy hardening — FIN-003 / LIB-005 / FIN-006 — 2026-12-29 12:20 UTC
+
+- **FIN-006 refund approval policy:** primary PR #740 head `37d785a7a674ce9cad54a05061e43853d24d7c7e` fixes a timestamp-normalization callback bug found by inspecting the failed test logs (four UTC timestamp tests had failed on the previous head). Exact-head ULMS CI, CodeQL and repository governance now all report success. The PR remains a draft and non-mergeable because its declared base is the stale execution branch; this policy increment is not module acceptance.
+- **FIN-003 payment attempt / LIB-005 fine policy:** primary PR #733 now uses the runtime's recognized ISO 4217 currency set for both payment intent/provider outcome checks and library fine assessment, instead of accepting any three uppercase letters. Existing tests explicitly reject `ZZZ`, so the prior regex contradicted the test contract. The two policy files were updated in commits `8545b32ed181641b75ef196b4761aeef2b1063c8` and `5ded290a1b60c798b51530efe70d6d756118f4ff`; the latter is the current branch head. Exact-head ULMS CI, CodeQL and repository governance were queued at 12:20 UTC; no pass is claimed yet.
+- PR #733 remains draft on the stale execution base. Durable payment idempotency, provider authentication, ledger/outbox posting, reconciliation, tenant authorization and replica-set acceptance remain outstanding; library fines still require persisted institutional policy, authorized assessment/waiver, ledger posting and library lifecycle integration.
+
+These are policy correctness increments only. Do not mark FIN-003, FIN-006 or LIB-005 complete and do not promote stale stacked branches without dependency reconciliation.
