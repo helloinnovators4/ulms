@@ -56,11 +56,11 @@ describe('LIB-001 catalog input policy', () => {
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), creators: sparse }, tenant)).toThrow(BadRequestException);
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), subjects: ['Duplicate', 'duplicate'] }, tenant))
       .toThrow(BadRequestException);
-    expect(() => snapshotLibraryCatalogEntry({ ...valid(), creators: Array(33).fill('Creator') }, tenant))
+    expect(() => snapshotLibraryCatalogEntry({ ...valid(), creators: Array(21).fill('Creator') }, tenant))
       .toThrow(BadRequestException);
   });
 
-  it('rejects revoked record and nested-array proxies without leaking reflection errors', () => {
+  it('requires primary create fields and supported material types', () => {\n    for (const materialType of ['book', 'journal', 'thesis', 'media', 'digital']) {\n      expect(snapshotLibraryCatalogEntry({ ...valid(), materialType }, tenant).materialType).toBe(materialType);\n    }\n    expect(() => snapshotLibraryCatalogEntry({ ...valid(), materialType: 'other' }, tenant)).toThrow(BadRequestException);\n    expect(() => snapshotLibraryCatalogEntry({ ...valid(), accessionNumber: 'x' }, tenant)).toThrow(BadRequestException);\n    expect(() => snapshotLibraryCatalogEntry({ ...valid(), title: 'T'.repeat(241) }, tenant)).toThrow(BadRequestException);\n  });\n\n  it('rejects revoked record and nested-array proxies without leaking reflection errors', () => {
     const revokedRecord = Proxy.revocable(valid(), {});
     revokedRecord.revoke();
     expect(() => snapshotLibraryCatalogEntry(revokedRecord.proxy, tenant)).toThrow(BadRequestException);
@@ -71,7 +71,7 @@ describe('LIB-001 catalog input policy', () => {
       .toThrow(BadRequestException);
   });
 
-  it('validates ISBN checksums and publication year bounds', () => {
+  it('matches primary empty-list and trimmed-text semantics', () => {\n    const result = snapshotLibraryCatalogEntry({ ...valid(), creators: [], subjects: [' subject '] }, tenant);\n    expect(result.creators).toEqual([]);\n    expect(result.subjects).toEqual(['subject']);\n    expect(result.accessionNumber).toBe('LIB-0001');\n  });\n\n  it('validates ISBN checksums and publication year bounds', () => {
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), isbn: '9780306406158' }, tenant))
       .toThrow(BadRequestException);
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), publicationYear: 1200 }, tenant))
