@@ -58,18 +58,29 @@ Each workstream proceeds in parallel, with dependencies respected at API and dat
 | 15 | MAC, MAD and platform governance | Tenant lifecycle, privileged policy, environment controls, grants, audit, operational visibility and approvals. |
 | 16 | Integrations, developer ecosystem and operations | API/SDK, webhooks, provider adapters, hosting, deployment, device lifecycle, PWA sync, observability and reliability. |
 
-## 4. Current known frontend delivery lanes
+## 4. Recent frontend delivery evidence (29–30 December 2026)
 
-The following open PRs are independent increments and must remain visible in the programme tracker:
+The following increments have been merged into their respective repository main branches after exact-head CI/security workflow checks passed:
 
-| PR | Increment | Verification boundary |
-|---|---|---|
-| #1342 | Tenant-scoped student records workspace | Exact-head CI/security checks passed at the 29 Dec checkpoint; browser/live acceptance still required. |
-| #1343 | Tenant-scoped communications audience workspace | Exact-head CI/security checks passed at the 29 Dec checkpoint; audience resolution and live delivery acceptance still required. |
-| #1344 | Authenticated notification preferences workspace | Exact-head CI/security checks passed at the 29 Dec checkpoint; provider delivery and preference enforcement acceptance still required. |
-| #1345 | Tenant-scoped attendance operations workspace | Exact-head CI/security checks passed at the 29 Dec checkpoint; real timetable/attendance lifecycle acceptance still required. |
+| Repository | PR | Increment | Remaining acceptance boundary |
+|---|---:|---|---|
+| developulms/ulms | #1342 | Tenant-scoped student records workspace | Authenticated browser/API lifecycle and live tenant acceptance. |
+| developulms/ulms | #1343 | Tenant-scoped communications audience workspace | Audience resolution, consent enforcement and live delivery acceptance. |
+| developulms/ulms | #1344 | Authenticated notification preferences workspace | Provider delivery and end-to-end preference enforcement. |
+| developulms/ulms | #1345 | Tenant-scoped attendance operations workspace | Real timetable/attendance lifecycle and audit acceptance. |
+| developulms/ulms | #1348 | Safe MAC grant inventory refresh and retry | Privileged-session/MFA acceptance and audit verification. |
+| developulms/ulms | #1349 | Enrolment register search accessibility | Browser acceptance in an authenticated tenant. |
+| developulms/ulms | #1350 | Student assignment search accessibility | Learning-workspace browser acceptance. |
+| developulms/ulms | #1351 | Announcement register search accessibility | Tenant audience and delivery lifecycle remain separate gates. |
+| developulms/ulms | #1352 | Course register filter accessibility | Browser acceptance for course and offering filters. |
+| developulms/ulms | #1346 | Whole-ecosystem frontend acceptance matrix | Documentation control only; it does not itself implement modules. |
+| helloinnovators4/ulms | #473 | Enrolment register search accessibility | Browser acceptance in an authenticated tenant. |
+| helloinnovators4/ulms | #474 | Student course registration search accessibility | Student self-registration lifecycle acceptance. |
+| helloinnovators4/ulms | #475 | Student notification readiness correction | Notification inbox/preferences end-to-end acceptance. |
+| helloinnovators4/ulms | #476 | Course register filter accessibility | Browser acceptance for course and offering filters. |
+| helloinnovators4/ulms | #471 | Mirrored whole-ecosystem frontend acceptance matrix | Documentation control only; it does not itself implement modules. |
 
-These PRs are drafts. Their successful workflows do not certify a complete module or production readiness. Re-check the current head and workflow state before review or merge.
+The primary repository also has a route-coverage test increment (#1347) and whole-ecosystem programme documentation (#1341) still under review. Successful CI, merge status, and a mounted route are not proof of a complete module. No increment above should be promoted to *Verified complete* without its module-specific live acceptance evidence.
 
 ## 5. Whole-ecosystem frontend inventory
 
