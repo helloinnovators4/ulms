@@ -121,3 +121,19 @@ For each delivery batch:
 ## 11. Current execution record
 
 This document establishes the programme contract and workstream structure. It does not itself implement frontend features, run CI, prove repository parity or change any module's status. The next engineering record must identify actual changed files, commits, exact-head test results and accepted workflows. No completion is claimed by this programme document.
+
+## 12. Execution checkpoint — finance frontend integrity (2026-12-30)
+
+The primary development repository contains a dedicated apps/web/src/FinanceWorkspace.tsx connected to the authenticated /finance/fee-schedules API, including draft creation and version-checked publish/retire actions, alongside the student ledger workspace. Its API implementation is in services/api/src/finance/fee-schedule.controller.ts and fee-schedule.service.ts.
+
+This delivery batch strengthens the frontend response contract rather than adding simulated transactions:
+- apps/web/src/finance-fee-schedule-contract.mjs validates tenant/program/term identity, ISO date-only ranges, canonical timestamps, currency shape, fee-line bounds and uniqueness, safe integer arithmetic, total consistency, and lifecycle provenance.
+- apps/web/src/finance-fee-schedule-contract.d.mts provides the TypeScript type guard contract.
+- apps/web/src/finance-fee-schedule-contract.test.mjs covers valid drafts, malformed identity/date/currency fields, invalid amounts/offsets, duplicate lines, total mismatches, canonical timestamps and lifecycle provenance.
+- apps/web/src/FinanceWorkspace.tsx now uses the shared strict validator for list and mutation responses.
+
+Primary repository commits in this batch: 8ce19ea1e14c0bb4b44637c064a49492e30469d5, a14de00b1b0557ee93e3fe9e409544c7f8818b81, 5d587b89ea3f853786d4cddfa60b94a6ed4e2127, f92f7d9acf25c60b824321c16586a8b698a0115c, 07d271cd548bc2739334dff5ef51a27a0ba82861, and 5bb177d1b7f369fb0868e077c266d39b1ede91e5.
+
+The recovered companion repository has a different frontend tree: its inspected apps/web/src/App.tsx uses PlannedWorkspace as the fallback for unhandled workspace routes, and its current tree inventory/source inspection did not identify a matching FinanceWorkspace.tsx. This is a concrete frontend parity gap, not permission to copy the primary implementation blindly. The companion requires a native finance workspace aligned to its own API, authorization, tenant-context and UI architecture.
+
+At this checkpoint, the finance validator change is committed but its exact-head CI/build/test and CodeQL workflows are still running. No finance module completion, cross-repository parity, or live finance acceptance is claimed. Keep FIN-001 through FIN-007 In Progress until each end-to-end criterion is evidenced.
