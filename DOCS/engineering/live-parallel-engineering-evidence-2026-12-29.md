@@ -29,8 +29,15 @@ All listed PRs had successful exact-head required checks recorded before merge. 
 The canonical scope remains 91 modules across 16 workstreams. The latest inspected catalogue records 91 In Progress, 0 Planned and 0 fully verified/accepted. In Progress is not completion. Do not mark modules accepted without complete applicable service, tenant security, persistence, transaction, audit/outbox, frontend, replica-set and operational evidence.
 
 
-## Companion attendance implementation source audit — 2026-12-29
+## Companion attendance implementation source audit — 2026-12-29 (corrected against the existing academic API audit)
 
-A fresh default-branch code search for `AttendanceService` returned no matching implementation in `helloinnovators4/ulms`. The companion source tree does have a native MongoDB database service and replica-set transaction integration tests, but no companion attendance lifecycle service was found in the searched source. Therefore LRN-007 code parity is not present merely because the catalogue row or documentation exists.
+The search for a class named `AttendanceService` returned no matching implementation. That narrow symbol search is not sufficient by itself to conclude that no attendance-related code exists. The companion's existing academic API audit, re-verified on 29 December, establishes the actual dependency blocker:
 
-The companion-native implementation task remains: trusted request-scoped tenant context; attendance session creation and controlled lifecycle; roster snapshot and membership authorization; idempotent learner attendance marking; reasoned corrections with immutable history; optimistic concurrency; transaction-coupled audit and outbox; strict validator/index migration; HTTP cross-tenant negatives; replica-set concurrent update/retry tests; and a responsive authenticated workspace. Reuse the companion's `apps/api` database and security conventions, not primary `services/api` files. Do not add a disconnected helper and call it parity.
+- A partial tenant-authenticated `AcademicCalendarController` / `AcademicCalendarService` exists for calendar list/create, including transaction-bound audit on calendar creation.
+- Full calendar/term lifecycle, policy pinning, immutable revision/history, cancellation/archival and term dependency integration remain incomplete.
+- No canonical authenticated course-offering controller/service is registered in the companion API.
+- Consequently, attendance cannot yet safely bind sessions to canonical offerings and enrollments under the companion's academic lifecycle.
+
+The companion-native implementation sequence is therefore: finish calendar/term lifecycle and transaction-safe dependency guards; implement course/offering and enrollment ownership APIs; then add attendance sessions, roster authorization, idempotent marking, reasoned corrections and immutable history, optimistic concurrency, transaction-coupled audit/outbox, strict migration/indexes, cross-tenant HTTP tests, replica-set concurrency/rollback tests and the authenticated workspace. Reuse `apps/api` database/security conventions; do not copy primary `services/api` files or introduce a disconnected placeholder.
+
+This is a verified prerequisite gap, not evidence that every attendance-related artifact is absent. The primary repository's separate LRN-007 policy/session increments do not establish companion parity.
