@@ -308,5 +308,3 @@ it('detaches and freezes every prior payment event history entry', () => {
     revoked.revoke();
     expect(() => applyVerifiedPaymentEvent({ ...base, events: [revoked.proxy] } as never, event(), tenant, proof())).toThrow(BadRequestException);
   });
-
-});
