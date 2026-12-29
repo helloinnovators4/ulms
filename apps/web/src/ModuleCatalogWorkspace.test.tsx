@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MODULE_CATALOG } from './module-catalog-data';
-import { ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
+import { getModuleWorkspaceId, ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
 
 afterEach(() => cleanup());
 
@@ -31,5 +31,20 @@ describe('ModuleCatalogWorkspace', () => {
     expect(screen.getByRole('heading', { name: 'Tenant context and isolation' })).toBeTruthy();
     expect(screen.getByText(/Every tenant request and async task is bound to trusted tenant context/i)).toBeTruthy();
     expect(within(screen.getByLabelText('Selected module details')).getByText('IAM-001')).toBeTruthy();
+  });
+
+  it('resolves dedicated destinations for module-specific workspaces and fails closed for unknown domains', () => {
+    expect(getModuleWorkspaceId('Academic administration', 'ACA-008')).toBe('timetable-attendance');
+    expect(getModuleWorkspaceId('Master Admin Console', 'MAC-003')).toBe('policies');
+    expect(getModuleWorkspaceId('Master Admin Console', 'MAC-001')).toBe('mac');
+    expect(getModuleWorkspaceId('Unregistered domain', 'UNKNOWN-001')).toBeUndefined();
+  });
+
+  it('opens the selected module workstream through the application navigation callback', () => {
+    const destinations: string[] = [];
+    render(<ModuleCatalogWorkspace onNavigate={workspace => destinations.push(workspace)} />);
+    fireEvent.click(screen.getByRole('button', { name: /ACA-008 Academic calendar and term management/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Open Academic administration workspace/i }));
+    expect(destinations).toEqual(['timetable-attendance']);
   });
 });
