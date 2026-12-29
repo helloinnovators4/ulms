@@ -60,7 +60,7 @@ function copyJsonValue(value: unknown, depth: number, budget: { nodes: number })
         throw new Error('Configuration arrays must contain only indexed data values.');
       }
       const result: JsonConfigValue[] = [];
-      const length = descriptors.length?.value;
+      const length = Object.getOwnPropertyDescriptor(value, 'length')?.value;
       if (!Number.isSafeInteger(length) || length < 0 || length > MAX_NODES) {
         throw new Error('Configuration arrays must be bounded data arrays.');
       }
