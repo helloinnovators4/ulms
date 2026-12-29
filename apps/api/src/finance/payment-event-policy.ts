@@ -96,15 +96,44 @@ function safeEventHistory(value: unknown): readonly VerifiedPaymentEvent[] {
         keys.length !== length + 1 || !keys.includes("length")) {
       fail("Payment event history must be dense, bounded and contain no extra properties.");
     }
-    const snapshot: unknown[] = [];
+    const snapshot: VerifiedPaymentEvent[] = [];
+    const seen = new Set<string>();
     for (let index = 0; index < length; index += 1) {
       const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
       if (!descriptor || descriptor.enumerable !== true || !("value" in descriptor)) {
         fail("Payment event history must contain only enumerable own data elements.");
       }
-      snapshot.push(descriptor.value);
+      const event = strictRecord(descriptor.value,
+        ["providerEventId","providerPaymentRef","eventType","amountMinor","currency","occurredAt","receivedAt","verificationId","verificationMethod","verifiedAt"],
+        ["providerEventId","providerPaymentRef","eventType","amountMinor","currency","occurredAt","receivedAt","verificationId","verificationMethod","verifiedAt"],
+        "payment event history entry");
+      const providerEventId = identifier(event.providerEventId, "history.providerEventId");
+      const providerPaymentRef = identifier(event.providerPaymentRef, "history.providerPaymentRef");
+      if (seen.has(providerEventId)) fail("Payment event history contains duplicate provider event IDs.");
+      seen.add(providerEventId);
+      if (event.eventType !== "authorized" && event.eventType !== "captured" &&
+          event.eventType !== "failed" && event.eventType !== "cancelled" && event.eventType !== "voided") {
+        fail("Payment event history contains an unsupported event type.");
+      }
+      const amountMinor = amount(event.amountMinor);
+      if (typeof event.currency !== "string" || !ISO_4217_CURRENCIES.has(event.currency)) {
+        fail("Payment event history contains an unsupported currency.");
+      }
+      const occurredAt = timestamp(event.occurredAt, "history.occurredAt");
+      const receivedAt = timestamp(event.receivedAt, "history.receivedAt");
+      const verifiedAt = timestamp(event.verifiedAt, "history.verifiedAt");
+      if (occurredAt > receivedAt || verifiedAt > receivedAt) fail("Payment event history timestamps are inconsistent.");
+      const verificationId = identifier(event.verificationId, "history.verificationId");
+      if (typeof event.verificationMethod !== "string" || !VERIFICATION_METHODS.has(event.verificationMethod)) {
+        fail("Payment event history verification method is unsupported.");
+      }
+      snapshot.push(Object.freeze({
+        providerEventId, providerPaymentRef, eventType: event.eventType as PaymentEventType,
+        amountMinor, currency: event.currency, occurredAt, receivedAt,
+        verificationId, verificationMethod: event.verificationMethod as PaymentProviderVerification["method"], verifiedAt
+      }));
     }
-    return Object.freeze(snapshot) as readonly VerifiedPaymentEvent[];
+    return Object.freeze(snapshot);
   } catch (error) {
     if (error instanceof BadRequestException) throw error;
     return fail("Payment event history could not be safely inspected.");
