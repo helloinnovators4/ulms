@@ -182,3 +182,15 @@ The primary repository's PLT-003 forward-migration PR #1334 head `b9ae2ae27bbf3a
 - Companion OFF-002 PR #466 adds matching regression tests to the companion's existing descriptor-safe offline cache implementation. Latest head `b7fe7b9f8db41e0f0eeb1d964fbb2a9e15e65c0d`; draft; CI not yet verified.
 
 These changes do not mark REC-001 or OFF-002 complete. Remaining acceptance includes explicit institutional permission grants/role matrix, replica-set transaction tests, browser IndexedDB lifecycle, authenticated scope wiring, encryption/key management, durable sync sender, cross-tab concurrency, revocation purge and offline E2E.
+
+
+## Exact-head verification refresh — 2026-12-29 06:29 UTC
+
+Cross-repository status was refreshed against current PR head commits:
+- **OPS-001 primary PR #721:** head `19fcd5cfc38d1d5685a442a99bcd1e475dff93e1`; all eight recorded exact-head checks passed, including build/typecheck, governance, dependency review and CodeQL. The PR description was corrected. Durable MongoDB job storage, worker lifecycle, lease/retry/dead-letter execution, replica-set concurrency/crash recovery, cross-tenant negative tests and MAC/MAD observability remain open.
+- **OFF-002 primary PR #705:** head `8fc172d21d97753274bef2a3038f63d42af0f21c`; CI and CodeQL passed; repository governance remains pending. Its branch is reported non-mergeable and requires divergence investigation before merge consideration.
+- **OFF-002 companion PR #466:** head `b7fe7b9f8db41e0f0eeb1d964fbb2a9e15e65c0d`; all eight recorded checks passed, including canonical register verification, dependency audit, CodeQL, verification and MongoDB replica-set jobs. The PR description was updated with this exact-head evidence. This remains test parity only.
+- **REC-001 primary PR #722:** head `008994f00d8e3b64fe9a6029aba7a3743b352840`; no exact-head checks were recorded at refresh; no pass is claimed.
+- **PLT-003:** primary PR #1334 has five successful exact-head workflows; companion PR #461 has successful exact-head CI/security/governance results.
+
+All affected PRs remain drafts and unmerged. No module is promoted to complete. Full acceptance still requires the module-specific authenticated, transactional, replica-set, browser/device and live operational gates.
