@@ -11,7 +11,7 @@ export interface LibraryCatalogEntry {
   publicationYear?: number;
 }
 
-const FIELDS = ['title', 'creators', 'subjects', 'isbn', 'classification', 'publicationYear'] as const;
+const FIELDS = ['accessionNumber', 'title', 'creators', 'materialType', 'isbn', 'subjects', 'publicationYear'] as const;\nconst ACCESSION = /^[A-Za-z0-9][A-Za-z0-9._/-]{1,63}$/;\nconst MATERIAL_TYPES = new Set(['book', 'journal', 'thesis', 'media', 'digital']);
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/;
 const ISBN_10 = /^(?:[0-9]{9}[0-9X])$/;
 const ISBN_13 = /^(?:97[89][0-9]{10})$/;
@@ -69,7 +69,7 @@ function boundedList(value: unknown, field: string, maximumItems: number, maximu
     if (Object.getPrototypeOf(value) !== Array.prototype) fail(field + ' must be a plain array.');
     const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
     if (!lengthDescriptor || !Object.prototype.hasOwnProperty.call(lengthDescriptor, 'value') ||
-        !Number.isSafeInteger(lengthDescriptor.value) || lengthDescriptor.value < 1 ||
+        !Number.isSafeInteger(lengthDescriptor.value) || lengthDescriptor.value < 0 ||
         lengthDescriptor.value > maximumItems) fail(field + ' has an invalid size.');
     const length = lengthDescriptor.value as number;
     const keys = Reflect.ownKeys(value);
@@ -130,7 +130,7 @@ export function snapshotLibraryCatalogEntry(input: unknown, trustedTenantId: unk
   if (value.isbn !== undefined) {
     const isbn = boundedText(value.isbn, 'isbn', 32);
     if (!validIsbn(isbn)) fail('isbn must be a valid ISBN-10 or ISBN-13.');
-    result.isbn = isbn.replace(/[ -]/g, '');
+    result.isbn = isbn.replace(/-/g, '').toUpperCase();
   }
   if (value.classification !== undefined) {
     const classification = boundedText(value.classification, 'classification', 64);
@@ -140,7 +140,7 @@ export function snapshotLibraryCatalogEntry(input: unknown, trustedTenantId: unk
   if (value.publicationYear !== undefined) {
     const year = value.publicationYear;
     const currentYear = new Date().getUTCFullYear();
-    if (typeof year !== 'number' || !Number.isSafeInteger(year) || year < 1450 || year > currentYear + 2) {
+    if (typeof year !== 'number' || !Number.isSafeInteger(year) || year < 1400 || year > currentYear + 1) {
       fail('publicationYear is outside the supported range.');
     }
     result.publicationYear = year;
