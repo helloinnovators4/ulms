@@ -227,3 +227,13 @@ Keep both repository catalogues aligned at 91/0/0 and preserve the distinction b
 ## Explicit cross-repository parity gap — 2026-12-29 06:35 UTC
 
 The companion open programme PR #291 remains an older documentation/catalogue snapshot (its description states 25 In progress / 66 Planned) and does not include the new primary REC-002 review queue or LRN-006 assignment-gradebook implementation. The companion canonical catalogue has 91 rows at 91 In progress / 0 Planned / 0 verified complete; this is status parity only, not implementation parity. Both REC-002 and LRN-006 still require companion-native NestJS/TypeScript service/controller work, MongoDB Native validators/indexes/transactions, matching frontend workspaces, tests and exact-head CI. Do not copy primary code blindly or report parity before those deliverables are implemented and verified.
+
+
+## FIN-006 refund-policy CI correction — 2026-12-29 12:06 UTC
+
+A log-level review of the failed workspace test job for primary FIN-006 PR #740 (previous head `8163934a67e6974e8a4849a9af60860ef11cce73`) isolated four failures to the shared UTC-instant parser in `services/api/src/finance/refund-adjustment-policy.ts`. Its `String.replace` callback treated the full match as the optional fractional-seconds capture, so valid whole-second and fractional timestamps were incorrectly rejected. The parser now names the full-match argument separately and pads only the captured fractional part.
+
+- Fix commit: `37d785a7a674ce9cad54a05061e43853d24d7c7e` on `feature/fin-006-refund-adjustment-policy`.
+- Regression tests already cover whole-second and one-, two- and three-digit fractional UTC seconds, plus impossible dates.
+- New exact-head CI was triggered at 2026-12-29 12:06 UTC. At this checkpoint, the three-member MongoDB replica-set startup was still in progress; the test fix is **not yet CI-verified**.
+- PR #740 remains draft and based on the stale execution branch. Do not merge or claim FIN-006 complete; reconcile its feature branch and finish durable refund reservation, IAM/MFA approval, ledger/outbox, provider and browser/replica-set acceptance.
