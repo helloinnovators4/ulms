@@ -287,3 +287,10 @@ GitHub's authoritative PR metadata confirms #1270 was already merged on 2026-12-
 ## ANA CI refresh — 2026-12-29
 
 - ANA-004 PR #1338 exact head `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e`: CodeQL: success; Review dependency changes: success; Required governance documents: success; Build production API image: success; Workspace install, typecheck and build: success; Analyze TypeScript and JavaScript: success. It remains draft and policy-only.
+
+
+## ANA-001 test correction — 2026-12-29
+
+- First workspace run for PR #1339 exposed a CommonJS test syntax error (TypeScript-only `as any`) in the newly added hostile-array regression case; 1,619 of 1,620 API tests passed, with the single test file failing to parse. The test was corrected to use ordinary JavaScript property assignment.
+- Corrected exact head: `b55247de926368816297ecf03b96d2989e7eec45`. Latest check observation: Required governance documents: queued; Workspace install, typecheck and build: queued; Analyze TypeScript and JavaScript: queued; Review dependency changes: queued; Build production API image: queued. No new-head CI pass is claimed until the rerun completes.
+- ANA-001 remains draft and incomplete; the test correction does not change module acceptance status.
