@@ -182,3 +182,12 @@ The admissions list identity guard and its regression test were also applied to 
 - Companion regression-test commit: 73c73de56c431c77f8c9f4c8ca27ba8302001fa9
 
 This is a bounded admissions-contract parity update, not full repository parity. The companion repository did not report a matching workflow run for this test commit, so its test execution is not independently verified. Finance workspace parity and the wider frontend reconciliation remain open.
+
+
+## Execution checkpoint — student-record tenant/session race protection (2026-12-30)
+
+The primary repository's StudentRecordsWorkspace now invalidates outstanding profile reads and writes when the active tenant changes or the session expires. It clears the displayed profile and draft, resets loading/saving state, and requires the operator to reload in the correct institution. A mutation sequence guard prevents an older save response from updating the workspace after invalidation or a newer operation. Existing tenant/student response binding, optimistic expectedVersion, and unique requestId remain in place.
+
+A focused workspace regression test checks event invalidation, stale mutation protection, and the tenant-bound versioned write contract. Primary implementation and test commits are recorded in the latest repository history (checkpoint head ccead10edc569b2f49ec8b381d287f7f7698697e). Its repository governance check passed; CI and CodeQL were still running at the time this note was written.
+
+The recovered companion repository's StudentRecordsWorkspace is a different composite registrar/student-enrolment workspace, not the same individual-profile editor. This change has therefore not been blindly copied into that distinct implementation. A separate review and test plan is needed to validate tenant/session invalidation across its registrar and learner tabs. No full records workflow acceptance or production deployment is claimed.
