@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MODULE_CATALOG } from './module-catalog-data';
 import { getModuleWorkspaceId, ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
+import { workspaceGroups } from './WorkspaceNavigation';
 
 afterEach(() => cleanup());
 
@@ -46,6 +47,15 @@ describe('ModuleCatalogWorkspace', () => {
     expect(MODULE_CATALOG).toHaveLength(91);
     for (const module of MODULE_CATALOG) {
       expect(getModuleWorkspaceId(module.workstream, module.id)).toBeTruthy();
+    }
+  });
+
+  it('routes every catalogue module to a workspace registered in application navigation', () => {
+    const registered = new Set(workspaceGroups.flatMap(group => group.items.map(item => item.id)));
+    for (const module of MODULE_CATALOG) {
+      const destination = getModuleWorkspaceId(module.workstream, module.id);
+      expect(destination, module.id).toBeTruthy();
+      expect(registered.has(destination!), module.id + ' destination ' + destination).toBe(true);
     }
   });
 
