@@ -283,4 +283,29 @@ describe('FIN-003 tenant-bound payment intent and verified event policy', () => 
     expect(() => applyVerifiedPaymentEvent({ ...base, events: [accessor] } as never, event(), tenant, proof())).toThrow(BadRequestException);
   });
 
+
+  it('rejects prior history entries with invalid payment semantics and revoked entry proxies', () => {
+    const base = intent();
+    const prior = {
+      providerEventId: 'provider-event-prior', providerPaymentRef: 'provider-payment-001',
+      eventType: 'authorized', amountMinor: 12500, currency: 'EUR',
+      occurredAt: '2026-12-01T10:04:59.000Z', receivedAt: '2026-12-01T10:05:00.000Z',
+      verificationId: 'verification-prior', verificationMethod: 'webhook-signature',
+      verifiedAt: '2026-12-01T10:04:59.500Z',
+    };
+    const invalid: unknown[] = [
+      { ...prior, eventType: 'settled' }, { ...prior, amountMinor: 0 },
+      { ...prior, currency: 'ZZZ' }, { ...prior, occurredAt: 'not-a-date' },
+      { ...prior, occurredAt: '2026-12-01T10:05:02.000Z' },
+      { ...prior, verifiedAt: '2026-12-01T10:05:02.000Z' },
+      { ...prior, verificationMethod: 'untrusted' }, { ...prior, verificationId: '' },
+    ];
+    for (const entry of invalid) {
+      expect(() => applyVerifiedPaymentEvent({ ...base, events: [entry] } as never, event(), tenant, proof())).toThrow(BadRequestException);
+    }
+    const revoked = Proxy.revocable(prior, {});
+    revoked.revoke();
+    expect(() => applyVerifiedPaymentEvent({ ...base, events: [revoked.proxy] } as never, event(), tenant, proof())).toThrow(BadRequestException);
+  });
+
 });
