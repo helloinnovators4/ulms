@@ -194,3 +194,13 @@ Cross-repository status was refreshed against current PR head commits:
 - **PLT-003:** primary PR #1334 has five successful exact-head workflows; companion PR #461 has successful exact-head CI/security/governance results.
 
 All affected PRs remain drafts and unmerged. No module is promoted to complete. Full acceptance still requires the module-specific authenticated, transactional, replica-set, browser/device and live operational gates.
+
+
+## Additional parallel security-hardening verification — 2026-12-29 06:31 UTC
+
+Three companion repository module streams were refreshed and their PR descriptions now record exact-head validation:
+- **Finance evidence policies — PR #457**, head `ab85ac88a85e86d0c449772cceed0afbfed21ef4`: revoked-Proxy checks precede array reflection across payment receipt, reconciliation, refund and student-account-ledger policies. Tests cover revoked receipt/settlement, reconciliation record/array, refund/prior-refund and current-ledger/history inputs. All eight exact-head checks passed: CodeQL, TypeScript/JavaScript analysis, dependency audit, canonical register, unit verification and MongoDB replica-set jobs.
+- **ACA-007 — PR #456**, head `9714c5cfa762eb49d12032ef506e8c579fce6714`: progression policy and evidence inputs fail closed on revoked proxies, reflection traps, accessors, hidden fields, symbols and unsupported prototypes. All eight exact-head checks passed, including replica-set jobs.
+- **FIN-006 — PR #454**, head `c56135833b356520308be5125b6aaae245e3048d`: refund transition records are safely re-snapshotted and validated before reads across review, provider submission and verified outcome transitions. All eight exact-head checks passed, including replica-set jobs.
+
+All three PRs remain draft and unmerged. These policy-boundary checks do not complete the underlying modules. ACA-007 still needs persistence, institution-approved progression policy, service wiring and appeals; FIN-006 still needs durable reservations, transactional ledger/outbox, authenticated provider outcomes and browser/HTTP acceptance. Finance parity across the two repositories remains a semantic audit task; selected primary equivalents exist, but equivalence is not assumed.
