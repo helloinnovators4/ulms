@@ -86,7 +86,7 @@ describe('ModuleCatalogWorkspace', () => {
   it('opens the selected module workstream through the application navigation callback', () => {
     const destinations: string[] = [];
     render(<ModuleCatalogWorkspace onNavigate={workspace => destinations.push(workspace)} />);
-    fireEvent.click(screen.getByRole('button', { name: /ACA-008 Academic calendar and term management/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ACA-008 Timetable and room scheduling/i }));
     fireEvent.click(screen.getByRole('button', { name: /Open Academic administration workspace/i }));
     expect(destinations).toEqual(['timetable-attendance']);
   });
