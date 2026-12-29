@@ -76,9 +76,9 @@ describe('MAC platform configuration registry policy', () => {
     expect(() => normalizePlatformConfigRecord({ ...valid(), value: nested })).toThrow(/nesting depth/i);
     expect(() => normalizePlatformConfigRecord({ ...valid(), value: Array.from({ length: 2001 }, () => 1) })).toThrow(/node count/i);
   });
-});
 
   it('rejects configuration revisions outside the persisted BSON int32 range', () => {
     expect(normalizePlatformConfigRecord({ ...valid(), version: 2_147_483_647 }).version).toBe(2_147_483_647);
     expect(() => normalizePlatformConfigRecord({ ...valid(), version: 2_147_483_648 })).toThrow(/positive safe integer/i);
   });
+});
