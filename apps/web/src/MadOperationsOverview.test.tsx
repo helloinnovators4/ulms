@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MadOperationsOverview } from './MadOperationsOverview';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 const overview = {
   status: 'ready' as const,
@@ -59,7 +61,7 @@ describe('MadOperationsOverview', () => {
   it('reports an unavailable backend route instead of showing invented metrics', async () => {
     fetchMock.mockImplementation(() => response({}, 404));
     render(<MadOperationsOverview accessToken="verified-session-token" />);
-    expect((await screen.findByRole('alert')).textContent).toMatch(/API is not registered/i);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/configured API base URL does not expose/i);
     expect(screen.queryByRole('article', { name: 'Active platform grants' })).toBeNull();
   });
 
@@ -92,4 +94,17 @@ describe('MadOperationsOverview', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(fetchMock.mock.calls.every(call => call[1]?.method === undefined)).toBe(true);
   });
+});
+
+
+it('keeps the MAD UI endpoint aligned with the registered authenticated backend controller', async () => {
+  const workspace = await readFile(resolve(process.cwd(), 'src/MadOperationsOverview.tsx'), 'utf8');
+  const controller = await readFile(resolve(process.cwd(), '../api/src/security/master-admin-dashboard.controller.ts'), 'utf8');
+  const module = await readFile(resolve(process.cwd(), '../api/src/app.module.ts'), 'utf8');
+
+  expect(workspace).toContain("API_BASE + '/platform/mad/overview'");
+  expect(controller).toMatch(/@Controller\('platform\/mad'\)[\s\S]*@Get\('overview'\)/);
+  expect(controller).toContain("RequirePlatformAdminAction('audit.read'");
+  expect(module).toContain('MasterAdminDashboardController');
+  expect(module).toContain('MasterAdminDashboardService');
 });
