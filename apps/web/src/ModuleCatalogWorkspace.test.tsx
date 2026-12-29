@@ -33,6 +33,15 @@ describe('ModuleCatalogWorkspace', () => {
     expect(within(screen.getByLabelText('Selected module details')).getByText('IAM-001')).toBeTruthy();
   });
 
+  it('provides a workspace destination for every canonical catalogue workstream', () => {
+    const workstreams = [...new Set(MODULE_CATALOG.map(module => module.workstream))];
+    expect(workstreams).toHaveLength(16);
+    for (const workstream of workstreams) {
+      const module = MODULE_CATALOG.find(item => item.workstream === workstream)!;
+      expect(getModuleWorkspaceId(workstream, module.id)).toBeTruthy();
+    }
+  });
+
   it('resolves dedicated destinations for module-specific workspaces and fails closed for unknown domains', () => {
     expect(getModuleWorkspaceId('Academic administration', 'ACA-008')).toBe('timetable-attendance');
     expect(getModuleWorkspaceId('Master Admin Console', 'MAC-003')).toBe('policies');
