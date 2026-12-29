@@ -91,3 +91,8 @@ Companion PR #461 received a follow-up correction after its first exact-head typ
 ### MAC array-validation regression and follow-up — 2026-12-29 00:26 UTC
 
 The first full ULMS CI run on #461 head `386f95ed844545d93d4abbe593cb37ff794dd760` passed lint and typecheck, and the three-member MongoDB replica-set/audit-rollback job passed. Its API Jest suite exposed an over-escaped digit-class regular expression in the array-key allowlist, causing valid arrays to be rejected and three policy tests to fail. The implementation was corrected to use the intended `/^\d+$/` source expression (one JavaScript digit-class escape), committed as `e63711507698a2da802f9b75544c9102c6db74f0`. Exact-head `verify` and `mongo-replica-set` checks for this corrected commit were queued at the time of this note. Do not mark PR #461 green until all required checks finish successfully; rerun the complete suite and build.
+
+
+### MAC array-budget assertion follow-up — 2026-12-29 00:27 UTC
+
+The corrected-head `verify` job ran the API suite and reduced the earlier three policy-test failures to one: the implementation correctly bounded a 2,001-element array, but emitted a generic bounded-array message while the test expects the explicit node-budget error. All other API suites passed (90 passed, 1 skipped; 648 tests passed, 8 skipped, 1 failed). CodeQL, dependency audit, canonical-register validation, TypeScript analysis and one MongoDB replica-set run passed; the latest replica-set run was still running. Updated the array-length guard to emit the same explicit maximum-node-count error used by the recursive budget check. New source head: `d16375805a0e9f3b10d968e1c2e2a5fd67a6d82d`; exact-head CI had not yet appeared at documentation time. PR #461 remains draft.
