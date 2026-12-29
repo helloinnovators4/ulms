@@ -56,7 +56,7 @@ function copyJsonValue(value: unknown, depth: number, budget: { nodes: number })
     try {
       const descriptors = Object.getOwnPropertyDescriptors(value);
       const keys = Reflect.ownKeys(descriptors);
-      if (keys.some(key => key !== 'length' && (typeof key !== 'string' || !/^\\d+$/.test(key)))) {
+      if (keys.some(key => key !== 'length' && (typeof key !== 'string' || !/^\d+$/.test(key)))) {
         throw new Error('Configuration arrays must contain only indexed data values.');
       }
       const result: JsonConfigValue[] = [];
