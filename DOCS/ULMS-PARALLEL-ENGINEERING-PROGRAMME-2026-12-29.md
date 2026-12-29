@@ -1,78 +1,57 @@
 # ULMS parallel engineering programme checkpoint — 2026-12-29
 
-## Purpose
+This is the companion repository's native checkpoint for the 91-module programme across 16 workstreams. It records a live baseline and acceptance controls; it does not declare modules complete.
 
-This is the companion repository's native execution checkpoint for the 91-module ULMS programme across 16 workstreams. It complements the primary repository register without asserting identical source layout, history or implementation state.
+## Programme controls
 
-## Verified baseline at this checkpoint
+- Preserve all 91 canonical modules and all 16 workstreams. Continue active and planned/partial work in parallel.
+- Keep implementations native to this repository's apps/api and DOCS/ conventions; reconcile behavior with developulms/ulms without wholesale copying.
+- The latest inspected canonical 91-module register records 91 In Progress, 0 Planned and 0 fully verified. In Progress means partial/active delivery, not completion.
+- Do not infer completion from scaffolds, routes, mocks, documentation or isolated green unit tests.
 
-- Companion repository: `helloinnovators4/ulms`.
-- Companion `main` head inspected: `ffc8f09bd4d77efad96691d32e0ddad6c08fe30d`, dated 2026-12-28 06:02 UTC.
-- Primary repository: `developulms/ulms`; inspected `main` head: `2a0a56256490a52e73e58d7db3e258116a6ebffc`, dated 2026-12-28 12:22 UTC.
-- Recursive tree inspections returned 602 entries for this companion and 1,393 for primary. These counts do not measure module completion.
-- The canonical programme scope is 91 unique modules in 16 workstreams. The latest inspected primary 91-module frontend acceptance register records 91 In Progress, 0 Planned and 0 verified. The status is not a claim that all 91 modules are implemented.
-- Open PRs observed: 21 in this companion and 43 in primary. Counts include stacked, draft, documentation and potentially stale-base work.
+## Parallel work lanes
 
-## Verified companion implementation evidence
+1. Platform/tenant foundations; 2. identity/access; 3. academic administration; 4. learning operations; 5. grades/records; 6. student/staff/faculty; 7. finance/payments; 8. library; 9. communications; 10. MAC; 11. MAD; 12. integrations/orchestration; 13. developer APIs/SDKs; 14. offline/device; 15. operations/reliability/deployment; 16. analytics/reporting/search.
 
-Four companion implementation PRs remain open and draft at the time of inspection:
+Advance each lane from policy/scaffold foundations toward authenticated domain services, tenant-scoped MongoDB persistence, controlled migrations/indexes, transaction-coupled audit/outbox, idempotency/concurrency/recovery, accessible frontend journeys, telemetry/runbooks and replica-set acceptance.
 
-- #454 — FIN-006 refund transition evidence hardening.
-- #455 — LIB-001 tenant-bound catalogue input policy.
-- #456 — ACA-007 progression evidence hardening.
-- #457 — finance evidence proxy hardening.
+## Acceptance gates
 
-The observed exact-head workflow runs for these four heads completed successfully for ULMS CI, CodeQL, dependency audit and repository governance. This is focused policy/security evidence only. It does not establish full domain service integration, durable persistence, complete lifecycle, frontend acceptance or module completion.
+A module remains In Progress until applicable evidence proves complete lifecycle behavior, authentication and authorization, immutable tenant scoping, durable persistence, audit/event coupling, failure recovery, unit/contract/replica-set tests, frontend acceptance, operational readiness and synchronized documentation. Production claims additionally require live authenticated deployment and end-to-end evidence. External credentials and tenant policy decisions remain explicit dependencies.
 
-The companion architecture is native to `apps/api` and `DOCS/`. Primary-only `services/api` implementations must not be copied wholesale into this repository. Implement equivalent behavior through companion service, tenant-context, persistence and audit abstractions, with independent tests.
+## Repository reconciliation
 
-## Parallel work programme
+Refresh open PR base ancestry, stacked dependencies, review threads and exact-head CI before promotion. Preserve drafts where review or acceptance is incomplete. Record exact commits, changed paths, test evidence and workflow IDs. Explicitly classify whether each primary increment has companion parity, is blocked by architecture differences, or is intentionally primary-only.
 
-Maintain parallel execution across all 16 workstreams:
+## Verified baseline at initial checkpoint
 
-1. Platform and tenant foundations.
-2. Identity and access management.
-3. Academic administration.
-4. Learning operations.
-5. Grades and academic records.
-6. Student, staff and faculty services.
-7. Finance and payments.
-8. Library services.
-9. Communications and notices.
-10. Master Admin Console (MAC).
-11. Master Admin Dashboard (MAD).
-12. Integration and orchestration.
-13. Developer APIs and SDK ecosystem.
-14. Offline synchronization and device trust.
-15. Operations, reliability and deployment.
-16. Analytics, reporting and cross-domain search.
+Companion main head inspected: ffc8f09bd4d77efad96691d32e0ddad6c08fe30d. Primary main head inspected: 2a0a56256490a52e73e58d7db3e258116a6ebffc. Tree-entry counts and open-PR counts are inventory signals only, not completion measures.
+## Live follow-up — 2026-12-29 00:20 UTC
 
-Each lane must advance partial implementation toward complete operational workflows while preserving dependencies and shared platform contracts. Continue multiple lanes concurrently; do not make module order a serial blocker.
+A fresh GitHub read after this checkpoint confirmed additional parallel implementation branches and exposed a necessary distinction between the checkpoint baseline and current repository activity.
 
-## Immediate companion priorities
+### Newly observed primary implementation PRs
 
-- Refresh open PR base ancestry and identify stacked dependencies, stale bases, superseded drafts, review threads and exact-head workflow evidence.
-- Continue native `apps/api` implementation from policy-only foundations into service/controller integration, authenticated authorization, tenant-scoped MongoDB persistence, transaction-coupled audit/outbox and idempotent lifecycle operations.
-- Extend three-member MongoDB replica-set tests for tenant isolation, rollback, concurrent transitions, retry and primary failover.
-- Continue companion-native MAC/MAD, academic, learning, finance, library, people, communications and offline capabilities.
-- Reconcile accepted behavior into the canonical 91-module catalogue, workstream records, frontend traceability and live-acceptance register without copying incompatible primary-only files.
-- Keep draft PRs draft until required review and exact-head acceptance gates pass. A green focused workflow is not permission to claim a module complete.
+- #1330 — MAC configuration snapshot proxy-boundary rejection.
+- #1329 — finance payment-event history detachment and validation.
+- #1328 — financial-award evidence boundary hardening.
+- #1327 — LRN-007 attendance identifier type guards.
+- #1326 — LIB-001 catalogue subject/schema alignment.
+- #1325 — FIN-006 persisted refund idempotency-key validation.
 
-## Module acceptance gate
+All six were open and draft at the time of this follow-up. They are focused increments, not module acceptance.
 
-Keep each module In Progress until applicable evidence demonstrates: complete domain lifecycle; authenticated API and authorization; verified tenant context; durable persistence and controlled migrations/indexes; audit/outbox coupling; idempotency, concurrency and recovery; unit, contract and real replica-set tests; frontend journeys and accessibility; telemetry/runbooks; synchronized documentation; and live authenticated acceptance for any production claim.
+### Newly observed companion implementation PRs
 
-External provider credentials, tenant-owned policy choices and infrastructure availability must be explicit dependencies. Never represent a simulated provider, mock database or policy-only function as production acceptance.
+- #460 — finance prior payment-event snapshot/validation parity.
+- #459 — FIN-006 persisted refund idempotency-key validation parity.
 
-## Parity and integrity rules
+Both were open and draft at the time of this follow-up. Companion PR #460 provides a direct parity signal for primary PR #1329; the other new primary changes still require explicit companion parity review.
 
-- Preserve the companion's `apps/api` and `DOCS/` conventions.
-- Reconcile behavior and evidence with `developulms/ulms` while keeping implementations native.
-- Do not overwrite repository history or bulk-copy source trees.
-- Do not promote modules based solely on policy helpers, route presence, documentation or green unit tests.
-- Do not claim all 91 modules complete. The verified baseline remains 0 fully verified modules.
-- Record exact commits, changed paths, test evidence and workflow run identifiers for each new increment.
+### Execution controls
 
-## Scope of this checkpoint
-
-This document records the current observed baseline and a parallel execution plan. It is not a code-delivery claim for all workstreams and does not claim production deployment or module acceptance.
+- Keep both repositories moving in parallel; do not treat the companion as a passive mirror.
+- For each new primary change, record whether companion parity is required, already implemented, blocked by architecture differences, or intentionally primary-only.
+- Review exact PR heads, diffs, required checks and base ancestry before merging or declaring acceptance.
+- Prioritize security-sensitive evidence snapshots, proxy/accessor rejection, identifier validation, persisted idempotency and cross-tenant authorization boundaries across every affected workstream.
+- The observed open-PR inventory remains subject to refresh; PR counts are workload signals, not completion metrics.
