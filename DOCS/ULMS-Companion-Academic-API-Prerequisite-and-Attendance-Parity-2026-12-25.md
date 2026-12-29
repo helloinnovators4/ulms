@@ -66,3 +66,16 @@ Until those conditions pass, attendance parity is **blocked by a verified backen
 ## Explicit non-claims
 
 This audit is a source-level architecture and sequencing record. It does not claim that the calendar/course-offering APIs, attendance parity, replica-set acceptance, production migration or deployment are complete. No database or production environment was changed.
+
+
+## Source re-verification — 29 December 2026
+
+A fresh inspection of the current companion API `main` branch found a partial academic-calendar API that was not reflected in the original 25 December snapshot:
+
+- `AcademicCalendarController` is registered in `apps/api/src/app.module.ts` and exposes authenticated `GET /academic/calendars` and `POST /academic/calendars` routes guarded by OIDC authentication and verified tenant context.
+- `AcademicCalendarService` evaluates named authorization actions, reads/writes through the tenant-scoped MongoDB collection wrapper, and creates a calendar plus its audit event in one tenant transaction.
+- Calendar creation validates bounded calendar/term fields, IANA timezone, date ranges, unique term codes, non-overlapping terms, and optional registration/examination windows.
+- The API increment still exposes only calendar list/create. It does not yet expose the full calendar/term lifecycle, policy pinning, immutable revision/history, cancellation/archival, or term dependency integration in the companion repository.
+- `app.module.ts` does not register a course-offering controller/service. A canonical authenticated course-offering lifecycle and its transaction-bound term dependency adapter remain absent.
+
+This corrects the earlier statement that only the gradebook controller/service was registered; it does not change the attendance parity gate. Attendance must still wait for the full calendar/term and course-offering lifecycle, enrollment binding, transaction-bound audit/outbox, and replica-set acceptance described above.
