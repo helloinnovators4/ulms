@@ -7,7 +7,7 @@ const WORKSTREAM_WORKSPACES: Record<string, WorkspaceId> = {
   'Identity and access management': 'identity-access',
   'Academic administration': 'academic-structure',
   'Learning operations': 'learning-content',
-  'Grades and academic records': 'gradebook',
+  'Grades and academic records': 'transcripts',
   'Student, staff and faculty': 'staff',
   'Finance and payments': 'finance',
   'Library services': 'library',
@@ -21,9 +21,61 @@ const WORKSTREAM_WORKSPACES: Record<string, WorkspaceId> = {
   'Reporting, search and data insights': 'reporting',
 };
 
+const MODULE_PREFIX_WORKSPACES: Record<string, WorkspaceId> = {
+  PLT: 'tenant-management',
+  IAM: 'identity-access',
+  ACA: 'academic-structure',
+  LRN: 'learning-content',
+  REC: 'transcripts',
+  PPL: 'staff',
+  FIN: 'finance',
+  LIB: 'library',
+  COM: 'communications',
+  MAC: 'mac',
+  MAD: 'mad',
+  INT: 'partners',
+  DEV: 'developer',
+  OFF: 'devices',
+  OPS: 'hosting',
+  ANA: 'reporting',
+};
+
+const DEDICATED_MODULE_WORKSPACES: Record<string, WorkspaceId> = {
+  'ACA-001': 'academic-structure',
+  'ACA-004': 'courses',
+  'ACA-005': 'courses',
+  'ACA-006': 'admissions',
+  'ACA-008': 'timetable-attendance',
+  'LRN-004': 'assessments',
+  'LRN-005': 'assessments',
+  'LRN-006': 'gradebook',
+  'LRN-007': 'timetable-attendance',
+  'REC-001': 'gradebook',
+  'REC-002': 'gradebook',
+  'REC-003': 'student-results',
+  'REC-005': 'transcripts',
+  'PPL-001': 'student-records',
+  'PPL-002': 'staff',
+  'PPL-003': 'staff',
+  'PPL-004': 'staff',
+  'COM-003': 'notifications',
+  'MAC-001': 'tenant-lifecycle',
+  'MAC-002': 'tenant-management',
+  'MAC-003': 'policies',
+  'MAC-004': 'partners',
+  'MAC-005': 'mac',
+  'INT-005': 'hosting',
+  'OPS-004': 'hosting',
+  'OPS-005': 'hosting',
+  'OPS-006': 'hosting',
+  'ANA-003': 'records-management',
+  'ANA-004': 'search',
+};
+
 export function getModuleWorkspaceId(workstream: string, moduleId: string): WorkspaceId | undefined {
-  if (moduleId === 'ACA-008') return 'timetable-attendance';
-  if (moduleId === 'MAC-003') return 'policies';
+  if (Object.hasOwn(DEDICATED_MODULE_WORKSPACES, moduleId)) return DEDICATED_MODULE_WORKSPACES[moduleId];
+  const prefix = moduleId.split('-')[0];
+  if (Object.hasOwn(MODULE_PREFIX_WORKSPACES, prefix)) return MODULE_PREFIX_WORKSPACES[prefix];
   return Object.hasOwn(WORKSTREAM_WORKSPACES, workstream) ? WORKSTREAM_WORKSPACES[workstream] : undefined;
 }
 
