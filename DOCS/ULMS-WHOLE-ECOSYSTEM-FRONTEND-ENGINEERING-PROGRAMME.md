@@ -147,3 +147,16 @@ StudentLedgerWorkspace now uses the strict contract and sequence guards for list
 Relevant primary commits: a82b46cd580c5425500702b801e5bcf1b74f4413, 3da6c1a3864e3762f208fb26853bf44a835be5f5, 55bfab10688e0c1bb32ae72e6cb28d63a10b2edf, 0376cba002e071ba32d577f47ce3e12cde9e49b0, 9a5f053535a6a888a39c16e99fe17fdc1b469461, 68aa92707e447ed3d06be65226bef4379e151a1c, 474f880de8cf0817a124e24c83f9ff777153da77, 56c8bd5d6e3b8e33e5e8391d89fd883aed84900e, 0aeb567d5afe691f56c86bf6850ca8e3b1243ff9 and 4227ca1d7d8f17bb57159e2c263e789ce252b0ef.
 
 An intermediate attempt exposed a TypeScript unused-import failure before the request-sequence guards were fully wired; the implementation was corrected and the latest candidate is undergoing a fresh exact-head CI, build, test and CodeQL run. Governance passed for the latest candidate. Do not mark the finance workstream complete until the latest run is green and browser/API acceptance is demonstrated.
+## 13. Execution checkpoint — finance ledger and list-response hardening (2026-12-30)
+
+The primary repository now validates student-ledger responses through apps/web/src/student-ledger-contract.mjs. The contract checks tenant/account identity, currency, canonical timestamps, entry ownership, immutable entry identifiers, idempotency-key uniqueness, bounded safe-integer amounts, arithmetic balance reconciliation, and one-time compensating reversals that must follow their original entry.
+
+StudentLedgerWorkspace now rejects stale list, account-detail and mutation responses after tenant-context changes or session expiry. The test suite covers valid ledgers, malformed identity and entries, duplicate IDs, balance mismatches, valid and invalid reversals, list bounds, tenant invalidation, and revision-checked authenticated posting.
+
+Fee schedule list responses now use isFinanceFeeScheduleList to enforce a 1–100 result limit, item-count bounds, unique schedule IDs, valid schedule records, and a single tenant across the returned page.
+
+Commits for the ledger/list hardening include 0aeb567d5afe691f56c86bf6850ca8e3b1243ff9, 94b06a7101d3eebdd5c1c9a17b5708cb5b182115, 3276f57096d63558c1e99ad3d40daeeff502c2c7, 4dab0c60c88ed880ae036046e31c99f83d43aca3, ea346e7daf2eb3f191a5e0ea467c4d7b0612d946, ac0c1bb10738eca02c0656a52ea513257638ef15, and dcb5db14959d2b671b7e71a954ec462a042b30f4.
+
+CI for the latest fee-schedule list-contract head is running. An earlier head passed TypeScript and workspace build but its web test run exposed the case-sensitive assertion mismatch; CodeQL passed on that earlier head. Do not mark the latest head green until its own CI and CodeQL runs finish.
+
+The recovered companion repository still lacks a matching dedicated finance workspace in its inspected frontend tree. This batch is currently implemented in developulms/ulms; cross-repository finance parity and live acceptance remain outstanding.
