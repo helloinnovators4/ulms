@@ -18,9 +18,15 @@ export function isAdmissionsIntake(value) {
 }
 
 export function isAdmissionsIntakeList(value) {
-  return !!value && typeof value === "object" && !Array.isArray(value) && Array.isArray(value.items) &&
-    value.items.length <= 100 && Number.isInteger(value.limit) && value.limit >= 1 && value.limit <= 100 &&
-    value.items.every(isAdmissionsIntake);
+  if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray(value.items) ||
+      value.items.length > 100 || !Number.isInteger(value.limit) || value.limit < 1 || value.limit > 100 ||
+      !value.items.every(isAdmissionsIntake)) return false;
+  const ids = new Set();
+  for (const item of value.items) {
+    if (ids.has(item._id)) return false;
+    ids.add(item._id);
+  }
+  return true;
 }
 
 export function isAdmissionApplication(value) {
@@ -44,7 +50,13 @@ export function isAdmissionApplication(value) {
 }
 
 export function isAdmissionApplicationList(value) {
-  return !!value && typeof value === "object" && !Array.isArray(value) && Array.isArray(value.items) &&
-    value.items.length <= 100 && Number.isInteger(value.limit) && value.limit >= 1 && value.limit <= 100 &&
-    value.items.every(isAdmissionApplication);
+  if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray(value.items) ||
+      value.items.length > 100 || !Number.isInteger(value.limit) || value.limit < 1 || value.limit > 100 ||
+      !value.items.every(isAdmissionApplication)) return false;
+  const ids = new Set();
+  for (const item of value.items) {
+    if (ids.has(item._id)) return false;
+    ids.add(item._id);
+  }
+  return true;
 }
