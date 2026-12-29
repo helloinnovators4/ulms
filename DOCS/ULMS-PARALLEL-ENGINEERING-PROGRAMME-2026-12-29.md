@@ -129,3 +129,8 @@ The first run for the schema-alignment increment exposed an incorrect ISBN-10 te
 ### PLT-003 MAC registry exact-head verification completion — 2026-12-29 01:25 UTC
 
 Correction to the earlier pending-audit note: companion PR #461 head `a72baa8f7884d32ea169e43ea4bab4c5f2edeccf` now has successful exact-head results for ULMS CI, MongoDB replica-set, CodeQL, dependency audit, canonical register validation and TypeScript/JavaScript analysis. PR remains draft and is not merged or module-accepted; review and remaining authenticated config lifecycle, atomic revision promotion, audit/outbox, MAC UI, Vercel synchronization and end-to-end acceptance are still required.
+
+ 
+### FIN financial-award policy exact-head CI completion — 2026-12-29 01:30 UTC
+
+Companion PR #462 exact-head `60b89de71141ac466e1b18c87a15fa0e6a203b77` now passes ULMS CI, MongoDB replica-set, CodeQL, dependency audit, canonical register validation and TypeScript/JavaScript analysis. Earlier failed runs remain documented as diagnostic evidence; the final exact-head run is green. PR remains draft and is not merged or FIN-module accepted. Full lifecycle, tenant-bound authorization, funding/eligibility resolution, transactional persistence, maker-checker workflow, audit/outbox, API/UI and end-to-end acceptance remain outstanding.
