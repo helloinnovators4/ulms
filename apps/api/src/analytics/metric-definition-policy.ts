@@ -17,11 +17,13 @@ function isSensitiveFieldPath(value: string): boolean {
     tokens.some(token => identitySubjects.has(token)) && tokens.some(token => ["id", "identifier", "number", "no"].includes(token));
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function plain(value: unknown): value is Record<string, any> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function assertFields(value: Record<string, any>, allowed: Set<string>): void {
   for (const key of Reflect.ownKeys(value)) {
     if (typeof key !== "string") throw new TypeError("Metric definition must not contain symbol properties.");
@@ -56,7 +58,9 @@ function parseDimensions(value: unknown): readonly string[] {
 }
 function text(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 &&
-    value.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(value);
+    value.trim().length <= max &&
+    // eslint-disable-next-line no-control-regex
+    !/[\u0000-\u001f\u007f]/.test(value);
 }
 
 /**
@@ -113,6 +117,7 @@ export function createMetricDefinition(input: unknown) {
     throw new TypeError("Platform aggregate metrics require a minimum cohort size of at least 10.");
   }
   if (!LIFECYCLE.has(input.lifecycle)) throw new TypeError("Metric lifecycle is invalid.");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const definition: Record<string, any> = {
     schemaVersion: 1,
     metricId: input.metricId,
