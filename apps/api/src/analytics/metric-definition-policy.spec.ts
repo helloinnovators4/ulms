@@ -1,4 +1,3 @@
-import { describe, expect, it } from "@jest/globals";
 import { createMetricDefinition } from "./metric-definition-policy";
 
 const valid = {
