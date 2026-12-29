@@ -14,7 +14,7 @@ export const PLATFORM_CONFIGURATION_VALIDATOR: Document = {
       scope: { enum: ['platform', 'tenant'] },
       tenantId: { bsonType: ['string', 'null'], minLength: 2, maxLength: 128 },
       configKey: { bsonType: 'string', minLength: 1, maxLength: 160, pattern: '^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$' },
-      revision: { bsonType: 'int', minimum: 1 },
+      revision: { bsonType: 'int', minimum: 1, maximum: 2147483647 },
       value: { bsonType: ['object', 'array', 'string', 'int', 'long', 'double', 'decimal', 'bool', 'null'] },
       isCurrent: { bsonType: 'bool' },
       createdBy: { bsonType: 'string', minLength: 1, maxLength: 256 },
