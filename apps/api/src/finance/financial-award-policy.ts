@@ -6,7 +6,7 @@ const UTC_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = new Set(['scholarship', 'sponsorship', 'waiver']);
 
 function snapshotRecord(value: unknown, allowedFields: readonly string[], label: string): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value) || utilTypes.isProxy(value)) {
+  if (typeof value !== 'object' || value === null || utilTypes.isProxy(value) || Array.isArray(value)) {
     throw new TypeError(label + ' must be a plain data object.');
   }
   try {
