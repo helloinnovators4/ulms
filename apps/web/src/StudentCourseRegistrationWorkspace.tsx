@@ -162,7 +162,9 @@ export default function StudentCourseRegistrationWorkspace({ request }: { reques
       <article className="panel metric-card"><span>REGISTRATION HISTORY</span><strong>{availability.enrollments === "ready" ? enrollments.length : "—"}</strong><small>{availability.enrollments === "ready" ? "Active and withdrawn records" : "Not verified"}</small></article>
     </div>
     <div className="result-history-filters">
-      <label>Find a course offering<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Course code, title or academic term…"/></label>
+      <label>Find a course offering<input aria-label="Find a course offering" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Course code, title or academic term…"/></label>
+      {query && <button type="button" className="btn secondary" onClick={() => setQuery("")}>Clear search</button>}
+      <p role="status" aria-live="polite">{availability.offerings === "ready" ? `Showing ${visibleOfferings.length} of ${offerings.length} eligible course offering(s)` : "Eligible offering count is not yet verified."}</p>
       <label className="inline-checkbox"><input type="checkbox" checked={showHistory} onChange={event => setShowHistory(event.target.checked)}/> Show withdrawn registration history</label>
     </div>
     <div className="table-scroll"><table className="data-table">
@@ -177,7 +179,7 @@ export default function StudentCourseRegistrationWorkspace({ request }: { reques
         {availability.offerings === "unavailable" && <tr><td colSpan={4}>Eligible course offerings are unavailable or could not be verified. No empty result is assumed.</td></tr>}
         {availability.offerings === "ready" && visibleOfferings.length === 0 && <tr><td colSpan={4}>No active course offerings match this search.</td></tr>}</tbody>
     </table></div>
-    <div className="panel-head"><div><h3>My enrolment history</h3><p>Only records linked to your verified active student identity are returned.</p></div></div>
+    <div className="panel-head"><div><h3>My enrolment history</h3><p role="status" aria-live="polite">{availability.enrollments === "ready" ? `Showing ${visibleHistory.length} of ${enrollments.length} enrolment record(s)` : "Enrolment history count is not yet verified."}</p><p>Only records linked to your verified active student identity are returned.</p></div></div>
     <div className="table-scroll"><table className="data-table">
       <caption>My course enrolment history, including course offering, registration date, status and available actions</caption>
       <thead><tr><th scope="col">Enrolment reference</th><th scope="col">Course offering</th><th scope="col">Registered</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
