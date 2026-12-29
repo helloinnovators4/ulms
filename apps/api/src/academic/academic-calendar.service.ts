@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { types as utilTypes } from 'node:util';
 import { TenantDocument } from '../database/tenant-scoped-collection';
 import { MongoDatabaseService, isMongoDuplicateKeyError } from '../database/mongo-database.service';
 import { AuthorizationService } from '../security/authorization.service';
@@ -21,7 +22,7 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const TEXT = (value: unknown, min: number, max: number): value is string =>
   typeof value === 'string' && value.trim().length >= min && value.trim().length <= max;
 function snapshotRecord(input: unknown, label: string, allowed: readonly string[]): Record<string, unknown> {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new BadRequestException(label + ' must be an object');
+  if (!input || typeof input !== 'object' || utilTypes.isProxy(input) || Array.isArray(input)) throw new BadRequestException(label + ' must be an object');
   const prototype = Object.getPrototypeOf(input);
   if (prototype !== Object.prototype && prototype !== null) throw new BadRequestException(label + ' must be a plain object');
   const result: Record<string, unknown> = Object.create(null);
@@ -61,7 +62,7 @@ export function normalizeAcademicCalendarDraft(input: unknown): Pick<AcademicCal
   const endDate = dateOnly(raw.endDate, 'Calendar end date');
   if (startDate > endDate) throw new BadRequestException('Calendar date range is invalid');
   const rawTerms = raw.terms;
-  if (!Array.isArray(rawTerms) || Object.getPrototypeOf(rawTerms) !== Array.prototype || rawTerms.length < 1 || rawTerms.length > 50) {
+  if (!Array.isArray(rawTerms) || utilTypes.isProxy(rawTerms) || Object.getPrototypeOf(rawTerms) !== Array.prototype || rawTerms.length < 1 || rawTerms.length > 50) {
     throw new BadRequestException('One to fifty calendar terms are required');
   }
   const termKeys = Reflect.ownKeys(rawTerms);
