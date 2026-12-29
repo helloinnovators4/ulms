@@ -148,3 +148,17 @@ Expanded both primary PR #1329 and companion PR #460 tests to reject malformed p
 ### LRN-007 attendance identifier and revision-boundary hardening — 2026-12-29 04:05 UTC
 
 Primary PR #1327 head `7020730567135f30b1fc9d708ce73b0199bdd56a` now passes all reported exact-head checks: CodeQL, production API image, dependency review, workspace install/typecheck/build, TypeScript/JavaScript analysis and governance. It rejects coercible non-string identifiers before conversion/side effects and fails closed at the BSON signed-32-bit revision ceiling, with regression coverage. This is a primary-only service increment. The companion mainline currently exposes the deterministic attendance policy but no equivalent tenant-scoped AttendanceService implementation was found in the source search; do not claim service parity. Companion service/API/persistence/audit/outbox/UI work remains an explicit gap. LRN-007 remains In Progress in both repositories.
+
+
+## Live mainline revalidation — 2026-12-29 04:47 UTC
+
+This update supersedes the initial main-head and inventory observations above where they differ. It is a read-only GitHub revalidation; it does not merge or accept any module.
+
+- Primary `developulms/ulms` main: `ecd544397e1b41b6e3c66b02390ab3a81d944a2b` (LRN-007 attendance identifier/revision-boundary hardening).
+- Companion `helloinnovators4/ulms` main: `74379ea756b6bab2ac744eb9ff47107605dfc75d` (finance payment-event history validation).
+- Exact-main push workflows inspected for both heads are green. Primary: ULMS CI, API container image, CodeQL and repository governance. Companion: ULMS CI, CodeQL, repository governance and dependency vulnerability audit. These checks validate the inspected commits, not all open PRs or all 91 modules.
+- Recursive main trees: 1,403 paths in primary and 610 in companion; neither response was truncated.
+- Current open PR inventory: 44 primary and 22 companion. All 66 observed PRs are drafts. Preserve their dependency stacks and review them individually; do not bulk-merge or close them.
+- Both current frontend catalogues contain exactly 91 unique modules across 16 workstreams, all 91 recorded as In progress, 0 Planned, and 0 Accepted/verified. In progress is a delivery-state label, not evidence of completion.
+- Five catalogue acceptance descriptions remain different between repositories: LRN-007, PPL-001, COM-002, OFF-002 and OPS-001. IDs, names, dependencies and status values match for these records; reconcile the acceptance evidence semantically before changing either copy.
+- The 29 December baseline therefore remains an active dual-repository programme, not a finished or production-accepted product. Continue implementation in parallel, keep architecture-native changes, and attach exact-head tests and parity evidence to every increment.
