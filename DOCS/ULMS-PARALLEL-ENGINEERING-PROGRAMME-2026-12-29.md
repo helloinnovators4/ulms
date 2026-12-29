@@ -79,3 +79,11 @@ Both were open and draft at the time of this follow-up. Companion PR #460 provid
 - This is a validation-policy foundation only. It does not yet wire persistence, authenticated MAC commands, tenant authorization, audit/outbox, or frontend workflows.
 
 All PRs listed above remain drafts. Green focused workflows do not establish module acceptance or authorize merging. Continue review, exact-head verification, integration and cross-repository parity before promotion.
+### MAC parity correction — 2026-12-29 00:25 UTC
+
+Companion PR #461 received a follow-up correction after its first exact-head typecheck identified an array-length descriptor typing error. The source now reads the array length through `Object.getOwnPropertyDescriptor(value, 'length')?.value`.
+
+- Corrected PR head: `386f95ed844545d93d4abbe593cb37ff794dd760`.
+- The earlier intermediate head `6d52f5a2b5380c6d565a433bc509166883801cb1` had a failing TypeScript check; that head is superseded and must not be treated as passing.
+- New exact-head checks for the corrected commit were queued/in progress at this refresh. No success is claimed until they complete.
+- Keep PR #461 draft; inspect the latest typecheck, unit-test, build, CodeQL, dependency and replica-set results before any promotion.
