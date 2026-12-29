@@ -204,3 +204,8 @@ Three companion repository module streams were refreshed and their PR descriptio
 - **FIN-006 — PR #454**, head `c56135833b356520308be5125b6aaae245e3048d`: refund transition records are safely re-snapshotted and validated before reads across review, provider submission and verified outcome transitions. All eight exact-head checks passed, including replica-set jobs.
 
 All three PRs remain draft and unmerged. These policy-boundary checks do not complete the underlying modules. ACA-007 still needs persistence, institution-approved progression policy, service wiring and appeals; FIN-006 still needs durable reservations, transactional ledger/outbox, authenticated provider outcomes and browser/HTTP acceptance. Finance parity across the two repositories remains a semantic audit task; selected primary equivalents exist, but equivalence is not assumed.
+
+
+## Cross-repository OFF-002 branch integration note — 2026-12-29 06:32 UTC
+
+Primary OFF-002 PR #705 is not mergeable because its feature branch diverges from its declared execution base by 30 commits ahead / 15 behind (merge base `a979154a1d11e016a257989cd2716c9d89754b64`). The primary PR description now records this measured divergence. Do not force-push, blindly rebase or merge; preserve the implementation and reconcile it deliberately against current canonical programme state. Primary exact-head CI and CodeQL passed; repository governance remains queued. Companion PR #466 remains a separate test-parity increment with all eight exact-head checks passing.
