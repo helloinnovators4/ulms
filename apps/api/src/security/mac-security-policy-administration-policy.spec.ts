@@ -1,4 +1,3 @@
-import { describe, expect, it } from "@jest/globals";
 import { BadRequestException } from "@nestjs/common";
 import { authorizeSecurityPolicyChange } from "./mac-security-policy-administration-policy";
 
