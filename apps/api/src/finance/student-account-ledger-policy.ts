@@ -65,7 +65,7 @@ function amount(value: unknown): number {
 function snapshotStudentLedger(value: unknown): StudentLedger {
   const fail = (): never => { throw new BadRequestException("Current student ledger is malformed or unsafe."); };
   try {
-    if (typeof value !== "object" || value === null || Array.isArray(value) || utilTypes.isProxy(value)) return fail();
+    if (typeof value !== "object" || value === null || utilTypes.isProxy(value) || Array.isArray(value)) return fail();
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return fail();
     const allowed = ["tenantId", "accountId", "currency", "entries", "balanceMinor"];
@@ -79,7 +79,7 @@ function snapshotStudentLedger(value: unknown): StudentLedger {
     const tenantId = id(snapshot.tenantId, "ledger.tenantId");
     const accountId = id(snapshot.accountId, "ledger.accountId");
     if (!isCurrency(snapshot.currency)) return fail();
-    if (!Array.isArray(snapshot.entries) || utilTypes.isProxy(snapshot.entries) || Object.getPrototypeOf(snapshot.entries) !== Array.prototype ||
+    if (utilTypes.isProxy(snapshot.entries) || !Array.isArray(snapshot.entries) || Object.getPrototypeOf(snapshot.entries) !== Array.prototype ||
         !Number.isSafeInteger(snapshot.entries.length) || snapshot.entries.length > MAX_LEDGER_ENTRIES ||
         !Number.isSafeInteger(snapshot.balanceMinor)) return fail();
     const entryKeys = Reflect.ownKeys(snapshot.entries);

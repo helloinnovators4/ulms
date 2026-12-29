@@ -89,6 +89,15 @@ describe("FIN-007 reconciliation preview policy", () => {
     expect(() => preview([line({ direction: "sideways" })])).toThrow(BadRequestException);
   });
 
+  it("rejects revoked record and array proxies before native reflection", () => {
+    const record = Proxy.revocable({}, {});
+    const array = Proxy.revocable([], {});
+    record.revoke();
+    array.revoke();
+    expect(() => createReconciliationPreview(record.proxy)).toThrow(BadRequestException);
+    expect(() => createReconciliationPreview({ settlementLines: array.proxy, sourceRecords: [] })).toThrow(BadRequestException);
+  });
+
   it("rejects safe-integer overflow and hostile Proxy reflection traps", () => {
     const lines = [
       line({ lineId: "overflow-1", amountMinor: Number.MAX_SAFE_INTEGER }),

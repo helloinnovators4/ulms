@@ -29,7 +29,7 @@ export type PaymentReceipt = Readonly<{
 }>;
 
 function plain(value: unknown): value is Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value) || utilTypes.isProxy(value)) return false;
+  if (!value || typeof value !== "object" || utilTypes.isProxy(value) || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
 }

@@ -150,6 +150,18 @@ describe('FIN-002 append-only student account ledger policy', () => {
     }))).toThrow(BadRequestException);
   });
 
+  it('rejects revoked current-ledger and history-array proxies before reflection', () => {
+    const revokedLedger = Proxy.revocable({}, {});
+    revokedLedger.revoke();
+    expect(() => appendStudentLedgerEntry(revokedLedger.proxy as never, entry())).toThrow(BadRequestException);
+    const valid = appendStudentLedgerEntry(null, entry());
+    const revokedEntries = Proxy.revocable([...valid.entries], {});
+    revokedEntries.revoke();
+    expect(() => appendStudentLedgerEntry({ ...valid, entries: revokedEntries.proxy }, entry({
+      entryId: 'entry-002', idempotencyKey: 'second-entry',
+    }))).toThrow(BadRequestException);
+  });
+
   it('rejects decorated or subclassed historical entry arrays', () => {
     const valid = appendStudentLedgerEntry(null, entry());
     const decorated = [...valid.entries];

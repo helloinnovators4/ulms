@@ -84,6 +84,15 @@ describe('FIN-004 immutable payment receipt policy', () => {
     expect(() => createVerifiedPaymentReceipt(input)).toThrow(/accessor-backed/);
   });
 
+  it('rejects revoked receipt and settlement proxies without throwing', () => {
+    const receipt = Proxy.revocable({ ...valid() }, {});
+    const settlement = Proxy.revocable({ ...valid().settlement }, {});
+    receipt.revoke();
+    settlement.revoke();
+    expect(() => createVerifiedPaymentReceipt(receipt.proxy)).toThrow(/plain object/);
+    expect(() => createVerifiedPaymentReceipt({ ...valid(), settlement: settlement.proxy })).toThrow(/settlement evidence is required/);
+  });
+
   it('rejects proxy-backed receipt and settlement objects without invoking proxy traps', () => {
     const throwingProxy = (value: object) => new Proxy(value, {
       getPrototypeOf() { throw new Error('proxy trap executed'); },

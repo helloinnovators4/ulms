@@ -34,6 +34,14 @@ describe('FIN-006 refund policy', () => {
     expect(() => createRefundRequest(accessor, tenant, 'maker', payment(), ledger())).toThrow(BadRequestException);
     expect(invoked).toBe(false);
   });
+  it('rejects revoked refund input and prior-refund array proxies before reflection', () => {
+    const revokedInput = Proxy.revocable(input(), {});
+    const revokedPrior = Proxy.revocable([], {});
+    revokedInput.revoke();
+    revokedPrior.revoke();
+    expect(() => createRefundRequest(revokedInput.proxy, tenant, 'maker', payment(), ledger())).toThrow(BadRequestException);
+    expect(() => createRefundRequest(input(), tenant, 'maker', payment(), ledger(), revokedPrior.proxy)).toThrow(BadRequestException);
+  });
   it('enforces maker-checker separation and ordered state transitions', () => {
     const current = request();
     expect(() => reviewRefundRequest(current, tenant, 'finance-maker', { decision: 'approved', reviewedAt: '2026-12-22T10:05:00.000Z', reason: 'same actor' })).toThrow(BadRequestException);
