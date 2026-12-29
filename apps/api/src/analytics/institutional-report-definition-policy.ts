@@ -55,7 +55,9 @@ function strictArray(value: unknown, field: string, min: number, max: number): u
 
 function boundedText(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 &&
-    value.trim().length <= max && !/[\u0000-\u001f\u007f]/.test(value);
+    value.trim().length <= max &&
+    // eslint-disable-next-line no-control-regex
+    !/[\u0000-\u001f\u007f]/.test(value);
 }
 function safeField(value: unknown): value is string {
   return boundedText(value, 160) && FIELD.test(value) && !SENSITIVE_FIELD.test(value);
