@@ -277,3 +277,13 @@ GitHub's authoritative PR metadata confirms #1270 was already merged on 2026-12-
 - Companion repository still has no matching ANA institutional-report-definition policy/test files in its current tree; no source parity is claimed. This checkpoint is mirrored as documentation only.
 - **ANA-004 PR #1338:** exact head `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e` now has all five required workflows successful (dependency review, ULMS CI, repository governance, API container image and CodeQL). The PR remains draft and its policy-only increment does not complete ANA-004.
 - ANA-001 remains in progress: persistence/versioning, query execution, tenant-scoped service/controller authorization, runtime cohort enforcement, audit/outbox, export delivery, dashboards and live acceptance remain outstanding.
+
+
+## MAC-003 hostile-input hardening — 2026-12-29
+
+- **Primary PR #1340** adds descriptor-based immutable snapshots and proxy rejection to the existing security-policy command, privileged context, approval and current-policy boundaries. Approval arrays reject holes, accessors, proxies and custom properties without invoking getters. Regression tests cover revoked/throwing proxies, hidden properties and accessor non-invocation.
+- Exact head: `77e19148d00a85d3ccbdbb6f574d88d4bbebefcd`. Initial exact-head CI observation: Review dependency changes: queued; Build production API image: queued; Analyze TypeScript and JavaScript: queued; Workspace install, typecheck and build: queued; Required governance documents: queued. PR is draft, unmerged, and remains a policy hardening increment; authenticated MAC workspace, persistent policy registry, live IAM grant lookup and transaction-coupled audit/outbox are not implemented by this change.
+
+## ANA CI refresh — 2026-12-29
+
+- ANA-004 PR #1338 exact head `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e`: CodeQL: success; Review dependency changes: success; Required governance documents: success; Build production API image: success; Workspace install, typecheck and build: success; Analyze TypeScript and JavaScript: success. It remains draft and policy-only.
