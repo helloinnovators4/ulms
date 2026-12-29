@@ -83,6 +83,22 @@ describe('scoped offline cache parity foundation', () => {
     expect(calls).toBe(0);
   });
 
+  it('rejects accessor-backed and sparse arrays without invoking array getters', async () => {
+    const cache = createScopedOfflineCache({ storage: memoryStorage(), now: () => 1000 });
+    let calls = 0;
+    const accessorArray: unknown[] = [];
+    Object.defineProperty(accessorArray, '0', {
+      enumerable: true,
+      configurable: true,
+      get() { calls += 1; return 'unsafe'; },
+    });
+    accessorArray.length = 1;
+    await expect(cache.put({ ...base, payload: { sections: accessorArray } })).rejects.toThrow('OFFLINE_PAYLOAD_INVALID');
+    const sparseArray = new Array(1);
+    await expect(cache.put({ ...base, payload: { sections: sparseArray } })).rejects.toThrow('OFFLINE_PAYLOAD_INVALID');
+    expect(calls).toBe(0);
+  });
+
   it('snapshots caller identity before asynchronous storage can observe later mutation', async () => {
     let release!: () => void;
     const storage = memoryStorage();
