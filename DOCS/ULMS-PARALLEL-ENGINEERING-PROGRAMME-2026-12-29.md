@@ -119,3 +119,8 @@ Updated companion PR #455 to match the primary library create-command contract r
 ### FIN financial-award policy verification correction — 2026-12-29 01:10 UTC
 
 PR #462's first full CI run exposed a date-regex escaping defect in the newly added award policy; the date validator was corrected. A subsequent lint run exposed an ESLint `no-control-regex` violation; bounded control-character detection was rewritten using character-code checks. A revoked-Proxy ordering defect was also corrected so Proxy detection precedes `Array.isArray`, with regression coverage for revoked proposal and approval inputs. The latest exact head is `60b89de71141ac466e1b18c87a15fa0e6a203b77`; fresh CI is pending/starting. No module acceptance is claimed.
+
+ 
+### LIB-001 test correction — 2026-12-29 01:20 UTC
+
+The first run for the schema-alignment increment exposed an incorrect ISBN-10 test fixture (the sample check digit was invalid), not a policy implementation defect. Replaced it with a checksum-valid ISBN-10 fixture and retained the normalization assertion. The exact current PR #455 head is `abc8279c29bfaf13c773eae17f3d9aec1019f144`; fresh CI checks are queued/running. Earlier failed run is retained as diagnostic evidence; do not treat it as a pass.
