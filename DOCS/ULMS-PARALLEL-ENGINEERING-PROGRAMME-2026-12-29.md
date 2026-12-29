@@ -259,3 +259,10 @@ This reconciliation records verified current-main state and branch safety. It do
 
 ## Correction — PR #1270 merge state — 2026-12-29
 GitHub's authoritative PR metadata confirms #1270 was already merged on 2026-12-27 at merge commit `bcc041028cbb2b7fc21efe42c07a865b504b0f33`. The earlier wording describing it as an open duplicate/non-mergeable candidate was incorrect and is superseded. The six successful checks and current-main source/test verification remain valid.
+
+## ANA analytics privacy hardening — 2026-12-29
+
+- **ANA metric-definition policy:** primary PR #1338 adds the sensitive-field classifier to aggregation value and time fields, closing a privacy gap where dimensions were guarded but fields such as student email, learner phone, person name, credentials, national identifiers and birth dates could still be selected for metric aggregation/time. Regression tests cover both value and time positions and retain safe business-field behavior.
+- Exact PR head: `5b34718b84dad505d2121151965955950d460d43`. Five required checks were queued at the initial exact-head observation; no CI pass is claimed yet. PR #1338 is draft and targets current `main`.
+- Companion repository does not yet contain the matching ANA metric-definition policy/test files, so source parity cannot be claimed. The change is documented here pending a matching companion implementation or explicit evidence that the companion has a different canonical analytics layout.
+- This is a policy-definition increment only. Metric persistence, query execution, tenant enforcement, runtime minimum-cohort enforcement, dashboards, export controls and live acceptance remain outstanding. ANA remains In progress.
