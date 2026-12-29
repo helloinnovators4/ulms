@@ -89,7 +89,7 @@ describe('LIB-001 catalog input policy', () => {
 
   it('validates ISBN checksums and publication year bounds', () => {
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), isbn: '9780306406158' }, tenant)).toThrow(BadRequestException);
-    expect(snapshotLibraryCatalogEntry({ ...valid(), isbn: '0-306-40615-x' }, tenant).isbn).toBe('030640615X');
+    expect(snapshotLibraryCatalogEntry({ ...valid(), isbn: '0-306-40615-2' }, tenant).isbn).toBe('0306406152');
     expect(() => snapshotLibraryCatalogEntry({ ...valid(), publicationYear: 1200 }, tenant)).toThrow(BadRequestException);
   });
 });
