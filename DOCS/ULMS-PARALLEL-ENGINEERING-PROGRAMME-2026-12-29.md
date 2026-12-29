@@ -110,3 +110,12 @@ Opened companion draft PR #462 (`parity/fin-award-evidence-policy-20261229`) as 
 ### PLT-003 CI follow-up — 2026-12-29 00:45 UTC
 
 Companion PR #461 exact-head ULMS CI, CodeQL, repository governance and MongoDB replica-set test are successful on `a72baa8f7884d32ea169e43ea4bab4c5f2edeccf`; dependency vulnerability audit remains pending. PR remains draft and unaccepted pending that audit and review.
+
+ 
+### LIB-001 primary/companion contract reconciliation — 2026-12-29 01:10 UTC
+
+Updated companion PR #455 to match the primary library create-command contract rather than a divergent generic catalogue shape. Required fields now include accession number, title, creators and supported material type; the companion accepts the same material types, applies primary-aligned accession/title/array/year bounds, normalizes ISBN, treats subjects as optional and defaults them to an empty list. Tests now exercise the contract boundary, immutable tenant-bound snapshots, hostile reflection, array edge cases and bibliographic validation. PR #455 remains draft; exact-head CI is running and service/controller persistence, holdings/circulation, transactional audit/outbox, frontend and live acceptance remain outstanding.
+
+### FIN financial-award policy verification correction — 2026-12-29 01:10 UTC
+
+PR #462's first full CI run exposed a date-regex escaping defect in the newly added award policy; the date validator was corrected. A subsequent lint run exposed an ESLint `no-control-regex` violation; bounded control-character detection was rewritten using character-code checks. A revoked-Proxy ordering defect was also corrected so Proxy detection precedes `Array.isArray`, with regression coverage for revoked proposal and approval inputs. The latest exact head is `60b89de71141ac466e1b18c87a15fa0e6a203b77`; fresh CI is pending/starting. No module acceptance is claimed.
