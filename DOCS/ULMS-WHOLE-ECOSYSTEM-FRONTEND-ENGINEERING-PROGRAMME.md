@@ -1,0 +1,123 @@
+# ULMS Whole-Ecosystem Frontend Engineering Programme
+
+**Programme baseline:** 2026-12-30  
+**Canonical product scope:** 91 atomic modules across 16 product workstreams  
+**Delivery model:** parallel, dependency-governed engineering  
+**Status rule:** a route, mock screen, policy helper, scaffold, documentation entry or green CI run is not a completed module.
+
+## 1. Objective
+
+Deliver one coherent, responsive, accessible, authenticated ULMS frontend across the full university and platform lifecycle. The frontend must be connected to real, authorized APIs and durable domain workflows; it must not simulate unfinished business operations or present fixtures as live institutional data.
+
+The approved foundation remains React, TypeScript, Vite and Tailwind CSS, with responsive web and PWA delivery, modular workspaces, multi-card and multi-tab interfaces, dedicated specialist consoles, and Google Fonts across the ecosystem.
+
+## 2. Scope and source of truth
+
+The canonical atomic module catalogue is `DOCS/ULMS-91-Module-Catalog.md`. Preserve all 91 module IDs, dependencies, workstream labels and acceptance criteria. The 16 workstreams are the programme's parallel delivery lanes; they are not substitutes for the atomic module register.
+
+The latest catalogue checkpoint recorded 91 modules In Progress, 0 Planned, 0 fully implemented and verified, and 0 production accepted. In Progress means partial or active delivery. These counts must be refreshed from the live canonical catalogue and implementation evidence before every status report; do not reuse older 75/16 snapshots as current status.
+
+The primary development repository and this recovered companion repository have independent code histories. Do not claim code/runtime parity from mirrored documentation. Preserve each repository's unique source, tests, migrations, security boundaries and acceptance evidence. The primary repository remains the canonical source for the broad 91-module development baseline; changes in this companion must be ported or reconciled by reviewed subsystem/file batches and verified in both repositories.
+
+## 3. Parallel workstreams
+
+Run these lanes concurrently where dependencies permit:
+
+1. Platform and tenant foundations — tenant provisioning, configuration, feature flags, organization hierarchy, localization and tenant context.
+2. Identity and access management — OIDC/session lifecycle, MFA, RBAC, ABAC, privileged access, user lifecycle, audit and secrets.
+3. Academic administration — calendar/terms, faculties, programmes, curriculum, courses, offerings, admissions, enrollment, progression and timetable.
+4. Learning operations — course workspace, content, activities, assignments, assessment, gradebook, attendance and discussions.
+5. Records and credentialing — student records, identity lifecycle, transcripts, credentials, verification and records governance.
+6. People and workforce — student/staff profiles, faculty responsibilities, assignments, availability and workforce lifecycle.
+7. Finance — fees, billing, payments, ledger, scholarships/waivers, reconciliation and financial reporting.
+8. Library and knowledge services — catalogue, circulation, reservations, fines, digital resources and access governance.
+9. Communications — announcements, inbox/notifications, messaging, preferences, delivery channels and consent.
+10. Master Admin Console (MAC) — tenant/platform configuration, security policies, integration/provider registry, deployment control, environment configuration and isolated demo-data governance.
+11. Master Admin Dashboard (MAD) — authoritative platform/service health, tenant onboarding/activity, performance, capacity, finance aggregates and alerts.
+12. Integration and orchestration — adapters, webhooks, idempotency, durable events/outbox, payments and hosting/infrastructure orchestration.
+13. Developer ecosystem — API gateway, credentials/scopes/quotas, SDKs and extension registry/lifecycle.
+14. Offline and device capabilities — installable PWA, safe local persistence, durable synchronization, conflict resolution and Device SDK/registration.
+15. Operations and reliability — workers/jobs, telemetry, health/alerts, backup/restore, deployment and incident/disaster recovery.
+16. Reporting, search and data insights — report definitions/execution, analytics, secure exports and tenant/permission-aware search.
+
+The ten principal AI product domains are an integrated delivery priority within this programme: ULMS AI Lecturer & Classroom, AI Curriculum & Discovery, AI Exams & Assessment, AI Admissions, AI Programme Matching, AI Essay Coach, AI Career Intelligence, AI Student Support, AI Research Intelligence and AI Institutional Intelligence. Build them on shared ULMS Intelligence Core capabilities, not as disconnected chat demos. Keep the broader AI portfolio and shared services mapped to the canonical AI architecture and research register.
+
+## 4. Frontend completion contract
+
+Every module must have a traceable frontend/API/security/acceptance record. Depending on the module, the contract includes:
+
+- A discoverable workspace and stable deep link, with role-appropriate navigation and clear institutional context.
+- Responsive layouts for mobile, tablet and desktop; accessible headings, landmarks, labels, keyboard interaction, focus handling, status announcements and WCAG 2.2 AA verification.
+- Loading, empty, success, validation, permission-denied, stale-data, conflict, offline and recoverable-error states.
+- Runtime-validated API requests and responses; stale-request protection; pagination and bounded data access where needed.
+- Real authenticated API integration, trusted tenant context, RBAC/ABAC enforcement and server-side authorization. Hiding a button is never an authorization boundary.
+- Durable persistence, optimistic concurrency, idempotency and transactional audit/outbox behavior for consequential mutations.
+- Human review and explicit institutional policy controls for consequential academic, identity, financial and AI decisions.
+- Unit/contract tests, component/accessibility tests, API integration tests, replica-set tenant-isolation/transaction tests where applicable, and browser E2E on the exact candidate commit.
+- Documentation and module catalogue status updated with commit, CI and acceptance evidence.
+
+Do not label a module complete until its whole user-facing workflow, API/domain lifecycle, authorization, tenant isolation, persistence, observability and required acceptance tests pass. Production acceptance additionally requires deployment and operational evidence.
+
+## 5. Shared experience architecture
+
+Build and reuse a single design system and application shell rather than parallel one-off implementations:
+
+- Shared tokens, typography (Google Fonts), navigation, workspace tabs, cards, tables, forms, dialogs, status/feedback components and error boundaries.
+- Role-aware workspaces for students, lecturers, faculty, registrars, finance, library, institutional leadership, developers and platform operators.
+- Consistent tenant/institution/campus context and permission-aware actions.
+- Searchable module catalogue with truthful delivery status and links to the real workspace.
+- Common notification, activity, profile, preferences, help and support surfaces.
+- Accessible responsive dashboards and data visualizations with explicit source/freshness metadata.
+- PWA installation/update UX separated from offline-data claims. Never cache credentials or imply that protected academic/financial/identity workflows work offline unless their security and synchronization contracts are accepted.
+
+## 6. MAC and MAD boundary
+
+MAC is the privileged control plane: it configures and governs tenants, platform configuration, security, integrations, infrastructure and deployment. Sensitive values are references to a managed secret store, never displayed as plaintext. Environment configuration changes require scoped authorization, approval, audit, versioning, drift detection and verified provider synchronization.
+
+MAD is the read-oriented operational visibility plane. It must report source-attributed, freshness-aware health, onboarding, service, capacity, finance and alert data. Unknown or stale telemetry must not be presented as healthy. MAC and MAD share identity, authorization, audit, tenant context and platform services.
+
+Demo data remains synthetic, explicitly isolated and non-production. Production seeding is disabled and prohibited by default.
+
+## 7. AI frontend boundary
+
+AI products must use the shared Intelligence Core, model/provider gateway, tenant-aware knowledge retrieval, consent/access controls, evaluation and safety governance. The UI must identify generated content, cite retrieved institutional sources where available, expose uncertainty and provenance, and route consequential decisions to authorized human review. AI must not silently alter official academic, identity or financial records.
+
+## 8. Execution sequence and parallelism
+
+Work in parallel across all 16 lanes, subject to dependency gates:
+
+- **Foundation lane:** shared shell/design system, identity/session, trusted tenant context, permissions, API contracts, audit, telemetry and MongoDB-native persistence.
+- **Domain lanes:** implement complete vertical slices in each workstream, reusing shared components and contracts.
+- **Cross-domain lane:** integrate academic lifecycle, student records, people, finance, library, communications, reporting and AI through versioned APIs/events.
+- **Control-plane lane:** MAC/MAD, integrations, hosting/deployment, secrets, operations and recovery.
+- **Experience lane:** accessibility, responsive behavior, PWA/device lifecycle, localization, search and role navigation.
+- **Acceptance lane:** continuously test exact candidate commits, tenant boundaries, concurrency, failure/recovery, browser workflows and deployment readiness.
+
+A dependency may block a specific mutation or production capability, but must not stop independent frontend/API work in other lanes. Where backend services are not ready, expose a clearly labelled, non-mutating capability boundary rather than a fake successful workflow.
+
+## 9. Repository delivery and reconciliation
+
+For each delivery batch:
+
+1. Inspect both repositories' current mainline, open PRs, branch state and latest exact-head CI before editing.
+2. Identify the authoritative implementation and unique value in each repository; compare files semantically, not by path alone.
+3. Preserve security hardening, tests, migrations, lockfiles, workflows and historical acceptance evidence.
+4. Make small, reviewable, dependency-aware changes on a named branch and open a PR where repository access permits.
+5. Run the relevant install, lint, typecheck, unit/contract, build, API, replica-set and browser checks. Report unavailable checks explicitly.
+6. Reconcile approved changes to the other repository; fetch both resulting files and verify content/behavior parity.
+7. Update the canonical module catalogue, frontend coverage matrix, live acceptance register, roadmap and parity register in the same delivery batch.
+8. Report commits, PRs, CI runs, verified behavior, remaining blockers and exact module status. Never infer completion from implementation presence alone.
+
+## 10. Immediate engineering priorities
+
+- Reconcile the current primary/companion frontend trees and verify which implementation is authoritative for each workspace.
+- Inspect the live React application shell, workspace routing, module catalogue data and coverage/acceptance tests before changing navigation or adding duplicate screens.
+- Prioritize missing or partial end-to-end frontend vertical slices across the 91-module catalogue, while continuing existing work in parallel.
+- Close API-backed route wiring, role navigation, shared UI migration, responsive/accessibility gaps and honest loading/error/permission states.
+- Complete MAC environment/configuration and provider synchronization controls; complete MAD telemetry and operational visibility.
+- Integrate the ten principal AI products through the shared Intelligence Core.
+- Complete browser E2E, real replica-set acceptance and deployment verification; retain zero-complete status until the full contract is evidenced.
+
+## 11. Current execution record
+
+This document establishes the programme contract and workstream structure. It does not itself implement frontend features, run CI, prove repository parity or change any module's status. The next engineering record must identify actual changed files, commits, exact-head test results and accepted workflows. No completion is claimed by this programme document.
