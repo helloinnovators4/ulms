@@ -173,3 +173,12 @@ Primary PR #1334 adds forward migration 0067 to correct a persistence mismatch: 
 ## Cross-repository CI verification update — 2026-12-29
 
 The primary repository's PLT-003 forward-migration PR #1334 head `b9ae2ae27bbf3a60b666aaa352ad5c2d91e8d755` has now completed all five observed GitHub Actions workflows successfully: Dependency review, ULMS API container image, ULMS continuous integration, CodeQL, and Repository governance. Primary PR #1334 remains a draft and has not been merged. Companion PR #461's previously observed checks passed on its recorded head. These results are branch/commit scoped and do not establish live replica-set, authenticated API, MAC UI, provider synchronization, or end-to-end acceptance. PLT-003 remains In progress in both repositories.
+
+
+## Additional cross-repository module hardening — 2026-12-29
+
+- Primary REC-001 PR #722 hardens MongoDB score-history migration 0060 with `additionalProperties: false` and a regression assertion. Latest observed head `008994f00d8e3b64fe9a6029aba7a3743b352840`; draft; no exact-head CI pass observed yet.
+- Primary OFF-002 PR #705 rejects sparse/accessor-backed offline arrays without invoking getters and adds tests. Latest observed head `8fc172d21d97753274bef2a3038f63d42af0f21c`; draft; workflows were queued/pending at last check.
+- Companion OFF-002 PR #466 adds matching regression tests to the companion's existing descriptor-safe offline cache implementation. Latest head `b7fe7b9f8db41e0f0eeb1d964fbb2a9e15e65c0d`; draft; CI not yet verified.
+
+These changes do not mark REC-001 or OFF-002 complete. Remaining acceptance includes explicit institutional permission grants/role matrix, replica-set transaction tests, browser IndexedDB lifecycle, authenticated scope wiring, encryption/key management, durable sync sender, cross-tab concurrency, revocation purge and offline E2E.
