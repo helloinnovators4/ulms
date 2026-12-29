@@ -31,6 +31,15 @@ describe('MacPlatformGrantInventory', () => {
     expect(screen.getByText(/no grants match the current page filters/i)).toBeTruthy();
   });
 
+  it('refreshes the grant inventory through a new authenticated read', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [item], nextCursor: null }) } as Response);
+    render(<MacPlatformGrantInventory accessToken="verified-admin-token" />);
+    expect(await screen.findByText('platform.grant.manage')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /refresh platform grant inventory/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe('Bearer verified-admin-token');
+  });
+
   it('does not render records when the API returns an invalid inventory page', async () => {
     fetchMock.mockResolvedValue({
       ok: true, status: 200, json: async () => ({ items: [{ actorId: 'admin' }], nextCursor: null }),
