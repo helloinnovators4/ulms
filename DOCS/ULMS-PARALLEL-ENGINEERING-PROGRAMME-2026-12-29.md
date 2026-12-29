@@ -209,3 +209,16 @@ All three PRs remain draft and unmerged. These policy-boundary checks do not com
 ## Cross-repository OFF-002 branch integration note — 2026-12-29 06:32 UTC
 
 Primary OFF-002 PR #705 is not mergeable because its feature branch diverges from its declared execution base by 30 commits ahead / 15 behind (merge base `a979154a1d11e016a257989cd2716c9d89754b64`). The primary PR description now records this measured divergence. Do not force-push, blindly rebase or merge; preserve the implementation and reconcile it deliberately against current canonical programme state. Primary exact-head CI and CodeQL passed; repository governance remains queued. Companion PR #466 remains a separate test-parity increment with all eight exact-head checks passing.
+
+
+## Learning / results and current catalogue refresh — 2026-12-29 06:34 UTC
+
+Primary mainline canonical catalogue commit `4bf37394858916cacd7f053ac6dc3c6a1be1da09` contains 91 unique module rows: **91 In progress / 0 Planned / 0 fully implemented and verified**. These are execution labels, not acceptance. Historical feature-branch snapshots such as 30/61 must not be copied over current mainline status. Companion mainline catalogue independently contains 91 rows with the same 91/0/0 status split.
+
+- **REC-002 — primary PR #723**, head `bb5ba6811be855888af44e6ffa02bc16015ce2e4`: all six exact-head checks passed. Implements permissioned review queue, submitted-only bounded reads, metadata minimization, transactional outbox and moderation workspace queue states. Its branch is 34 ahead / 2 behind its REC-001 base; still a stacked draft. Institutional role mapping, full segregation, replica-set concurrency and browser/publication acceptance remain open.
+- **LRN-006 — primary PR #694**, head `1d63b4b960084abe71529caf9825969b3ad833a9`: all six exact-head checks passed. Implements assignment grading policies, immutable grade records, MongoDB validators/indexes, outbox and responsive teaching workspace. Branch is 29 ahead / 7 behind COM-004 template-versioning base; still a stacked draft. Student release, delegated review/regrade, appeals and live replica-set/browser acceptance remain open. The stale 30/61 status statement was corrected in the PR description.
+- **FIN-006 — primary PR #740**, head `8163934a67e6974e8a4849a9af60860ef11cce73`: CodeQL, governance and TypeScript/JavaScript analysis passed; workspace install/typecheck/build failed. Branch is 20 ahead / 13 behind its execution base and non-mergeable. The stale exact-head pass claim was corrected; build failure and branch reconciliation remain required.
+- **FIN-003 / LIB-005 — primary PR #1270** merged 2026-12-27, adding recognized ISO currency validation to payment intent/provider outcome and fine assessment policy. This is a partial hardening increment only.
+- **Companion finance/academic hardening PRs #454, #456 and #457** remain drafts with eight successful exact-head checks apiece; these do not promote FIN-006 or ACA-007 to complete.
+
+Keep both repository catalogues aligned at 91/0/0 and preserve the distinction between implementation status and verified acceptance. Do not merge stale stacked branches on the strength of feature CI alone.
