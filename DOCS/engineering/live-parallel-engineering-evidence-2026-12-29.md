@@ -27,3 +27,10 @@ All listed PRs had successful exact-head required checks recorded before merge. 
 ## Programme status
 
 The canonical scope remains 91 modules across 16 workstreams. The latest inspected catalogue records 91 In Progress, 0 Planned and 0 fully verified/accepted. In Progress is not completion. Do not mark modules accepted without complete applicable service, tenant security, persistence, transaction, audit/outbox, frontend, replica-set and operational evidence.
+
+
+## Companion attendance implementation source audit — 2026-12-29
+
+A fresh default-branch code search for `AttendanceService` returned no matching implementation in `helloinnovators4/ulms`. The companion source tree does have a native MongoDB database service and replica-set transaction integration tests, but no companion attendance lifecycle service was found in the searched source. Therefore LRN-007 code parity is not present merely because the catalogue row or documentation exists.
+
+The companion-native implementation task remains: trusted request-scoped tenant context; attendance session creation and controlled lifecycle; roster snapshot and membership authorization; idempotent learner attendance marking; reasoned corrections with immutable history; optimistic concurrency; transaction-coupled audit and outbox; strict validator/index migration; HTTP cross-tenant negatives; replica-set concurrent update/retry tests; and a responsive authenticated workspace. Reuse the companion's `apps/api` database and security conventions, not primary `services/api` files. Do not add a disconnected helper and call it parity.
