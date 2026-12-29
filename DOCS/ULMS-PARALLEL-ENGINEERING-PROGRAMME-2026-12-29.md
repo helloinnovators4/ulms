@@ -143,3 +143,8 @@ Correction to the previous running status: companion PR #455 head `abc8279c29bfa
 ### FIN-003 cross-repository payment-event history regression expansion — 2026-12-29 03:55 UTC
 
 Expanded both primary PR #1329 and companion PR #460 tests to reject malformed prior history semantics: unsupported event type, invalid amount/currency, malformed or temporally inconsistent timestamps, unsupported verification method, empty verification identity and revoked nested event proxies. This extends parity beyond the already-added snapshot immutability, duplicate-ID and accessor checks. Latest heads: primary `188b0fb10379997bb398a2ee40b39d6ebbcf5361`; companion `6756ba8a20382e5cf4640fe5ddb7104e250b9a85`. New exact-head CI is queued/running; do not infer acceptance from the earlier green runs.
+
+ 
+### LRN-007 attendance identifier and revision-boundary hardening — 2026-12-29 04:05 UTC
+
+Primary PR #1327 head `7020730567135f30b1fc9d708ce73b0199bdd56a` now passes all reported exact-head checks: CodeQL, production API image, dependency review, workspace install/typecheck/build, TypeScript/JavaScript analysis and governance. It rejects coercible non-string identifiers before conversion/side effects and fails closed at the BSON signed-32-bit revision ceiling, with regression coverage. This is a primary-only service increment. The companion mainline currently exposes the deterministic attendance policy but no equivalent tenant-scoped AttendanceService implementation was found in the source search; do not claim service parity. Companion service/API/persistence/audit/outbox/UI work remains an explicit gap. LRN-007 remains In Progress in both repositories.
