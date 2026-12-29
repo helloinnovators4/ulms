@@ -10,7 +10,7 @@ export const STUDENT_PORTAL_DESTINATIONS: Array<{ id: WorkspaceId; label: string
   { id: "library", label: "Library services", detail: "Catalogue, loans, renewals and digital resources.", readiness: "planned" },
   { id: "communications", label: "Notices & messages", detail: "Institution announcements and direct communication.", readiness: "planned" },
   { id: "student-services", label: "Student support", detail: "Service requests, support cases and referrals.", readiness: "planned" },
-  { id: "notifications", label: "Notifications", detail: "Authenticated notification preferences and messages.", readiness: "planned" },
+  { id: "notifications", label: "Notifications", detail: "Authenticated notification inbox and preferences.", readiness: "partial" },
 ];
 
 export function StudentPortalWorkspace({ onNavigate }: { onNavigate: (workspace: WorkspaceId) => void }) {

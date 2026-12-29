@@ -27,9 +27,9 @@ describe("student portal workspace navigation", () => {
 
   it("marks only existing student records and released results as partially connected", () => {
     const partialIds = STUDENT_PORTAL_DESTINATIONS.filter(item => item.readiness === "partial").map(item => item.id);
-    expect(partialIds.sort()).toEqual(["student-records", "student-results"]);
+    expect(partialIds.sort()).toEqual(["notifications", "student-records", "student-results"]);
     render(<StudentPortalWorkspace onNavigate={() => undefined} />);
-    expect(screen.getAllByText("Planned · not yet operational")).toHaveLength(8);
+    expect(screen.getAllByText("Planned · not yet operational")).toHaveLength(7);
     expect(screen.getByText(/do not imply an available backend workflow/i)).toBeTruthy();
   });
 
