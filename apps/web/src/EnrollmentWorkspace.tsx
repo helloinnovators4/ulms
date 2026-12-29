@@ -225,7 +225,8 @@ export default function EnrollmentWorkspace({ request }: { request: ApiRequest }
           <option value="">Select an active course offering</option>
           {offerings.map(item => <option key={item._id} value={item._id}>{item.code} · {item.title} · {item.academicTermId}</option>)}
         </select></label>
-        <label>Search active enrolments<input value={search} onChange={event => setSearch(event.target.value)} placeholder="Student name or enrolment reference"/></label>
+        <label>Search active enrolments<input aria-label="Search active enrolments" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Student name or enrolment reference"/></label>
+        {search && <button type="button" className="btn secondary" onClick={() => setSearch("")}>Clear search</button>}
       </div>
     </section>
     {message && <div className="alert" role="status">{message}</div>}
@@ -255,7 +256,7 @@ export default function EnrollmentWorkspace({ request }: { request: ApiRequest }
           <button type="button" className="btn secondary" onClick={() => {setWithdrawal(null);setWithdrawalReason("");}}>Cancel</button></div>
       </form>}
       <section className="panel">
-        <div className="panel-head"><div><h3>Active enrolment register</h3><p>{selectedRegisterReady ? `${visible.length} active record(s) for ${selectedOffering.code}` : `Register unavailable or unverified for ${selectedOffering.code}`}</p></div>
+        <div className="panel-head"><div><h3>Active enrolment register</h3><p role="status" aria-live="polite">{selectedRegisterReady ? `Showing ${visible.length} of ${enrollments.length} active record(s) for ${selectedOffering.code}` : `Register unavailable or unverified for ${selectedOffering.code}`}</p></div>
           <button type="button" className="btn secondary" disabled={loading} onClick={() => void loadEnrollments(selectedOffering._id)}>Refresh register</button></div>
         <div className="table-scroll"><table className="data-table"><caption className="sr-only">Active enrolment register for the selected course offering, showing student display name, enrolment reference, registration update, status and available action</caption><thead><tr><th scope="col">Student</th><th scope="col">Enrolment reference</th><th scope="col">Registered</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
           <tbody>{selectedRegisterReady && visible.map(item => <tr key={item.resourceId}><td>{item.displayName}</td><td><code>{item.resourceId}</code></td>
