@@ -55,3 +55,27 @@ Both were open and draft at the time of this follow-up. Companion PR #460 provid
 - Review exact PR heads, diffs, required checks and base ancestry before merging or declaring acceptance.
 - Prioritize security-sensitive evidence snapshots, proxy/accessor rejection, identifier validation, persisted idempotency and cross-tenant authorization boundaries across every affected workstream.
 - The observed open-PR inventory remains subject to refresh; PR counts are workload signals, not completion metrics.
+## Exact-head verification and companion parity — 2026-12-29 00:24 UTC
+
+### Primary PRs with successful exact-head workflows
+
+- #1330, head `0b3ca5742fbd207b1ba15d8cbbb1a54b9233ebee`: ULMS CI, API container image, CodeQL, dependency review and repository governance succeeded.
+- #1329, head `66c215141e2dc3a4bdcd683aeb3438a84d6b1927`: the same five workflows succeeded.
+- #1328, head `6f3c3fc715e9ee506f8c623981b4107fd0206993`: the same five workflows succeeded.
+- #1327, head `7020730567135f30b1fc9d708ce73b0199bdd56a`: the same five workflows succeeded.
+- #1326, head `da288dddf57c72479b27a27d1b6cb75386f311ec`: the same five workflows succeeded.
+- #1325, head `c04da531dc7387b4e7707201c7c44a02f6df95d6`: the same five workflows succeeded.
+
+### Companion PRs with successful exact-head workflows
+
+- #460, head `4bb451f79b0c7e35ba3856f7b4e2061f009daaaf`: ULMS CI, CodeQL, dependency vulnerability audit and repository governance succeeded.
+- #459, head `aa7355e5028a0512fa7133df0a6dcea9c03bcd5e`: the same four workflows succeeded.
+
+### New companion MAC implementation
+
+- #461 adds `apps/api/src/platform/platform-config-registry-policy.ts` and adversarial tests in `platform-config-registry-policy.spec.ts`, as the companion-native counterpart to primary #1330.
+- Exact head: `6d52f5a2b5380c6d565a433bc509166883801cb1`.
+- At the time of this checkpoint refresh, its checks were queued/in progress; no passing result is claimed.
+- This is a validation-policy foundation only. It does not yet wire persistence, authenticated MAC commands, tenant authorization, audit/outbox, or frontend workflows.
+
+All PRs listed above remain drafts. Green focused workflows do not establish module acceptance or authorize merging. Continue review, exact-head verification, integration and cross-repository parity before promotion.
