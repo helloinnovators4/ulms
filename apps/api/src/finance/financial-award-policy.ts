@@ -41,7 +41,10 @@ function isUtcDate(value: unknown): value is string {
 
 function isBoundedText(value: unknown, max = 500): value is string {
   return typeof value === 'string' && value.trim().length > 0 &&
-    value.trim().length <= max && !Array.from(value).some(character => {\n      const code = character.charCodeAt(0);\n      return code < 0x20 || code === 0x7f;\n    });
+    value.trim().length <= max && !Array.from(value).some(character => {
+      const code = character.charCodeAt(0);
+      return code < 0x20 || code === 0x7f;
+    });
 }
 
 /** Validates a proposed award; it does not authorize or post the award. */
