@@ -253,7 +253,7 @@ describe('FIN-003 tenant-bound payment intent and verified event policy', () => 
 
   it('detaches and freezes every prior payment event history entry', () => {
     const first = applyVerifiedPaymentEvent(intent(), event(), tenant, proof());
-    const mutablePrior = { ...first.events[0] };
+    const mutablePrior: Record<string, unknown> = { ...first.events[0] };
     const next = applyVerifiedPaymentEvent(
       { ...first, events: [mutablePrior] } as never,
       event({ providerEventId: 'provider-event-002', eventType: 'captured', occurredAt: '2026-12-01T10:06:00.000Z', receivedAt: '2026-12-01T10:06:01.000Z' }),
