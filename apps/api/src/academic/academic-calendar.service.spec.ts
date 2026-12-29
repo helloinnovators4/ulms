@@ -61,6 +61,29 @@ describe('academic calendar draft validation', () => {
     expect(() => normalizeAcademicCalendarDraft({ ...valid, terms: extended })).toThrow(BadRequestException);
   });
 
+  it('rejects proxy-backed calendar records and term arrays before invoking proxy traps', () => {
+    const recordTrap = jest.fn(() => {
+      throw new Error('proxy record trap must not run');
+    });
+    const proxiedRecord = new Proxy({ ...valid }, { ownKeys: recordTrap });
+    expect(() => normalizeAcademicCalendarDraft(proxiedRecord)).toThrow(BadRequestException);
+    expect(recordTrap).not.toHaveBeenCalled();
+
+    const arrayTrap = jest.fn(() => {
+      throw new Error('proxy array trap must not run');
+    });
+    const proxiedTerms = new Proxy([...valid.terms], { getPrototypeOf: arrayTrap });
+    expect(() => normalizeAcademicCalendarDraft({ ...valid, terms: proxiedTerms })).toThrow(BadRequestException);
+    expect(arrayTrap).not.toHaveBeenCalled();
+
+    const nestedTrap = jest.fn(() => {
+      throw new Error('nested proxy trap must not run');
+    });
+    const proxiedTerm = new Proxy({ ...valid.terms[0] }, { ownKeys: nestedTrap });
+    expect(() => normalizeAcademicCalendarDraft({ ...valid, terms: [proxiedTerm] })).toThrow(BadRequestException);
+    expect(nestedTrap).not.toHaveBeenCalled();
+  });
+
   it('rejects unknown fields, accessors and caller-supplied policy references', () => {
     expect(() => normalizeAcademicCalendarDraft({ ...valid, tenantId: 'other-tenant' })).toThrow(BadRequestException);
     const accessor = Object.defineProperty({ ...valid }, 'name', { enumerable: true, get: () => 'hostile' });
