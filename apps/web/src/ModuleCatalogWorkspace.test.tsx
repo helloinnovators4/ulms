@@ -42,10 +42,34 @@ describe('ModuleCatalogWorkspace', () => {
     }
   });
 
+  it('resolves a module-aware destination for all 91 canonical catalogue entries', () => {
+    expect(MODULE_CATALOG).toHaveLength(91);
+    for (const module of MODULE_CATALOG) {
+      expect(getModuleWorkspaceId(module.workstream, module.id)).toBeTruthy();
+    }
+  });
+
+  it('routes implemented module families to dedicated workspace destinations', () => {
+    const expected: Array<[string, string, string]> = [
+      ['Academic administration', 'ACA-006', 'admissions'],
+      ['Academic administration', 'ACA-008', 'timetable-attendance'],
+      ['Learning operations', 'LRN-006', 'gradebook'],
+      ['Grades and academic records', 'REC-001', 'gradebook'],
+      ['Student, staff and faculty', 'PPL-001', 'student-records'],
+      ['Communication and notices', 'COM-003', 'notifications'],
+      ['Master Admin Console', 'MAC-003', 'policies'],
+      ['Integration and orchestration', 'INT-005', 'hosting'],
+      ['Reporting, search and data insights', 'ANA-004', 'search'],
+    ];
+    for (const [workstream, moduleId, destination] of expected) {
+      expect(getModuleWorkspaceId(workstream, moduleId)).toBe(destination);
+    }
+  });
+
   it('resolves dedicated destinations for module-specific workspaces and fails closed for unknown domains', () => {
     expect(getModuleWorkspaceId('Academic administration', 'ACA-008')).toBe('timetable-attendance');
     expect(getModuleWorkspaceId('Master Admin Console', 'MAC-003')).toBe('policies');
-    expect(getModuleWorkspaceId('Master Admin Console', 'MAC-001')).toBe('mac');
+    expect(getModuleWorkspaceId('Master Admin Console', 'MAC-001')).toBe('tenant-lifecycle');
     expect(getModuleWorkspaceId('Unregistered domain', 'UNKNOWN-001')).toBeUndefined();
   });
 
