@@ -83,6 +83,15 @@ describe('FIN financial award proposal and approval evidence policy', () => {
     expect(invoked).toBe(0);
   });
 
+  it('rejects revoked proposal and approval proxies without leaking reflection errors', () => {
+    const revokedProposal = Proxy.revocable(validProposal(), {});
+    revokedProposal.revoke();
+    expect(() => createFinancialAwardProposal(revokedProposal.proxy)).toThrow(/plain data object/);
+    const revokedApproval = Proxy.revocable(validApproval(), {});
+    revokedApproval.revoke();
+    expect(() => validateFinancialAwardApproval(revokedApproval.proxy)).toThrow(/plain data object/);
+  });
+
   it('rejects accessor-backed values without executing getters', () => {
     let invoked = 0;
     const proposal = validProposal();
