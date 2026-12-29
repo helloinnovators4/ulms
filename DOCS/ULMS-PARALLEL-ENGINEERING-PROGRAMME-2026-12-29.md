@@ -331,3 +331,16 @@ GitHub's authoritative PR metadata confirms #1270 was already merged on 2026-12-
 
 ### Evidence boundary
 This update records read-only repository and workflow observations plus explicit parity gaps. It does not claim that code was changed in all workstreams, that any of the three draft PRs was merged, or that any module or production deployment is accepted.
+
+
+## Companion parity implementation opened — 2026-12-29 17:06 UTC
+
+- Companion PR [#469](https://github.com/helloinnovators4/ulms/pull/469), head `934478ee6ec728e19f4d795e4b6e0c4c21616453`, adds native `apps/api/src` counterparts for the three primary policy increments recorded above: MAC security-policy administration, ANA institutional report-definition validation and ANA metric sensitive-field protection.
+- Six files were added: three policy modules and three Jest regression suites. The work is on companion branch `parity/ana-mac-policy-hardening-20261229`; the PR is open, draft, unmerged and currently mergeable.
+- Companion ULMS CI for the exact head was observed In Progress at 17:06 UTC. No passing result is claimed until the workflow completes. The PR remains draft pending full test/build/security checks and review.
+- The new policy modules remain validation foundations; persistence, authenticated service/controller wiring, tenant-scoped runtime enforcement, transaction-coupled audit/outbox, analytics query execution and end-to-end MAC/reporting journeys remain outstanding.
+
+## Documentation checkpoint workflow status — 2026-12-29 17:06 UTC
+- Primary documentation PR #1324 exact-head ULMS CI was still In Progress; dependency review, CodeQL and repository governance had completed successfully. Do not mark the documentation PR fully green yet.
+- Companion documentation PR #458 exact-head ULMS CI, CodeQL, dependency vulnerability audit and repository governance were all observed successful.
+- These are documentation-checkpoint workflow results and do not alter any module's acceptance status.
