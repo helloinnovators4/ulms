@@ -119,7 +119,7 @@ function AuthenticatedApp() {
 
   let activeWorkspace;
   switch (workspace) {
-    case 'module-catalog': activeWorkspace = <ModuleCatalogWorkspace />; break;
+    case 'module-catalog': activeWorkspace = <ModuleCatalogWorkspace onNavigate={selectWorkspace} />; break;
     case 'mac': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} />; break;
     case 'policies': activeWorkspace = <MacAuthorizationPolicyConsole accessToken={session.accessToken} />; break;
     case 'audit': activeWorkspace = <MacPlatformAuditConsole accessToken={session.accessToken} />; break;
