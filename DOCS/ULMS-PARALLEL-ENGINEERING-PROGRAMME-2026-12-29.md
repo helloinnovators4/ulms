@@ -344,3 +344,14 @@ This update records read-only repository and workflow observations plus explicit
 - Primary documentation PR #1324 exact-head ULMS CI was still In Progress; dependency review, CodeQL and repository governance had completed successfully. Do not mark the documentation PR fully green yet.
 - Companion documentation PR #458 exact-head ULMS CI, CodeQL, dependency vulnerability audit and repository governance were all observed successful.
 - These are documentation-checkpoint workflow results and do not alter any module's acceptance status.
+
+
+## Exact-head workflow status correction — 2026-12-29 17:08 UTC
+
+This entry supersedes the earlier checkpoint's workflow summary for the documentation PRs because both documentation branches received a second commit after the first check.
+
+- Primary documentation PR #1324, latest head `3226cff8c71d6ed7c29f1b38a214148f982e645e`: dependency review and repository governance succeeded; ULMS continuous integration and CodeQL were still In Progress. No full green status is claimed.
+- Companion documentation PR #458, latest head `c66afab395024918677492462b82fe7242b84d96`: dependency vulnerability audit and repository governance succeeded; ULMS CI and CodeQL were still In Progress. No full green status is claimed.
+- Companion implementation PR #469, head `934478ee6ec728e19f4d795e4b6e0c4c21616453`: repository governance and dependency vulnerability audit succeeded; CodeQL and ULMS CI were still In Progress. A second ULMS CI run was also In Progress. No test/build/security acceptance is claimed until all exact-head runs finish.
+
+All three PRs remain draft. Do not infer completion from queued/running jobs or mergeability metadata.
