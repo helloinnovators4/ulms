@@ -134,3 +134,12 @@ Correction to the earlier pending-audit note: companion PR #461 head `a72baa8f78
 ### FIN financial-award policy exact-head CI completion — 2026-12-29 01:30 UTC
 
 Companion PR #462 exact-head `60b89de71141ac466e1b18c87a15fa0e6a203b77` now passes ULMS CI, MongoDB replica-set, CodeQL, dependency audit, canonical register validation and TypeScript/JavaScript analysis. Earlier failed runs remain documented as diagnostic evidence; the final exact-head run is green. PR remains draft and is not merged or FIN-module accepted. Full lifecycle, tenant-bound authorization, funding/eligibility resolution, transactional persistence, maker-checker workflow, audit/outbox, API/UI and end-to-end acceptance remain outstanding.
+
+ 
+### LIB-001 exact-head verification completion — 2026-12-29 03:55 UTC
+
+Correction to the previous running status: companion PR #455 head `abc8279c29bfaf13c773eae17f3d9aec1019f144` now passes all reported checks: ULMS CI, MongoDB replica-set, CodeQL, dependency audit, canonical project register validation and TypeScript/JavaScript analysis. Primary PR #1326 head `da288dddf57c72479b27a27d1b6cb75386f311ec` also passes its exact-head checks (workspace install/typecheck/build, production API image, dependency review, CodeQL, governance and analysis). Both PRs remain draft; library service persistence, circulation/holdings, audit/outbox, frontend integration and end-to-end acceptance remain open.
+
+### FIN-003 cross-repository payment-event history regression expansion — 2026-12-29 03:55 UTC
+
+Expanded both primary PR #1329 and companion PR #460 tests to reject malformed prior history semantics: unsupported event type, invalid amount/currency, malformed or temporally inconsistent timestamps, unsupported verification method, empty verification identity and revoked nested event proxies. This extends parity beyond the already-added snapshot immutability, duplicate-ID and accessor checks. Latest heads: primary `188b0fb10379997bb398a2ee40b39d6ebbcf5361`; companion `6756ba8a20382e5cf4640fe5ddb7104e250b9a85`. New exact-head CI is queued/running; do not infer acceptance from the earlier green runs.
