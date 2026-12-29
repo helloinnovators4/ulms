@@ -62,7 +62,7 @@ function copyJsonValue(value: unknown, depth: number, budget: { nodes: number })
       const result: JsonConfigValue[] = [];
       const length = Object.getOwnPropertyDescriptor(value, 'length')?.value;
       if (!Number.isSafeInteger(length) || length < 0 || length > MAX_NODES) {
-        throw new Error('Configuration arrays must be bounded data arrays.');
+        throw new Error('Configuration value exceeds the maximum node count.');
       }
       for (let index = 0; index < length; index += 1) {
         const descriptor = descriptors[String(index)];
