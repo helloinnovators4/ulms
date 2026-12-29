@@ -148,3 +148,35 @@ For each of 91 modules, map canonical module ID, workspace/route, roles, tenant 
 - Do not fabricate production credentials, real financial transactions, irreversible institutional decisions, or external deployment cutovers.
 
 **Verification boundary:** this 2026-12-29 baseline is a GitHub tree/source inspection. It does not claim either frontend was built or browser-tested in this execution, that the live authenticated lifecycle works, or that any additional module has achieved acceptance.
+
+
+## Frontend parallel-delivery checkpoint — 2026-12-29 22:14 UTC+3
+
+### Development-repository frontend increments
+
+The following independently reviewable changes are open against `developulms/ulms` main and remain draft:
+
+| PR | Lane | Current scope | Exact-head workflow evidence |
+|---|---|---|---|
+| #1342 | Student records | Authenticated tenant-scoped student profile read/update; optimistic version checks and request identifiers | CI, CodeQL, dependency review and governance: all successful |
+| #1343 | Communications | Authenticated audience-segment create/list and aggregate-only preview | CI, CodeQL, dependency review and governance: all successful |
+| #1344 | Notifications | Authenticated user's own channel/category preferences with mandatory system/security in-app delivery | CI, CodeQL, dependency review and governance: all successful |
+| #1345 | Attendance | Tenant-scoped attendance sessions, open/close/cancel, record entry and reasoned revision-aware correction | CI, CodeQL, dependency review and governance: all successful |
+
+The umbrella frontend programme is tracked in PR #1341. All five PRs (#1341–#1345) were inspected on their exact current heads; 20 workflow runs were observed and all completed successfully. These PRs remain draft/unmerged. The PR descriptions identify browser acceptance as pending. Workflow success is not a substitute for browser journeys, authenticated staging verification, tenant-isolation negative tests, or institutional acceptance. No module is promoted to complete.
+
+### Companion-repository parity disposition
+
+The companion default-branch frontend already contains native `StudentRecordsWorkspace`, `AuthenticatedNotificationsWorkspace`, and `CommunicationPreferencesPanel` sources and tests. Their existence is not proof of semantic parity with the new primary PRs: compare endpoint contracts, authorization, tenant/session invalidation, concurrency behavior, and lifecycle coverage before declaring parity or replacing native code.
+
+The inspected companion frontend source inventory did not show dedicated counterparts for the new primary communication-audience segmentation or attendance-operations workspaces. Confirm backend endpoint availability and native application integration before starting those ports; do not copy primary components into a different shell or invent endpoints.
+
+### Next execution order
+
+1. Complete browser and authenticated staging acceptance for #1342–#1345, then promote only changes whose full required gates pass.
+2. Run a field-by-field semantic comparison for companion student-record and notification-preference journeys.
+3. Build companion-native audience and attendance increments only after verifying their API/security contracts.
+4. Continue parallel delivery across finance, library, transcripts/records, institutional reporting, AI product workspaces, MAC/MAD, PWA/device and integration/developer lanes.
+5. Keep the 91-module and 16-workstream traceability register authoritative; distinguish UI-present, API-integrated, tested, operationally accepted and live-deployment-verified states.
+
+**Evidence boundary:** this checkpoint records GitHub PR metadata, exact-head workflow results and source-tree inventory. No local browser execution, staging deployment, or live institutional journey was performed in this checkpoint.
