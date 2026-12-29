@@ -101,3 +101,12 @@ The corrected-head `verify` job ran the API suite and reduced the earlier three 
 ### PLT-003 companion persistence-schema increment — 2026-12-29 00:31 UTC
 
 Expanded companion PR #461 beyond input normalization. Added `apps/api/src/database/migrations/platform-configuration-registry-20261229.ts` and its Jest spec, creating a strict `platform_configurations` schema with explicit platform-versus-tenant scope/tenantId constraints, bounded key/revision/audit metadata, and indexes for unique revisions, one current revision per scope/key, and history lookup. The migration fails closed unless the existing `platform_audit_events` collection has a strict validator and refuses an existing registry collection with validator drift. Registered migration version `202612290002` in `schema-migration-runner.ts` and added runner registration coverage in `schema-migration-runner.spec.ts`. This schema layer does not implement atomic revision promotion, tenant/platform authorization, transaction-bound audit/outbox writes, MAC API/UI or Vercel synchronization. Exact-head CI for the resulting branch is pending; do not mark PLT-003 or MAC-002 accepted.
+
+
+### FIN financial-award policy parity increment — 2026-12-29 00:45 UTC
+
+Opened companion draft PR #462 (`parity/fin-award-evidence-policy-20261229`) as the native `apps/api` counterpart to primary PR #1328. Added `financial-award-policy.ts` and Jest coverage for immutable draft proposal validation, scholarship/sponsorship/waiver categories, safe fixed minor-unit and percentage bounds, bounded identifiers/rationale, valid ordered UTC calendar dates, proxy/accessor rejection before executing traps, maker-checker approval evidence, and detached frozen approval snapshots. The companion had no financial-award policy files on `main`; this is a policy foundation only, not a lifecycle implementation. Tenant-bound authorization, funding/eligibility resolution, transactional persistence, maker-checker workflow orchestration, audit/outbox, APIs/UI and live acceptance remain outstanding. Exact-head CI is queued; do not mark FIN financial awards accepted.
+
+### PLT-003 CI follow-up — 2026-12-29 00:45 UTC
+
+Companion PR #461 exact-head ULMS CI, CodeQL, repository governance and MongoDB replica-set test are successful on `a72baa8f7884d32ea169e43ea4bab4c5f2edeccf`; dependency vulnerability audit remains pending. PR remains draft and unaccepted pending that audit and review.
