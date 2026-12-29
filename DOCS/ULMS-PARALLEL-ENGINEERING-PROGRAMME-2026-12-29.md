@@ -162,3 +162,9 @@ This update supersedes the initial main-head and inventory observations above wh
 - Both current frontend catalogues contain exactly 91 unique modules across 16 workstreams, all 91 recorded as In progress, 0 Planned, and 0 Accepted/verified. In progress is a delivery-state label, not evidence of completion.
 - Five catalogue acceptance descriptions remain different between repositories: LRN-007, PPL-001, COM-002, OFF-002 and OPS-001. IDs, names, dependencies and status values match for these records; reconcile the acceptance evidence semantically before changing either copy.
 - The 29 December baseline therefore remains an active dual-repository programme, not a finished or production-accepted product. Continue implementation in parallel, keep architecture-native changes, and attach exact-head tests and parity evidence to every increment.
+
+
+
+### PLT-003 primary schema parity follow-up — 2026-12-29 06:14 UTC
+
+Primary PR #1334 adds forward migration 0067 to correct a persistence mismatch: the primary policy accepted JSON-compatible scalars, arrays and objects, but the original migration 0058 validator accepted objects only. The new primary migration widens the validator, enforces platform/null versus tenant/string scope consistency and the BSON int32 revision ceiling, and fails closed on validator drift or legacy scope-inconsistent records. The companion PR #461 already has the equivalent value-type and scope validator. Its added regression coverage on head `0de148a3587ff733522da643d666217565e1c578` passes ULMS CI, CodeQL, dependency audit and repository governance. Primary PR #1334 exact-head checks were queued at this refresh; do not infer acceptance. This is schema parity only, not the complete MAC configuration lifecycle.
