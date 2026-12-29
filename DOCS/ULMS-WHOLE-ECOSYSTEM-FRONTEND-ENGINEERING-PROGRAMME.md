@@ -173,3 +173,12 @@ Regression tests cover valid single-record lists, duplicate intake IDs, duplicat
 The preceding primary head d651fdb0cd3ab865110ff842c1b1f1061ab66214 completed ULMS CI successfully and CodeQL successfully. The admissions hardening commits have their own CI/CodeQL runs queued or in progress; they are not yet acceptance-verified. These frontend contracts are defense-in-depth and do not replace server-side authorization, tenant scoping, uniqueness constraints, or audit enforcement.
 
 No production deployment or end-to-end institutional admissions acceptance is claimed. Companion-repository code parity remains a separate reconciliation task.
+
+
+### Companion repository reconciliation update — admissions contract
+
+The admissions list identity guard and its regression test were also applied to the recovered companion repository:
+- `helloinnovators4/ulms` contract commit: a0541eb5d899dd95cd588a539795a7723c8ee8c3
+- Companion regression-test commit: 73c73de56c431c77f8c9f4c8ca27ba8302001fa9
+
+This is a bounded admissions-contract parity update, not full repository parity. The companion repository did not report a matching workflow run for this test commit, so its test execution is not independently verified. Finance workspace parity and the wider frontend reconciliation remain open.
