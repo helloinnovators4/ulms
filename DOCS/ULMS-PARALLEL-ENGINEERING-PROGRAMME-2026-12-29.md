@@ -246,3 +246,12 @@ A log-level review of the failed workspace test job for primary FIN-006 PR #740 
 - PR #733 remains draft on the stale execution base. Durable payment idempotency, provider authentication, ledger/outbox posting, reconciliation, tenant authorization and replica-set acceptance remain outstanding; library fines still require persisted institutional policy, authorized assessment/waiver, ledger posting and library lifecycle integration.
 
 These are policy correctness increments only. Do not mark FIN-003, FIN-006 or LIB-005 complete and do not promote stale stacked branches without dependency reconciliation.
+
+
+## Current-main reconciliation — currency policy and CI refresh — 2026-12-29
+
+- **FIN-003 / LIB-005 currency validation:** the canonical `main` branch has now been independently inspected. Both `services/api/src/finance/payment-attempt-policy.ts` and `services/api/src/library/library-fine-policy.ts` already use `Intl.supportedValuesOf("currency")` membership rather than a three-letter regex. Both current-main test files already reject `ZZZ`; payment provider-outcome validation also rejects an unsupported currency. The policy correction is therefore present on current main; the older stacked PR #733 must not be promoted.
+- The duplicate current-main PR #1270 (head `d13bec1244d32ed964715a7db47865ea82901541`) has six successful checks: CodeQL, dependency review, TypeScript/JavaScript analysis, production API image, workspace install/typecheck/build and required governance documents. However, the branch is 4 commits ahead / 118 behind `main` (merge base `d95cfb98b12c4dd9c1720af832a3d90e7fbbba98`) and GitHub reports it diverged/non-mergeable. Since the equivalent implementation and regression tests are already on `main`, do not merge or rebase this duplicate branch; close/supersede it only after confirming repository governance and no unique changes are lost.
+- **FIN-006:** corrected timestamp parser commit `37d785a7a674ce9cad54a05061e43853d24d7c7e` has three successful exact-head checks: ULMS CI, CodeQL and repository governance. The draft remains stacked on the historical execution base and non-mergeable; this does not establish refund persistence, ledger reversal, provider disbursement or module acceptance.
+
+This reconciliation records verified current-main state and branch safety. It does not mark FIN-003, LIB-005 or FIN-006 complete.
