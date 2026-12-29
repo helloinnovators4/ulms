@@ -17,6 +17,7 @@ const RECORD_KEYS = new Set(['key', 'scope', 'value', 'version']);
 const MAX_DEPTH = 16;
 const MAX_NODES = 2000;
 const MAX_STRING_LENGTH = 16_384;
+const MAX_CONFIG_REVISION = 2_147_483_647;
 
 function ownDataSnapshot(value: unknown, allowedKeys?: ReadonlySet<string>): Record<string, unknown> | null {
   try {
@@ -99,7 +100,7 @@ export function normalizePlatformConfigRecord(input: unknown): PlatformConfigRec
   if (scope !== 'platform' && scope !== 'tenant') {
     throw new Error('Configuration scope must be platform or tenant.');
   }
-  if (!Number.isSafeInteger(version) || (version as number) < 1) {
+  if (!Number.isSafeInteger(version) || (version as number) < 1 || (version as number) > MAX_CONFIG_REVISION) {
     throw new Error('Configuration version must be a positive safe integer.');
   }
   if (value === undefined) throw new Error('Configuration value is required.');
