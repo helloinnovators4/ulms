@@ -124,3 +124,8 @@ PR #462's first full CI run exposed a date-regex escaping defect in the newly ad
 ### LIB-001 test correction — 2026-12-29 01:20 UTC
 
 The first run for the schema-alignment increment exposed an incorrect ISBN-10 test fixture (the sample check digit was invalid), not a policy implementation defect. Replaced it with a checksum-valid ISBN-10 fixture and retained the normalization assertion. The exact current PR #455 head is `abc8279c29bfaf13c773eae17f3d9aec1019f144`; fresh CI checks are queued/running. Earlier failed run is retained as diagnostic evidence; do not treat it as a pass.
+
+ 
+### PLT-003 MAC registry exact-head verification completion — 2026-12-29 01:25 UTC
+
+Correction to the earlier pending-audit note: companion PR #461 head `a72baa8f7884d32ea169e43ea4bab4c5f2edeccf` now has successful exact-head results for ULMS CI, MongoDB replica-set, CodeQL, dependency audit, canonical register validation and TypeScript/JavaScript analysis. PR remains draft and is not merged or module-accepted; review and remaining authenticated config lifecycle, atomic revision promotion, audit/outbox, MAC UI, Vercel synchronization and end-to-end acceptance are still required.
