@@ -166,6 +166,10 @@ All canonical workspace destinations can now be opened with a validated `?worksp
 
 A new AST-based source regression test scans production TypeScript under `apps/api/src` and rejects direct `collection()` calls outside `apps/api/src/database/`, including literal bracket notation. Database-layer persistence methods and schema migrations remain the approved raw-driver boundary. The guard complements (and does not replace) the MongoDB driver import/loading checks. It is static analysis and does not detect computed property names, reflection, aliases, runtime JavaScript outside the scanned tree, or incorrect tenant predicates inside the privileged database layer. Exact-head CI and review are pending. See [Phase 98](DOCS/ULMS-Phase-98-Raw-MongoDB-Collection-Access-Boundary.md).
 
+## Whole-ecosystem frontend engineering programme
+
+The parallel frontend delivery contract for all 91 atomic modules and 16 workstreams is documented in [ULMS Whole-Ecosystem Frontend Engineering Programme](DOCS/ULMS-WHOLE-ECOSYSTEM-FRONTEND-ENGINEERING-PROGRAMME.md). It defines the frontend completion contract, shared experience architecture, MAC/MAD boundaries, AI integration, dependency-governed parallel execution, repository reconciliation and evidence-based acceptance. The programme document is a delivery plan, not a claim that implementation or production acceptance is complete.
+
 ## Recovered repository reconciliation
 
 The original repository is being reconciled with the 91-module development repository. See [the reconciliation record](DOCS/ULMS-Recovered-Repository-Reconciliation-2026-12-11.md); the 32-module delivery register and 38 workspace destinations are distinct from the 91 atomic-module catalogue.
