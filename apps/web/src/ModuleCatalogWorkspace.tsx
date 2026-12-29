@@ -1,10 +1,36 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { MODULE_CATALOG } from './module-catalog-data';
+import type { WorkspaceId } from './WorkspaceNavigation';
+
+const WORKSTREAM_WORKSPACES: Record<string, WorkspaceId> = {
+  'Platform and tenant foundations': 'tenant-management',
+  'Identity and access management': 'identity-access',
+  'Academic administration': 'academic-structure',
+  'Learning operations': 'learning-content',
+  'Grades and academic records': 'gradebook',
+  'Student, staff and faculty': 'staff',
+  'Finance and payments': 'finance',
+  'Library services': 'library',
+  'Communication and notices': 'communications',
+  'Master Admin Console': 'mac',
+  'Master Admin Dashboard': 'mad',
+  'Integration and orchestration': 'partners',
+  'Developer ecosystem': 'developer',
+  'Offline and device capabilities': 'devices',
+  'Operations and reliability': 'hosting',
+  'Reporting, search and data insights': 'reporting',
+};
+
+export function getModuleWorkspaceId(workstream: string, moduleId: string): WorkspaceId | undefined {
+  if (moduleId === 'ACA-008') return 'timetable-attendance';
+  if (moduleId === 'MAC-003') return 'policies';
+  return Object.hasOwn(WORKSTREAM_WORKSPACES, workstream) ? WORKSTREAM_WORKSPACES[workstream] : undefined;
+}
 
 const panel: CSSProperties = { border: '1px solid var(--border, #d7dce2)', borderRadius: 12, padding: 16, background: 'var(--surface, #fff)' };
 const field: React.CSSProperties = { width: '100%', minWidth: 0, padding: '10px 12px', border: '1px solid var(--border, #cbd5e1)', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit' };
 
-export function ModuleCatalogWorkspace() {
+export function ModuleCatalogWorkspace({ onNavigate }: { onNavigate?: (workspace: WorkspaceId) => void }) {
   const [query, setQuery] = useState('');
   const [workstream, setWorkstream] = useState('All workstreams');
   const [status, setStatus] = useState('All statuses');
@@ -49,7 +75,7 @@ export function ModuleCatalogWorkspace() {
         {filtered.length === 0 && <p style={{ padding: 16 }}>No modules match these filters.</p>}
       </div>
       <aside style={panel} aria-label="Selected module details">
-        {selected ? <><p style={{ marginTop: 0, fontWeight: 700 }}>{selected.id} · {selected.status}</p><h2 style={{ marginTop: 0 }}>{selected.name}</h2><p>{selected.workstream}</p><h3>Dependencies</h3>{selected.dependencies.length ? <ul>{selected.dependencies.map(id => <li key={id}>{id}</li>)}</ul> : <p>None recorded.</p>}<h3>Acceptance criteria</h3><p>{selected.acceptance}</p></> : <><h2 style={{ marginTop: 0 }}>Module details</h2><p>Select a module from the catalogue to view its dependencies and acceptance criteria.</p></>}
+        {selected ? <><p style={{ marginTop: 0, fontWeight: 700 }}>{selected.id} · {selected.status}</p><h2 style={{ marginTop: 0 }}>{selected.name}</h2><p>{selected.workstream}</p><h3>Dependencies</h3>{selected.dependencies.length ? <ul>{selected.dependencies.map(id => <li key={id}>{id}</li>)}</ul> : <p>None recorded.</p>}<h3>Acceptance criteria</h3><p>{selected.acceptance}</p>{getModuleWorkspaceId(selected.workstream, selected.id) && <button type="button" onClick={() => { const destination = getModuleWorkspaceId(selected.workstream, selected.id); if (destination) onNavigate?.(destination); }} disabled={!onNavigate} style={{ marginTop: 12, padding: '10px 14px', border: '1px solid var(--border, #cbd5e1)', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', fontWeight: 700, cursor: onNavigate ? 'pointer' : 'not-allowed' }}>Open {selected.workstream} workspace</button>}</> : <><h2 style={{ marginTop: 0 }}>Module details</h2><p>Select a module from the catalogue to view its dependencies and acceptance criteria.</p></>}
       </aside>
     </div>
     <p style={{ fontSize: 12, opacity: .8 }}>Status snapshot: 12 in progress, 79 planned, 0 verified by live acceptance. Update these statuses only with implementation, test and acceptance evidence.</p>
