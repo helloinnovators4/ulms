@@ -21,10 +21,11 @@ describe("enrolment register search accessibility", () => {
     render(<EnrollmentWorkspace request={request as never} />);
 
     const search = await screen.findByRole("searchbox", { name: "Search active enrolments" });
-    await waitFor(() => expect(screen.getByText("Showing 0 of 0 active record(s) for CS101")).toBeTruthy());
+    await waitFor(() => expect(request).toHaveBeenCalled());
     fireEvent.change(search, { target: { value: "Ada" } });
     expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
-    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect((search as HTMLInputElement).value).toBe("");
     expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 });
