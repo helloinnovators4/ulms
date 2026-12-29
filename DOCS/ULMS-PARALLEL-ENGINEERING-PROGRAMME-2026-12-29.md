@@ -168,3 +168,8 @@ This update supersedes the initial main-head and inventory observations above wh
 ### PLT-003 primary schema parity follow-up — 2026-12-29 06:14 UTC
 
 Primary PR #1334 adds forward migration 0067 to correct a persistence mismatch: the primary policy accepted JSON-compatible scalars, arrays and objects, but the original migration 0058 validator accepted objects only. The new primary migration widens the validator, enforces platform/null versus tenant/string scope consistency and the BSON int32 revision ceiling, and fails closed on validator drift or legacy scope-inconsistent records. The companion PR #461 already has the equivalent value-type and scope validator. Its added regression coverage on head `0de148a3587ff733522da643d666217565e1c578` passes ULMS CI, CodeQL, dependency audit and repository governance. Primary PR #1334 exact-head checks were queued at this refresh; do not infer acceptance. This is schema parity only, not the complete MAC configuration lifecycle.
+
+
+## Cross-repository CI verification update — 2026-12-29
+
+The primary repository's PLT-003 forward-migration PR #1334 head `b9ae2ae27bbf3a60b666aaa352ad5c2d91e8d755` has now completed all five observed GitHub Actions workflows successfully: Dependency review, ULMS API container image, ULMS continuous integration, CodeQL, and Repository governance. Primary PR #1334 remains a draft and has not been merged. Companion PR #461's previously observed checks passed on its recorded head. These results are branch/commit scoped and do not establish live replica-set, authenticated API, MAC UI, provider synchronization, or end-to-end acceptance. PLT-003 remains In progress in both repositories.
