@@ -268,3 +268,12 @@ GitHub's authoritative PR metadata confirms #1270 was already merged on 2026-12-
 - This is a policy-definition increment only. Metric persistence, query execution, tenant enforcement, runtime minimum-cohort enforcement, dashboards, export controls and live acceptance remain outstanding. ANA remains In progress.
 
 - Follow-up on primary PR #1338: the exact head is now `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e`. The classifier also tokenizes camelCase paths, closing bypasses such as `studentEmail`, `primaryPhoneNumber`, `fullName`, `userId`, `nationalIdentifier`, `passportNumber` and `contactAddress`. The five exact-head workflows were queued on the refreshed head; no pass is claimed yet. Companion parity remains open because the matching ANA policy files are absent there.
+
+
+## ANA follow-up — institutional report input hardening — 2026-12-29
+
+- **ANA-001 primary PR #1339:** added strict own-data-property snapshots for report definitions and report-column records, and descriptor-based bounded snapshots for required-permission, column and dimension arrays. Proxy checks occur before reflective operations; accessors, revoked proxies, sparse arrays, array subclasses/decorations, symbol/unknown properties and unsupported prototypes fail closed. Regression tests verify getters are not invoked.
+- Exact current PR head: `935e5c34ccb51dbbdad342a4c2ad5cbfc7bdb7fa`. At the latest observation, review dependency was queued and governance, TypeScript/JavaScript analysis, and workspace install/typecheck/build were running. No CI pass is claimed yet. PR #1339 is draft and targets current `main`.
+- Companion repository still has no matching ANA institutional-report-definition policy/test files in its current tree; no source parity is claimed. This checkpoint is mirrored as documentation only.
+- **ANA-004 PR #1338:** exact head `cbfc8eebcd3b21b38e968de21d06be4047ca3c8e` now has all five required workflows successful (dependency review, ULMS CI, repository governance, API container image and CodeQL). The PR remains draft and its policy-only increment does not complete ANA-004.
+- ANA-001 remains in progress: persistence/versioning, query execution, tenant-scoped service/controller authorization, runtime cohort enforcement, audit/outbox, export delivery, dashboards and live acceptance remain outstanding.
