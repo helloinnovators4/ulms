@@ -1,0 +1,102 @@
+# ULMS Whole-Ecosystem Frontend Engineering Checkpoint — 2026-12-30
+
+## Purpose
+
+This checkpoint records a repository-evidence-based starting point for the autonomous, parallel whole-ecosystem frontend programme. It is not a completion declaration. A module is complete only after its implementation, integration, authorization and tenant-boundary checks, automated tests, live acceptance evidence, and documentation are verified.
+
+## Repositories inspected
+
+- Primary delivery repository: https://github.com/developulms/ulms (default branch: `main`).
+- Recovered companion repository: https://github.com/helloinnovators4/ulms (default branch: `main`).
+
+Both repositories are accessible to their connected GitHub accounts with push permission. Their roots and recursive Git trees were inspected on 2026-12-30. The repositories are not identical snapshots: the primary repository has a substantially larger current web-application source tree; the recovered repository contains extensive programme documentation and backend/API material. Do not overwrite either repository wholesale or assume branch parity. Reconcile by file-level evidence and preserve unique work from both.
+
+## Verified frontend baseline in developulms/ulms
+
+The primary repository contains a pnpm workspace and a React 19 + TypeScript + Vite web application at `apps/web`. Its scripts include type-checking, production build, PWA build verification, and Node test execution. The inspected source tree includes:
+
+- A broad authenticated application shell and role/workspace navigation in `App.tsx`.
+- A 91-entry module catalog in `module-catalog-data.ts`, with dependency references and acceptance criteria.
+- Dedicated workspace components for admissions, curriculum, courses, enrolment, learning, gradebook, released results, student records, faculty/staff, finance, library, communications, institutional resources, devices/offline, hosting/deployment, AI education products, chat agent, MAC controls, and MAD operations.
+- Focused frontend contract and workspace tests across multiple domains.
+- PWA assets and provider-neutral deployment files, including Vercel, Netlify, Railway and Apache-related configuration.
+
+The catalog parser found 91 module records across 16 workstreams. **All 91 records are currently labelled `In progress` in the primary repository's catalog.** This is a catalog classification, not proof that all 91 are implemented or accepted. The catalog acceptance descriptions themselves explicitly identify outstanding integration, persistence, audit/outbox, provider, replica-set, browser, and production acceptance work in several areas. No module should be marked verified solely because a screen or scaffold exists.
+
+## Programme workstreams
+
+Run these as parallel workstreams with shared contracts, dependency gates, and a single evidence register:
+
+1. Platform and tenant foundations.
+2. Identity and access management.
+3. Academic administration.
+4. Learning operations.
+5. Grades and academic records.
+6. Student, staff and faculty.
+7. Finance and payments.
+8. Library services.
+9. Communication and notices.
+10. Master Admin Console (MAC).
+11. Master Admin Dashboard (MAD).
+12. Integration and orchestration.
+13. Developer ecosystem.
+14. Offline and device capabilities.
+15. Operations and reliability.
+16. Reporting, search and data insights.
+
+The 91-module catalog remains the scope authority. Preserve every module ID and dependency; do not silently merge, rename, omit, or downgrade requirements.
+
+## Frontend engineering priorities
+
+### A. Shared application foundations
+- Maintain one authenticated shell, accessible navigation, deep-linkable workspace routes, tab lifecycle, responsive layouts, and consistent design tokens.
+- Ensure loading, empty, error, forbidden, stale-session, and unavailable-service states are explicit and accessible.
+- Keep tenant identity and authorization sourced from trusted server/session context; never treat client-selected tenant IDs or hidden UI controls as security boundaries.
+
+### B. Domain workspaces
+- Trace every catalog module to its route, workspace, API contract, authorization policy, tests, and acceptance evidence.
+- Replace placeholder/demo-only interactions with authenticated API-backed workflows; clearly isolate synthetic demo fixtures from production data.
+- Complete academic lifecycle dependencies across calendars, terms, curriculum, course offerings, enrolment, attendance, assessment, grade moderation, result release, transcripts, and student self-service.
+- Complete operational workflows for admissions, finance, library, people, communications, research, quality, facilities, records, analytics, and search.
+
+### C. MAC and MAD
+- MAC is the privileged control plane for tenant lifecycle, platform configuration, feature/policy controls, environment references, integrations, hosting/deployment configuration, demo-data governance, and privileged operations.
+- MAD is a read-oriented operational visibility plane for service health, tenant onboarding, usage, resources, audit signals, reliability, and platform metrics.
+- Enforce privileged authorization, step-up/MFA, approval, immutable audit, and separation of duties server-side. Never expose secrets to browser code; MAC should manage references and provider-mediated secret operations.
+- Provider support must use adapters and explicit capability checks. A configuration surface does not mean a hosting provider is connected or a deployment has succeeded.
+
+### D. AI, integrations and device capabilities
+- Treat AI education products and the chat agent as governed products with tenant-scoped data access, policy checks, traceability, human review where required, and auditable tool execution.
+- Integrations require durable delivery, retries, idempotency, webhook verification, observability, and tenant-bound credentials.
+- Offline/PWA support requires explicit cache classification, tenant/session-bound invalidation, durable sync conflict handling, and device registration/revocation. Never cache privileged or sensitive responses by default.
+
+### E. Quality and release gates
+For each module, maintain evidence for:
+1. Requirement and dependency traceability.
+2. UI route and accessible workflow.
+3. API contract and server-side authorization.
+4. Tenant isolation and negative cross-tenant tests.
+5. Unit/contract/integration tests.
+6. Real MongoDB replica-set acceptance where transactions or persistence require it.
+7. Browser acceptance for critical user journeys.
+8. Operational monitoring, audit and recovery behaviour.
+9. Documentation and deployment compatibility.
+
+A module can move to verified only when all applicable gates pass and evidence is linked. Record blocked gates honestly; do not infer acceptance from code presence.
+
+## Immediate execution sequence
+
+1. Build a complete 91-module route-to-component-to-API-to-test traceability report from the repository, identifying missing, placeholder, duplicate, inaccessible, or untested routes.
+2. Reconcile the 16 workstreams and their module dependencies against the recovered repository's execution registers and the primary repository's actual code.
+3. Prioritize cross-cutting blockers first: trusted tenant/session context, server-side authorization, shared audit/outbox, API contract consistency, and reliable test infrastructure.
+4. In parallel, advance independent frontend/API slices for each domain; integrate through versioned contracts and shared UI primitives.
+5. Run the existing typecheck, production build, PWA verification, and test suite; fix failures before claiming a verified increment.
+6. Publish per-workstream execution records and update both repositories through file-level reconciliation. Keep the two repositories equally updated without destructive mirroring.
+
+## Current evidence limitations
+
+This checkpoint verifies repository access, root/tree structure, the primary web package scripts, selected frontend source files, and the 91 catalog entries/status labels. It does **not** establish that the full test suite passes, that a live browser preview is running, that production services or hosting accounts are connected, or that all workflows are operational. Those require execution and environment-specific acceptance evidence.
+
+## Reporting rule
+
+Every future progress report must distinguish: implemented, integrated, automated-tested, replica-set-tested, browser-accepted, deployed, and verified. Report only states supported by current evidence.
