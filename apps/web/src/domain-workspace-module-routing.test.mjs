@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { getModuleWorkspaceRoute } from "./module-workspace-route.mjs";
 
-const source = await readFile(new URL("./DomainWorkspace.tsx", import.meta.url), "utf8");
+const source = await readFile(resolve(process.cwd(), "src", "DomainWorkspace.tsx"), "utf8");
 
 test("domain module detail routes use the selected module ID", () => {
   assert.match(source, /getModuleWorkspaceRoute\(selected\.workstream, selected\.id\)/);
