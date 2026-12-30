@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import StudentLedgerWorkspace from "./StudentLedgerWorkspace";
 import { isFinanceFeeSchedule, isFinanceFeeScheduleList } from "./finance-fee-schedule-contract.mjs";
+import { validateFeeScheduleDraft } from "./finance-fee-schedule-input.mjs";
 
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 type FeeLine = { code: string; description: string; amountMinor: number; dueOffsetDays: number; refundable: boolean };
@@ -78,14 +79,9 @@ function FinanceFeeScheduleContent({ request }: { request: ApiRequest }) {
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!identifier.test(programId) || !identifier.test(termId) || !/^[A-Z]{3}$/.test(currency)) {
-      setMessage("Enter valid programme and term identifiers and a three-letter ISO currency code.");
-      return;
-    }
-    if (lines.some(line => !identifier.test(line.code) || !line.description.trim() ||
-      !Number.isSafeInteger(line.amountMinor) || line.amountMinor < 0 ||
-      !Number.isSafeInteger(line.dueOffsetDays) || line.dueOffsetDays < 0 || line.dueOffsetDays > 3650)) {
-      setMessage("Check each fee line. Amounts must be non-negative integer minor units and due offsets must be 0–3650 days.");
+    const validationError = validateFeeScheduleDraft({ programId, termId, currency, effectiveFrom, effectiveTo, lines });
+    if (validationError) {
+      setMessage(validationError);
       return;
     }
     const current = ++mutation.current;
