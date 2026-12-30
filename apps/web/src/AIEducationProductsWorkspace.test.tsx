@@ -62,7 +62,11 @@ describe("AI education product workspace", () => {
     const app = readFileSync(fileURLToPath(new URL("./App.tsx", import.meta.url)), "utf8");
     const navigation = readFileSync(fileURLToPath(new URL("./WorkspaceNavigation.tsx", import.meta.url)), "utf8");
     expect(app).toContain("lazy(() => import('./AIEducationProductsWorkspace'))");
-    expect(app).toContain("case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} />");
+    expect(app).toContain("case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} stream={streamAgentEvents} />");
+    expect(app).toContain("const streamAgentEvents = useCallback(async (");
+    expect(app).toContain("const maxEventBytes = 131072");
+    expect(app).toContain("if (response.status === 401 || response.status === 403) throw new Error('AUTH')");
+    expect(app).toContain("if (dataBytes > maxEventBytes) throw new Error('STREAM')");
     expect(navigation).toContain("'ai-education'");
   });
 });
