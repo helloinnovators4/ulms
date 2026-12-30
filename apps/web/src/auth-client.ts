@@ -7,7 +7,7 @@ type DiscoveryDocument = {
   issuer?: string;
   authorization_endpoint?: string;
   token_endpoint?: string;
-  jwks_uri?: string;
+  jwks_uri: string;
 };
 
 type PendingAuthorization = {
