@@ -51,10 +51,10 @@ describe("MAC hosting provider workspace", () => {
   });
 });
 
-test("deployment readiness is gated by an active MAC provider profile and a server-side credential reference", () => {
-  assert.ok(source.includes('label:"MAC provider profile active"'));
-  assert.ok(source.includes('label:"Provider supports static frontend hosting"'));
-  assert.ok(source.includes('label:"Provider credential reference registered"'));
-  assert.ok(source.includes('inventory.find(item=>item.providerId===provider.id)?.credentialRef'));
-  assert.ok(source.includes("does not prove provider authentication"));
+it("gates deployment readiness on an active MAC provider profile and a server-side credential reference", () => {
+  expect(source).toContain('label:"MAC provider profile active"');
+  expect(source).toContain('label:"Provider supports static frontend hosting"');
+  expect(source).toContain('label:"Provider credential reference registered"');
+  expect(source).toContain('inventory.find(item=>item.providerId===provider.id)?.credentialRef');
+  expect(source).toContain("does not prove provider authentication");
 });
