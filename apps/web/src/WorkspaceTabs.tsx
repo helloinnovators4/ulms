@@ -1,26 +1,29 @@
-import { useRef, type KeyboardEvent } from 'react';
-import { findWorkspace, type WorkspaceId } from './WorkspaceNavigation';
-import { getWorkspaceTabKeyboardTarget, getWorkspaceTabCloseFocusTarget } from './workspace-tab-keyboard.mjs';
+import { useRef, type KeyboardEvent } from "react";
+import { getWorkspaceTabKeyboardTarget, getWorkspaceTabCloseFocusTarget } from "./workspace-tab-keyboard.mjs";
 
-export function WorkspaceTabs({
+type WorkspaceTabsProps<T extends string> = {
+  openTabs: T[];
+  active: T;
+  labelFor: (id: T) => string;
+  onSelect: (id: T) => void;
+  onClose: (id: T) => void;
+  panelId?: string;
+};
+
+export function WorkspaceTabs<T extends string>({
   openTabs,
   active,
+  labelFor,
   onSelect,
   onClose,
-  panelId = 'workspace-tabpanel',
-}: {
-  openTabs: WorkspaceId[];
-  active: WorkspaceId;
-  onSelect: (id: WorkspaceId) => void;
-  onClose: (id: WorkspaceId) => void;
-  panelId?: string;
-}) {
-  const tabRefs = useRef(new Map<WorkspaceId, HTMLButtonElement>());
+  panelId = "workspace-tabpanel",
+}: WorkspaceTabsProps<T>) {
+  const tabRefs = useRef(new Map<T, HTMLButtonElement>());
   return (
     <div className="workspace-tabbar" aria-label="Open workspaces">
       <div className="workspace-tabs" role="tablist" aria-label="Open workspace tabs">
         {openTabs.map(id => {
-          const item = findWorkspace(id);
+          const label = labelFor(id);
           const selected = active === id;
           const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
             const next = getWorkspaceTabKeyboardTarget(openTabs, id, event.key);
@@ -30,7 +33,7 @@ export function WorkspaceTabs({
             tabRefs.current.get(next)?.focus();
           };
           return (
-            <div className={selected ? 'workspace-tab is-active' : 'workspace-tab'} key={id}>
+            <div className={selected ? "workspace-tab is-active" : "workspace-tab"} key={id}>
               <button
                 ref={node => {
                   if (node) tabRefs.current.set(id, node);
@@ -45,14 +48,14 @@ export function WorkspaceTabs({
                 onKeyDown={handleKeyDown}
                 onClick={() => onSelect(id)}
               >
-                {item.label}
+                {label}
               </button>
               {openTabs.length > 1 && (
                 <button
                   type="button"
                   className="workspace-tab-close"
-                  aria-label={`Close ${item.label}`}
-                  title={`Close ${item.label}`}
+                  aria-label={`Close ${label}`}
+                  title={`Close ${label}`}
                   onClick={() => {
                     const focusTarget = getWorkspaceTabCloseFocusTarget(openTabs, active, id);
                     onClose(id);
