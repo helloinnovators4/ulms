@@ -66,6 +66,8 @@ describe("AI education product workspace", () => {
     expect(app).toContain("const streamAgentEvents = useCallback(async (");
     expect(app).toContain("const maxEventBytes = 131072");
     expect(app).toContain("if (response.status === 401 || response.status === 403) throw new Error('AUTH')");
+    expect(app).toContain("dataBytes += new TextEncoder().encode(value).byteLength");
+    expect(app).toContain("new TextEncoder().encode(buffer).byteLength > maxEventBytes");
     expect(app).toContain("if (dataBytes > maxEventBytes) throw new Error('STREAM')");
     expect(navigation).toContain("'ai-education'");
   });
