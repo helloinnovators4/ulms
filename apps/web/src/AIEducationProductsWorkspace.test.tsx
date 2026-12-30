@@ -28,7 +28,7 @@ describe("AI education product workspace", () => {
   });
 
   it("provides each product with a workflow prompt and defined outcomes", () => {
-    const productBlocks = workspace.split(/\n  \{\n    id: "/).slice(1);
+    const productBlocks = workspace.split(/\n[\\x20]{2}\\{\n[\\x20]{4}id: "/).slice(1);
     expect(productBlocks).toHaveLength(10);
     for (const block of productBlocks) {
       expect(block).toMatch(/summary: "[^"]{20,}"/);
