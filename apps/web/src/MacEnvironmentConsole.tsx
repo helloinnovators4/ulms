@@ -17,11 +17,11 @@ export function MacEnvironmentConsole({ accessToken, platformAdminVerified = fal
         <h1 id="mac-environment-title">Environment configuration control</h1>
         <p className="mac-muted">Central governance for deployment configuration, secret references and Vercel synchronization.</p>
       </div>
-      <span className="mac-status-pill">CONTROL PLANE API PENDING</span>
+      <span className="mac-status-pill">PROVIDER REGISTRY AVAILABLE · ENVIRONMENT SYNC PENDING</span>
     </header>
 
     <div className="mac-alert" role="status">
-      The current backend does not expose a MAC environment-configuration or Vercel synchronization API. This screen records the required control workflow only; it does not read, save, expose or synchronize environment values.
+      The authenticated MAC provider registry is available for provider capability metadata. The backend does not yet expose the environment-configuration or Vercel synchronization API. This section therefore does not read, save, expose or synchronize environment values; provider registration does not mean an account is connected or a deployment can be executed.
     </div>
 
     {children && <section className="mac-panel" aria-label="Privileged hosting workspace">{children}</section>}
@@ -32,7 +32,7 @@ export function MacEnvironmentConsole({ accessToken, platformAdminVerified = fal
           <h2 id="environment-inventory-title">Central environment inventory</h2>
           <p className="mac-muted">The inventory must be managed centrally by MAC. This interface must never display secret values in browser content.</p>
         </div>
-        <span className="mac-status-pill">NOT CONNECTED</span>
+        <span className="mac-status-pill">ENVIRONMENT API PENDING</span>
       </div>
       <div className="mac-dataset-list">
         <article className="mac-dataset">
