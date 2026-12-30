@@ -7,6 +7,7 @@ const HEADERS = [
 function csvCell(value) {
   let text = value === null || value === undefined ? "" : String(value);
   // Spreadsheet programs may execute cells beginning with formula markers.
+  // eslint-disable-next-line no-control-regex
   if (/^[\u0000-\u0020]*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
