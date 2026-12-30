@@ -51,6 +51,71 @@ function AuthenticatedApp() {
     if (!response.ok) throw new Error('API');
     return response.json() as Promise<T>;
   }, [session.accessToken]);
+  const streamAgentEvents = useCallback(async (
+    path: string,
+    signal: AbortSignal,
+    onEvent: (id: string, data: unknown) => void,
+  ): Promise<void> => {
+    const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\\/$/, '') || '/api';
+    const headers = new Headers({ Accept: 'text/event-stream' });
+    if (session.accessToken) headers.set('Authorization', `Bearer ${session.accessToken}`);
+    const response = await fetch(apiBase + path, {
+      method: 'GET', headers, signal, credentials: 'omit', cache: 'no-store', redirect: 'error',
+    });
+    if (response.status === 401 || response.status === 403) throw new Error('AUTH');
+    if (!response.ok || !response.body) throw new Error('STREAM');
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const maxEventBytes = 131072;
+    let buffer = '';
+    let eventId = '';
+    let eventName = 'message';
+    let dataBytes = 0;
+    let dataLines: string[] = [];
+    const dispatch = () => {
+      if (dataLines.length && eventName === 'message') onEvent(eventId, JSON.parse(dataLines.join('\\n')));
+      eventId = '';
+      eventName = 'message';
+      dataBytes = 0;
+      dataLines = [];
+    };
+    const consumeLine = (raw: string) => {
+      const line = raw.endsWith('\\r') ? raw.slice(0, -1) : raw;
+      if (!line) { dispatch(); return; }
+      if (line.startsWith(':')) return;
+      const separator = line.indexOf(':');
+      const field = separator < 0 ? line : line.slice(0, separator);
+      let value = separator < 0 ? '' : line.slice(separator + 1);
+      if (value.startsWith(' ')) value = value.slice(1);
+      if (field === 'id') {
+        if (value.length > 256) throw new Error('STREAM');
+        eventId = value;
+      } else if (field === 'event') eventName = value;
+      else if (field === 'data') {
+        dataBytes += value.length;
+        if (dataBytes > maxEventBytes) throw new Error('STREAM');
+        dataLines.push(value);
+      }
+    };
+    try {
+      while (!signal.aborted) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        if (buffer.length > maxEventBytes) throw new Error('STREAM');
+        let newline: number;
+        while ((newline = buffer.indexOf('\\n')) >= 0) {
+          consumeLine(buffer.slice(0, newline));
+          buffer = buffer.slice(newline + 1);
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer) consumeLine(buffer);
+      dispatch();
+    } finally {
+      reader.releaseLock();
+    }
+  }, [session.accessToken]);
   const [workspace, setWorkspace] = useState<WorkspaceId>(workspaceFromLocation);
   const [openTabs, setOpenTabs] = useState<WorkspaceId[]>(() => [workspaceFromLocation()]);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
@@ -135,7 +200,7 @@ function AuthenticatedApp() {
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
     case 'student-portal': activeWorkspace = <StudentPortalWorkspace onNavigate={selectWorkspace} />; break;
     case 'notifications': activeWorkspace = <AuthenticatedNotificationsWorkspace request={request} />; break;
-    case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} />; break;
+    case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} stream={streamAgentEvents} />; break;
     case 'devices': activeWorkspace = <DeviceWorkspace installAvailable={Boolean(installPrompt)} installed={installed} installStatus={installStatus} installing={installing} onInstall={installApp} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
     default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
