@@ -2,28 +2,29 @@ import { useRef, type KeyboardEvent } from 'react';
 import { findWorkspace, type WorkspaceId } from './WorkspaceNavigation';
 import { getWorkspaceTabKeyboardTarget, getWorkspaceTabCloseFocusTarget } from './workspace-tab-keyboard.mjs';
 
-export function WorkspaceTabs({
+export function WorkspaceTabs<T extends string = WorkspaceId>({
   openTabs,
   active,
   onSelect,
   onClose,
   panelId = 'workspace-tabpanel',
 }: {
-  openTabs: WorkspaceId[];
-  active: WorkspaceId;
-  onSelect: (id: WorkspaceId) => void;
-  onClose: (id: WorkspaceId) => void;
+  openTabs: T[];
+  active: T;
+  labelFor?: (id: T) => string;
+  onSelect: (id: T) => void;
+  onClose: (id: T) => void;
   panelId?: string;
 }) {
-  const tabRefs = useRef(new Map<WorkspaceId, HTMLButtonElement>());
+  const tabRefs = useRef(new Map<T, HTMLButtonElement>());
   return (
     <div className="workspace-tabbar" aria-label="Open workspaces">
       <div className="workspace-tabs" role="tablist" aria-label="Open workspace tabs">
         {openTabs.map(id => {
-          const item = findWorkspace(id);
+          const item = findWorkspace(id as WorkspaceId);
           const selected = active === id;
           const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-            const next = getWorkspaceTabKeyboardTarget(openTabs, id, event.key);
+            const next = getWorkspaceTabKeyboardTarget(openTabs as WorkspaceId[], id as WorkspaceId, event.key) as T;
             if (next === undefined) return;
             event.preventDefault();
             onSelect(next);
@@ -45,7 +46,7 @@ export function WorkspaceTabs({
                 onKeyDown={handleKeyDown}
                 onClick={() => onSelect(id)}
               >
-                {item.label}
+                {labelFor ? labelFor(id) : item?.label ?? String(id)}
               </button>
               {openTabs.length > 1 && (
                 <button
