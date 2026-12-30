@@ -93,6 +93,14 @@ A module can move to verified only when all applicable gates pass and evidence i
 5. Run the existing typecheck, production build, PWA verification, and test suite; fix failures before claiming a verified increment.
 6. Publish per-workstream execution records and update both repositories through file-level reconciliation. Keep the two repositories equally updated without destructive mirroring.
 
+## Increment recorded on 2026-12-30 — module-aware workspace navigation
+
+The catalog-to-workspace resolver was refined in both repositories. Specific module identifiers now open the closest existing workspace rather than falling back to a broad workstream destination. This includes academic organizations/curriculum, learner learning/content/assessment/attendance, gradebook and transcript records, MAC environment controls, MAD operational visibility, and operations reporting. The resolver still fails closed for unknown identifiers and preserves all 91 catalog module IDs.
+
+The primary repository adds focused Node tests for academic, learning/records, MAC/MAD/operations routing, fallback behaviour, and the invariant that every catalog module has a route. The companion repository receives the same resolver source; its frontend uses a different test runner, so the primary Node test file was not copied into that distinct test setup.
+
+Validation at commit `d6f33e813f173db76bd6d7e235423844ab1de273`: GitHub Actions repository governance passed; the continuous-integration workflow was running its MongoDB replica-set setup before dependency installation, typecheck, build and test stages; frontend hosting validation and CodeQL were also running. No passing test/build result is claimed until those workflows finish.
+
 ## Current evidence limitations
 
 This checkpoint verifies repository access, root/tree structure, the primary web package scripts, selected frontend source files, and the 91 catalog entries/status labels. It does **not** establish that the full test suite passes, that a live browser preview is running, that production services or hosting accounts are connected, or that all workflows are operational. Those require execution and environment-specific acceptance evidence.
