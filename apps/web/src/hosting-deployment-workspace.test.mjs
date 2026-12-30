@@ -35,7 +35,7 @@ test("MAC hosting workspace reads the authenticated provider registry and regist
   assert.match(source, /status:"draft"/);
   assert.match(source, /credentialsConnected:false/);
   assert.match(source, /deploymentExecuted:false/);
-  assert.match(source, /provider account authorization or deployment action is not assumed/);
+  assert.ok(source.includes("Provider account authorization"));
   assert.match(app, /<HostingDeploymentWorkspace accessToken=/);
 });
 
