@@ -1,4 +1,4 @@
-import test from "node:test";
+import { it } from "vitest";
 import assert from "node:assert/strict";
 import { validateFeeScheduleDraft } from "./finance-fee-schedule-input.mjs";
 
@@ -11,11 +11,11 @@ const valid = () => ({
   ]
 });
 
-test("accepts a valid fee schedule draft without replacing server-side currency and reference checks", () => {
+it("accepts a valid fee schedule draft without replacing server-side currency and reference checks", () => {
   assert.equal(validateFeeScheduleDraft(valid()), "");
 });
 
-test("rejects malformed identifiers, currency syntax and calendar dates", () => {
+it("rejects malformed identifiers, currency syntax and calendar dates", () => {
   for (const mutate of [
     value => { value.programId = "../escape"; },
     value => { value.termId = ""; },
@@ -28,7 +28,7 @@ test("rejects malformed identifiers, currency syntax and calendar dates", () => 
   }
 });
 
-test("rejects duplicate fee codes and invalid line values before submitting", () => {
+it("rejects duplicate fee codes and invalid line values before submitting", () => {
   const duplicate = valid(); duplicate.lines[1].code = duplicate.lines[0].code;
   assert.match(validateFeeScheduleDraft(duplicate), /unique/);
   for (const mutate of [
@@ -43,7 +43,7 @@ test("rejects duplicate fee codes and invalid line values before submitting", ()
   }
 });
 
-test("rejects totals that overflow safe integer arithmetic and unbounded line counts", () => {
+it("rejects totals that overflow safe integer arithmetic and unbounded line counts", () => {
   const overflow = valid();
   overflow.lines = [
     { code: "A", description: "A", amountMinor: Number.MAX_SAFE_INTEGER, dueOffsetDays: 0, refundable: false },
