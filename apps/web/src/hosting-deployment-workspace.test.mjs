@@ -41,7 +41,7 @@ test("MAC hosting workspace reads the authenticated provider registry and regist
 
 test("Namecheap and Bluehost profiles do not claim an API runtime", () => {
   const namecheap = source.slice(source.indexOf('id:"namecheap"'), source.indexOf('id:"bluehost"'));
-  const bluehost = source.slice(source.indexOf('id:"bluehost"'), source.indexOf('id:"node-host"'));
+  const bluehost = source.slice(source.indexOf('id:"bluehost"'), source.indexOf(' {id:"cloudflare"'));
   assert.ok(namecheap.includes('resources:["static-site"]'));
   assert.ok(bluehost.includes('resources:["static-site"]'));
   assert.ok(!namecheap.includes('"api-service"') && !namecheap.includes('"worker"'));
