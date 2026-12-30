@@ -3,7 +3,7 @@ import { applyWorkspacePreferences, DEFAULT_WORKSPACE_PREFERENCES, readWorkspace
 
 function browserStorage(): Pick<Storage, "getItem" | "setItem"> {
   try { return window.localStorage; }
-  catch { return { getItem(_key: string) { throw new Error("Browser storage unavailable"); }, setItem(_key: string, _value: string) { throw new Error("Browser storage unavailable"); } }; }
+  catch { return { getItem() { throw new Error("Browser storage unavailable"); }, setItem() { throw new Error("Browser storage unavailable"); } }; }
 }
 
 
