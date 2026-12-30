@@ -107,6 +107,14 @@ The primary repository's code increment at `d6f33e813f173db76bd6d7e235423844ab1d
 
 These are repository-level automated validation results. They do not establish production deployment, external provider account connectivity, live browser acceptance for all module workflows, or completion of all 91 module acceptance criteria.
 
+## Finance frontend increment — 2026-12-30
+
+The finance fee-schedule form now runs a dedicated client-side preflight before sending a draft: identifier/date validation, bounded line count, unique line codes, trimmed descriptions, integer minor-unit amounts, bounded due offsets and safe aggregate totals. The authenticated finance API remains authoritative for supported ISO 4217 currencies, tenant currency policy, programme/term references, permissions and persistence.
+
+The student account ledger now formats integer minor-unit balances using each ISO currency's standard fraction digits instead of assuming every currency has two decimal places. This covers zero-decimal currencies such as JPY and three-decimal currencies such as KWD. The formatter rejects unsupported currency codes and unsafe amounts.
+
+Focused Node tests were added for both increments in both repositories. The initial CI run exposed a test assumption: `Intl.NumberFormat` accepts syntactically valid but non-ISO three-letter codes. The formatter was corrected to use the same runtime-supported ISO currency set as the API policy, and the test was updated accordingly. CI/typecheck/test workflows are being rerun against the corrected commits; no passing result is claimed for this increment until those runs finish.
+
 ## Current evidence limitations
 
 This checkpoint verifies repository access, root/tree structure, the primary web package scripts, selected frontend source files, the 91 catalog entries/status labels, and the successful CI/PWA/container validation described above. It does **not** establish that a live browser preview is running, that production services or hosting accounts are connected, or that all 91 workflows are operational. Those require environment-specific acceptance evidence.
