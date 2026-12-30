@@ -1,0 +1,68 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const workspace = readFileSync(fileURLToPath(new URL("./AIEducationProductsWorkspace.tsx", import.meta.url)), "utf8");
+
+const expectedProducts = [
+  ["lecturer", "ULMS AI Lecturer"],
+  ["curriculum", "AI Curriculum & Discovery"],
+  ["assessment", "AI Exams & Assessment"],
+  ["admissions", "AI Admissions"],
+  ["matching", "AI Programme Matching"],
+  ["essay", "AI Essay Coach"],
+  ["career", "AI Career Intelligence"],
+  ["support", "AI Student Support"],
+  ["research", "AI Research Intelligence"],
+  ["institutional", "AI Institutional Intelligence"]
+];
+
+describe("AI education product workspace", () => {
+  it("exposes all ten approved AI products exactly once", () => {
+    for (const [id, name] of expectedProducts) {
+      expect(workspace.split(`id: "${id}"`).length - 1, id).toBe(1);
+      expect(workspace.split(`name: "${name}"`).length - 1, name).toBe(1);
+    }
+    expect(workspace).toContain("const products: Product[] = [");
+    expect(workspace).toContain("products.map((product, index)");
+  });
+
+  it("provides each product with a workflow prompt and defined outcomes", () => {
+    const productBlocks = workspace.split(/\n  \{\n    id: "/).slice(1);
+    expect(productBlocks).toHaveLength(10);
+    for (const block of productBlocks) {
+      expect(block).toMatch(/summary: "[^"]{20,}"/);
+      expect(block).toMatch(/outcomes: \[[^\]]+\]/);
+      expect(block).toMatch(/prompt: "Act as [^"]{40,}"/);
+    }
+    expect(workspace).toContain("Review the starter prompt before sending it");
+    expect(workspace).toContain("Outputs are assistance, not institutional decisions or published records");
+  });
+
+  it("preserves human governance and prohibits fabricated institutional evidence", () => {
+    for (const phrase of [
+      "leave approval and curriculum publication to authorized academic reviewers",
+      "Do not generate confidential live examination content, assign official grades",
+      "Do not infer protected characteristics",
+      "make an admission decision",
+      "preserve my authorship",
+      "do not promise employment outcomes",
+      "Do not diagnose",
+      "Never invent papers, DOIs, results or ethics approvals",
+      "Do not fabricate metrics"
+    ]) expect(workspace).toContain(phrase);
+  });
+
+  it("states specialist orchestration and validated data connectors remain separate acceptance work", () => {
+    expect(workspace).toMatch(/Product-specific model orchestration, validated institutional data connectors and dedicated acceptance tests remain separate integration work/);
+    expect(workspace).toMatch(/does not claim that all ten specialist backends are independently deployed/);
+  });
+
+  it("routes the product suite through the authenticated app and workspace navigation", () => {
+    const app = readFileSync(fileURLToPath(new URL("./App.tsx", import.meta.url)), "utf8");
+    const navigation = readFileSync(fileURLToPath(new URL("./WorkspaceNavigation.tsx", import.meta.url)), "utf8");
+    expect(app).toContain("lazy(() => import('./AIEducationProductsWorkspace'))");
+    expect(app).toContain("case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} />");
+    expect(navigation).toContain("'ai-education'");
+  });
+});
