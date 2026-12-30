@@ -9,12 +9,24 @@ export const STUDENT_DESTINATIONS = Object.freeze([
   { view: "studentServices", label: "Student support", detail: "Service requests, support cases and referrals.", readiness: "planned" }
 ]);
 
+// Student-facing navigation is an explicit allowlist. Never derive an
+// application route directly from a caller-supplied destination string.
+const STUDENT_NAVIGATION = Object.freeze({
+  learning: Object.freeze({ type: "workspace", target: "learning" }),
+  assessment: Object.freeze({ type: "workspace", target: "learning" }),
+  records: Object.freeze({ type: "anchor", target: "#student-released-results" }),
+  timetableAttendance: Object.freeze({ type: "workspace", target: "timetableAttendance" }),
+  finance: Object.freeze({ type: "workspace", target: "finance" }),
+  library: Object.freeze({ type: "workspace", target: "library" }),
+  communications: Object.freeze({ type: "workspace", target: "communications" }),
+  studentServices: Object.freeze({ type: "workspace", target: "studentServices" })
+});
+
 export function getStudentDestinationNavigation(destination) {
-  if (destination.view === "records") {
-    return Object.freeze({ type: "anchor", target: "#student-released-results" });
+  if (!destination || typeof destination !== "object" || Array.isArray(destination) ||
+      typeof destination.view !== "string" ||
+      !Object.hasOwn(STUDENT_NAVIGATION, destination.view)) {
+    return null;
   }
-  return Object.freeze({
-    type: "workspace",
-    target: destination.view === "assessment" ? "learning" : destination.view
-  });
+  return STUDENT_NAVIGATION[destination.view];
 }
