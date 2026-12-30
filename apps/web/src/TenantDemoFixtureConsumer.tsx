@@ -1,61 +1,85 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from "react";
+import { isTenantDemoFixture, type TenantDemoFixture } from "./tenant-demo-fixture-contract.mjs";
+import { isCurrentTenantFixtureRequest } from "./tenant-demo-fixture-context.mjs";
 
-interface FixtureRecord {
-  fixtureId: string;
-  entityType: 'institution' | 'student' | 'course' | 'enrolment';
-  demoOnly: true;
-  displayName: string;
-  attributes: Record<string, string | number | boolean>;
-}
-interface ConsumedDataset {
-  datasetId: string;
-  name: string;
-  description: string;
-  environment: 'TEST' | 'SANDBOX';
-  records: FixtureRecord[];
+export interface TenantDemoFixtureConsumerProps {
+  accessToken?: string;
+  tenantId?: string;
 }
 
-export function TenantDemoFixtureConsumer({ accessToken }: { accessToken?: string }) {
-  const [tenantId, setTenantId] = useState('');
-  const [datasetId, setDatasetId] = useState('');
-  const [dataset, setDataset] = useState<ConsumedDataset>();
+/** Read-only consumer for MAC-approved synthetic TEST/SANDBOX data. */
+export function TenantDemoFixtureConsumer({ accessToken, tenantId: activeTenantId }: TenantDemoFixtureConsumerProps) {
+  const [datasetId, setDatasetId] = useState("");
+  const [dataset, setDataset] = useState<TenantDemoFixture>();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const activeRequest = useRef<AbortController | null>(null);
+
+  // Clear tenant-scoped data synchronously before paint whenever the authenticated
+  // session or active tenant changes; never leave a previous tenant's fixture visible.
+  useLayoutEffect(() => {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setDatasetId("");
+    setDataset(undefined);
+    setBusy(false);
+    setError("");
+    setNotice("");
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [activeTenantId, accessToken]);
 
   const consume = async () => {
     setBusy(true);
-    setError('');
-    setNotice('');
+    setError("");
+    setNotice("");
     setDataset(undefined);
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     try {
-      if (!accessToken) throw new Error('A verified OIDC session is required.');
-      if (!tenantId.trim() || tenantId.trim().length > 128) throw new Error('Enter a valid tenant identifier.');
-      if (!/^[0-9a-f-]{36}$/i.test(datasetId.trim())) throw new Error('Enter a valid demo dataset identifier.');
-      const response = await fetch(`/api/tenant/demo-fixtures/${encodeURIComponent(datasetId.trim())}`, {
+      const selectedTenant = activeTenantId?.trim() ?? "";
+      const selectedDataset = datasetId.trim();
+      if (!accessToken) throw new Error("A verified OIDC session is required.");
+      if (!selectedTenant || selectedTenant.length > 128) throw new Error("Select a valid active tenant.");
+      if (!/^[0-9a-f-]{36}$/i.test(selectedDataset)) throw new Error("Enter a valid demo dataset identifier.");
+      const base = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "/api";
+      const response = await fetch(`${base}/tenant/demo-fixtures/${encodeURIComponent(selectedDataset)}`, {
+        method: "GET",
+        credentials: "omit",
+        cache: "no-store",
+        signal: controller.signal,
         headers: {
           Authorization: `Bearer ${accessToken}`,
-          'X-Tenant-ID': tenantId.trim(),
-          Accept: 'application/json',
+          "X-Tenant-ID": selectedTenant,
+          Accept: "application/json",
         },
       });
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) {
-          throw new Error('Tenant membership or demo-fixture consumption permission was not verified.');
+          throw new Error("Tenant membership or demo-fixture consumption permission was not verified.");
         }
+        if (response.status === 404) throw new Error("The tenant demo-fixture API is not available in this deployment.");
         throw new Error(`Tenant fixture request failed (${response.status}).`);
       }
-      const result = await response.json() as ConsumedDataset;
-      if (result.datasetId !== datasetId.trim() || !Array.isArray(result.records) ||
-          result.records.length === 0 || result.records.some(record => record.demoOnly !== true)) {
-        throw new Error('The API returned an invalid or non-demo fixture manifest.');
+      if (!isCurrentTenantFixtureRequest(activeRequest.current, controller)) return;
+      const result: unknown = await response.json();
+      if (!isCurrentTenantFixtureRequest(activeRequest.current, controller)) return;
+      if (!isTenantDemoFixture(result, selectedDataset)) {
+        throw new Error("The API returned an invalid or non-demo fixture manifest. No data was displayed.");
       }
       setDataset(result);
-      setNotice('Read-only synthetic fixture manifest loaded. No institutional records were created or changed.');
+      setNotice("Read-only synthetic fixture manifest loaded. No institutional records were created or changed.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Tenant fixture consumption failed.');
+      if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Tenant fixture consumption failed.");
     } finally {
-      setBusy(false);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setBusy(false);
+      }
     }
   };
 
@@ -70,15 +94,15 @@ export function TenantDemoFixtureConsumer({ accessToken }: { accessToken?: strin
       {notice && <div className="mac-alert" role="status">{notice}</div>}
       <section className="mac-panel" aria-labelledby="tenant-fixture-title">
         <h2 id="tenant-fixture-title">Select a tenant and dataset</h2>
-        <p className="mac-muted">The API verifies the bearer identity, active tenant membership, dataset availability and tenant policy. Caller-supplied tenant IDs are never trusted without membership verification.</p>
+        <p className="mac-muted">The tenant identifier is an untrusted selection hint. The API must independently verify bearer identity, active membership, dataset availability and tenant policy.</p>
         <label className="mac-field">Tenant identifier
-          <input value={tenantId} onChange={event => setTenantId(event.target.value)} maxLength={128} autoComplete="off" />
+          <input value={activeTenantId ?? ""} readOnly aria-readonly="true" placeholder="Select an institution in the workspace header" autoComplete="off" />
         </label>
         <label className="mac-field">MAC demo dataset identifier
           <input value={datasetId} onChange={event => setDatasetId(event.target.value)} maxLength={36} autoComplete="off" />
         </label>
         <button type="button" disabled={busy || !accessToken} onClick={() => void consume()}>
-          {busy ? 'Verifying…' : 'Load tenant fixtures'}
+          {busy ? "Verifying…" : "Load tenant fixtures"}
         </button>
       </section>
       {dataset && <section className="mac-panel" aria-labelledby="tenant-fixture-results">
@@ -94,7 +118,7 @@ export function TenantDemoFixtureConsumer({ accessToken }: { accessToken?: strin
           </article>)}
         </div>
       </section>}
-      <p className="mac-footnote">This consumer is read-only. It does not seed, overwrite or delete institutional student, course, enrolment or institution records. MAC controls availability; tenant membership and policy control access. All consumption attempts are audited.</p>
+      <p className="mac-footnote">This consumer is read-only. It does not seed, overwrite or delete institutional records. MAC controls dataset availability; verified tenant membership and policy control access. Consumption attempts must be audited by the API.</p>
     </main>
   );
 }
