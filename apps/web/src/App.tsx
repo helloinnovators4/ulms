@@ -21,6 +21,7 @@ const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspa
 const CourseOfferingWorkspace = lazy(() => import('./CourseOfferingWorkspace'));
 const StudentRecordsWorkspace = lazy(() => import('./StudentRecordsWorkspace'));
 const AuthenticatedNotificationsWorkspace = lazy(() => import('./AuthenticatedNotificationsWorkspace'));
+const AIEducationProductsWorkspace = lazy(() => import('./AIEducationProductsWorkspace'));
 
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }> };
 
@@ -134,6 +135,7 @@ function AuthenticatedApp() {
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
     case 'student-portal': activeWorkspace = <StudentPortalWorkspace onNavigate={selectWorkspace} />; break;
     case 'notifications': activeWorkspace = <AuthenticatedNotificationsWorkspace request={request} />; break;
+    case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} />; break;
     case 'devices': activeWorkspace = <DeviceWorkspace installAvailable={Boolean(installPrompt)} installed={installed} installStatus={installStatus} installing={installing} onInstall={installApp} />; break;
     case 'hosting': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} initialSection="hosting" />; break;
     default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />;
