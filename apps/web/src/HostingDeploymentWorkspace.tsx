@@ -10,7 +10,7 @@ const providers: { id:ProviderId; name:string; frontend:string; api:string; note
  {id:"bluehost",name:"Bluehost",frontend:"Static frontend publishing where the purchased plan exposes a supported web root.",api:"API hosting depends on the actual plan/runtime. Do not assume cPanel is available on Bluehost Cloud.",notes:"Discover cPanel UAPI or SSH/SFTP availability per account. Keep shared hosting separate from API and worker hosting.",resources:["static-site"],capabilities:["static-web","spa-fallback"]},
  {id:"node-host",name:"Generic Node.js / container host",frontend:"Serve the static build through a TLS-enabled web server or reverse proxy.",api:"Host the NestJS API only when Node.js/container runtime and process supervision are verified.",notes:"Verify TLS, secrets, health checks, backups, MongoDB access and identity-provider connectivity.",resources:["static-site","api-service","worker"],capabilities:["static-web","spa-fallback","node-runtime","oci-runtime","long-running-process","logs","secret-manager"]}
 ];
-const API_BASE=(import.meta.env.VITE_API_BASE_URL as string|undefined)?.replace(/\\/$/,"")||"/api";
+const API_BASE=(import.meta.env.VITE_API_BASE_URL as string|undefined)?.replace(/\/$/,"")||"/api";
 const httpsUrl=(value:string)=>{try{return new URL(value).protocol==="https:";}catch{return false;}};
 function isProviderList(value:unknown):value is {items:ProviderRecord[]} {
  return Boolean(value&&typeof value==="object"&&Array.isArray((value as {items?:unknown}).items)&&(value as {items:unknown[]}).items.every(item=>Boolean(item&&typeof item==="object"&&typeof (item as ProviderRecord).providerId==="string"&&Array.isArray((item as ProviderRecord).capabilities)&&typeof (item as ProviderRecord).credentialRef==="string")));
