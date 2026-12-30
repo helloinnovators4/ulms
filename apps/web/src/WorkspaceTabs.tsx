@@ -7,6 +7,7 @@ export function WorkspaceTabs<T extends string = WorkspaceId>({
   active,
   onSelect,
   onClose,
+  labelFor,
   panelId = 'workspace-tabpanel',
 }: {
   openTabs: T[];
@@ -23,6 +24,7 @@ export function WorkspaceTabs<T extends string = WorkspaceId>({
         {openTabs.map(id => {
           const item = findWorkspace(id as WorkspaceId);
           const selected = active === id;
+          const label = labelFor ? labelFor(id) : item?.label ?? String(id);
           const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
             const next = getWorkspaceTabKeyboardTarget(openTabs as WorkspaceId[], id as WorkspaceId, event.key) as T;
             if (next === undefined) return;
@@ -46,16 +48,16 @@ export function WorkspaceTabs<T extends string = WorkspaceId>({
                 onKeyDown={handleKeyDown}
                 onClick={() => onSelect(id)}
               >
-                {labelFor ? labelFor(id) : item?.label ?? String(id)}
+                {label}
               </button>
               {openTabs.length > 1 && (
                 <button
                   type="button"
                   className="workspace-tab-close"
-                  aria-label={`Close ${item.label}`}
-                  title={`Close ${item.label}`}
+                  aria-label={`Close ${label}`}
+                  title={`Close ${label}`}
                   onClick={() => {
-                    const focusTarget = getWorkspaceTabCloseFocusTarget(openTabs, active, id);
+                    const focusTarget = getWorkspaceTabCloseFocusTarget(openTabs as WorkspaceId[], active as WorkspaceId, id as WorkspaceId) as T | undefined;
                     onClose(id);
                     if (focusTarget !== undefined) tabRefs.current.get(focusTarget)?.focus();
                   }}
