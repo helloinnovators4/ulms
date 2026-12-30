@@ -14,7 +14,7 @@
 ## Executive status
 
 - Canonical modules: **91**.
-- Roadmap labels: **12 In progress**, **79 Planned**.
+- Roadmap labels on the 2026-12-30 mainline catalogue checkpoint: **91 In progress**, **0 Planned**, **0 fully implemented and verified**. In Progress includes partial work; it is not acceptance.
 - Workstreams: **16**.
 - These labels are roadmap states, not proof of completed UI, API or acceptance criteria.
 - All 91 module records are available through the searchable module catalogue and are grouped into their corresponding workspace scope.
