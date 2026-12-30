@@ -94,7 +94,7 @@ function AuthenticatedApp() {
         eventId = value;
       } else if (field === 'event') eventName = value;
       else if (field === 'data') {
-        dataBytes += value.length;
+        dataBytes += new TextEncoder().encode(value).byteLength;
         if (dataBytes > maxEventBytes) throw new Error('STREAM');
         dataLines.push(value);
       }
@@ -104,7 +104,7 @@ function AuthenticatedApp() {
         const chunk = await reader.read();
         if (chunk.done) break;
         buffer += decoder.decode(chunk.value, { stream: true });
-        if (buffer.length > maxEventBytes) throw new Error('STREAM');
+        if (new TextEncoder().encode(buffer).byteLength > maxEventBytes) throw new Error('STREAM');
         let newline: number;
         while ((newline = buffer.indexOf(String.fromCharCode(10))) >= 0) {
           consumeLine(buffer.slice(0, newline));
