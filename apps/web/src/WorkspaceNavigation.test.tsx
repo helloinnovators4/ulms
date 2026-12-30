@@ -6,7 +6,7 @@ describe("ULMS workspace navigation catalogue", () => {
 
   it("exposes all registered workspace destinations exactly once", () => {
     const ids = items.map((item) => item.id);
-    expect(items).toHaveLength(41);
+    expect(items).toHaveLength(42);
     expect(new Set(ids).size).toBe(items.length);
   });
 
