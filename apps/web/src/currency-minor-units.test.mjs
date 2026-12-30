@@ -14,6 +14,6 @@ test("respects zero-decimal and three-decimal ISO currencies", () => {
 test("preserves negative ledger balances and rejects unsafe amounts or invalid codes", () => {
   assert.equal(formatCurrencyMinorUnits(-12345, "EUR", "en-US"), "-€123.45");
   assert.throws(() => formatCurrencyMinorUnits(Number.MAX_SAFE_INTEGER + 1, "EUR"), TypeError);
-  assert.throws(() => formatCurrencyMinorUnits(100, "EURO"), TypeError);
+  assert.throws(() => formatCurrencyMinorUnits(100, "EURO"), RangeError);
   assert.throws(() => formatCurrencyMinorUnits(100, "ZZZ"), RangeError);
 });
