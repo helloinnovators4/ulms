@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getModuleWorkspaceRoute } from "./module-workspace-route.mjs";
 
-const source = readFileSync(new URL("./DomainWorkspace.tsx", import.meta.url), "utf8");
+const source = readFileSync(resolve(process.cwd(), "src/DomainWorkspace.tsx"), "utf8");
 
 describe("domain workspace module navigation", () => {
   it("passes the selected module ID to the canonical route resolver", () => {
