@@ -1,5 +1,6 @@
 import { test, expect } from "vitest";
 import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { STUDENT_DESTINATIONS, getStudentDestinationNavigation } from "./student-portal-navigation.mjs";
 
 test("student portal exposes each major learner service destination once", () => {
@@ -21,7 +22,7 @@ test("student portal readiness is explicit and never claims planned services are
 });
 
 test("every student workspace destination resolves to a registered application view", async () => {
-  const app = await readFile(new URL("./App.tsx", import.meta.url), "utf8");
+  const app = await readFile(resolve(process.cwd(), "src/App.tsx"), "utf8");
   const declaration = app.match(/type View = ([^;]+);/);
   expect(declaration).toBeTruthy();
   const registeredViews = new Set([...declaration[1].matchAll(/"([^"]+)"/g)].map(match => match[1]));
@@ -37,7 +38,7 @@ test("assessment opens student learning and records anchors to the released-resu
   const records = STUDENT_DESTINATIONS.find(item => item.view === "records");
   expect(getStudentDestinationNavigation(assessment)).toEqual({ type: "workspace", target: "learning" });
   expect(getStudentDestinationNavigation(records)).toEqual({ type: "anchor", target: "#student-released-results" });
-  const results = await readFile(new URL("./StudentReleasedResultsWorkspace.tsx", import.meta.url), "utf8");
+  const results = await readFile(resolve(process.cwd(), "src/StudentReleasedResultsWorkspace.tsx"), "utf8");
   expect(results).toMatch(/id="student-released-results"/);
 });
 
@@ -55,7 +56,7 @@ test("extra untrusted destination fields cannot override the registered route", 
 });
 
 test("navigation omits unresolved destinations rather than rendering a clickable fallback", async () => {
-  const component = await readFile(new URL("./StudentPortalNavigation.tsx", import.meta.url), "utf8");
+  const component = await readFile(resolve(process.cwd(), "src/StudentPortalNavigation.tsx"), "utf8");
   expect(component).toMatch(/if \(!navigation\) return null;/);
   expect(component).toMatch(/getStudentDestinationNavigation\(destination\)/);
   expect(component).toMatch(/onNavigate\(navigation\.target\)/);
