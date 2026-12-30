@@ -240,3 +240,6 @@ export default function StudentReleasedResultsWorkspace({ request }: { request: 
     </div>
   );
 }
+
+
+export { StudentReleasedResultsWorkspace };
