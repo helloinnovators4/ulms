@@ -36,7 +36,7 @@ function AuthenticatedApp() {
   const session = useOidcSession();
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     if (!session.accessToken) throw new Error('A verified authenticated session is required to access ULMS data.');
-    const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '/api';
+    const configuredApiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${session.accessToken}`);
     headers.set('Accept', 'application/json');
@@ -56,8 +56,9 @@ function AuthenticatedApp() {
     signal: AbortSignal,
     onEvent: (id: string, data: unknown) => void,
   ): Promise<void> => {
-    const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\\/$/, '') || '/api';
+    const configuredApiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
     const headers = new Headers({ Accept: 'text/event-stream' });
+    const apiBase = configuredApiBase ? (configuredApiBase.endsWith('/') ? configuredApiBase.slice(0, -1) : configuredApiBase) : '/api';
     if (session.accessToken) headers.set('Authorization', `Bearer ${session.accessToken}`);
     const response = await fetch(apiBase + path, {
       method: 'GET', headers, signal, credentials: 'omit', cache: 'no-store', redirect: 'error',
@@ -73,14 +74,14 @@ function AuthenticatedApp() {
     let dataBytes = 0;
     let dataLines: string[] = [];
     const dispatch = () => {
-      if (dataLines.length && eventName === 'message') onEvent(eventId, JSON.parse(dataLines.join('\\n')));
+      if (dataLines.length && eventName === 'message') onEvent(eventId, JSON.parse(dataLines.join(String.fromCharCode(10))));
       eventId = '';
       eventName = 'message';
       dataBytes = 0;
       dataLines = [];
     };
     const consumeLine = (raw: string) => {
-      const line = raw.endsWith('\\r') ? raw.slice(0, -1) : raw;
+      const line = raw.endsWith(String.fromCharCode(13)) ? raw.slice(0, -1) : raw;
       if (!line) { dispatch(); return; }
       if (line.startsWith(':')) return;
       const separator = line.indexOf(':');
@@ -104,7 +105,7 @@ function AuthenticatedApp() {
         buffer += decoder.decode(chunk.value, { stream: true });
         if (buffer.length > maxEventBytes) throw new Error('STREAM');
         let newline: number;
-        while ((newline = buffer.indexOf('\\n')) >= 0) {
+        while ((newline = buffer.indexOf(String.fromCharCode(10))) >= 0) {
           consumeLine(buffer.slice(0, newline));
           buffer = buffer.slice(newline + 1);
         }
