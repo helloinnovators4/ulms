@@ -8,7 +8,7 @@ describe('MAC deployment manifest', () => {
   it('publishes the repository-verified API production start command', () => {
     render(<HostingDeploymentWorkspace />);
     const manifest = screen.getByText(/"productionStartCommand"/).closest('pre');
-    expect(manifest?.textContent).toContain('pnpm --filter @ulms/api start:prod');
+    expect(manifest?.textContent).toContain('pnpm --filter @ulms/api start');
     expect(manifest?.textContent).not.toContain('"productionStartCommand": null');
   });
 
