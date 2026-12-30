@@ -8,6 +8,7 @@ const source = await readFile(new URL("./DomainWorkspace.tsx", import.meta.url),
 test("domain module detail routes use the selected module ID", () => {
   assert.match(source, /getModuleWorkspaceRoute\(selected\.workstream, selected\.id\)/);
   assert.match(source, /const route = getModuleWorkspaceRoute\(selected\.workstream, selected\.id\)/);
+  assert.match(source, /Open \{selected\.name\} workspace/);
 });
 
 test("domain module selections preserve dedicated destinations", () => {
