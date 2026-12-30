@@ -1,0 +1,52 @@
+name: ULMS frontend hosting validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["apps/web/**", "docker/**", "Dockerfile", "vercel.json", "netlify.toml", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml", ".github/workflows/frontend-hosting-validation.yml"]
+  push:
+    branches: [main]
+    paths: ["apps/web/**", "docker/**", "Dockerfile", "vercel.json", "netlify.toml", "pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml", ".github/workflows/frontend-hosting-validation.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-hosting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-containerize:
+    name: Build PWA and validate container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20.19
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck frontend
+        run: pnpm --filter @ulms/web typecheck
+      - name: Build frontend and verify PWA
+        run: pnpm --filter @ulms/web build
+      - name: Build production container
+        run: docker build --tag ulms-web:ci .
+      - name: Verify container health endpoint
+        run: |
+          docker run --detach --name ulms-web-ci --publish 8080:8080 ulms-web:ci
+          trap 'docker rm --force ulms-web-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8080/healthz; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs ulms-web-ci
+          exit 1
