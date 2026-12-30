@@ -37,6 +37,7 @@ function AuthenticatedApp() {
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     if (!session.accessToken) throw new Error('A verified authenticated session is required to access ULMS data.');
     const configuredApiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
+    const apiBase = configuredApiBase ? (configuredApiBase.endsWith('/') ? configuredApiBase.slice(0, -1) : configuredApiBase) : '/api';
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${session.accessToken}`);
     headers.set('Accept', 'application/json');
