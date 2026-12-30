@@ -6,7 +6,7 @@ export type WorkspaceId =
   | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
   | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
   | 'facilities' | 'reporting' | 'search' | 'records-management' | 'hosting' | 'ai-gateway'
-  | 'agents' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog' | 'student-portal';
+  | 'agents' | 'ai-education' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog' | 'student-portal';
 
 export type WorkspaceItem = {
   id: WorkspaceId;
@@ -59,6 +59,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
     { id: 'hosting', label: 'Cloud & Hosting OS', code: 'DOC-072', status: 'NOT STARTED', description: 'Hosting orchestration, environments, deployments and infrastructure lifecycle.' },
     { id: 'ai-gateway', label: 'AI Gateway', code: 'DOC-073', status: 'NOT STARTED', description: 'Governed AI provider access, routing, policy and usage controls.' },
     { id: 'agents', label: 'Governed agents & automation', code: 'DOC-074', status: 'NOT STARTED', description: 'Governed autonomous agents, workflows, approvals and execution controls.' },
+    { id: 'ai-education', label: 'AI education products', code: 'AI PRODUCT SUITE', status: 'FOUNDATION ONLY', description: 'Ten focused AI education experiences using the authenticated, tenant-scoped ULMS agent runtime; specialist orchestration and acceptance remain in progress.' },
     { id: 'marketplace', label: 'Marketplace & extensions', code: 'DOC-075', status: 'NOT STARTED', description: 'Extension discovery, validation, distribution and lifecycle governance.' },
     { id: 'developer', label: 'Developer platform & APIs', code: 'DOC-076', status: 'NOT STARTED', description: 'Developer portal, API management, SDKs, keys and usage governance.' },
     { id: 'partners', label: 'Partner onboarding', code: 'DOC-077', status: 'NOT STARTED', description: 'Provider adapters, partner registration, certification and onboarding.' },
