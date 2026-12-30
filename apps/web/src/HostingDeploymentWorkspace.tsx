@@ -59,13 +59,16 @@ export function HostingDeploymentWorkspace({accessToken}:{accessToken?:string}) 
  const checks=useMemo(()=>[
   {label:"Frontend build command",ready:true,detail:"pnpm --filter @ulms/web build → apps/web/dist"},
   {label:"API build command",ready:true,detail:"pnpm --filter @ulms/api build"},
+  {label:"MAC provider profile active",ready:inventoryState==="ready"&&inventory.some(item=>item.providerId===provider.id&&item.status==="active"),detail:"Register, verify and activate this provider profile in MAC before deployment."},
+  {label:"Provider supports static frontend hosting",ready:provider.capabilities.includes("static-web"),detail:"The selected provider profile must declare a compatible static web capability."},
+  {label:"Provider credential reference registered",ready:Boolean(inventory.find(item=>item.providerId===provider.id)?.credentialRef),detail:"A server-side vault reference must exist; this does not prove provider authentication."},
   {label:"Public application URL",ready:httpsUrl(applicationUrl),detail:"A complete HTTPS URL is required."},
   {label:"Public API URL",ready:httpsUrl(apiUrl),detail:"A separately reachable HTTPS API origin is required."},
   {label:"OIDC issuer",ready:httpsUrl(issuer),detail:"Configure the public VITE_OIDC_ISSUER value."},
   {label:"OIDC public client ID",ready:clientId.trim().length>0,detail:"Configure VITE_OIDC_CLIENT_ID; never place a client secret in the browser."},
   {label:"Production MongoDB secret",ready:false,detail:"Provision MONGODB_URI in the API host's secret manager; never expose it as a VITE_ variable."},
   {label:"Provider account authorization",ready:false,detail:"A registered capability profile is not proof of an authenticated provider account connection."}
- ],[applicationUrl,apiUrl,issuer,clientId]);
+ ],[applicationUrl,apiUrl,issuer,clientId,inventory,inventoryState,provider]);
  const readyCount=checks.filter(check=>check.ready).length;
  const manifest={schemaVersion:1,project:"ULMS",provider:provider.id,environment,publicApplicationUrl:applicationUrl||null,publicApiBaseUrl:apiUrl||null,frontend:{root:"apps/web",buildCommand:"pnpm --filter @ulms/web build",outputDirectory:"apps/web/dist"},api:{root:"services/api",buildCommand:"pnpm --filter @ulms/api build",runtime:"Node.js >=20.19",productionStartCommand:"pnpm --filter @ulms/api start"},publicEnvironmentVariables:{VITE_OIDC_ISSUER:issuer||null,VITE_OIDC_CLIENT_ID:clientId||null},secretEnvironmentVariableNames:["MONGODB_URI","OIDC_API_AUDIENCE","OIDC_JWKS_URI"],execution:{credentialsConnected:false,deploymentExecuted:false}};
 
