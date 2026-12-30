@@ -1035,3 +1035,6 @@ export function GradebookWorkspace({ accessToken }: { accessToken?: string }) {
     </main>
   );
 }
+
+
+export default GradebookWorkspace;
