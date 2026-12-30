@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { isStudentLedger, isStudentLedgerList } from "./student-ledger-contract.mjs";
+import { formatCurrencyMinorUnits } from "./currency-minor-units.mjs";
 
 type ApiRequest=<T>(path:string,init?:RequestInit)=>Promise<T>;
 type Entry={entryId:string;direction:"debit"|"credit";amountMinor:number;currency:string;sourceType:string;sourceId:string;idempotencyKey:string;effectiveAt:string;recordedAt:string;actorId:string;reason:string;reversesEntryId?:string};
@@ -56,7 +57,7 @@ export default function StudentLedgerWorkspace({request}:{request:ApiRequest}){
   }catch(error){if(current===mutationSequence.current)setMessage(error instanceof Error&&error.message==="AUTH"?"Your role cannot post ledger entries.":"Entry was not posted. Check permissions, unique idempotency key, currency, and ledger revision before retrying.");}
   finally{if(current===mutationSequence.current)setBusy(false);}
  }
- const money=(minor:number,code:string)=>new Intl.NumberFormat(undefined,{style:"currency",currency:code}).format(minor/100);
+ const money=(minor:number,code:string)=>formatCurrencyMinorUnits(minor,code);
  return <section className="workspace-stack" aria-label="Student account ledgers">
   <div className="panel">
    <div className="panel-head"><div><h2>Student account ledgers</h2><p>Tenant-scoped, append-only financial entries with minor-unit balances, idempotency and transaction-backed events.</p></div>
