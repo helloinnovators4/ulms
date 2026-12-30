@@ -101,9 +101,15 @@ The primary repository adds focused Node tests for academic, learning/records, M
 
 Validation at commit `d6f33e813f173db76bd6d7e235423844ab1de273`: GitHub Actions repository governance passed; the continuous-integration workflow was running its MongoDB replica-set setup before dependency installation, typecheck, build and test stages; frontend hosting validation and CodeQL were also running. No passing test/build result is claimed until those workflows finish.
 
+## CI evidence confirmed on 2026-12-30
+
+The primary repository's code increment at `d6f33e813f173db76bd6d7e235423844ab1de273` passed the complete `ULMS continuous integration` workflow (run 52776943907): three-member MongoDB replica-set startup, authenticated worker-role MongoDB setup, frozen-lockfile dependency installation, typecheck, workspace build and automated tests all completed successfully. The `ULMS frontend hosting validation` workflow (run 52776943876) also passed frontend typecheck, PWA build verification, production container build and container health endpoint verification. The subsequent documentation-only checkpoint commit `64670ef0d2ec687eeb890f026a1646170de09120` also passed CI, CodeQL and repository governance (run 52777075548, 52777075501 and 52777075406 respectively).
+
+These are repository-level automated validation results. They do not establish production deployment, external provider account connectivity, live browser acceptance for all module workflows, or completion of all 91 module acceptance criteria.
+
 ## Current evidence limitations
 
-This checkpoint verifies repository access, root/tree structure, the primary web package scripts, selected frontend source files, and the 91 catalog entries/status labels. It does **not** establish that the full test suite passes, that a live browser preview is running, that production services or hosting accounts are connected, or that all workflows are operational. Those require execution and environment-specific acceptance evidence.
+This checkpoint verifies repository access, root/tree structure, the primary web package scripts, selected frontend source files, the 91 catalog entries/status labels, and the successful CI/PWA/container validation described above. It does **not** establish that a live browser preview is running, that production services or hosting accounts are connected, or that all 91 workflows are operational. Those require environment-specific acceptance evidence.
 
 ## Reporting rule
 
