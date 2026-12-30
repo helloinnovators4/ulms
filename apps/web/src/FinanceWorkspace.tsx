@@ -12,7 +12,6 @@ type FeeSchedule = {
   publishedBy?: string; publishedAt?: string; retiredBy?: string; retiredAt?: string; createdAt: string; updatedAt: string;
 };
 type LoadState = "loading" | "ready" | "unauthorized" | "unavailable";
-const identifier = /^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,127}$/;
 function isList(value: unknown): value is { items: FeeSchedule[]; limit: number } {
   return isFinanceFeeScheduleList(value);
 }
