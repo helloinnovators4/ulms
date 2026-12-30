@@ -1,17 +1,17 @@
-import test from "node:test";
+import { it } from "vitest";
 import assert from "node:assert/strict";
 import { formatCurrencyMinorUnits } from "./currency-minor-units.mjs";
 
-test("formats two-decimal currencies without changing their minor-unit value", () => {
+it("formats two-decimal currencies without changing their minor-unit value", () => {
   assert.equal(formatCurrencyMinorUnits(12345, "EUR", "en-US"), "€123.45");
 });
 
-test("respects zero-decimal and three-decimal ISO currencies", () => {
+it("respects zero-decimal and three-decimal ISO currencies", () => {
   assert.equal(formatCurrencyMinorUnits(12345, "JPY", "en-US"), "¥12,345");
   assert.equal(formatCurrencyMinorUnits(12345, "KWD", "en-US"), "KWD 12.345");
 });
 
-test("preserves negative ledger balances and rejects unsafe amounts or invalid codes", () => {
+it("preserves negative ledger balances and rejects unsafe amounts or invalid codes", () => {
   assert.equal(formatCurrencyMinorUnits(-12345, "EUR", "en-US"), "-€123.45");
   assert.throws(() => formatCurrencyMinorUnits(Number.MAX_SAFE_INTEGER + 1, "EUR"), TypeError);
   assert.throws(() => formatCurrencyMinorUnits(100, "EURO"), RangeError);
