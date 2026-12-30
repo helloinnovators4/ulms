@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
-const workspace = readFileSync(fileURLToPath(new URL("./AIEducationProductsWorkspace.tsx", import.meta.url)), "utf8");
+const workspace = readFileSync(resolve(process.cwd(), "src", "AIEducationProductsWorkspace.tsx"), "utf8");
 
 const expectedProducts = [
   ["lecturer", "ULMS AI Lecturer"],
@@ -59,8 +59,8 @@ describe("AI education product workspace", () => {
   });
 
   it("routes the product suite through the authenticated app and workspace navigation", () => {
-    const app = readFileSync(fileURLToPath(new URL("./App.tsx", import.meta.url)), "utf8");
-    const navigation = readFileSync(fileURLToPath(new URL("./WorkspaceNavigation.tsx", import.meta.url)), "utf8");
+    const app = readFileSync(resolve(process.cwd(), "src", "App.tsx"), "utf8");
+    const navigation = readFileSync(resolve(process.cwd(), "src", "WorkspaceNavigation.tsx"), "utf8");
     expect(app).toContain("lazy(() => import('./AIEducationProductsWorkspace'))");
     expect(app).toContain("case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} stream={streamAgentEvents} />");
     expect(app).toContain("const streamAgentEvents = useCallback(async (");
