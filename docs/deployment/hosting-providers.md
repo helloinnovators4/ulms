@@ -24,6 +24,7 @@ The deployable site is `apps/web/dist`. The build command also runs the PWA outp
 | Namecheap / Bluehost | `apps/web/public/.htaccess` | Upload the contents of `apps/web/dist` to the domain document root; enable Apache `mod_rewrite` and `mod_headers` |
 | Cloudflare Pages | `apps/web/public/_redirects` | Root directory; build command `pnpm --filter @ulms/web build`; output `apps/web/dist` |
 | Docker-compatible hosts | Root `Dockerfile` and `docker/nginx-spa.conf` | `docker build -t ulms-web .`; run with `docker run --rm -p 8080:8080 ulms-web` |
+| Railway / Render / other Docker hosts | Root `railway.json`, `Dockerfile` and `docker/nginx-spa.conf` | Deploy the Dockerfile; health check is `/healthz`; the frontend listens on port `8080` |
 | Other static hosts | Canonical build output | Publish `apps/web/dist`; configure SPA fallback to `/index.html` and avoid long caching for `index.html` |
 
 Shared-hosting capabilities vary by plan. Confirm TLS, Apache modules, deployment access and resource limits before switching production traffic.
