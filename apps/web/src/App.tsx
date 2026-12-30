@@ -181,3 +181,5 @@ function AuthenticatedApp() {
 export function App() {
   return <OidcSessionProvider><AuthenticatedApp /></OidcSessionProvider>;
 }
+
+export default App;

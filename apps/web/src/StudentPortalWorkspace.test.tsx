@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { App } from "./App";
+import App from "./App";
 import { workspaceGroups } from "./WorkspaceNavigation";
 import { STUDENT_PORTAL_DESTINATIONS, StudentPortalWorkspace } from "./StudentPortalWorkspace";
 

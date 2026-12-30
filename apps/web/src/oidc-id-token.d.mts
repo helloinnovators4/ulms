@@ -1,8 +1,11 @@
-export type OidcIdTokenExpectation = { issuer: string; clientId: string; nonce: string };
+export interface OidcDiscoveryDocument { jwks_uri: string }
+export interface OidcExpectedClaims { issuer: string; clientId: string; nonce: string }
+export interface OidcJsonResponse { ok: boolean; json(): Promise<unknown> }
+export type OidcFetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<OidcJsonResponse>;
 export function verifyIdToken(
   idToken: string,
-  provider: { jwks_uri: string },
-  expected: OidcIdTokenExpectation,
-  fetcher?: (input: RequestInfo | URL, init?: RequestInit) => Promise<{ ok: boolean; json: () => Promise<unknown> }>,
+  provider: OidcDiscoveryDocument,
+  expected: OidcExpectedClaims,
+  fetcher?: OidcFetch,
   cryptoApi?: Crypto
 ): Promise<void>;

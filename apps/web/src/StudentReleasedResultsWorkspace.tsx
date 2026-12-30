@@ -209,3 +209,6 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
     </main>
   );
 }
+
+
+export default StudentReleasedResultsWorkspace;

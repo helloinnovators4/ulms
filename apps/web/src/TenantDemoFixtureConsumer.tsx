@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface FixtureRecord {
   fixtureId: string;
@@ -15,8 +15,9 @@ interface ConsumedDataset {
   records: FixtureRecord[];
 }
 
-export function TenantDemoFixtureConsumer({ accessToken }: { accessToken?: string }) {
-  const [tenantId, setTenantId] = useState('');
+export function TenantDemoFixtureConsumer({ accessToken, tenantId: activeTenantId }: { accessToken?: string; tenantId?: string }) {
+  const [tenantId, setTenantId] = useState(activeTenantId ?? '');
+  useEffect(() => { if (activeTenantId) setTenantId(activeTenantId); }, [activeTenantId]);
   const [datasetId, setDatasetId] = useState('');
   const [dataset, setDataset] = useState<ConsumedDataset>();
   const [busy, setBusy] = useState(false);
@@ -72,7 +73,7 @@ export function TenantDemoFixtureConsumer({ accessToken }: { accessToken?: strin
         <h2 id="tenant-fixture-title">Select a tenant and dataset</h2>
         <p className="mac-muted">The API verifies the bearer identity, active tenant membership, dataset availability and tenant policy. Caller-supplied tenant IDs are never trusted without membership verification.</p>
         <label className="mac-field">Tenant identifier
-          <input value={tenantId} onChange={event => setTenantId(event.target.value)} maxLength={128} autoComplete="off" />
+          <input value={tenantId} onChange={event => setTenantId(event.target.value)} maxLength={128} autoComplete="off" readOnly={Boolean(activeTenantId)} />
         </label>
         <label className="mac-field">MAC demo dataset identifier
           <input value={datasetId} onChange={event => setDatasetId(event.target.value)} maxLength={36} autoComplete="off" />

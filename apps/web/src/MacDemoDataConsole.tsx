@@ -199,7 +199,7 @@ export function MacDemoDataConsole({ accessToken, initialSection = 'demo-data' }
             <p className="mac-muted">Plan and govern deployments across hosting providers from MAC.</p></div>
         </header>
         {sectionNavigation}
-        <HostingDeploymentWorkspace />
+        <HostingDeploymentWorkspace accessToken={accessToken} />
       </main>
     );
   }
