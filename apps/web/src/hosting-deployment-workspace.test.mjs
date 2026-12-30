@@ -47,3 +47,10 @@ test("Namecheap and Bluehost profiles do not claim an API runtime", () => {
   assert.ok(!namecheap.includes('"api-service"') && !namecheap.includes('"worker"'));
   assert.ok(!bluehost.includes('"api-service"') && !bluehost.includes('"worker"'));
 });
+
+
+test("MAC provider catalogue covers every provider family accepted by the server registry", () => {
+  for (const providerId of ["aws", "azure", "gcp", "cloudflare", "vercel", "netlify", "github-pages", "namecheap", "bluehost", "render", "railway", "digitalocean"]) {
+    assert.ok(source.includes('id:"' + providerId + '"'), "missing provider profile: " + providerId);
+  }
+});
