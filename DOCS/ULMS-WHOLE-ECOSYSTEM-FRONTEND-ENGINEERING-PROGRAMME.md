@@ -191,3 +191,12 @@ The primary repository's StudentRecordsWorkspace now invalidates outstanding pro
 A focused workspace regression test checks event invalidation, stale mutation protection, and the tenant-bound versioned write contract. Primary implementation and test commits are recorded in the latest repository history (checkpoint head ccead10edc569b2f49ec8b381d287f7f7698697e). Its repository governance check passed; CI and CodeQL were still running at the time this note was written.
 
 The recovered companion repository's StudentRecordsWorkspace is a different composite registrar/student-enrolment workspace, not the same individual-profile editor. This change has therefore not been blindly copied into that distinct implementation. A separate review and test plan is needed to validate tenant/session invalidation across its registrar and learner tabs. No full records workflow acceptance or production deployment is claimed.
+
+
+## Follow-up execution evidence — 2026-12-31
+
+- Companion PR #486 (Vitest registration for the currency and finance input test files) was merged after all inspected exact-head checks passed. Merge commit: `ab95d0ec30255ee6515fda45e9a65a44b2b05f65`. Fresh post-merge CI, CodeQL, dependency audit, repository governance and frontend hosting validation runs were queued and remain pending verification.
+- The corresponding primary-repository PR #1372 contains the same two-file Vitest registration correction. Its initial CI run reported two "No test suite found" failures. The exact PR-head files were inspected and both import Vitest's `it`; the failed CI job was re-run against that head and is queued/in progress. Do not merge until the rerun and all required checks pass.
+- Companion PR #484 (module-aware navigation) remains open and unmerged because its CI verification run failed. Rebase/revalidation against current mainline is required before merge.
+
+This update records repository maintenance only. It does not mark any of the 91 atomic modules or 16 workstreams complete, and it does not claim production deployment or full frontend acceptance.
