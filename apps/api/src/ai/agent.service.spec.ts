@@ -145,6 +145,13 @@ describe("AgentService", () => {
     expect((await f.service.getMemoryState()).items).toHaveLength(0);
   });
 
+  it("reports unavailable approval capabilities instead of falsely returning empty approval queues", async () => {
+    const f = fixture();
+    await expect(f.service.listMyApprovals()).rejects.toThrow("retrieval is not configured");
+    await expect(f.service.listApprovals()).rejects.toThrow("review is not configured");
+    await expect(f.service.decideApproval("approval-id", { decision: "APPROVE" })).rejects.toThrow("decisions are not configured");
+  });
+
   it("deletes saved memory when explicit consent is withdrawn", async () => {
     const f = fixture();
     await f.service.setMemoryPreference({ enabled: true });
