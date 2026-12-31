@@ -346,12 +346,18 @@ export class AgentService {
     return { deleted: true, id: memoryId };
   }
 
-  listMyApprovals() { void this.context; return []; }
-  listApprovals() { void this.context; return []; }
+  listMyApprovals(): never {
+    void this.context;
+    throw new ServiceUnavailableException("AI action-approval retrieval is not configured in this runtime.");
+  }
+  listApprovals(): never {
+    void this.context;
+    throw new ServiceUnavailableException("AI action-approval review is not configured in this runtime.");
+  }
   async decideApproval(approvalId: string, input: unknown): Promise<never> {
     void approvalId;
     void input;
     void this.context;
-    throw new NotFoundException("No action-approval workflow is registered in this AI runtime.");
+    throw new ServiceUnavailableException("AI action-approval decisions are not configured in this runtime.");
   }
 }
