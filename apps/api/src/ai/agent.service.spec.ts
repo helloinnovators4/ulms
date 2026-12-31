@@ -74,12 +74,13 @@ function fixture() {
     async withTenantTransaction(operation: (session: object) => Promise<unknown>) { return operation({}); },
   };
   const audit = { append: jest.fn().mockResolvedValue({}) };
+  const library = { list: jest.fn().mockResolvedValue({ items: [{ tenantId: "tenant-a", createdBy: "secret", accessionNumber: "LIB-01", title: "Research Methods", creators: ["R. Scholar"], materialType: "book", isbn: "9780306406157", subjects: ["methodology"], publicationYear: 2023 }] }) };
   const provider = {
     status: () => ({ configured: true, circuit: { state: "closed", consecutiveFailures: 0, retryAfterMs: 0 } }),
     complete: jest.fn().mockResolvedValue({ content: "A reviewed lecture plan draft.", provider: "openai-compatible", model: "test-model", usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 } }),
   };
-  const service = new AgentService(mongo as unknown as MongoDatabaseService, tenant, audit as unknown as AuditEventService, provider as unknown as AgentProviderGateway);
-  return { service, tenant, stores, audit, provider };
+  const service = new AgentService(mongo as unknown as MongoDatabaseService, tenant, audit as unknown as AuditEventService, provider as unknown as AgentProviderGateway, library as unknown as import("../library/library.service").LibraryService);
+  return { service, tenant, stores, audit, provider, library };
 }
 
 describe("AgentService", () => {
@@ -113,6 +114,23 @@ describe("AgentService", () => {
     expect(f.stores.ulms_ai_messages.rows[0].status).toBe("completed");
     expect(f.stores.ulms_ai_usage_records.rows[0].totalTokens).toBe(30);
     expect((await f.service.listMessages(conversation.id, "100")).length).toBe(2);
+  });
+
+  it("searches the authorized tenant library only when research and essay users explicitly request it", async () => {
+    const f = fixture();
+    const research = await f.service.createConversation({ productId: "research" });
+    await f.service.submitMessage(research.id, { content: "Search the library for research methods" });
+    expect(f.library.list).toHaveBeenCalledWith({ query: "research methods", limit: "10" });
+    const context = f.provider.complete.mock.calls[0][0].find((item: { content: string }) => item.content.includes("Authorized institutional library catalogue"));
+    expect(context.content).toContain("Research Methods");
+    expect(context.content).not.toContain("tenantId");
+    expect(context.content).not.toContain("createdBy");
+    const essay = await f.service.createConversation({ productId: "essay" });
+    await f.service.submitMessage(essay.id, { content: "Find library sources about academic writing" });
+    expect(f.library.list).toHaveBeenLastCalledWith({ query: "sources about academic writing", limit: "10" });
+    const lecturer = await f.service.createConversation({ productId: "lecturer" });
+    await f.service.submitMessage(lecturer.id, { content: "Search the library for biology" });
+    expect(f.library.list).toHaveBeenCalledTimes(2);
   });
 
   it("cancels an active provider request and does not persist a late assistant response", async () => {
