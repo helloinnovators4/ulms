@@ -4,7 +4,7 @@ The primary API now exposes an authenticated, tenant-scoped AI conversation runt
 
 ## Provider configuration
 
-Configure these server-side environment variables in the deployment secret manager or approved MAC environment configuration workflow:
+Configure these server-side environment variables in the deployment secret manager. MAC-managed secret synchronization for these AI variables is not yet verified or enabled by this increment:
 
 - `ULMS_AI_API_KEY`: secret API credential for an OpenAI-compatible provider.
 - `ULMS_AI_MODEL`: model identifier supported by that provider.
