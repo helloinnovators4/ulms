@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useState, type FormEvent } from "reac
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 type AgentProductId = "lecturer" | "curriculum" | "assessment" | "admissions" | "matching" | "essay" | "career" | "support" | "research" | "institutional";
+const AGENT_PRODUCT_IDS: readonly AgentProductId[] = ["lecturer", "curriculum", "assessment", "admissions", "matching", "essay", "career", "support", "research", "institutional"];
 type Stream = (path: string, signal: AbortSignal, onEvent: (id: string, data: unknown) => void) => Promise<void>;
 type Conversation = {
   id: string;
@@ -172,19 +173,20 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
   const loadConversations = useCallback(async (preferredId?: string | null) => {
     const result: unknown = await request<unknown>("/agent/conversations?limit=50&productId=" + encodeURIComponent(product?.id ?? "general"));
     if (!isConversationList(result)) throw new Error("The conversation response failed integrity validation.");
-    setConversations(result);
-    const nextId = preferredId && result.some(item => item.id === preferredId)
+    const scoped = result.filter(item => product ? item.productId === product.id : item.productId === undefined);
+    setConversations(scoped);
+    const nextId = preferredId && scoped.some(item => item.id === preferredId)
       ? preferredId
-      : activeId && result.some(item => item.id === activeId) ? activeId : result[0]?.id ?? null;
+      : activeId && scoped.some(item => item.id === activeId) ? activeId : scoped[0]?.id ?? null;
     setActiveId(nextId);
     return nextId;
-  }, [request, activeId]);
+  }, [request, activeId, product?.id]);
 
   const loadMessages = useCallback(async (conversationId: string): Promise<Message[]> => {
     const result: unknown = await request<unknown>("/agent/conversations/" + encodeURIComponent(conversationId) + "/messages?limit=100");
     if (!isMessageList(result)) throw new Error("The message response failed integrity validation.");
     return result;
-  }, [request]);
+  }, [request, product?.id]);
 
   useEffect(() => {
     let current = true;
@@ -193,8 +195,9 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
     void request<unknown>("/agent/conversations?limit=50").then(result => {
       if (!current) return;
       if (!isConversationList(result)) throw new Error("The conversation response failed integrity validation.");
-      setConversations(result);
-      const first = result[0]?.id ?? null;
+      const scoped = result.filter(item => product ? item.productId === product.id : item.productId === undefined);
+      setConversations(scoped);
+      const first = scoped[0]?.id ?? null;
       setActiveId(first);
       // The active-conversation effect owns message loading. Keeping one
       // request path avoids duplicate fetches and stale initial responses.
