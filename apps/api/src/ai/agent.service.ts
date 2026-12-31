@@ -4,7 +4,7 @@ import { from, map, switchMap, type Observable } from "rxjs";
 import { types as utilTypes } from "node:util";
 import type { MessageEvent } from "@nestjs/common";
 import type { Filter } from "mongodb";
-import { TenantDocument } from "../database/tenant-scoped-collection";
+import type { TenantDocument } from "../database/tenant-scoped-collection";
 import { MongoDatabaseService } from "../database/mongo-database.service";
 import { TenantRequestContext } from "../security/tenant-request-context";
 import { AuditEventService } from "../security/audit-event.service";
@@ -243,6 +243,7 @@ export class AgentService {
     if (!current) throw new NotFoundException("Message is unavailable.");
     if (current.role !== "user" || (current.status !== "received" && current.status !== "processing")) return messageView(current);
     await this.messages.updateOne({ _id: messageId, conversationId, ownerId }, { $set: { status: "cancelled" } });
+    await this.audit.append({ action: "agent.message.cancelled", resourceType: "agent_conversation", resourceId: conversationId, outcome: "SUCCESS" });
     return messageView({ ...current, status: "cancelled" });
   }
 
@@ -286,6 +287,7 @@ export class AgentService {
         rows = await this.memories.find({ ownerId }).limit(100).toArray();
       }
     }
+    await this.audit.append({ action: "agent.memory.preference.updated", resourceType: "agent_memory_preference", resourceId: ownerId, outcome: "SUCCESS" });
     return this.getMemoryState();
   }
 
@@ -302,6 +304,7 @@ export class AgentService {
     const item: AgentMemoryRecord = { _id: randomUUID(), tenantId, ownerId, content: body.content.trim(),
       category: body.category as AgentMemoryRecord["category"], createdAt: now, expiresAt: new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000) };
     await this.memories.insertOne(item);
+    await this.audit.append({ action: "agent.memory.saved", resourceType: "agent_memory", resourceId: item._id, outcome: "SUCCESS" });
     return { id: item._id, content: item.content, category: item.category, createdAt: item.createdAt.toISOString(), expiresAt: item.expiresAt.toISOString() };
   }
 
@@ -311,6 +314,7 @@ export class AgentService {
     const item = await this.memories.findOne({ _id: memoryId, ownerId });
     if (!item) throw new NotFoundException("Memory entry is unavailable.");
     await this.memories.deleteOne({ _id: memoryId, ownerId });
+    await this.audit.append({ action: "agent.memory.deleted", resourceType: "agent_memory", resourceId: memoryId, outcome: "SUCCESS" });
     return { deleted: true, id: memoryId };
   }
 
