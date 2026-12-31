@@ -1,5 +1,6 @@
 import { Db, Document, MongoServerError } from 'mongodb';
 import { applyLibraryCatalogMigration, LIBRARY_CATALOG_MIGRATION_VERSION } from './migrations/library-catalog-20261231';
+import { applyAiAgentMigration, AI_AGENT_MIGRATION_VERSION } from './migrations/ai-agent-20261231';
 import { applyPlatformConfigurationRegistryMigration, PLATFORM_CONFIGURATION_REGISTRY_MIGRATION_VERSION } from './migrations/platform-configuration-registry-20261229';
 import { applyAcademicGradeScoreHistoryMigration, ACADEMIC_GRADE_SCORE_HISTORY_MIGRATION_VERSION } from './migrations/academic-grade-score-history-20261227';
 import { applyAcademicGradingSchemeMigration, ACADEMIC_GRADING_SCHEME_MIGRATION_VERSION } from './migrations/academic-grade-schemes-20261130';
@@ -176,6 +177,9 @@ export async function runSchemaMigrations(db: Db): Promise<string[]> {
   }, {
     version: LIBRARY_CATALOG_MIGRATION_VERSION,
     apply: () => applyLibraryCatalogMigration(db),
+  }, {
+    version: AI_AGENT_MIGRATION_VERSION,
+    apply: () => applyAiAgentMigration(db),
   }];
 
   for (const migration of migrations) {
