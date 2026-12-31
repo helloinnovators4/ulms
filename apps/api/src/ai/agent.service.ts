@@ -21,7 +21,7 @@ interface AgentMessage extends TenantDocument {
   content: string; status: "received" | "processing" | "completed" | "failed" | "cancelled"; createdAt: Date;
 }
 interface AgentUsageRecord extends TenantDocument {
-  _id: string; ownerId: string; provider: "openai-compatible"; model: string; round: number;
+  _id: string; ownerId: string; provider: "openai-compatible"; model: string;
   inputTokens?: number; outputTokens?: number; totalTokens?: number; createdAt: Date;
 }
 interface AgentMemoryPreference extends TenantDocument {
