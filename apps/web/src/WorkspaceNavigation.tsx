@@ -45,7 +45,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
     { id: 'communications', label: 'Communication & collaboration', code: 'DOC-059', status: 'NOT STARTED', description: 'Institutional notices, announcements, messaging and collaboration.' },
     { id: 'finance', label: 'Finance & payments', code: 'DOC-060', status: 'NOT STARTED', description: 'Fees, student accounts, billing, payments, reconciliation and financial administration.' },
     { id: 'staff', label: 'Staff & faculty', code: 'DOC-061', status: 'NOT STARTED', description: 'Staff profiles, appointments, responsibilities and faculty administration.' },
-    { id: 'library', label: 'Library & digital resources', code: 'DOC-062', status: 'NOT STARTED', description: 'Library catalogue, circulation, lending, returns and digital collections.' },
+    { id: 'library', label: 'Library & digital resources', code: 'DOC-062', status: 'FOUNDATION ONLY', description: 'Tenant-scoped library catalogue search and record creation are integrated; circulation, lending, returns, holds and digital collection delivery remain unimplemented.' },
     { id: 'student-services', label: 'Student services & support', code: 'DOC-063', status: 'NOT STARTED', description: 'Student support cases, services, wellbeing referrals and service workflows.' },
     { id: 'research', label: 'Research administration', code: 'DOC-064', status: 'NOT STARTED', description: 'Research projects, proposals, grants, ethics and institutional research records.' },
     { id: 'quality', label: 'Quality & accreditation', code: 'DOC-065', status: 'NOT STARTED', description: 'Quality assurance, programme review, accreditation evidence and improvement plans.' },

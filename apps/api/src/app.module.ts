@@ -43,80 +43,41 @@ import { NotificationsService } from './communications/notifications.service';
 import { NotificationsOutboxWriter } from './communications/notifications-outbox-writer';
 import { CommunicationPreferencesController } from './communications/communication-preferences.controller';
 import { CommunicationPreferencesService } from './communications/communication-preferences.service';
+import { LibraryController } from './library/library.controller';
+import { LibraryService } from './library/library.service';
+import { LibraryOutboxWriter } from './library/library-outbox-writer';
 
 @Controller('health')
 export class HealthController {
   constructor(private readonly database: MongoDatabaseService) {}
 
   @Get()
-  check() {
-    return { status: 'ok', service: 'ulms-api' };
-  }
+  check() { return { status: 'ok', service: 'ulms-api' }; }
 
   @Get('ready')
   async readiness() {
-    if (!(await this.database.checkReady())) {
-      throw new ServiceUnavailableException('ULMS database is not ready');
-    }
+    if (!(await this.database.checkReady())) throw new ServiceUnavailableException('ULMS database is not ready');
     return { status: 'ready', service: 'ulms-api', dependencies: { mongodb: 'ready' } };
   }
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, AcademicCalendarController, GradebookController, AdmissionsController, NotificationsController, CommunicationPreferencesController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, AcademicCalendarController, GradebookController, AdmissionsController, NotificationsController, CommunicationPreferencesController, LibraryController],
   providers: [
-    MongoDatabaseService,
-    OidcJwtVerificationService,
-    OidcAuthenticationGuard,
-    TenantMembershipService,
-    TenantContextGuard,
-    TenantRequestContext,
-    AuditEventService,
-    PlatformAuditEventService,
-    PlatformAdminAuthorizationService,
-    PlatformAdminAuthorizationGuard,
-    PlatformAdminApprovalService,
-    PlatformAdminGrantService,
-    PlatformAdminGrantInventoryService,
-    PlatformDemoDataService,
-    TenantDemoFixtureService,
-    TenantAuthorizationTargetLoader,
-    MasterAdminDashboardService,
-    PlatformAuthorizationPolicyService,
-    PlatformAuditReadService,
-    AcademicCalendarService,
-    GradebookService,
-    AdmissionsService,
-    AdmissionsOutboxWriter,
-    NotificationsService,
-    NotificationsOutboxWriter,
-    CommunicationPreferencesService,
-    AuthorizationPolicySource,
-    AuthorizationService,
-    AuthorizationGuard,
+    MongoDatabaseService, OidcJwtVerificationService, OidcAuthenticationGuard, TenantMembershipService, TenantContextGuard,
+    TenantRequestContext, AuditEventService, PlatformAuditEventService, PlatformAdminAuthorizationService,
+    PlatformAdminAuthorizationGuard, PlatformAdminApprovalService, PlatformAdminGrantService, PlatformAdminGrantInventoryService,
+    PlatformDemoDataService, TenantDemoFixtureService, TenantAuthorizationTargetLoader, MasterAdminDashboardService,
+    PlatformAuthorizationPolicyService, PlatformAuditReadService, AcademicCalendarService, GradebookService, AdmissionsService,
+    AdmissionsOutboxWriter, NotificationsService, NotificationsOutboxWriter, CommunicationPreferencesService,
+    LibraryService, LibraryOutboxWriter, AuthorizationPolicySource, AuthorizationService, AuthorizationGuard,
   ],
   exports: [
-    MongoDatabaseService,
-    OidcAuthenticationGuard,
-    OidcJwtVerificationService,
-    TenantMembershipService,
-    TenantContextGuard,
-    TenantRequestContext,
-    AuditEventService,
-    PlatformAuditEventService,
-    PlatformAdminAuthorizationService,
-    PlatformAdminAuthorizationGuard,
-    PlatformAdminApprovalService,
-    PlatformAdminGrantInventoryService,
-    PlatformDemoDataService,
-    TenantDemoFixtureService,
-    TenantAuthorizationTargetLoader,
-    MasterAdminDashboardService,
-    PlatformAuthorizationPolicyService,
-    PlatformAuditReadService,
-    AuthorizationPolicySource,
-    AuthorizationService,
-    AuthorizationGuard,
+    MongoDatabaseService, OidcAuthenticationGuard, OidcJwtVerificationService, TenantMembershipService, TenantContextGuard,
+    TenantRequestContext, AuditEventService, PlatformAuditEventService, PlatformAdminAuthorizationService,
+    PlatformAdminAuthorizationGuard, PlatformAdminApprovalService, PlatformAdminGrantInventoryService, PlatformDemoDataService,
+    TenantDemoFixtureService, TenantAuthorizationTargetLoader, MasterAdminDashboardService, PlatformAuthorizationPolicyService,
+    PlatformAuditReadService, AuthorizationPolicySource, AuthorizationService, AuthorizationGuard,
   ],
 })
 export class AppModule {}
