@@ -42,7 +42,7 @@ export class AgentProviderGateway {
     return { apiKey, model, endpoint: base + "/chat/completions" };
   }
 
-  async complete(messages: readonly AgentProviderMessage[]): Promise<AgentProviderResult> {
+  async complete(messages: readonly AgentProviderMessage[], signal?: AbortSignal): Promise<AgentProviderResult> {
     const config = this.configuration();
     let response: Response;
     try {
@@ -50,7 +50,7 @@ export class AgentProviderGateway {
         method: "POST",
         headers: { authorization: "Bearer " + config.apiKey, "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({ model: config.model, messages, temperature: 0.2 }),
-        signal: AbortSignal.timeout(30_000),
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000),
       });
     } catch {
       throw new ServiceUnavailableException("The configured ULMS AI provider could not be reached.");
