@@ -573,7 +573,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
           <form className="agent-composer" onSubmit={sendMessage}>
             <label className="sr-only" htmlFor="agent-message-input">Your message</label>
             <textarea id="agent-message-input" value={draft} maxLength={16000} rows={3} onChange={event => setDraft(event.target.value)} placeholder="Message the ULMS Chat Agent…" disabled={sending}/>
-            <div className="agent-composer-footer"><small>Messages are limited to 16,000 characters.</small><button className="btn primary" type="submit" disabled={sending || !draft.trim()}>{sending ? "Sending…" : "Send message"}</button></div>
+            <div className="agent-composer-footer"><small id="agent-message-count" aria-live="polite">{draft.length.toLocaleString()} / 16,000 characters</small><button className="btn primary" type="submit" disabled={sending || !draft.trim()}>{sending ? "Sending…" : "Send message"}</button></div>
           </form>
         </> : <div className="agent-empty"><span aria-hidden="true">✧</span><h3>Your Chat Agent workspace</h3><p>Create a conversation to begin.</p></div>}
       </div>
