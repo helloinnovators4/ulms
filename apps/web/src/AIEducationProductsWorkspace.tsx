@@ -78,6 +78,12 @@ const products: Product[] = [
 
 export default function AIEducationProductsWorkspace({ request, stream }: { request: Request; stream?: Stream }) {
   const [selected, setSelected] = useState<Product | null>(null);
+  const [query, setQuery] = useState("");
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const visibleProducts = normalizedQuery
+    ? products.filter(product => [product.name, product.category, product.summary, ...product.outcomes]
+      .some(value => value.toLocaleLowerCase().includes(normalizedQuery)))
+    : products;
   if (selected) return <section className="ai-products-workspace" aria-label="ULMS AI product workspace">
     <div className="ai-products-selected">
       <button className="btn secondary" type="button" onClick={() => setSelected(null)}>← All AI products</button>
@@ -94,14 +100,22 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
       <h2>AI product suite</h2>
       <p>Ten focused education products, each with a defined workflow and human-governed boundaries, using the shared authenticated ULMS agent foundation.</p>
     </header>
-    <div className="ai-products-grid">
-      {products.map((product, index) => <article className="ai-product-card" key={product.id}>
+    <div className="ai-product-discovery">
+      <label htmlFor="ai-product-search">Find an AI product</label>
+      <input id="ai-product-search" type="search" value={query} onChange={event => setQuery(event.target.value)}
+        placeholder="Search products, capabilities or categories" autoComplete="off"/>
+      <p className="ai-product-result-count" role="status">Showing {visibleProducts.length} of {products.length} AI products</p>
+    </div>
+    {visibleProducts.length > 0
+      ? <div className="ai-products-grid">
+      {visibleProducts.map((product, index) => <article className="ai-product-card" key={product.id}>
         <div className="ai-product-card-top"><span className="ai-product-number">{String(index + 1).padStart(2, "0")}</span><span className="ai-product-category">{product.category}</span></div>
         <h3>{product.name}</h3><p>{product.summary}</p>
         <ul>{product.outcomes.map(outcome => <li key={outcome}>{outcome}</li>)}</ul>
         <button className="btn primary" type="button" onClick={() => setSelected(product)}>Open product workspace <span aria-hidden="true">→</span></button>
       </article>)}
     </div>
+      : <p className="ai-product-empty" role="status">No AI products match “{query}”. Try a different product name, capability or category.</p>}
     <p className="ai-product-boundary">Server-owned specialist prompts and product-scoped conversation isolation are active. Validated domain connectors, specialist evaluations and production acceptance remain outstanding.</p>
   </section>;
 }
