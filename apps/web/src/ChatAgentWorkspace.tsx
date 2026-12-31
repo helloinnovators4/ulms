@@ -470,7 +470,13 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       setMessages(current => [...current, result]);
       setDraft("");
       await loadConversations(activeId);
-      setNotice("Your message is saved and the configured ULMS AI provider has processed the request.");
+      setNotice(result.status === "completed"
+        ? "Your message has been processed by the configured ULMS AI provider."
+        : result.status === "failed"
+          ? "Your message was saved, but agent processing failed. Review the message status and retry when the provider is available."
+          : result.status === "cancelled"
+            ? "Your message was saved but execution was cancelled."
+            : "Your message is saved. Waiting for the configured agent worker to process it.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to send the message.");
     } finally { setSending(false); }
