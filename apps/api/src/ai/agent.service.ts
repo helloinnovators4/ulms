@@ -200,7 +200,6 @@ export class AgentService {
           /\b(?:search|find|look\s+up)\b/i.test(content) &&
           /\b(?:library|catalog(?:ue)?)\b/i.test(content)) {
         const match = content.match(/(?:search|find|look\s+up)\s+(?:the\s+)?(?:institutional\s+)?(?:library|catalog(?:ue)?)(?:\s+(?:for|about|on))?\s+(.{1,120})/i);
-        const match = content.match(/(?:search|find|look\\s+up)\\s+(?:the\\s+)?(?:institutional\\s+)?(?:library|catalog(?:ue)?)(?:\\s+(?:for|about|on))?\\s+(.{1,120})/i);
         const query = (match?.[1] ?? content).trim().slice(0, 120);
         const catalogue = await this.library.list({ query, limit: "10" });
         const items = catalogue.items.map(item => ({
