@@ -21,6 +21,7 @@ const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
 const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
 const CourseOfferingWorkspace = lazy(() => import('./CourseOfferingWorkspace'));
 const StudentRecordsWorkspace = lazy(() => import('./StudentRecordsWorkspace'));
+const LibraryWorkspace = lazy(() => import('./LibraryWorkspace'));
 const AuthenticatedNotificationsWorkspace = lazy(() => import('./AuthenticatedNotificationsWorkspace'));
 const AIEducationProductsWorkspace = lazy(() => import('./AIEducationProductsWorkspace'));
 
@@ -199,6 +200,7 @@ function AuthenticatedApp() {
     case 'academic-structure': activeWorkspace = <AcademicStructureWorkspace request={request} />; break;
     case 'courses': activeWorkspace = <CourseOfferingWorkspace request={request} />; break;
     case 'student-records': activeWorkspace = <StudentRecordsWorkspace request={request} />; break;
+    case 'library': activeWorkspace = <LibraryWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
     case 'student-portal': activeWorkspace = <StudentPortalWorkspace onNavigate={selectWorkspace} />; break;
