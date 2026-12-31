@@ -87,7 +87,7 @@ describe("AgentProviderGateway", () => {
     process.env.ULMS_AGENT_ENABLED = "true";
     process.env.ULMS_AI_API_KEY = "legacy-secret";
     process.env.ULMS_AI_MODEL = "legacy-model";
-    await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }])).rejects.toThrow(/ULMS_AGENT_PROVIDER/);
+    await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }])).rejects.toThrow(/valid provider/);
   });
 
   it("does not fall back to legacy configuration when process configuration explicitly disables AI", async () => {
