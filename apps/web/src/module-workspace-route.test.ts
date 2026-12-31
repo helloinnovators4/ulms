@@ -1,21 +1,19 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { MODULE_CATALOG } from "./module-catalog-data";
-import { getModuleWorkspaceRoute } from "./module-workspace-route.mjs";
+import { getModuleWorkspaceId } from "./ModuleCatalogWorkspace";
+import { workspaceGroups } from "./WorkspaceNavigation";
 
 describe("module catalogue route integrity", () => {
-  it("maps all 91 modules to views declared by the authenticated application shell", () => {
+  it("maps all 91 modules to a workspace registered by the authenticated application navigation", () => {
     expect(MODULE_CATALOG).toHaveLength(91);
-    const app = readFileSync("src/App.tsx", "utf8");
-    const declaration = app.match(/type View = ([^;]+);/);
-    expect(declaration, "Application View union must be present").not.toBeNull();
-    const supportedViews = new Set(
-      declaration![1].split("|").map(value => value.trim().replace(/^"|"$/g, ""))
+    expect(new Set(MODULE_CATALOG.map(module => module.workstream)).size).toBe(16);
+    const registeredWorkspaces = new Set(
+      workspaceGroups.flatMap(group => group.items.map(item => item.id))
     );
     for (const module of MODULE_CATALOG) {
-      const route = getModuleWorkspaceRoute(module.workstream, module.id);
-      expect(typeof route, module.id + " must resolve to a workspace").toBe("string");
-      expect(supportedViews.has(route!), module.id + " resolves to undeclared application view " + route).toBe(true);
+      const workspace = getModuleWorkspaceId(module.workstream, module.id);
+      expect(workspace, module.id + " must resolve to a workspace").toBeDefined();
+      expect(registeredWorkspaces.has(workspace!), module.id + " resolves to unregistered workspace " + workspace).toBe(true);
     }
   });
 });
