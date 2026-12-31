@@ -24,7 +24,7 @@ function boundedPositiveInteger(value: unknown): number | undefined {
 
 function requiredSetting(value: string | undefined, label: string, maximum: number): string {
   const normalized = value?.trim();
-  if (!normalized || normalized.length > maximum || /[\\u0000-\\u001f\\u007f]/.test(normalized)) {
+  if (!normalized || normalized.length > maximum || normalized.split("").some(character => { const code = character.charCodeAt(0); return code < 32 || code === 127; })) {
     throw new ServiceUnavailableException(`The ULMS AI process configuration requires a valid ${label}.`);
   }
   return normalized;
