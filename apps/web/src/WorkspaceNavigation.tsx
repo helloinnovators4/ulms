@@ -43,7 +43,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
   ]},
   { label: 'University operations', items: [
     { id: 'communications', label: 'Communication & collaboration', code: 'DOC-059', status: 'NOT STARTED', description: 'Institutional notices, announcements, messaging and collaboration.' },
-    { id: 'finance', label: 'Finance & payments', code: 'DOC-060', status: 'NOT STARTED', description: 'Fees, student accounts, billing, payments, reconciliation and financial administration.' },
+    { id: 'finance', label: 'Finance & payments', code: 'DOC-060', status: 'FOUNDATION ONLY', description: 'A dedicated authenticated finance workspace and client-side response validation are present for fee schedules and student-ledger views; fee-schedule/ledger API integration, payment execution, reconciliation and live institutional acceptance remain outstanding.' },
     { id: 'staff', label: 'Staff & faculty', code: 'DOC-061', status: 'NOT STARTED', description: 'Staff profiles, appointments, responsibilities and faculty administration.' },
     { id: 'library', label: 'Library & digital resources', code: 'DOC-062', status: 'FOUNDATION ONLY', description: 'Tenant-scoped library catalogue search and record creation are integrated; circulation, lending, returns, holds and digital collection delivery remain unimplemented.' },
     { id: 'student-services', label: 'Student services & support', code: 'DOC-063', status: 'NOT STARTED', description: 'Student support cases, services, wellbeing referrals and service workflows.' },
