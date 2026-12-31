@@ -104,6 +104,8 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
       <label htmlFor="ai-product-search">Find an AI product</label>
       <input id="ai-product-search" type="search" value={query} onChange={event => setQuery(event.target.value)}
         placeholder="Search products, capabilities or categories" autoComplete="off"/>
+      {query && <button className="btn secondary" type="button" aria-label="Clear AI product search"
+        onClick={() => setQuery("")}>Clear search</button>}
       <p className="ai-product-result-count" role="status">Showing {visibleProducts.length} of {products.length} AI products</p>
     </div>
     {visibleProducts.length > 0

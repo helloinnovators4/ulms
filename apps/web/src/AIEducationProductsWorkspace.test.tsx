@@ -81,5 +81,7 @@ describe("AI education product workspace", () => {
     expect(workspace).toContain("Showing {visibleProducts.length} of {products.length} AI products");
     expect(workspace).toContain("No AI products match");
     expect(workspace).toContain('role="status"');
+    expect(workspace).toContain('aria-label="Clear AI product search"');
+    expect(workspace).toContain('onClick={() => setQuery("")}');
   });
 });
