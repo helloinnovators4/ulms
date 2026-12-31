@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { getModuleWorkspaceRoute } from "./module-workspace-route.mjs";
+import { getModuleWorkspaceId } from "./ModuleCatalogWorkspace";
 
 const catalog = readFileSync("../../DOCS/ULMS-91-Module-Catalog.md", "utf8");
 const rows = catalog.split("\n")
@@ -78,13 +78,23 @@ describe("canonical 91-module catalog integrity", () => {
       expect(name).toBe(canonical?.[2]);
       expect(workstream).toBe(canonical?.[1]);
       expect(status).toBe(canonical?.[4]);
-      expect(route.replace(/\x60/g, "")).toBe(getModuleWorkspaceRoute(workstream, id));
+      expect(route.replace(/\x60/g, "")).toBe(getModuleWorkspaceId(workstream, id));
       expect(dependencies).toBe(canonical?.[3]);
       expect(acceptance).toMatch(/^Not verified(?:\s+—\s+.+)?$/);
     }
     expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(91);
     expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(0);
   });
-
+  it("keeps the live-acceptance register synchronized with the actual workspace registry", () => {
+    const register = readFileSync("../../DOCS/ULMS-91-Module-Live-Acceptance-Register.md", "utf8");
+    const table = register.split("## Per-module traceability")[1]?.split("## Required acceptance evidence for every module")[0] ?? "";
+    const liveRows = table.split("\\n")
+      .filter(line => /^\\|\\s*[A-Z]{3}-\\d{3}\\s*\\|/.test(line))
+      .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
+    expect(liveRows).toHaveLength(91);
+    for (const [id, , workstream, route] of liveRows) {
+      expect(route).toBe(getModuleWorkspaceId(workstream, id));
+    }
+  });
 
 });
