@@ -607,7 +607,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       {approvalQueueLoading
         ? <p className="muted" role="status">Loading pending approvals…</p>
         : <>
-          {approvalAccessError && <p className="muted" role="status">{approvalAccessError}{approvalQueueStale ? " Previously loaded results are retained; refresh before taking action." : ""}</p>}
+          {approvalAccessError && <p className="muted" role="status">{approvalAccessError}{approvalQueueStale && approvals.length > 0 ? " Previously loaded results are retained; refresh before taking action." : ""}</p>}
           {approvals.length === 0
             ? !approvalAccessError && <p className="muted">No pending approvals are assigned to your current review permissions.</p>
             : <div className="agent-approval-list">{approvals.map(approval => <article className="agent-approval-card" key={approval.id}>
