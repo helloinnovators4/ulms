@@ -23,4 +23,9 @@ describe("AI Agent approval status visibility", () => {
     expect(workspace).not.toContain("setApprovals([]);");
     expect(workspace).toContain("!approvalAccessError && <p className=\"muted\">No pending approvals");
   });
+  it("exposes a live character count for the message composer limit", () => {
+    expect(workspace).toContain('id="agent-message-count" aria-live="polite"');
+    expect(workspace).toContain("draft.length.toLocaleString()} / 16,000 characters");
+    expect(workspace).toContain("maxLength={16000}");
+  });
 });
