@@ -155,7 +155,9 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [myApprovals, setMyApprovals] = useState<Approval[]>([]);
   const [myApprovalError, setMyApprovalError] = useState("");
+  const [myApprovalLoading, setMyApprovalLoading] = useState(true);
   const [approvalAccessError, setApprovalAccessError] = useState("");
+  const [approvalQueueLoading, setApprovalQueueLoading] = useState(true);
   const [approvalBusyId, setApprovalBusyId] = useState<string | null>(null);
   const [approvalNotice, setApprovalNotice] = useState("");
   const [memoryEnabled, setMemoryEnabled] = useState(false);
@@ -252,9 +254,11 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       if (!isApprovalList(result)) throw new Error("Your approval status response failed integrity validation.");
       setMyApprovals(result);
       setMyApprovalError("");
+      setMyApprovalLoading(false);
     } catch (reason) {
       // Preserve the last successfully loaded result; a network or authorization failure is not an empty queue.
       setMyApprovalError(reason instanceof Error ? reason.message : "Unable to refresh your approval requests.");
+      setMyApprovalLoading(false);
     }
   }, [request]);
 
@@ -266,17 +270,18 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
 
   useEffect(() => {
     let current = true;
+    setApprovalQueueLoading(true);
     void request<unknown>("/agent/approvals?limit=50").then(result => {
       if (!current) return;
       if (!isApprovalList(result)) throw new Error("The approval queue response failed integrity validation.");
       setApprovals(result);
       setApprovalAccessError("");
-    }).catch(() => {
+    }).catch(reason => {
       if (current) {
         setApprovals([]);
-        setApprovalAccessError("Approval review is unavailable for this account or institution.");
+        setApprovalAccessError(reason instanceof Error ? reason.message : "Approval review is unavailable for this account or institution.");
       }
-    });
+    }).finally(() => { if (current) setApprovalQueueLoading(false); });
     return () => { current = false; };
   }, [request]);
 
@@ -585,19 +590,24 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
     <div className="agent-runtime-notice"><b>{messages.some(item => item.role === "assistant") ? "Runtime status: assistant response received." : "Runtime status: conversation storage active · agent execution depends on provider and worker configuration."}</b><p>Provider availability: {runtimeStatus ? !runtimeStatus.configured ? "not configured" : runtimeStatus.circuit.state === "open" ? "temporarily unavailable · retry in " + Math.ceil(runtimeStatus.circuit.retryAfterMs / 1000) + "s" : runtimeStatus.circuit.state === "half-open" ? "recovering · one recovery probe may proceed" : "available" : "checking"}.</p>{runtimeStatusError && <small>{runtimeStatusError}</small>}<p>Cancellation is cooperative: the worker checks before each model round, tool call and final commit. Provider token deltas are checkpointed and displayed while the worker is active; reconnect restores the latest saved partial response. Authenticated persisted-message replay is available; full multi-message plan orchestration remains a subsequent delivery gate. Persistent memory is opt-in, and sensitive writes remain disabled until approval consumption is connected to registered write adapters. The interface does not simulate an AI response.</p></div>
     <section className="agent-approval-review" aria-labelledby="agent-my-approval-heading">
       <div className="agent-approval-heading"><div><h3 id="agent-my-approval-heading">My action requests</h3><p>Request status refreshes automatically. Approval authorizes a future registered worker action; it does not confirm execution.</p></div></div>
-      {myApprovalError && <p className="muted" role="status">{myApprovalError}{myApprovals.length > 0 ? " Previously loaded results are retained." : ""}</p>}
-      {myApprovals.length === 0 && !myApprovalError
+      {myApprovalLoading
+        ? <p className="muted" role="status">Loading your approval requests…</p>
+        : myApprovalError && <p className="muted" role="status">{myApprovalError}{myApprovals.length > 0 ? " Previously loaded results are retained." : ""}</p>}
+      {!myApprovalLoading && myApprovals.length === 0 && !myApprovalError
         ? <p className="muted">You have no recent approval requests.</p>
-        : myApprovals.length > 0 && <div className="agent-approval-list">{myApprovals.map(item => <article className="agent-approval-card" key={item.id}>
+        : !myApprovalLoading && myApprovals.length > 0 && <div className="agent-approval-list">{myApprovals.map(item => <article className="agent-approval-card" key={item.id}>
             <div><b>{item.summary}</b><small>{item.toolId} · Requested {new Date(item.createdAt).toLocaleString()}</small><small>Status: <strong>{item.status}</strong>{item.decidedAt ? " · Decided " + new Date(item.decidedAt).toLocaleString() : ""}</small>{item.decisionReason && <small>Reviewer note: {item.decisionReason}</small>}</div>
           </article>)}</div>}
     </section>
     <section className="agent-approval-review" aria-labelledby="agent-approval-heading">
       <div className="agent-approval-heading"><div><h3 id="agent-approval-heading">Pending action approvals</h3><p>Independent review is required before approved actions can be consumed by a worker.</p></div><span className="pill">MFA required</span></div>
-      {approvalAccessError && <p className="muted" role="status">{approvalAccessError}</p>}
-      {approvals.length === 0 && !approvalAccessError
-        ? <p className="muted">No pending approvals are assigned to your current review permissions.</p>
-        : <div className="agent-approval-list">{approvals.map(approval => <article className="agent-approval-card" key={approval.id}>
+      {approvalQueueLoading
+        ? <p className="muted" role="status">Loading pending approvals…</p>
+        : approvalAccessError
+          ? <p className="muted" role="status">{approvalAccessError}</p>
+          : approvals.length === 0
+            ? <p className="muted">No pending approvals are assigned to your current review permissions.</p>
+            : <div className="agent-approval-list">{approvals.map(approval => <article className="agent-approval-card" key={approval.id}>
             <div><b>{approval.summary}</b><small>{approval.toolId} · Requested by {approval.requesterId}</small><small>Requested {new Date(approval.createdAt).toLocaleString()}</small><small>Expires {new Date(approval.expiresAt).toLocaleString()}</small></div>
             <div className="agent-approval-actions">
               <button type="button" className="btn primary" disabled={approvalBusyId !== null} onClick={() => void decideApproval(approval, "APPROVED")}>{approvalBusyId === approval.id ? "Saving…" : "Approve"}</button>
