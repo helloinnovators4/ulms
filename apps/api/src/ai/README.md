@@ -24,9 +24,9 @@ Remote HTTP endpoints are rejected. Local HTTP endpoints are allowed only outsid
 
 ## Governance and current limitations
 
-AI outputs are drafts. The runtime does not make admissions, grading, curriculum, disciplinary, financial or institutional decisions. No write-capable AI tools are registered in this primary API increment, so the approval endpoints return an empty queue and do not authorize actions.
+AI outputs are drafts. The runtime does not make admissions, grading, curriculum, disciplinary, financial or institutional decisions. No write-capable AI tools are registered in this primary API increment. Approval retrieval and decision endpoints return HTTP 503 because no approval workflow is configured; they do not authorize actions.
 
-The ten product prompts are server-enforced, but the following are still required before describing the AI ecosystem as complete or production-accepted:
+The ten product prompts are server-enforced. Approval queue retrieval and decisions are not implemented in this runtime; the corresponding endpoints fail closed with HTTP 503 rather than returning a misleading empty queue or accepting an action. The following are still required before describing the AI ecosystem as complete or production-accepted:
 
 1. Validated, permission-checked academic, admissions, learning, research, career and institutional data connectors.
 2. Durable background execution, cancellation, retry, provider circuit breaking and streaming directly from the provider.
