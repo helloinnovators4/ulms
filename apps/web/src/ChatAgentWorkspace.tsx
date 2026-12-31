@@ -1,10 +1,13 @@
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
+type AgentProductId = "lecturer" | "curriculum" | "assessment" | "admissions" | "matching" | "essay" | "career" | "support" | "research" | "institutional";
+const AGENT_PRODUCT_IDS: readonly AgentProductId[] = ["lecturer", "curriculum", "assessment", "admissions", "matching", "essay", "career", "support", "research", "institutional"];
 type Stream = (path: string, signal: AbortSignal, onEvent: (id: string, data: unknown) => void) => Promise<void>;
 type Conversation = {
   id: string;
   title: string;
+  productId?: AgentProductId;
   status: "active" | "archived";
   messageCount: number;
   createdAt: string;
@@ -67,7 +70,8 @@ function isConversation(value: unknown): value is Conversation {
   return typeof item.id === "string" && typeof item.title === "string" &&
     (item.status === "active" || item.status === "archived") &&
     Number.isInteger(item.messageCount) && typeof item.createdAt === "string" &&
-    typeof item.updatedAt === "string";
+    typeof item.updatedAt === "string" &&
+    (item.productId === undefined || AGENT_PRODUCT_IDS.includes(item.productId as AgentProductId));
 }
 function isMessage(value: unknown): value is Message {
   if (!value || typeof value !== "object") return false;
@@ -138,7 +142,7 @@ function isApprovalList(value: unknown): value is Approval[] {
   return Array.isArray(value) && value.every(isApproval);
 }
 
-export default function ChatAgentWorkspace({ request, stream, product }: { request: Request; stream?: Stream; product?: { title: string; subtitle: string; initialPrompt: string } }) {
+export default function ChatAgentWorkspace({ request, stream, product }: { request: Request; stream?: Stream; product?: { id: AgentProductId; title: string; subtitle: string; initialPrompt: string } }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -167,21 +171,22 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
   const [streamStartCursor, setStreamStartCursor] = useState<string | null>(null);
 
   const loadConversations = useCallback(async (preferredId?: string | null) => {
-    const result: unknown = await request<unknown>("/agent/conversations?limit=50");
+    const result: unknown = await request<unknown>("/agent/conversations?limit=50&productId=" + encodeURIComponent(product?.id ?? "general"));
     if (!isConversationList(result)) throw new Error("The conversation response failed integrity validation.");
-    setConversations(result);
-    const nextId = preferredId && result.some(item => item.id === preferredId)
+    const scoped = result.filter(item => product ? item.productId === product.id : item.productId === undefined);
+    setConversations(scoped);
+    const nextId = preferredId && scoped.some(item => item.id === preferredId)
       ? preferredId
-      : activeId && result.some(item => item.id === activeId) ? activeId : result[0]?.id ?? null;
+      : activeId && scoped.some(item => item.id === activeId) ? activeId : scoped[0]?.id ?? null;
     setActiveId(nextId);
     return nextId;
-  }, [request, activeId]);
+  }, [request, activeId, product?.id]);
 
   const loadMessages = useCallback(async (conversationId: string): Promise<Message[]> => {
     const result: unknown = await request<unknown>("/agent/conversations/" + encodeURIComponent(conversationId) + "/messages?limit=100");
     if (!isMessageList(result)) throw new Error("The message response failed integrity validation.");
     return result;
-  }, [request]);
+  }, [request, product?.id]);
 
   useEffect(() => {
     let current = true;
@@ -190,8 +195,9 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
     void request<unknown>("/agent/conversations?limit=50").then(result => {
       if (!current) return;
       if (!isConversationList(result)) throw new Error("The conversation response failed integrity validation.");
-      setConversations(result);
-      const first = result[0]?.id ?? null;
+      const scoped = result.filter(item => product ? item.productId === product.id : item.productId === undefined);
+      setConversations(scoped);
+      const first = scoped[0]?.id ?? null;
       setActiveId(first);
       // The active-conversation effect owns message loading. Keeping one
       // request path avoids duplicate fetches and stale initial responses.
@@ -353,7 +359,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
     try {
       const result: unknown = await request<unknown>("/agent/conversations", {
         method: "POST",
-        body: JSON.stringify({ title: title.trim() || (product ? product.title + " workspace" : undefined) })
+        body: JSON.stringify({ title: title.trim() || (product ? product.title + " workspace" : undefined), ...(product ? { productId: product.id } : {}) })
       });
       if (!isConversation(result)) throw new Error("The server returned an invalid conversation.");
       setTitle("");
@@ -450,7 +456,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       setMessages(current => [...current, result]);
       setDraft("");
       await loadConversations(activeId);
-      setNotice("Your message is saved. Waiting for the configured agent worker to process it.");
+      setNotice("Your message is saved and the configured ULMS AI provider has processed the request.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to send the message.");
     } finally { setSending(false); }

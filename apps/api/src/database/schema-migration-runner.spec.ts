@@ -39,6 +39,7 @@ import { ACADEMIC_CALENDAR_MIGRATION_VERSION } from './migrations/academic-calen
 import { ACADEMIC_GRADE_SCORE_HISTORY_MIGRATION_VERSION } from './migrations/academic-grade-score-history-20261227';
 import { PLATFORM_CONFIGURATION_REGISTRY_MIGRATION_VERSION } from './migrations/platform-configuration-registry-20261229';
 import { LIBRARY_CATALOG_MIGRATION_VERSION } from './migrations/library-catalog-20261231';
+import { AI_AGENT_MIGRATION_VERSION } from './migrations/ai-agent-20261231';
 
 function makeDatabase(options?: {
   collectionExists?: boolean;
@@ -97,6 +98,7 @@ function makeDatabase(options?: {
         if (name === 'tenant_grade_score_history') return gradeScoreHistoryValidator ? { options: { validator: gradeScoreHistoryValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
         if (name === 'platform_configurations') return platformConfigurationValidator ? { options: { validator: platformConfigurationValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
         if (name === 'library_catalog') return libraryCatalogValidator ? { options: { validator: libraryCatalogValidator, validationLevel: 'strict', validationAction: 'error' } } : null;
+        if (name.startsWith('ulms_ai_')) return null;
         return {
           options: {
             validator: {
@@ -250,6 +252,7 @@ describe('tenant membership schema migration', () => {
       ACADEMIC_CALENDAR_MIGRATION_VERSION,
       ACADEMIC_GRADE_SCORE_HISTORY_MIGRATION_VERSION,
       LIBRARY_CATALOG_MIGRATION_VERSION,
+      AI_AGENT_MIGRATION_VERSION,
     ]);
     expect(first.history.insertOne).toHaveBeenCalledWith({
       version: TENANT_MEMBERSHIP_MIGRATION_VERSION,
