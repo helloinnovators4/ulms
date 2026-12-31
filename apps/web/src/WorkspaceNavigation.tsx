@@ -6,7 +6,7 @@ export type WorkspaceId =
   | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
   | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
   | 'facilities' | 'reporting' | 'search' | 'records-management' | 'hosting' | 'ai-gateway'
-  | 'agents' | 'ai-education' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog' | 'student-portal';
+  | 'agents' | 'ai-education' | 'marketplace' | 'developer' | 'partners' | 'devices' | 'tenant-lifecycle' | 'billing' | 'module-catalog' | 'student-portal' | 'faculty-portal';
 
 export type WorkspaceItem = {
   id: WorkspaceId;
@@ -40,6 +40,7 @@ export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> =
     { id: 'timetable-attendance', label: 'Timetabling & attendance', code: 'DOC-058', status: 'NOT STARTED', description: 'Academic timetables, room allocation, class sessions and attendance.' },
     { id: 'student-results', label: 'My released results', code: 'DOC-052 / DOC-057', status: 'FOUNDATION ONLY', description: 'Authenticated student self-service for identity-bound, institutionally released results.' },
     { id: 'student-portal', label: 'Student portal', code: 'ROLE WORKSPACE', status: 'FOUNDATION ONLY', description: 'Learner-facing entry point for released results, enrolment and student services; destinations retain explicit readiness.' },
+    { id: 'faculty-portal', label: 'Faculty workspace', code: 'ROLE WORKSPACE', status: 'FOUNDATION ONLY', description: 'Faculty navigation across teaching, assessment, academic responsibilities and existing staff services; full faculty lifecycle and live acceptance remain in progress.' },
   ]},
   { label: 'University operations', items: [
     { id: 'communications', label: 'Communication & collaboration', code: 'DOC-059', status: 'NOT STARTED', description: 'Institutional notices, announcements, messaging and collaboration.' },
