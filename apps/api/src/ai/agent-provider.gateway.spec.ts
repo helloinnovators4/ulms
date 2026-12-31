@@ -68,4 +68,42 @@ describe("AgentProviderGateway", () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 401, headers: { get: () => null }, text: async () => "secret error" }) as unknown as typeof fetch;
     await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }])).rejects.toThrow("rejected the request");
   });
+  it("opens the provider circuit after bounded consecutive failures and closes after a successful probe", async () => {
+    process.env.ULMS_AI_API_KEY = "test-secret";
+    process.env.ULMS_AI_MODEL = "test-model";
+    process.env.ULMS_AI_BASE_URL = "https://provider.example/v1";
+    process.env.ULMS_AI_CIRCUIT_FAILURE_THRESHOLD = "2";
+    process.env.ULMS_AI_CIRCUIT_RESET_TIMEOUT_MS = "1000";
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false, status: 503, headers: { get: () => null }, text: async () => "unavailable",
+    }) as unknown as typeof fetch;
+    const gateway = new AgentProviderGateway();
+    await expect(gateway.complete([{ role: "user", content: "one" }])).rejects.toThrow("rejected the request");
+    await expect(gateway.complete([{ role: "user", content: "two" }])).rejects.toThrow("rejected the request");
+    expect(gateway.status().circuit.state).toBe("open");
+    await expect(gateway.complete([{ role: "user", content: "three" }])).rejects.toThrow("circuit is open");
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+
+    await new Promise(resolve => setTimeout(resolve, 1050));
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true, headers: { get: () => "64" },
+      text: async () => JSON.stringify({ choices: [{ message: { content: "Recovered." } }] }),
+    }) as unknown as typeof fetch;
+    await expect(gateway.complete([{ role: "user", content: "recovery" }])).resolves.toMatchObject({ content: "Recovered." });
+    expect(gateway.status().circuit).toMatchObject({ state: "closed", consecutiveFailures: 0, retryAfterMs: 0 });
+  });
+
+  it("bounds circuit settings and does not count caller cancellation as provider failure", async () => {
+    process.env.ULMS_AI_API_KEY = "test-secret";
+    process.env.ULMS_AI_MODEL = "test-model";
+    process.env.ULMS_AI_CIRCUIT_FAILURE_THRESHOLD = "99";
+    process.env.ULMS_AI_CIRCUIT_RESET_TIMEOUT_MS = "1";
+    const controller = new AbortController();
+    controller.abort();
+    global.fetch = jest.fn().mockRejectedValue(Object.assign(new Error("cancelled"), { name: "AbortError" })) as unknown as typeof fetch;
+    const gateway = new AgentProviderGateway();
+    await expect(gateway.complete([{ role: "user", content: "cancel" }], controller.signal)).rejects.toThrow("cancelled");
+    expect(gateway.status().circuit).toMatchObject({ state: "closed", consecutiveFailures: 0 });
+  });
+
 });
