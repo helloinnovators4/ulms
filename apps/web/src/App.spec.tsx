@@ -101,6 +101,14 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/tenant academic calendars and timetables/i)).toBeTruthy();
   });
 
+  it('routes Learning & Teaching to the existing authenticated course and assignment workspace', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /learning content & resources/i }));
+    expect(await screen.findByRole('heading', { name: 'Learning assignments' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Your course spaces' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Student assignments' })).toBeTruthy();
+  });
+
   it('routes notifications to the authenticated inbox and keeps unavailable API state explicit', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
