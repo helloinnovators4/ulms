@@ -55,7 +55,7 @@ test("unknown, malformed and privileged destinations fail closed", () => {
 
 test("extra untrusted destination fields cannot override the registered route", () => {
   expect(getStudentDestinationNavigation({ view: "assessment", target: "mac", readiness: "partial" }))
-    .toEqual({ type: "workspace", target: "learning" });
+    .toEqual({ type: "workspace", target: "assessments" });
 });
 
 test("navigation omits unresolved destinations rather than rendering a clickable fallback", async () => {
