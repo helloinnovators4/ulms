@@ -41,6 +41,17 @@ describe("AgentProviderGateway", () => {
     }));
   });
 
+  it("propagates an explicit cancellation signal to the provider request", async () => {
+    process.env.ULMS_AI_API_KEY = "test-secret";
+    process.env.ULMS_AI_MODEL = "test-model";
+    process.env.ULMS_AI_BASE_URL = "https://provider.example/v1";
+    const controller = new AbortController();
+    controller.abort();
+    global.fetch = jest.fn().mockRejectedValue(new Error("aborted")) as unknown as typeof fetch;
+    await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }], controller.signal)).rejects.toThrow("could not be reached");
+    expect(global.fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ signal: expect.any(AbortSignal) }));
+  });
+
   it("fails closed when provider configuration is missing or uses insecure remote HTTP", async () => {
     delete process.env.ULMS_AI_API_KEY;
     delete process.env.ULMS_AI_MODEL;
