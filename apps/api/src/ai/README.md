@@ -36,3 +36,10 @@ The ten product prompts are server-enforced. Approval queue retrieval and decisi
 6. Live replica-set integration acceptance and a verified deployment with real provider configuration.
 
 The runtime fails closed when provider configuration is absent. Never put provider credentials in frontend configuration, repository files, conversation content or tenant-visible records.
+
+
+## AI product workspace provider status visibility
+
+The AI product discovery workspace now reads the authenticated `GET /agent/status` projection and validates its response before rendering provider configuration state. It distinguishes loading, configured, not-configured and unavailable states, refreshes the projection every 15 seconds while mounted, and cancels polling on unmount. The projection is configuration/circuit metadata only; it does not expose credentials or assert provider reachability, worker health, external database-role provisioning, product connector coverage or production readiness.
+
+A frontend regression test checks that all ten product identifiers remain aligned with the canonical backend `AGENT_PRODUCT_PROFILE_IDS` registry. This is a visibility and contract-regression improvement, not completion of the ten AI product workflows. MAC-backed persistent provider configuration, secret resolution, external worker provisioning, live provider connectivity and authenticated tenant end-to-end acceptance remain separate requirements.
