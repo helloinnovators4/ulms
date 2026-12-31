@@ -123,13 +123,13 @@ describe("AgentService", () => {
     const pending = f.service.submitMessage(conversation.id, { content: "Please cancel." });
     await Promise.resolve();
     await Promise.resolve();
-    const message = f.stores.agent_messages.rows.find(item => item.role === "user");
+    const message = f.stores.ulms_ai_messages.rows.find(item => item.role === "user");
     expect(message).toBeDefined();
     const cancelled = await f.service.cancelMessage(conversation.id, String(message?._id));
     expect(cancelled.status).toBe("cancelled");
     release?.();
     expect((await pending).status).toBe("cancelled");
-    expect(f.stores.agent_messages.rows.filter(item => item.role === "assistant")).toHaveLength(0);
+    expect(f.stores.ulms_ai_messages.rows.filter(item => item.role === "assistant")).toHaveLength(0);
   });
 
   it("keeps conversations and saved memory private to the verified subject", async () => {
