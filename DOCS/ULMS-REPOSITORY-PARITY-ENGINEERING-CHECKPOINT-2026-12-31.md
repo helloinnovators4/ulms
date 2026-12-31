@@ -10,7 +10,7 @@ A module is operational only after its authenticated frontend, server-enforced a
 
 ### Merged changes
 
-- PR [#489](https://github.com/helloinnovators4/ulms/pull/489) merged as `309bf08f9bc11bdd4c036188084e29bea1cdc3a2`. It patches `js-yaml` 3.x/4.x and `ws` to the verified secure versions. All five exact-head workflows passed: ULMS CI, MongoDB replica-set, dependency audit, CodeQL, repository governance and frontend hosting validation.
+- PR [#489](https://github.com/helloinnovators4/ulms/pull/489) merged as `309bf08f9bc11bdd4c036188084e29bea1cdc3a2`. It patches `js-yaml` 3.x/4.x and `ws` to the verified secure versions. All five exact-head workflows passed, including ULMS CI (verify and MongoDB replica-set jobs), dependency audit, CodeQL, repository governance and frontend hosting validation.
 - PR [#492](https://github.com/helloinnovators4/ulms/pull/492) merged as `3577265878e442b9f1267c58e94d1138e5489d8e`. The domain module detail view now passes the selected module ID to the canonical workspace route resolver, preserving dedicated destinations such as timetable, MAC policies and hosting. The corrected regression test passed exact-head CI; CodeQL, governance, dependency audit and PWA/container validation also passed.
 - PR [#493](https://github.com/helloinnovators4/ulms/pull/493) merged as `bc0dbd853248e4e3b34c3c4bab230065a7328702`. Added extended Vitest security coverage for the existing tenant/subject-scoped offline cache: allowed content kinds, scope isolation, TTL, malformed/tampered entries, sensitive-data rejection, lifecycle cleanup, IndexedDB recovery and hostile inputs. Exact-head CI, MongoDB replica-set, dependency audit, CodeQL, governance and frontend hosting validation passed.
 
