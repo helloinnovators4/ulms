@@ -102,6 +102,6 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
         <button className="btn primary" type="button" onClick={() => setSelected(product)}>Open product workspace <span aria-hidden="true">→</span></button>
       </article>)}
     </div>
-    <p className="ai-product-boundary">Specialist product identity is carried into the authenticated agent conversation. Dedicated server-side product profiles, validated domain connectors, evaluations and production acceptance remain separate integration work.</p>
+    <p className="ai-product-boundary">Server-owned specialist prompts and product-scoped conversation isolation are active. Validated domain connectors, specialist evaluations and production acceptance remain outstanding.</p>
   </section>;
 }
