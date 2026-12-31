@@ -31,7 +31,6 @@ interface AgentMemoryRecord extends TenantDocument {
   _id: string; ownerId: string; content: string; category: "preference" | "profile" | "project" | "other";
   createdAt: Date; expiresAt: Date;
 }
-type AgentProductFilter = AgentProductProfileId | "general";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEMORY_CATEGORIES = ["preference", "profile", "project", "other"] as const;
 
@@ -320,7 +319,9 @@ export class AgentService {
 
   listMyApprovals() { void this.context; return []; }
   listApprovals() { void this.context; return []; }
-  async decideApproval(_approvalId: string, _input: unknown): Promise<never> {
+  async decideApproval(approvalId: string, input: unknown): Promise<never> {
+    void approvalId;
+    void input;
     void this.context;
     throw new NotFoundException("No action-approval workflow is registered in this AI runtime.");
   }
