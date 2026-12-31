@@ -1,7 +1,8 @@
-import { it } from "vitest";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { validateFeeScheduleDraft } from "./finance-fee-schedule-input.mjs";
 
+describe("finance fee-schedule input validation", () => {
 const valid = () => ({
   programId: "BSC-CS", termId: "calendar:TERM1", currency: "EUR",
   effectiveFrom: "2027-01-01", effectiveTo: "2027-06-30",
@@ -54,4 +55,5 @@ it("rejects totals that overflow safe integer arithmetic and unbounded line coun
     code: "FEE" + index, description: "Fee " + index, amountMinor: 0, dueOffsetDays: 0, refundable: false
   }));
   assert.match(validateFeeScheduleDraft(tooMany), /between 1 and 100/);
+});
 });
