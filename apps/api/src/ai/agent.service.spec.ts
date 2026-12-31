@@ -56,9 +56,9 @@ function fixture() {
   const tenant = new TenantRequestContext();
   tenant.establishVerifiedMembership({ actorId: "user-a", tenantId: "tenant-a", membershipId: "membership-a", roleIds: ["student"] });
   const stores: Record<string, MemoryCollection> = {
-    agent_conversations: new MemoryCollection(), agent_messages: new MemoryCollection(),
-    agent_usage_records: new MemoryCollection(), agent_memory_preferences: new MemoryCollection(),
-    agent_memories: new MemoryCollection(),
+    ulms_ai_conversations: new MemoryCollection(), ulms_ai_messages: new MemoryCollection(),
+    ulms_ai_usage_records: new MemoryCollection(), ulms_ai_memory_preferences: new MemoryCollection(),
+    ulms_ai_memories: new MemoryCollection(),
   };
   const mongo = {
     tenantCollection(name: string, context: TenantRequestContext) {
@@ -109,9 +109,9 @@ describe("AgentService", () => {
     const modelMessages = f.provider.complete.mock.calls[0][0];
     expect(modelMessages[0].content).toContain("Autonomous ULMS Lecturer");
     expect(modelMessages[0].content).toContain("Never publish or modify curriculum");
-    expect(f.stores.agent_messages.rows.map(item => item.role)).toEqual(["user", "assistant"]);
-    expect(f.stores.agent_messages.rows[0].status).toBe("completed");
-    expect(f.stores.agent_usage_records.rows[0].totalTokens).toBe(30);
+    expect(f.stores.ulms_ai_messages.rows.map(item => item.role)).toEqual(["user", "assistant"]);
+    expect(f.stores.ulms_ai_messages.rows[0].status).toBe("completed");
+    expect(f.stores.ulms_ai_usage_records.rows[0].totalTokens).toBe(30);
     expect((await f.service.listMyUsage("50")).items[0].round).toBe(0);
     expect((await f.service.listMessages(conversation.id, "100")).length).toBe(2);
   });
