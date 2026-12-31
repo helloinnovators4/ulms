@@ -1,0 +1,137 @@
+import { AgentService } from "./agent.service";
+import { TenantRequestContext } from "../security/tenant-request-context";
+import { MongoDatabaseService } from "../database/mongo-database.service";
+import { AuditEventService } from "../security/audit-event.service";
+import { AgentProviderGateway } from "./agent-provider.gateway";
+
+class MemoryCollection {
+  rows: Array<Record<string, any>> = [];
+  async insertOne(value: Record<string, any>) { this.rows.push({ ...value }); return { acknowledged: true }; }
+  async findOne(filter: Record<string, any>) { return this.rows.find(row => matches(row, filter)) ?? null; }
+  find(filter: Record<string, any>) {
+    let rows = this.rows.filter(row => matches(row, filter));
+    const cursor = {
+      sort: (spec: Record<string, number>) => {
+        const entries = Object.entries(spec);
+        rows = [...rows].sort((a, b) => {
+          for (const [key, direction] of entries) {
+            const left = a[key] instanceof Date ? a[key].getTime() : a[key];
+            const right = b[key] instanceof Date ? b[key].getTime() : b[key];
+            if (left < right) return direction < 0 ? 1 : -1;
+            if (left > right) return direction < 0 ? -1 : 1;
+          }
+          return 0;
+        });
+        return cursor;
+      },
+      limit: (count: number) => { rows = rows.slice(0, count); return cursor; },
+      toArray: async () => rows,
+    };
+    return cursor;
+  }
+  async updateOne(filter: Record<string, any>, update: Record<string, any>) {
+    const row = this.rows.find(item => matches(item, filter));
+    if (!row) return { matchedCount: 0 };
+    Object.assign(row, update.$set ?? {});
+    for (const [key, amount] of Object.entries(update.$inc ?? {})) row[key] = (row[key] ?? 0) + Number(amount);
+    return { matchedCount: 1 };
+  }
+  async deleteOne(filter: Record<string, any>) {
+    const index = this.rows.findIndex(row => matches(row, filter));
+    if (index < 0) return { deletedCount: 0 };
+    this.rows.splice(index, 1);
+    return { deletedCount: 1 };
+  }
+}
+function matches(row: Record<string, any>, filter: Record<string, any>): boolean {
+  return Object.entries(filter).every(([key, value]) => {
+    if (value && typeof value === "object" && "$exists" in value) return (row[key] !== undefined) === value.$exists;
+    if (value instanceof Date && row[key] instanceof Date) return value.getTime() === row[key].getTime();
+    return row[key] === value;
+  });
+}
+function fixture() {
+  const tenant = new TenantRequestContext();
+  tenant.establishVerifiedMembership({ actorId: "user-a", tenantId: "tenant-a", membershipId: "membership-a", roleIds: ["student"] });
+  const stores: Record<string, MemoryCollection> = {
+    agent_conversations: new MemoryCollection(), agent_messages: new MemoryCollection(),
+    agent_usage_records: new MemoryCollection(), agent_memory_preferences: new MemoryCollection(),
+    agent_memories: new MemoryCollection(),
+  };
+  const mongo = {
+    tenantCollection(name: string, context: TenantRequestContext) {
+      const store = stores[name];
+      return {
+        insertOne: (doc: Record<string, any>, _options?: unknown) => store.insertOne({ ...doc, tenantId: context.tenantId }),
+        findOne: (filter: Record<string, any>) => store.findOne({ ...filter, tenantId: context.tenantId }),
+        find: (filter: Record<string, any>) => store.find({ ...filter, tenantId: context.tenantId }),
+        updateOne: (filter: Record<string, any>, update: Record<string, any>, _options?: unknown) => store.updateOne({ ...filter, tenantId: context.tenantId }, update),
+        deleteOne: (filter: Record<string, any>) => store.deleteOne({ ...filter, tenantId: context.tenantId }),
+      };
+    },
+    async withTenantTransaction(operation: (session: object) => Promise<unknown>) { return operation({}); },
+  };
+  const audit = { append: jest.fn().mockResolvedValue({}) };
+  const provider = {
+    status: () => ({ configured: true, circuit: { state: "closed", consecutiveFailures: 0, retryAfterMs: 0 } }),
+    complete: jest.fn().mockResolvedValue({ content: "A reviewed lecture plan draft.", provider: "openai-compatible", model: "test-model", usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 } }),
+  };
+  const service = new AgentService(mongo as unknown as MongoDatabaseService, tenant, audit as unknown as AuditEventService, provider as unknown as AgentProviderGateway);
+  return { service, tenant, stores, audit, provider };
+}
+
+describe("AgentService", () => {
+  it("creates product-bound conversations and filters general and specialist workspaces", async () => {
+    const f = fixture();
+    const general = await f.service.createConversation({ title: "General" });
+    const lecturer = await f.service.createConversation({ title: "Lecturer", productId: "lecturer" });
+    await f.service.createConversation({ title: "Research", productId: "research" });
+    expect(general.productId).toBeUndefined();
+    expect(lecturer.productId).toBe("lecturer");
+    expect((await f.service.listConversations("50", "general")).map(item => item.title)).toEqual(["General"]);
+    expect((await f.service.listConversations("50", "lecturer")).map(item => item.id)).toEqual([lecturer.id]);
+    expect(f.audit.append).toHaveBeenCalled();
+  });
+
+  it("rejects unregistered AI product identifiers", async () => {
+    const f = fixture();
+    await expect(f.service.createConversation({ productId: "root-admin" })).rejects.toThrow("not registered");
+  });
+
+  it("persists a tenant-owned message, applies the server-owned lecturer prompt and records provider usage", async () => {
+    const f = fixture();
+    const conversation = await f.service.createConversation({ productId: "lecturer" });
+    const userMessage = await f.service.submitMessage(conversation.id, { content: "Prepare a lecture plan." });
+    expect(userMessage.status).toBe("completed");
+    expect(f.provider.complete).toHaveBeenCalledTimes(1);
+    const modelMessages = f.provider.complete.mock.calls[0][0];
+    expect(modelMessages[0].content).toContain("Autonomous ULMS Lecturer");
+    expect(modelMessages[0].content).toContain("Never publish or modify curriculum");
+    expect(f.stores.agent_messages.rows.map(item => item.role)).toEqual(["user", "assistant"]);
+    expect(f.stores.agent_messages.rows[0].status).toBe("completed");
+    expect(f.stores.agent_usage_records.rows[0].totalTokens).toBe(30);
+    expect((await f.service.listMessages(conversation.id, "100")).length).toBe(2);
+  });
+
+  it("keeps conversations and saved memory private to the verified subject", async () => {
+    const f = fixture();
+    const conversation = await f.service.createConversation({});
+    await expect(f.service.saveMemory({ content: "my preference", category: "preference" })).rejects.toThrow("consent");
+    await f.service.setMemoryPreference({ enabled: true });
+    const saved = await f.service.saveMemory({ content: "Use concise explanations.", category: "preference" });
+    expect(saved.content).toBe("Use concise explanations.");
+    f.tenant.clear();
+    f.tenant.establishVerifiedMembership({ actorId: "user-b", tenantId: "tenant-a", membershipId: "membership-b", roleIds: ["student"] });
+    await expect(f.service.listMessages(conversation.id)).rejects.toThrow("unavailable");
+    expect((await f.service.getMemoryState()).items).toHaveLength(0);
+  });
+
+  it("deletes saved memory when explicit consent is withdrawn", async () => {
+    const f = fixture();
+    await f.service.setMemoryPreference({ enabled: true });
+    await f.service.saveMemory({ content: "remember this preference", category: "preference" });
+    const result = await f.service.setMemoryPreference({ enabled: false });
+    expect(result.enabled).toBe(false);
+    expect(result.items).toHaveLength(0);
+  });
+});
