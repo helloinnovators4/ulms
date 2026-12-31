@@ -112,6 +112,7 @@ describe("AgentService", () => {
     expect(f.stores.agent_messages.rows.map(item => item.role)).toEqual(["user", "assistant"]);
     expect(f.stores.agent_messages.rows[0].status).toBe("completed");
     expect(f.stores.agent_usage_records.rows[0].totalTokens).toBe(30);
+    expect((await f.service.listMyUsage("50")).items[0].round).toBe(0);
     expect((await f.service.listMessages(conversation.id, "100")).length).toBe(2);
   });
 
