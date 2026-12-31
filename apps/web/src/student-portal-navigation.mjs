@@ -12,14 +12,14 @@ export const STUDENT_DESTINATIONS = Object.freeze([
 // Student-facing navigation is an explicit allowlist. Never derive an
 // application route directly from a caller-supplied destination string.
 const STUDENT_NAVIGATION = Object.freeze({
-  learning: Object.freeze({ type: "workspace", target: "learning" }),
-  assessment: Object.freeze({ type: "workspace", target: "learning" }),
+  learning: Object.freeze({ type: "workspace", target: "learning-content" }),
+  assessment: Object.freeze({ type: "workspace", target: "assessments" }),
   records: Object.freeze({ type: "anchor", target: "#student-released-results" }),
-  timetableAttendance: Object.freeze({ type: "workspace", target: "timetableAttendance" }),
+  timetableAttendance: Object.freeze({ type: "workspace", target: "timetable-attendance" }),
   finance: Object.freeze({ type: "workspace", target: "finance" }),
   library: Object.freeze({ type: "workspace", target: "library" }),
   communications: Object.freeze({ type: "workspace", target: "communications" }),
-  studentServices: Object.freeze({ type: "workspace", target: "studentServices" })
+  studentServices: Object.freeze({ type: "workspace", target: "student-services" })
 });
 
 export function getStudentDestinationNavigation(destination) {
