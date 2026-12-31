@@ -53,9 +53,11 @@ describe("AI education product workspace", () => {
     ]) expect(workspace).toContain(phrase);
   });
 
-  it("states specialist orchestration and validated data connectors remain separate acceptance work", () => {
-    expect(workspace).toMatch(/Product-specific model orchestration, validated institutional data connectors and dedicated acceptance tests remain separate integration work/);
-    expect(workspace).toMatch(/does not claim that all ten specialist backends are independently deployed/);
+  it("carries a stable product id into the authenticated agent conversation", () => {
+    expect(workspace).toMatch(/type AgentProductId =/);
+    expect(workspace).toMatch(/id: selected\.id, title: selected\.name/);
+    expect(workspace).toMatch(/Specialist product identity is carried into the authenticated agent conversation/);
+    expect(workspace).toMatch(/server-side product profiles, validated domain connectors, evaluations and production acceptance remain separate integration work/);
   });
 
   it("routes the product suite through the authenticated app and workspace navigation", () => {
