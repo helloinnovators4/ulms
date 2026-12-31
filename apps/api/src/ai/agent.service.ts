@@ -90,11 +90,11 @@ export class AgentService {
     if (!this.tenant.isEstablished) throw new ForbiddenException("Verified tenant context is required.");
     return { tenantId: this.tenant.tenantId, ownerId: this.tenant.actorId };
   }
-  private get conversations() { return this.mongo.tenantCollection<AgentConversation>("agent_conversations", this.tenant); }
-  private get messages() { return this.mongo.tenantCollection<AgentMessage>("agent_messages", this.tenant); }
-  private get usage() { return this.mongo.tenantCollection<AgentUsageRecord>("agent_usage_records", this.tenant); }
-  private get preferences() { return this.mongo.tenantCollection<AgentMemoryPreference>("agent_memory_preferences", this.tenant); }
-  private get memories() { return this.mongo.tenantCollection<AgentMemoryRecord>("agent_memories", this.tenant); }
+  private get conversations() { return this.mongo.tenantCollection<AgentConversation>("ulms_ai_conversations", this.tenant); }
+  private get messages() { return this.mongo.tenantCollection<AgentMessage>("ulms_ai_messages", this.tenant); }
+  private get usage() { return this.mongo.tenantCollection<AgentUsageRecord>("ulms_ai_usage_records", this.tenant); }
+  private get preferences() { return this.mongo.tenantCollection<AgentMemoryPreference>("ulms_ai_memory_preferences", this.tenant); }
+  private get memories() { return this.mongo.tenantCollection<AgentMemoryRecord>("ulms_ai_memories", this.tenant); }
 
   status() { return this.provider.status(); }
 
