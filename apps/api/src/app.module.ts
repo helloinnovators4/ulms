@@ -46,6 +46,9 @@ import { CommunicationPreferencesService } from './communications/communication-
 import { LibraryController } from './library/library.controller';
 import { LibraryService } from './library/library.service';
 import { LibraryOutboxWriter } from './library/library-outbox-writer';
+import { AgentController } from './ai/agent.controller';
+import { AgentService } from './ai/agent.service';
+import { AgentProviderGateway } from './ai/agent-provider.gateway';
 
 @Controller('health')
 export class HealthController {
@@ -62,7 +65,7 @@ export class HealthController {
 }
 
 @Module({
-  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, AcademicCalendarController, GradebookController, AdmissionsController, NotificationsController, CommunicationPreferencesController, LibraryController],
+  controllers: [HealthController, MacDemoDataController, MacAuthorizationPolicyController, TenantDemoFixtureController, MasterAdminDashboardController, PlatformAuditReadController, MacPlatformGrantInventoryController, AcademicCalendarController, GradebookController, AdmissionsController, NotificationsController, CommunicationPreferencesController, LibraryController, AgentController],
   providers: [
     MongoDatabaseService, OidcJwtVerificationService, OidcAuthenticationGuard, TenantMembershipService, TenantContextGuard,
     TenantRequestContext, AuditEventService, PlatformAuditEventService, PlatformAdminAuthorizationService,
@@ -70,7 +73,7 @@ export class HealthController {
     PlatformDemoDataService, TenantDemoFixtureService, TenantAuthorizationTargetLoader, MasterAdminDashboardService,
     PlatformAuthorizationPolicyService, PlatformAuditReadService, AcademicCalendarService, GradebookService, AdmissionsService,
     AdmissionsOutboxWriter, NotificationsService, NotificationsOutboxWriter, CommunicationPreferencesService,
-    LibraryService, LibraryOutboxWriter, AuthorizationPolicySource, AuthorizationService, AuthorizationGuard,
+    LibraryService, LibraryOutboxWriter, AgentService, AgentProviderGateway, AuthorizationPolicySource, AuthorizationService, AuthorizationGuard,
   ],
   exports: [
     MongoDatabaseService, OidcAuthenticationGuard, OidcJwtVerificationService, TenantMembershipService, TenantContextGuard,
