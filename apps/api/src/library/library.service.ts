@@ -66,7 +66,7 @@ export class LibraryService {
       if (typeof input.query !== "string" || input.query.trim().length < 1 || input.query.length > 120) {
         throw new BadRequestException("Search query must contain 1–120 characters.");
       }
-      const escaped = input.query.trim().replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+      const escaped = input.query.trim().split("").map(character => ".^$*+?()[]{}|\\-".includes(character) ? "\\" + character : character).join("");
       filter.$or = [
         { title: { $regex: escaped, $options: "i" } },
         { accessionNumber: { $regex: escaped, $options: "i" } },
