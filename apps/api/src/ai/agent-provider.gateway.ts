@@ -72,7 +72,7 @@ export class AgentProviderGateway {
     const first = Array.isArray(choices) ? choices[0] : undefined;
     const message = first && typeof first === "object" ? (first as Record<string, unknown>).message : undefined;
     const content = message && typeof message === "object" ? (message as Record<string, unknown>).content : undefined;
-    if (typeof content !== "string" || !content.trim() || content.length > 64_000) {
+    if (typeof content !== "string" || !content.trim() || content.length > 16_000) {
       throw new BadGatewayException("The ULMS AI provider did not return a valid assistant response.");
     }
     const rawUsage = record.usage && typeof record.usage === "object" ? record.usage as Record<string, unknown> : {};
