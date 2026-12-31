@@ -12,6 +12,7 @@ export default function StudentPortalNavigation({ onNavigate }: { onNavigate: (v
       <div className="workspace-shortcut-grid">
         {STUDENT_DESTINATIONS.map(destination => {
           const navigation = getStudentDestinationNavigation(destination);
+          if (!navigation) return null;
           return navigation.type === "anchor" ? (
             <a className="workspace-shortcut" href={navigation.target} key={destination.view}>
               <span>{destination.label}</span>
