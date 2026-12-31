@@ -10,17 +10,23 @@ describe("AgentProviderGateway", () => {
     key: process.env.ULMS_AI_API_KEY,
     model: process.env.ULMS_AI_MODEL,
     base: process.env.ULMS_AI_BASE_URL,
+    circuitThreshold: process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD,
+    circuitReset: process.env.ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS,
     process: Object.fromEntries(processKeys.map(key => [key, process.env[key]])) as Record<string, string | undefined>,
     nodeEnv: process.env.NODE_ENV,
     fetch: global.fetch,
   };
   beforeEach(() => {
     for (const key of processKeys) delete process.env[key];
+    delete process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD;
+    delete process.env.ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS;
   });
   afterEach(() => {
     if (original.key === undefined) delete process.env.ULMS_AI_API_KEY; else process.env.ULMS_AI_API_KEY = original.key;
     if (original.model === undefined) delete process.env.ULMS_AI_MODEL; else process.env.ULMS_AI_MODEL = original.model;
     if (original.base === undefined) delete process.env.ULMS_AI_BASE_URL; else process.env.ULMS_AI_BASE_URL = original.base;
+    if (original.circuitThreshold === undefined) delete process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD; else process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD = original.circuitThreshold;
+    if (original.circuitReset === undefined) delete process.env.ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS; else process.env.ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS = original.circuitReset;
     for (const key of processKeys) {
       const value = original.process[key];
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
@@ -46,7 +52,7 @@ describe("AgentProviderGateway", () => {
     process.env.ULMS_AI_API_KEY = "test-secret";
     process.env.ULMS_AI_MODEL = "test-model";
     const status = new AgentProviderGateway().status();
-    expect(status).toEqual({ configured: true });
+    expect(status.configured).toBe(true);
     expect(JSON.stringify(status)).not.toContain("test-secret");
   });
 
@@ -108,14 +114,16 @@ describe("AgentProviderGateway", () => {
     await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }])).rejects.toThrow(/MAX_OUTPUT_TOKENS/);
   });
 
-  it("propagates an explicit cancellation signal to the provider request", async () => {
+  it("propagates an explicit cancellation signal to the provider request without counting it as a failure", async () => {
     process.env.ULMS_AI_API_KEY = "test-secret";
     process.env.ULMS_AI_MODEL = "test-model";
     process.env.ULMS_AI_BASE_URL = "https://provider.example/v1";
     const controller = new AbortController();
     controller.abort();
-    global.fetch = jest.fn().mockRejectedValue(new Error("aborted")) as unknown as typeof fetch;
-    await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }], controller.signal)).rejects.toThrow("could not be reached");
+    global.fetch = jest.fn().mockRejectedValue(Object.assign(new Error("aborted"), { name: "AbortError" })) as unknown as typeof fetch;
+    const gateway = new AgentProviderGateway();
+    await expect(gateway.complete([{ role: "user", content: "Hello" }], controller.signal)).rejects.toThrow("request was cancelled");
+    expect(gateway.status().circuit.consecutiveFailures).toBe(0);
     expect(global.fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
@@ -134,5 +142,38 @@ describe("AgentProviderGateway", () => {
     process.env.ULMS_AI_MODEL = "test-model";
     global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 401, headers: { get: () => null }, text: async () => "secret error" }) as unknown as typeof fetch;
     await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }])).rejects.toThrow("rejected the request");
+  });
+
+  it("opens after bounded consecutive failures and closes after a successful half-open probe", async () => {
+    process.env.ULMS_AI_API_KEY = "test-secret";
+    process.env.ULMS_AI_MODEL = "test-model";
+    process.env.ULMS_AI_BASE_URL = "https://provider.example/v1";
+    process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD = "2";
+    process.env.ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS = "1000";
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false, status: 503, headers: { get: () => null }, text: async () => "unavailable",
+    }) as unknown as typeof fetch;
+    const gateway = new AgentProviderGateway();
+    await expect(gateway.complete([{ role: "user", content: "one" }])).rejects.toThrow("rejected the request");
+    await expect(gateway.complete([{ role: "user", content: "two" }])).rejects.toThrow("rejected the request");
+    expect(gateway.status().circuit.state).toBe("open");
+    await expect(gateway.complete([{ role: "user", content: "three" }])).rejects.toThrow("circuit is open");
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+
+    await new Promise(resolve => setTimeout(resolve, 1050));
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true, headers: { get: () => "64" },
+      text: async () => JSON.stringify({ choices: [{ message: { content: "Recovered." } }] }),
+    }) as unknown as typeof fetch;
+    await expect(gateway.complete([{ role: "user", content: "recovery" }])).resolves.toMatchObject({ content: "Recovered." });
+    expect(gateway.status().circuit).toMatchObject({ state: "closed", consecutiveFailures: 0, retryAfterMs: 0 });
+  });
+
+  it("rejects invalid circuit settings rather than silently accepting unsafe limits", () => {
+    process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD = "99";
+    expect(() => new AgentProviderGateway()).toThrow(/between 1 and 10/);
+    delete process.env.ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD;
+    process.env.ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS = "1";
+    expect(() => new AgentProviderGateway()).toThrow(/between 1000 and 300000/);
   });
 });
