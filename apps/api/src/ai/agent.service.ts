@@ -214,7 +214,7 @@ export class AgentService {
           { $inc: { messageCount: 1 }, $set: { updatedAt: assistantMessage.createdAt } }, { session });
         if (result.usage) {
           const usageRecord: AgentUsageRecord = {
-            _id: randomUUID(), tenantId, ownerId, provider: result.provider, model: result.model, round: 0,
+            _id: randomUUID(), tenantId, ownerId, provider: result.provider, model: result.model,
             ...result.usage, createdAt: assistantMessage.createdAt,
           };
           await this.usage.insertOne(usageRecord, { session });
@@ -277,12 +277,13 @@ export class AgentService {
     const { tenantId, ownerId } = this.context;
     const body = plainRecord(input, ["enabled"], "Memory preference");
     if (typeof body.enabled !== "boolean") throw new BadRequestException("Memory preference must be enabled or disabled.");
+    const enabled = body.enabled as boolean;
     const now = new Date();
     await this.mongo.withTenantTransaction(async session => {
       const existing = await this.preferences.findOne({ ownerId }, { session });
-      if (existing) await this.preferences.updateOne({ _id: existing._id, ownerId }, { $set: { enabled: body.enabled, updatedAt: now } }, { session });
-      else await this.preferences.insertOne({ _id: randomUUID(), tenantId, ownerId, enabled: body.enabled, updatedAt: now }, { session });
-      if (!body.enabled) {
+      if (existing) await this.preferences.updateOne({ _id: existing._id, ownerId }, { $set: { enabled, updatedAt: now } }, { session });
+      else await this.preferences.insertOne({ _id: randomUUID(), tenantId, ownerId, enabled, updatedAt: now }, { session });
+      if (!enabled) {
         let rows = await this.memories.find({ ownerId }, { session }).limit(100).toArray();
         while (rows.length) {
           for (const item of rows) await this.memories.deleteOne({ _id: item._id, ownerId }, { session });
