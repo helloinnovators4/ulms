@@ -64,10 +64,10 @@ function fixture() {
     tenantCollection(name: string, context: TenantRequestContext) {
       const store = stores[name];
       return {
-        insertOne: (doc: Record<string, unknown>, _options?: unknown) => store.insertOne({ ...doc, tenantId: context.tenantId }),
+        insertOne: (doc: Record<string, unknown>) => store.insertOne({ ...doc, tenantId: context.tenantId }),
         findOne: (filter: Record<string, unknown>) => store.findOne({ ...filter, tenantId: context.tenantId }),
         find: (filter: Record<string, unknown>) => store.find({ ...filter, tenantId: context.tenantId }),
-        updateOne: (filter: Record<string, unknown>, update: Record<string, unknown>, _options?: unknown) => store.updateOne({ ...filter, tenantId: context.tenantId }, update),
+        updateOne: (filter: Record<string, unknown>, update: Record<string, unknown>) => store.updateOne({ ...filter, tenantId: context.tenantId }, update),
         deleteOne: (filter: Record<string, unknown>) => store.deleteOne({ ...filter, tenantId: context.tenantId }),
       };
     },
