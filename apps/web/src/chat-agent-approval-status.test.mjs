@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 
-const workspace = await readFile(new URL("./ChatAgentWorkspace.tsx", import.meta.url), "utf8");
+const workspace = readFileSync("src/ChatAgentWorkspace.tsx", "utf8");
 
 test("personal approval refresh failures remain visible and do not masquerade as an empty queue", () => {
   assert.ok(workspace.includes('const [myApprovalError, setMyApprovalError] = useState("");'));
