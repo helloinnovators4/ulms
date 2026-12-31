@@ -19,7 +19,8 @@ function boundedPositiveInteger(value: unknown): number | undefined {
 @Injectable()
 export class AgentProviderGateway {
   status() {
-    const configured = Boolean(process.env.ULMS_AI_API_KEY?.trim() && process.env.ULMS_AI_MODEL?.trim());
+    let configured = false;
+    try { this.configuration(); configured = true; } catch { configured = false; }
     return { configured, circuit: { state: "closed" as const, consecutiveFailures: 0, retryAfterMs: 0 } };
   }
 
