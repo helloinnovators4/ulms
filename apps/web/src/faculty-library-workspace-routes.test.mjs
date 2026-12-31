@@ -5,11 +5,15 @@ import { resolve } from "node:path";
 const app = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
 const navigation = readFileSync(resolve(process.cwd(), "src/WorkspaceNavigation.tsx"), "utf8");
 
-describe("authenticated library, staff and faculty workspace routes", () => {
-  it("mounts the existing library and staff workspaces with the authenticated request helper", () => {
+describe("authenticated library and faculty workspace routes", () => {
+  it("mounts the existing library workspace with the authenticated request helper", () => {
     expect(app).toContain("import LibraryWorkspace from './LibraryWorkspace'");
     expect(app).toContain("case 'library': activeWorkspace = <LibraryWorkspace request={request} />");
-    expect(app).toContain("case 'staff': activeWorkspace = <StaffProfileWorkspace request={request} />");
+  });
+
+  it("does not mount the staff profile UI until the companion people API is available", () => {
+    expect(app).not.toContain("StaffProfileWorkspace");
+    expect(navigation).toContain("companion authenticated people-profile API and staff-resource provisioning are not yet integrated");
   });
 
   it("mounts the faculty role workspace without bypassing registered workspace routes", () => {
@@ -26,8 +30,7 @@ describe("authenticated library, staff and faculty workspace routes", () => {
     expect(navigation).toContain("full faculty lifecycle and live acceptance remain in progress");
   });
 
-  it("keeps staff and library status honest about their remaining lifecycle gaps", () => {
-    expect(navigation).toContain("Tenant-scoped staff profile read and optimistic update are API-backed");
+  it("keeps the library status honest about remaining lifecycle gaps", () => {
     expect(navigation).toContain("circulation, lending, returns, holds and digital collection delivery remain unimplemented");
   });
 });
