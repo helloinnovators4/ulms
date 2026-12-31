@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const workspace = readFileSync(resolve(process.cwd(), "src/AIEducationProductsWorkspace.tsx"), "utf8");
-const backend = readFileSync(resolve(process.cwd(), "../../services/api/src/agent/agent-product-profiles.ts"), "utf8");
+const backend = readFileSync(resolve(process.cwd(), "../api/src/ai/agent-product-profiles.ts"), "utf8");
 
 test("AI product discovery reports the server-side provider configuration state", () => {
   assert.match(workspace, /request<unknown>\("\/agent\/status"\)/);
