@@ -22,6 +22,8 @@ import FacultyWorkspace from './FacultyWorkspace';
 const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
 const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
 const CourseOfferingWorkspace = lazy(() => import('./CourseOfferingWorkspace'));
+const LearningWorkspace = lazy(() => import('./LearningWorkspace'));
+const AcademicTimetableWorkspace = lazy(() => import('./AcademicTimetableWorkspace'));
 const StudentRecordsWorkspace = lazy(() => import('./StudentRecordsWorkspace'));
 const AuthenticatedNotificationsWorkspace = lazy(() => import('./AuthenticatedNotificationsWorkspace'));
 const AIEducationProductsWorkspace = lazy(() => import('./AIEducationProductsWorkspace'));
@@ -200,6 +202,8 @@ function AuthenticatedApp() {
     case 'admissions': activeWorkspace = <AdmissionsWorkspace request={request} />; break;
     case 'academic-structure': activeWorkspace = <AcademicStructureWorkspace request={request} />; break;
     case 'courses': activeWorkspace = <CourseOfferingWorkspace request={request} />; break;
+    case 'learning-content': activeWorkspace = <LearningWorkspace request={request} />; break;
+    case 'timetable-attendance': activeWorkspace = <AcademicTimetableWorkspace request={request} />; break;
     case 'student-records': activeWorkspace = <StudentRecordsWorkspace request={request} />; break;
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
