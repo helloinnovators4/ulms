@@ -456,7 +456,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       setMessages(current => [...current, result]);
       setDraft("");
       await loadConversations(activeId);
-      setNotice("Your message is saved. Waiting for the configured agent worker to process it.");
+      setNotice("Your message is saved and the configured ULMS AI provider has processed the request.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to send the message.");
     } finally { setSending(false); }
