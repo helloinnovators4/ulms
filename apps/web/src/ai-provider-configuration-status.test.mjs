@@ -23,6 +23,6 @@ test("frontend product IDs remain aligned with server-enforced AI product profil
     assert.match(workspace, new RegExp('id: "' + id + '"'));
     assert.match(backend, new RegExp('id: "' + id + '"'));
   }
-  assert.match(backend, /allowedToolIds:/);
+  assert.match(backend, /AGENT_PRODUCT_PROFILE_IDS = \[/);
   assert.match(backend, /export function getAgentProductProfile/);
 });
