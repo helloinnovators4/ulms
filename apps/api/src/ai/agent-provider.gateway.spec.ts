@@ -31,6 +31,7 @@ describe("AgentProviderGateway", () => {
   });
 
   function configureAgentProcess(overrides: Record<string, string> = {}) {
+    for (const key of processKeys) delete process.env[key];
     Object.assign(process.env, {
       ULMS_AGENT_ENABLED: "true",
       ULMS_AGENT_PROVIDER: "openai-compatible",
