@@ -22,10 +22,13 @@ test("student portal readiness is explicit and never claims planned services are
 });
 
 test("every student workspace destination resolves to a registered application view", async () => {
-  const app = await readFile(resolve(process.cwd(), "src/App.tsx"), "utf8");
-  const declaration = app.match(/type View = ([^;]+);/);
-  expect(declaration).toBeTruthy();
-  const registeredViews = new Set([...declaration[1].matchAll(/"([^"]+)"/g)].map(match => match[1]));
+  const navigation = await readFile(resolve(process.cwd(), "src/WorkspaceNavigation.tsx"), "utf8");
+  const start = navigation.indexOf("export type WorkspaceId =");
+  const end = navigation.indexOf(";", start);
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(end).toBeGreaterThan(start);
+  const declaration = navigation.slice(start, end);
+  const registeredViews = new Set([...declaration.matchAll(/'([^']+)'/g)].map(match => match[1]));
   for (const destination of STUDENT_DESTINATIONS) {
     const navigation = getStudentDestinationNavigation(destination);
     expect(navigation).toBeTruthy();
@@ -36,7 +39,7 @@ test("every student workspace destination resolves to a registered application v
 test("assessment opens student learning and records anchors to the released-results section", async () => {
   const assessment = STUDENT_DESTINATIONS.find(item => item.view === "assessment");
   const records = STUDENT_DESTINATIONS.find(item => item.view === "records");
-  expect(getStudentDestinationNavigation(assessment)).toEqual({ type: "workspace", target: "learning" });
+  expect(getStudentDestinationNavigation(assessment)).toEqual({ type: "workspace", target: "assessments" });
   expect(getStudentDestinationNavigation(records)).toEqual({ type: "anchor", target: "#student-released-results" });
   const results = await readFile(resolve(process.cwd(), "src/StudentReleasedResultsWorkspace.tsx"), "utf8");
   expect(results).toMatch(/id="student-released-results"/);
