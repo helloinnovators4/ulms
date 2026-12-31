@@ -77,7 +77,7 @@ describe("canonical 91-module catalog integrity", () => {
       expect(name).toBe(canonical?.[2]);
       expect(workstream).toBe(canonical?.[1]);
       expect(status).toBe(canonical?.[4]);
-      expect(route.replace(/\x60/g, "").length).toBeGreaterThan(0);
+      expect(route.replace(/\x60/g, "")).toBe(getModuleWorkspaceRoute(workstream, id));
       expect(dependencies).toBe(canonical?.[3]);
       expect(acceptance).toMatch(/^Not verified(?:\s+—\s+.+)?$/);
     }
