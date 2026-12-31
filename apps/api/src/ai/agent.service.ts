@@ -21,7 +21,7 @@ interface AgentMessage extends TenantDocument {
   content: string; status: "received" | "processing" | "completed" | "failed" | "cancelled"; createdAt: Date;
 }
 interface AgentUsageRecord extends TenantDocument {
-  _id: string; ownerId: string; provider: "openai-compatible"; model: string;
+  _id: string; ownerId: string; provider: "openai-compatible"; model: string; round: number;
   inputTokens?: number; outputTokens?: number; totalTokens?: number; createdAt: Date;
 }
 interface AgentMemoryPreference extends TenantDocument {
@@ -215,7 +215,7 @@ export class AgentService {
           { $inc: { messageCount: 1 }, $set: { updatedAt: assistantMessage.createdAt } }, { session });
         if (result.usage) {
           const usageRecord: AgentUsageRecord = {
-            _id: randomUUID(), tenantId, ownerId, provider: result.provider, model: result.model,
+            _id: randomUUID(), tenantId, ownerId, provider: result.provider, model: result.model, round: 0,
             ...result.usage, createdAt: assistantMessage.createdAt,
           };
           await this.usage.insertOne(usageRecord, { session });
