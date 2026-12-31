@@ -1,7 +1,8 @@
-import { it } from "vitest";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { formatCurrencyMinorUnits } from "./currency-minor-units.mjs";
 
+describe("currency minor-unit formatting", () => {
 it("formats two-decimal currencies without changing their minor-unit value", () => {
   assert.equal(formatCurrencyMinorUnits(12345, "EUR", "en-US"), "€123.45");
 });
@@ -16,4 +17,5 @@ it("preserves negative ledger balances and rejects unsafe amounts or invalid cod
   assert.throws(() => formatCurrencyMinorUnits(Number.MAX_SAFE_INTEGER + 1, "EUR"), TypeError);
   assert.throws(() => formatCurrencyMinorUnits(100, "EURO"), RangeError);
   assert.throws(() => formatCurrencyMinorUnits(100, "ZZZ"), RangeError);
+});
 });
