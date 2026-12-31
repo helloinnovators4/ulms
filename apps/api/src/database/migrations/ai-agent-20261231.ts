@@ -17,10 +17,10 @@ const validators: Record<string, Document> = {
     role: { enum: ["user", "assistant"] }, content: { bsonType: "string", minLength: 1, maxLength: 16000 },
     status: { enum: ["received", "processing", "completed", "failed", "cancelled"] }, createdAt: { bsonType: "date" },
   } } },
-  agent_usage_records: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "provider", "model", "createdAt"], additionalProperties: false, properties: {
+  agent_usage_records: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "provider", "model", "round", "createdAt"], additionalProperties: false, properties: {
     _id: { bsonType: "string", minLength: 36, maxLength: 36 }, tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
     ownerId: { bsonType: "string", minLength: 1, maxLength: 256 }, provider: { enum: ["openai-compatible"] },
-    model: { bsonType: "string", minLength: 1, maxLength: 256 }, inputTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 },
+    model: { bsonType: "string", minLength: 1, maxLength: 256 }, round: { bsonType: ["int", "long"], minimum: 0, maximum: 4 }, inputTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 },
     outputTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 }, totalTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 },
     createdAt: { bsonType: "date" },
   } } },
