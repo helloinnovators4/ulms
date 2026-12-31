@@ -21,7 +21,9 @@ export class AgentProviderGateway {
   status() {
     let configured = false;
     try { this.configuration(); configured = true; } catch { configured = false; }
-    return { configured, circuit: { state: "closed" as const, consecutiveFailures: 0, retryAfterMs: 0 } };
+    // Configuration presence is not a provider health check. This gateway
+    // does not maintain a circuit breaker, so it must not report one.
+    return { configured };
   }
 
   private configuration() {

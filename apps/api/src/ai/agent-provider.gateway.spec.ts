@@ -21,7 +21,7 @@ describe("AgentProviderGateway", () => {
     process.env.ULMS_AI_API_KEY = "test-secret";
     process.env.ULMS_AI_MODEL = "test-model";
     const status = new AgentProviderGateway().status();
-    expect(status.configured).toBe(true);
+    expect(status).toEqual({ configured: true });
     expect(JSON.stringify(status)).not.toContain("test-secret");
   });
 
