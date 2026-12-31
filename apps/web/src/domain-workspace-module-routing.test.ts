@@ -9,7 +9,7 @@ describe("domain workspace module navigation", () => {
   it("passes the selected module ID to the canonical route resolver", () => {
     expect(source).toContain("getModuleWorkspaceRoute(selected.workstream, selected.id)");
     expect(source).toContain("const route = getModuleWorkspaceRoute(selected.workstream, selected.id)");
-    expect(source).toContain("Open {selected.name}");
+    expect(source).toContain("Open {selected.workstream} workspace");
   });
 
   it("preserves dedicated module destinations", () => {
