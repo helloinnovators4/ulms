@@ -25,13 +25,13 @@ describe("ULMS AI agent schema migration", () => {
     const f = fixture();
     await applyAiAgentMigration(f.db);
     expect([...f.collections.keys()].sort()).toEqual([
-      "agent_conversations", "agent_memories", "agent_memory_preferences", "agent_messages", "agent_usage_records",
+      "ulms_ai_conversations", "ulms_ai_memories", "ulms_ai_memory_preferences", "ulms_ai_messages", "ulms_ai_usage_records",
     ]);
     for (const collection of f.collections.values()) {
       expect(collection.options.validationLevel).toBe("strict");
       expect(collection.options.validationAction).toBe("error");
     }
-    const conversationSchema = f.collections.get("agent_conversations")?.options.validator as { $jsonSchema: { required: string[]; properties: Record<string, unknown> } };
+    const conversationSchema = f.collections.get("ulms_ai_conversations")?.options.validator as { $jsonSchema: { required: string[]; properties: Record<string, unknown> } };
     expect(conversationSchema.$jsonSchema.required).not.toContain("productId");
     expect(conversationSchema.$jsonSchema.properties.productId).toEqual({ bsonType: "string", enum: [
       "lecturer", "curriculum", "assessment", "admissions", "matching", "essay", "career", "support", "research", "institutional",
@@ -42,7 +42,7 @@ describe("ULMS AI agent schema migration", () => {
 
   it("fails closed when an existing AI collection has an unexpected validator", async () => {
     const f = fixture();
-    f.collections.set("agent_conversations", { options: { validator: { $jsonSchema: { bsonType: "object" } }, validationLevel: "strict", validationAction: "error" } });
+    f.collections.set("ulms_ai_conversations", { options: { validator: { $jsonSchema: { bsonType: "object" } }, validationLevel: "strict", validationAction: "error" } });
     await expect(applyAiAgentMigration(f.db)).rejects.toThrow("requires its exact strict tenant schema");
   });
 });
