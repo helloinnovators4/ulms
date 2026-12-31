@@ -154,6 +154,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
   const [notice, setNotice] = useState("");
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [myApprovals, setMyApprovals] = useState<Approval[]>([]);
+  const [myApprovalError, setMyApprovalError] = useState("");
   const [approvalAccessError, setApprovalAccessError] = useState("");
   const [approvalBusyId, setApprovalBusyId] = useState<string | null>(null);
   const [approvalNotice, setApprovalNotice] = useState("");
@@ -246,16 +247,21 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
   }, [loadMyUsage]);
 
   const loadMyApprovals = useCallback(async () => {
-    const result: unknown = await request<unknown>("/agent/approvals/mine?limit=50");
-    if (!isApprovalList(result)) throw new Error("Your approval status response failed integrity validation.");
-    setMyApprovals(result);
+    try {
+      const result: unknown = await request<unknown>("/agent/approvals/mine?limit=50");
+      if (!isApprovalList(result)) throw new Error("Your approval status response failed integrity validation.");
+      setMyApprovals(result);
+      setMyApprovalError("");
+    } catch (reason) {
+      // Preserve the last successfully loaded result; a network or authorization failure is not an empty queue.
+      setMyApprovalError(reason instanceof Error ? reason.message : "Unable to refresh your approval requests.");
+    }
   }, [request]);
 
   useEffect(() => {
-    let current = true;
-    void loadMyApprovals().catch(() => { if (current) setMyApprovals([]); });
-    const timer = window.setInterval(() => { void loadMyApprovals().catch(() => undefined); }, 10000);
-    return () => { current = false; window.clearInterval(timer); };
+    void loadMyApprovals();
+    const timer = window.setInterval(() => { void loadMyApprovals(); }, 10000);
+    return () => window.clearInterval(timer);
   }, [loadMyApprovals]);
 
   useEffect(() => {
@@ -579,9 +585,10 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
     <div className="agent-runtime-notice"><b>{messages.some(item => item.role === "assistant") ? "Runtime status: assistant response received." : "Runtime status: conversation storage active · agent execution depends on provider and worker configuration."}</b><p>Provider availability: {runtimeStatus ? !runtimeStatus.configured ? "not configured" : runtimeStatus.circuit.state === "open" ? "temporarily unavailable · retry in " + Math.ceil(runtimeStatus.circuit.retryAfterMs / 1000) + "s" : runtimeStatus.circuit.state === "half-open" ? "recovering · one recovery probe may proceed" : "available" : "checking"}.</p>{runtimeStatusError && <small>{runtimeStatusError}</small>}<p>Cancellation is cooperative: the worker checks before each model round, tool call and final commit. Provider token deltas are checkpointed and displayed while the worker is active; reconnect restores the latest saved partial response. Authenticated persisted-message replay is available; full multi-message plan orchestration remains a subsequent delivery gate. Persistent memory is opt-in, and sensitive writes remain disabled until approval consumption is connected to registered write adapters. The interface does not simulate an AI response.</p></div>
     <section className="agent-approval-review" aria-labelledby="agent-my-approval-heading">
       <div className="agent-approval-heading"><div><h3 id="agent-my-approval-heading">My action requests</h3><p>Request status refreshes automatically. Approval authorizes a future registered worker action; it does not confirm execution.</p></div></div>
-      {myApprovals.length === 0
+      {myApprovalError && <p className="muted" role="status">{myApprovalError}{myApprovals.length > 0 ? " Previously loaded results are retained." : ""}</p>}
+      {myApprovals.length === 0 && !myApprovalError
         ? <p className="muted">You have no recent approval requests.</p>
-        : <div className="agent-approval-list">{myApprovals.map(item => <article className="agent-approval-card" key={item.id}>
+        : myApprovals.length > 0 && <div className="agent-approval-list">{myApprovals.map(item => <article className="agent-approval-card" key={item.id}>
             <div><b>{item.summary}</b><small>{item.toolId} · Requested {new Date(item.createdAt).toLocaleString()}</small><small>Status: <strong>{item.status}</strong>{item.decidedAt ? " · Decided " + new Date(item.decidedAt).toLocaleString() : ""}</small>{item.decisionReason && <small>Reviewer note: {item.decisionReason}</small>}</div>
           </article>)}</div>}
     </section>
