@@ -36,3 +36,8 @@ The ten product prompts are server-enforced. Approval queue retrieval and decisi
 6. Live replica-set integration acceptance and a verified deployment with real provider configuration.
 
 The runtime fails closed when provider configuration is absent. Never put provider credentials in frontend configuration, repository files, conversation content or tenant-visible records.
+
+
+### Provider resilience
+
+The primary API gateway now uses a process-local circuit breaker. By default, three consecutive provider-call failures open the circuit for 30 seconds; after cooldown, one half-open recovery probe is admitted. A successful probe closes the circuit and resets the failure counter. Caller cancellation is not counted as a provider failure. Configure `ULMS_AI_CIRCUIT_FAILURE_THRESHOLD` (1–10, default 3) and `ULMS_AI_CIRCUIT_RESET_TIMEOUT_MS` (1,000–300,000 ms, default 30,000). The authenticated status response exposes only circuit state, failure count and retry delay. This is per-process protection, not distributed circuit state or provider failover. Keep provider execution disabled by omission of valid server-side credentials until the remaining production gates above are accepted.
