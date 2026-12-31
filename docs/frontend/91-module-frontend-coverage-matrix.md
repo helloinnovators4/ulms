@@ -64,11 +64,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | Module ID | Module | Roadmap status |
 |---|---|---|
 | PLT-001 | Tenant context and isolation | In progress |
-| PLT-002 | Tenant provisioning and lifecycle | Planned |
-| PLT-003 | Platform configuration registry | Planned |
-| PLT-004 | Feature flags and policy controls | Planned |
+| PLT-002 | Tenant provisioning and lifecycle | In progress |
+| PLT-003 | Platform configuration registry | In progress |
+| PLT-004 | Feature flags and policy controls | In progress |
 | PLT-005 | Institutional organization hierarchy | In progress |
-| PLT-006 | Localization and regional settings | Planned |
+| PLT-006 | Localization and regional settings | In progress |
 
 ### Identity and access management (8)
 
@@ -76,14 +76,14 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| IAM-001 | Authentication and session lifecycle | Planned |
-| IAM-002 | Multi-factor authentication | Planned |
+| IAM-001 | Authentication and session lifecycle | In progress |
+| IAM-002 | Multi-factor authentication | In progress |
 | IAM-003 | Role-based access control (RBAC) | In progress |
 | IAM-004 | Attribute-based access control (ABAC) | In progress |
-| IAM-005 | Privileged access management | Planned |
-| IAM-006 | User lifecycle and identity provisioning | Planned |
-| IAM-007 | Security and administrative audit trail | Planned |
-| IAM-008 | Secret and credential management | Planned |
+| IAM-005 | Privileged access management | In progress |
+| IAM-006 | User lifecycle and identity provisioning | In progress |
+| IAM-007 | Security and administrative audit trail | In progress |
+| IAM-008 | Secret and credential management | In progress |
 
 ### Academic administration (8)
 
@@ -92,13 +92,13 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | Module ID | Module | Roadmap status |
 |---|---|---|
 | ACA-001 | Academic calendar and term management | In progress |
-| ACA-002 | Faculty, school and department management | Planned |
+| ACA-002 | Faculty, school and department management | In progress |
 | ACA-003 | Program and curriculum management | In progress |
 | ACA-004 | Course catalog management | In progress |
 | ACA-005 | Class, cohort and section management | In progress |
 | ACA-006 | Student admission and enrollment | In progress |
-| ACA-007 | Academic progression and standing | Planned |
-| ACA-008 | Timetable and room scheduling | Planned |
+| ACA-007 | Academic progression and standing | In progress |
+| ACA-008 | Timetable and room scheduling | In progress |
 
 ### Learning operations (8)
 
@@ -106,14 +106,14 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| LRN-001 | Course learning workspace | Planned |
-| LRN-002 | Learning content management | Planned |
-| LRN-003 | Learning activities and resources | Planned |
+| LRN-001 | Course learning workspace | In progress |
+| LRN-002 | Learning content management | In progress |
+| LRN-003 | Learning activities and resources | In progress |
 | LRN-004  |  Assignment creation and submission  | In progress|
 | LRN-005 | Assessment and examination management | In progress |
 | LRN-006  |  Learning gradebook  | In progress|
-| LRN-007 | Class attendance management | Planned |
-| LRN-008 | Course discussions and collaboration | Planned |
+| LRN-007 | Class attendance management | In progress |
+| LRN-008 | Course discussions and collaboration | In progress |
 
 ### Grades and academic records (5)
 
@@ -124,8 +124,8 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | REC-001  |  Grade entry  | In progress|
 | REC-002  |  Grade review and approval  | In progress|
 | REC-003  |  Results publication  | In progress|
-| REC-004 | Academic record management | Planned |
-| REC-005 | Academic transcript management | Planned |
+| REC-004 | Academic record management | In progress |
+| REC-005 | Academic transcript management | In progress |
 
 ### Student, staff and faculty (5)
 
@@ -133,11 +133,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| PPL-001 | Student profile management | Planned |
-| PPL-002 | Staff and faculty profiles | Planned |
-| PPL-003 | Academic responsibilities | Planned |
-| PPL-004 | Staff assignments and availability | Planned |
-| PPL-005 | People documents and credentials | Planned |
+| PPL-001 | Student profile management | In progress |
+| PPL-002 | Staff and faculty profiles | In progress |
+| PPL-003 | Academic responsibilities | In progress |
+| PPL-004 | Staff assignments and availability | In progress |
+| PPL-005 | People documents and credentials | In progress |
 
 ### Finance and payments (7)
 
@@ -146,12 +146,12 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | Module ID | Module | Roadmap status |
 |---|---|---|
 | FIN-001  |  Fee structure and pricing rules  | In progress|
-| FIN-002 | Student billing and account ledger | Planned |
-| FIN-003 | Payment processing | Planned |
-| FIN-004 | Receipts and payment confirmations | Planned |
-| FIN-005 | Scholarships, sponsorships and waivers | Planned |
-| FIN-006 | Refunds and financial adjustments | Planned |
-| FIN-007 | Finance reconciliation and reporting | Planned |
+| FIN-002 | Student billing and account ledger | In progress |
+| FIN-003 | Payment processing | In progress |
+| FIN-004 | Receipts and payment confirmations | In progress |
+| FIN-005 | Scholarships, sponsorships and waivers | In progress |
+| FIN-006 | Refunds and financial adjustments | In progress |
+| FIN-007 | Finance reconciliation and reporting | In progress |
 
 ### Library services (5)
 
@@ -159,11 +159,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| LIB-001 | Library catalog and holdings | Planned |
+| LIB-001 | Library catalog and holdings | In progress |
 | LIB-002  |  Digital library resources  | In progress|
-| LIB-003 | Circulation and loan management | Planned |
-| LIB-004 | Reservations and holds | Planned |
-| LIB-005 | Library fines and charges | Planned |
+| LIB-003 | Circulation and loan management | In progress |
+| LIB-004 | Reservations and holds | In progress |
+| LIB-005 | Library fines and charges | In progress |
 
 ### Communication and notices (5)
 
@@ -172,10 +172,10 @@ No screen may show fabricated institutional records, pretend to complete a trans
 | Module ID | Module | Roadmap status |
 |---|---|---|
 | COM-001  |  Notice and announcement publishing  | In progress|
-| COM-002 | Audience targeting and segmentation | Planned |
-| COM-003 | Notification delivery orchestration | Planned |
-| COM-004 | Communication templates | Planned |
-| COM-005 | User communication preferences | Planned |
+| COM-002 | Audience targeting and segmentation | In progress |
+| COM-003 | Notification delivery orchestration | In progress |
+| COM-004 | Communication templates | In progress |
+| COM-005 | User communication preferences | In progress |
 
 ### Master Admin Console (5)
 
@@ -183,11 +183,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| MAC-001 | Tenant administration console | Planned |
-| MAC-002 | Platform configuration console | Planned |
-| MAC-003 | Security policy administration | Planned |
-| MAC-004 | Integration and infrastructure administration | Planned |
-| MAC-005 | Demo-data lifecycle management | Planned |
+| MAC-001 | Tenant administration console | In progress |
+| MAC-002 | Platform configuration console | In progress |
+| MAC-003 | Security policy administration | In progress |
+| MAC-004 | Integration and infrastructure administration | In progress |
+| MAC-005 | Demo-data lifecycle management | In progress |
 
 ### Master Admin Dashboard (5)
 
@@ -195,11 +195,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| MAD-001 | Platform and service health overview | Planned |
-| MAD-002 | Tenant activity and onboarding visibility | Planned |
-| MAD-003 | Service performance and reliability metrics | Planned |
-| MAD-004 | Resource utilization and capacity view | Planned |
-| MAD-005 | Financial metrics and operational alerts | Planned |
+| MAD-001 | Platform and service health overview | In progress |
+| MAD-002 | Tenant activity and onboarding visibility | In progress |
+| MAD-003 | Service performance and reliability metrics | In progress |
+| MAD-004 | Resource utilization and capacity view | In progress |
+| MAD-005 | Financial metrics and operational alerts | In progress |
 
 ### Integration and orchestration (5)
 
@@ -207,11 +207,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| INT-001 | Provider adapter framework | Planned |
-| INT-002 | Webhook intake and verification | Planned |
+| INT-001 | Provider adapter framework | In progress |
+| INT-002 | Webhook intake and verification | In progress |
 | INT-003 | Durable event and transactional outbox | In progress |
-| INT-004 | Payment orchestration | Planned |
-| INT-005 | Hosting and infrastructure orchestration | Planned |
+| INT-004 | Payment orchestration | In progress |
+| INT-005 | Hosting and infrastructure orchestration | In progress |
 
 ### Developer ecosystem (4)
 
@@ -219,10 +219,10 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| DEV-001 | Developer API gateway and contracts | Planned |
-| DEV-002 | API credentials, scopes and quotas | Planned |
-| DEV-003 | ULMS SDK distribution and compatibility | Planned |
-| DEV-004 | Extension registry and lifecycle | Planned |
+| DEV-001 | Developer API gateway and contracts | In progress |
+| DEV-002 | API credentials, scopes and quotas | In progress |
+| DEV-003 | ULMS SDK distribution and compatibility | In progress |
+| DEV-004 | Extension registry and lifecycle | In progress |
 
 ### Offline and device capabilities (5)
 
@@ -230,11 +230,11 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| OFF-001 | Progressive Web App shell and installability | Planned |
-| OFF-002 | IndexedDB local persistence | Planned |
-| OFF-003 | Durable offline synchronization engine | Planned |
-| OFF-004 | Synchronization conflict resolution | Planned |
-| OFF-005 | ULMS Device SDK and device registration | Planned |
+| OFF-001 | Progressive Web App shell and installability | In progress |
+| OFF-002 | IndexedDB local persistence | In progress |
+| OFF-003 | Durable offline synchronization engine | In progress |
+| OFF-004 | Synchronization conflict resolution | In progress |
+| OFF-005 | ULMS Device SDK and device registration | In progress |
 
 ### Operations and reliability (6)
 
@@ -242,12 +242,12 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| OPS-001 | Background worker and job orchestration | Planned |
-| OPS-002 | Centralized logs, metrics and traces | Planned |
-| OPS-003 | Health checks and alert management | Planned |
-| OPS-004 | Backup and restore operations | Planned |
-| OPS-005 | Deployment and environment configuration | Planned |
-| OPS-006 | Incident response and disaster recovery | Planned |
+| OPS-001 | Background worker and job orchestration | In progress |
+| OPS-002 | Centralized logs, metrics and traces | In progress |
+| OPS-003 | Health checks and alert management | In progress |
+| OPS-004 | Backup and restore operations | In progress |
+| OPS-005 | Deployment and environment configuration | In progress |
+| OPS-006 | Incident response and disaster recovery | In progress |
 
 ### Reporting, search and data insights (4)
 
@@ -255,10 +255,10 @@ No screen may show fabricated institutional records, pretend to complete a trans
 
 | Module ID | Module | Roadmap status |
 |---|---|---|
-| ANA-001 | Institutional reporting framework | Planned |
-| ANA-002 | Operational and academic analytics | Planned |
-| ANA-003 | Secure export and scheduled report delivery | Planned |
-| ANA-004 | Cross-domain search and discovery | Planned |
+| ANA-001 | Institutional reporting framework | In progress |
+| ANA-002 | Operational and academic analytics | In progress |
+| ANA-003 | Secure export and scheduled report delivery | In progress |
+| ANA-004 | Cross-domain search and discovery | In progress |
 
 ## Functional acceptance standard
 
