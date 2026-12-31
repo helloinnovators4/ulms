@@ -155,7 +155,7 @@ export function StudentReleasedResultsWorkspace({ accessToken }: { accessToken?:
   };
 
   return (
-    <main className="mac-shell">
+    <main id="student-released-results" className="mac-shell">
       <PageHeader
         eyebrow="Student self-service"
         title="My released results"
