@@ -48,7 +48,7 @@ describe("AgentProviderGateway", () => {
     const controller = new AbortController();
     controller.abort();
     global.fetch = jest.fn().mockRejectedValue(new Error("aborted")) as unknown as typeof fetch;
-    await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }], controller.signal)).rejects.toThrow("could not be reached");
+    await expect(new AgentProviderGateway().complete([{ role: "user", content: "Hello" }], controller.signal)).rejects.toThrow("was cancelled");
     expect(global.fetch).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
