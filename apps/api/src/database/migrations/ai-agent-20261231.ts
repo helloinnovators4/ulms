@@ -5,30 +5,30 @@ export const AI_AGENT_MIGRATION_VERSION = "202612310002";
 
 const products = ["lecturer", "curriculum", "assessment", "admissions", "matching", "essay", "career", "support", "research", "institutional"];
 const validators: Record<string, Document> = {
-  agent_conversations: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "title", "status", "messageCount", "createdAt", "updatedAt"], additionalProperties: false, properties: {
+  ulms_ai_conversations: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "title", "status", "messageCount", "createdAt", "updatedAt"], additionalProperties: false, properties: {
     _id: { bsonType: "string", minLength: 36, maxLength: 36 }, tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
     ownerId: { bsonType: "string", minLength: 1, maxLength: 256 }, title: { bsonType: "string", minLength: 1, maxLength: 120 },
     productId: { bsonType: "string", enum: products }, status: { enum: ["active", "archived"] },
     messageCount: { bsonType: "int", minimum: 0 }, createdAt: { bsonType: "date" }, updatedAt: { bsonType: "date" },
   } } },
-  agent_messages: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "conversationId", "ownerId", "role", "content", "status", "createdAt"], additionalProperties: false, properties: {
+  ulms_ai_messages: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "conversationId", "ownerId", "role", "content", "status", "createdAt"], additionalProperties: false, properties: {
     _id: { bsonType: "string", minLength: 36, maxLength: 36 }, tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
     conversationId: { bsonType: "string", minLength: 36, maxLength: 36 }, ownerId: { bsonType: "string", minLength: 1, maxLength: 256 },
     role: { enum: ["user", "assistant"] }, content: { bsonType: "string", minLength: 1, maxLength: 16000 },
     status: { enum: ["received", "processing", "completed", "failed", "cancelled"] }, createdAt: { bsonType: "date" },
   } } },
-  agent_usage_records: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "provider", "model", "round", "createdAt"], additionalProperties: false, properties: {
+  ulms_ai_usage_records: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "provider", "model", "round", "createdAt"], additionalProperties: false, properties: {
     _id: { bsonType: "string", minLength: 36, maxLength: 36 }, tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
     ownerId: { bsonType: "string", minLength: 1, maxLength: 256 }, provider: { enum: ["openai-compatible"] },
     model: { bsonType: "string", minLength: 1, maxLength: 256 }, round: { bsonType: ["int", "long"], minimum: 0, maximum: 4 }, inputTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 },
     outputTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 }, totalTokens: { bsonType: ["int", "long"], minimum: 0, maximum: 1000000000 },
     createdAt: { bsonType: "date" },
   } } },
-  agent_memory_preferences: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "enabled", "updatedAt"], additionalProperties: false, properties: {
+  ulms_ai_memory_preferences: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "enabled", "updatedAt"], additionalProperties: false, properties: {
     _id: { bsonType: "string", minLength: 36, maxLength: 36 }, tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
     ownerId: { bsonType: "string", minLength: 1, maxLength: 256 }, enabled: { bsonType: "bool" }, updatedAt: { bsonType: "date" },
   } } },
-  agent_memories: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "content", "category", "createdAt", "expiresAt"], additionalProperties: false, properties: {
+  ulms_ai_memories: { $jsonSchema: { bsonType: "object", required: ["_id", "tenantId", "ownerId", "content", "category", "createdAt", "expiresAt"], additionalProperties: false, properties: {
     _id: { bsonType: "string", minLength: 36, maxLength: 36 }, tenantId: { bsonType: "string", minLength: 1, maxLength: 128 },
     ownerId: { bsonType: "string", minLength: 1, maxLength: 256 }, content: { bsonType: "string", minLength: 1, maxLength: 1000 },
     category: { enum: ["preference", "profile", "project", "other"] }, createdAt: { bsonType: "date" }, expiresAt: { bsonType: "date" },
@@ -50,10 +50,10 @@ export async function applyAiAgentMigration(db: Db): Promise<void> {
       throw new Error("AI agent collection " + name + " requires its exact strict tenant schema.");
     }
   }
-  await db.collection("agent_conversations").createIndex({ tenantId: 1, ownerId: 1, productId: 1, updatedAt: -1, _id: -1 }, { name: "ix_agent_conversations_product_timeline" });
-  await db.collection("agent_messages").createIndex({ tenantId: 1, conversationId: 1, ownerId: 1, createdAt: 1, _id: 1 }, { name: "ix_agent_messages_conversation_timeline" });
-  await db.collection("agent_usage_records").createIndex({ tenantId: 1, ownerId: 1, createdAt: -1 }, { name: "ix_agent_usage_owner_timeline" });
-  await db.collection("agent_memory_preferences").createIndex({ tenantId: 1, ownerId: 1 }, { name: "uq_agent_memory_preference_owner", unique: true });
-  await db.collection("agent_memories").createIndex({ tenantId: 1, ownerId: 1, createdAt: -1 }, { name: "ix_agent_memory_owner_timeline" });
-  await db.collection("agent_memories").createIndex({ expiresAt: 1 }, { name: "ttl_agent_memory_expiry", expireAfterSeconds: 0 });
+  await db.collection("ulms_ai_conversations").createIndex({ tenantId: 1, ownerId: 1, productId: 1, updatedAt: -1, _id: -1 }, { name: "ix_ulms_ai_conversations_product_timeline" });
+  await db.collection("ulms_ai_messages").createIndex({ tenantId: 1, conversationId: 1, ownerId: 1, createdAt: 1, _id: 1 }, { name: "ix_ulms_ai_messages_conversation_timeline" });
+  await db.collection("ulms_ai_usage_records").createIndex({ tenantId: 1, ownerId: 1, createdAt: -1 }, { name: "ix_agent_usage_owner_timeline" });
+  await db.collection("ulms_ai_memory_preferences").createIndex({ tenantId: 1, ownerId: 1 }, { name: "uq_agent_memory_preference_owner", unique: true });
+  await db.collection("ulms_ai_memories").createIndex({ tenantId: 1, ownerId: 1, createdAt: -1 }, { name: "ix_agent_memory_owner_timeline" });
+  await db.collection("ulms_ai_memories").createIndex({ expiresAt: 1 }, { name: "ttl_agent_memory_expiry", expireAfterSeconds: 0 });
 }
