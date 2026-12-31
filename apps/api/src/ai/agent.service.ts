@@ -1,13 +1,15 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { from, map, switchMap, type Observable } from "rxjs";
+import { types as utilTypes } from "node:util";
 import type { MessageEvent } from "@nestjs/common";
 import type { Filter } from "mongodb";
 import { TenantDocument } from "../database/tenant-scoped-collection";
 import { MongoDatabaseService } from "../database/mongo-database.service";
 import { TenantRequestContext } from "../security/tenant-request-context";
 import { AuditEventService } from "../security/audit-event.service";
-import { AgentProviderGateway, AgentProviderMessage } from "./agent-provider.gateway";
+import { AgentProviderGateway } from "./agent-provider.gateway";
+import type { AgentProviderMessage } from "./agent-provider.gateway";
 import { getAgentProductProfile, isAgentProductProfileId, type AgentProductProfileId } from "./agent-product-profiles";
 
 interface AgentConversation extends TenantDocument {
@@ -34,7 +36,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEMORY_CATEGORIES = ["preference", "profile", "project", "other"] as const;
 
 function plainRecord(value: unknown, allowed: readonly string[], label: string): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) throw new BadRequestException(label + " must be a plain object.");
+  if (!value || typeof value !== "object" || utilTypes.isProxy(value) || Array.isArray(value)) throw new BadRequestException(label + " must be a plain object.");
   const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) throw new BadRequestException(label + " must be a plain object.");
   const result: Record<string, unknown> = Object.create(null);
@@ -278,8 +280,11 @@ export class AgentService {
     if (existing) await this.preferences.updateOne({ _id: existing._id, ownerId }, { $set: { enabled: body.enabled, updatedAt: now } });
     else await this.preferences.insertOne({ _id: randomUUID(), tenantId, ownerId, enabled: body.enabled, updatedAt: now });
     if (!body.enabled) {
-      const rows = await this.memories.find({ ownerId }).limit(100).toArray();
-      for (const item of rows) await this.memories.deleteOne({ _id: item._id, ownerId });
+      let rows = await this.memories.find({ ownerId }).limit(100).toArray();
+      while (rows.length) {
+        for (const item of rows) await this.memories.deleteOne({ _id: item._id, ownerId });
+        rows = await this.memories.find({ ownerId }).limit(100).toArray();
+      }
     }
     return this.getMemoryState();
   }
@@ -309,10 +314,10 @@ export class AgentService {
     return { deleted: true, id: memoryId };
   }
 
-  listMyApprovals() { this.context; return []; }
-  listApprovals() { this.context; return []; }
+  listMyApprovals() { void this.context; return []; }
+  listApprovals() { void this.context; return []; }
   async decideApproval(_approvalId: string, _input: unknown): Promise<never> {
-    this.context;
+    void this.context;
     throw new NotFoundException("No action-approval workflow is registered in this AI runtime.");
   }
 }
