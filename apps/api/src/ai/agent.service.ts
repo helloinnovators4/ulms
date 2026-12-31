@@ -241,8 +241,10 @@ export class AgentService {
     const current = await this.messages.findOne({ _id: messageId, conversationId, ownerId });
     if (!current) throw new NotFoundException("Message is unavailable.");
     if (current.role !== "user" || (current.status !== "received" && current.status !== "processing")) return messageView(current);
-    await this.messages.updateOne({ _id: messageId, conversationId, ownerId }, { $set: { status: "cancelled" } });
-    await this.audit.append({ action: "agent.message.cancelled", resourceType: "agent_conversation", resourceId: conversationId, outcome: "SUCCESS" });
+    await this.mongo.withTenantTransaction(async session => {
+      await this.messages.updateOne({ _id: messageId, conversationId, ownerId }, { $set: { status: "cancelled" } }, { session });
+      await this.audit.append({ action: "agent.message.cancelled", resourceType: "agent_conversation", resourceId: conversationId, outcome: "SUCCESS" }, session);
+    });
     return messageView({ ...current, status: "cancelled" });
   }
 
@@ -275,18 +277,20 @@ export class AgentService {
     const { tenantId, ownerId } = this.context;
     const body = plainRecord(input, ["enabled"], "Memory preference");
     if (typeof body.enabled !== "boolean") throw new BadRequestException("Memory preference must be enabled or disabled.");
-    const existing = await this.preferences.findOne({ ownerId });
     const now = new Date();
-    if (existing) await this.preferences.updateOne({ _id: existing._id, ownerId }, { $set: { enabled: body.enabled, updatedAt: now } });
-    else await this.preferences.insertOne({ _id: randomUUID(), tenantId, ownerId, enabled: body.enabled, updatedAt: now });
-    if (!body.enabled) {
-      let rows = await this.memories.find({ ownerId }).limit(100).toArray();
-      while (rows.length) {
-        for (const item of rows) await this.memories.deleteOne({ _id: item._id, ownerId });
-        rows = await this.memories.find({ ownerId }).limit(100).toArray();
+    await this.mongo.withTenantTransaction(async session => {
+      const existing = await this.preferences.findOne({ ownerId }, { session });
+      if (existing) await this.preferences.updateOne({ _id: existing._id, ownerId }, { $set: { enabled: body.enabled, updatedAt: now } }, { session });
+      else await this.preferences.insertOne({ _id: randomUUID(), tenantId, ownerId, enabled: body.enabled, updatedAt: now }, { session });
+      if (!body.enabled) {
+        let rows = await this.memories.find({ ownerId }, { session }).limit(100).toArray();
+        while (rows.length) {
+          for (const item of rows) await this.memories.deleteOne({ _id: item._id, ownerId }, { session });
+          rows = await this.memories.find({ ownerId }, { session }).limit(100).toArray();
+        }
       }
-    }
-    await this.audit.append({ action: "agent.memory.preference.updated", resourceType: "agent_memory_preference", resourceId: ownerId, outcome: "SUCCESS" });
+      await this.audit.append({ action: "agent.memory.preference.updated", resourceType: "agent_memory_preference", resourceId: ownerId, outcome: "SUCCESS" }, session);
+    });
     return this.getMemoryState();
   }
 
@@ -302,18 +306,22 @@ export class AgentService {
     const now = new Date();
     const item: AgentMemoryRecord = { _id: randomUUID(), tenantId, ownerId, content: body.content.trim(),
       category: body.category as AgentMemoryRecord["category"], createdAt: now, expiresAt: new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000) };
-    await this.memories.insertOne(item);
-    await this.audit.append({ action: "agent.memory.saved", resourceType: "agent_memory", resourceId: item._id, outcome: "SUCCESS" });
+    await this.mongo.withTenantTransaction(async session => {
+      await this.memories.insertOne(item, { session });
+      await this.audit.append({ action: "agent.memory.saved", resourceType: "agent_memory", resourceId: item._id, outcome: "SUCCESS" }, session);
+    });
     return { id: item._id, content: item.content, category: item.category, createdAt: item.createdAt.toISOString(), expiresAt: item.expiresAt.toISOString() };
   }
 
   async deleteMemory(memoryId: string) {
     const { ownerId } = this.context;
     if (!UUID.test(memoryId)) throw new BadRequestException("Memory identifier is invalid.");
-    const item = await this.memories.findOne({ _id: memoryId, ownerId });
-    if (!item) throw new NotFoundException("Memory entry is unavailable.");
-    await this.memories.deleteOne({ _id: memoryId, ownerId });
-    await this.audit.append({ action: "agent.memory.deleted", resourceType: "agent_memory", resourceId: memoryId, outcome: "SUCCESS" });
+    await this.mongo.withTenantTransaction(async session => {
+      const item = await this.memories.findOne({ _id: memoryId, ownerId }, { session });
+      if (!item) throw new NotFoundException("Memory entry is unavailable.");
+      await this.memories.deleteOne({ _id: memoryId, ownerId }, { session });
+      await this.audit.append({ action: "agent.memory.deleted", resourceType: "agent_memory", resourceId: memoryId, outcome: "SUCCESS" }, session);
+    });
     return { deleted: true, id: memoryId };
   }
 
