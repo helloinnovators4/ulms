@@ -94,6 +94,13 @@ describe('ULMS application shell', () => {
     expect(screen.getByText(/no live institutional records or operational actions are simulated/i)).toBeTruthy();
   });
 
+  it('routes Timetabling & Attendance to the authenticated academic timetable workspace', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /timetabling & attendance/i }));
+    expect(await screen.findByRole('heading', { name: 'Timetable scheduling' })).toBeTruthy();
+    expect(screen.getByText(/tenant academic calendars and timetables/i)).toBeTruthy();
+  });
+
   it('routes notifications to the authenticated inbox and keeps unavailable API state explicit', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /notifications & messaging/i }));
