@@ -1,16 +1,22 @@
 # ULMS AI runtime foundation
 
-The primary API now exposes an authenticated, tenant-scoped AI conversation runtime at `/api/agent`.
+The primary API exposes an authenticated, tenant-scoped AI conversation runtime at `/api/agent`.
 
 ## Provider configuration
 
-Configure these server-side environment variables in the deployment secret manager. MAC-managed secret synchronization for these AI variables is not yet verified or enabled by this increment:
+The gateway supports authoritative server-side `ULMS_AGENT_*` process configuration. When any supported `ULMS_AGENT_*` setting is supplied, that process configuration owns the complete provider configuration:
 
-- `ULMS_AI_API_KEY`: secret API credential for an OpenAI-compatible provider.
-- `ULMS_AI_MODEL`: model identifier supported by that provider.
-- `ULMS_AI_BASE_URL`: optional HTTPS base URL ending in the provider API version path; defaults to `https://api.openai.com/v1`.
+- `ULMS_AGENT_ENABLED`: explicitly set to `true` or `false`.
+- `ULMS_AGENT_PROVIDER`: currently `openai-compatible`.
+- `ULMS_AGENT_BASE_URL`: HTTPS provider base URL ending in the API version path.
+- `ULMS_AGENT_API_KEY`: provider credential supplied only through deployment secrets.
+- `ULMS_AGENT_MODEL`: provider model identifier.
+- `ULMS_AGENT_TIMEOUT_MS`: optional bounded request timeout (1,000–120,000 ms; default 30,000).
+- `ULMS_AGENT_MAX_OUTPUT_TOKENS`: optional output-token bound (1–8,192; default 2,048).
 
-Remote HTTP endpoints are rejected. Local HTTP endpoints are allowed only outside production for development. Credentials are never returned by status endpoints or written to audit events. Provider responses are bounded, timed out, validated and sanitized before reaching a user.
+A partial or invalid `ULMS_AGENT_*` configuration fails closed and never falls back to legacy values. Explicit `ULMS_AGENT_ENABLED=false` disables execution even if legacy variables remain configured. If no supported `ULMS_AGENT_*` setting is supplied, `ULMS_AI_API_KEY`, `ULMS_AI_MODEL` and optional `ULMS_AI_BASE_URL` remain a transitional compatibility path.
+
+This companion runtime does not yet resolve an approved MAC configuration snapshot or synchronize MAC-managed secrets to deployment providers. Do not treat process-variable support as completion of the MAC configuration control plane. Remote HTTP endpoints are rejected; local HTTP is permitted only for legacy non-production development. Credentials are never returned by status endpoints or written to audit events.
 
 ## Delivered runtime surface
 
@@ -34,5 +40,6 @@ The ten product prompts are server-enforced. Approval queue retrieval and decisi
 4. Approval-backed action tools with MFA/step-up authentication and auditable execution.
 5. Provider cost metering, quotas, rate limits, retention controls, operational alerts and disaster recovery.
 6. Live replica-set integration acceptance and a verified deployment with real provider configuration.
+7. A persistent, approval-governed MAC configuration resolver and provider secret-manager integration.
 
-The runtime fails closed when provider configuration is absent. Never put provider credentials in frontend configuration, repository files, conversation content or tenant-visible records.
+Never put provider credentials in frontend configuration, repository files, conversation content or tenant-visible records.
