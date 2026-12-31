@@ -18,6 +18,10 @@ A partial or invalid `ULMS_AGENT_*` configuration fails closed and never falls b
 
 This companion runtime does not yet resolve an approved MAC configuration snapshot or synchronize MAC-managed secrets to deployment providers. Do not treat process-variable support as completion of the MAC configuration control plane. Remote HTTP endpoints are rejected; local HTTP is permitted only for legacy non-production development. Credentials are never returned by status endpoints or written to audit events.
 
+### Provider resilience
+
+The provider gateway now uses a process-local circuit breaker. By default, three consecutive provider-call failures open the circuit for 30 seconds; after cooldown, only one half-open recovery probe is admitted. A successful response closes the circuit and resets the failure counter. Caller cancellation is not counted as a provider failure; cancelling a half-open probe restarts its cooldown to avoid immediately admitting another probe. Configure `ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD` (1–10, default 3) and `ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS` (1,000–300,000 ms, default 30,000). The authenticated status response exposes only circuit state, failure count and retry delay. This is per-process protection, not distributed circuit state or provider failover.
+
 ## Delivered runtime surface
 
 - Tenant- and owner-scoped conversation creation, listing and message history.

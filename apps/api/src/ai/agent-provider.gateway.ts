@@ -30,14 +30,71 @@ function requiredSetting(value: string | undefined, label: string, maximum: numb
   return normalized;
 }
 
+function boundedEnvironmentInteger(name: string, fallback: number, minimum: number, maximum: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === "") return fallback;
+  const value = Number(raw);
+  if (!Number.isSafeInteger(value) || value < minimum || value > maximum) {
+    throw new Error(`${name} must be an integer between ${minimum} and ${maximum}.`);
+  }
+  return value;
+}
+
 @Injectable()
 export class AgentProviderGateway {
+  private readonly failureThreshold: number;
+  private readonly resetTimeoutMs: number;
+  private consecutiveFailures = 0;
+  private openedUntil = 0;
+  private halfOpenInFlight = false;
+
+  constructor() {
+    this.failureThreshold = boundedEnvironmentInteger("ULMS_AGENT_CIRCUIT_FAILURE_THRESHOLD", 3, 1, 10);
+    this.resetTimeoutMs = boundedEnvironmentInteger("ULMS_AGENT_CIRCUIT_RESET_TIMEOUT_MS", 30_000, 1_000, 300_000);
+  }
+
   status() {
     let configured = false;
     try { this.configuration(); configured = true; } catch { configured = false; }
-    // Configuration presence is not a provider health check. This gateway
-    // does not maintain a circuit breaker, so it must not report one.
-    return { configured };
+    const state = this.openedUntil === 0 ? "closed"
+      : Date.now() < this.openedUntil ? "open" : "half-open";
+    return {
+      configured,
+      circuit: {
+        state,
+        consecutiveFailures: this.consecutiveFailures,
+        retryAfterMs: state === "open" ? Math.max(0, this.openedUntil - Date.now()) : 0
+      }
+    };
+  }
+
+  private beginRequest() {
+    if (this.openedUntil === 0) return false;
+    if (Date.now() < this.openedUntil) {
+      throw new ServiceUnavailableException("The ULMS AI provider circuit is open; retry after the cooldown.");
+    }
+    if (this.halfOpenInFlight) {
+      throw new ServiceUnavailableException("The ULMS AI provider recovery probe is already in progress.");
+    }
+    this.halfOpenInFlight = true;
+    return true;
+  }
+
+  private recordSuccess() {
+    this.consecutiveFailures = 0;
+    this.openedUntil = 0;
+    this.halfOpenInFlight = false;
+  }
+
+  private recordFailure() {
+    this.halfOpenInFlight = false;
+    this.consecutiveFailures += 1;
+    if (this.consecutiveFailures >= this.failureThreshold) this.openedUntil = Date.now() + this.resetTimeoutMs;
+  }
+
+  private recordNeutralAbort(wasProbe: boolean) {
+    if (wasProbe) this.openedUntil = Date.now() + this.resetTimeoutMs;
+    this.halfOpenInFlight = false;
   }
 
   private configuration() {
@@ -74,8 +131,6 @@ export class AgentProviderGateway {
         throw new ServiceUnavailableException("ULMS_AGENT_MAX_OUTPUT_TOKENS must be an integer between 1 and 8192.");
       }
     } else {
-      // Transitional compatibility only: legacy ULMS_AI_* values are ignored
-      // whenever any supported ULMS_AGENT_* process setting is supplied.
       apiKey = process.env.ULMS_AI_API_KEY?.trim() ?? "";
       model = process.env.ULMS_AI_MODEL?.trim() ?? "";
       base = (process.env.ULMS_AI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(new RegExp("/+$"), "");
@@ -98,45 +153,52 @@ export class AgentProviderGateway {
 
   async complete(messages: readonly AgentProviderMessage[], signal?: AbortSignal): Promise<AgentProviderResult> {
     const config = this.configuration();
-    let response: Response;
+    const isProbe = this.beginRequest();
     try {
-      response = await fetch(config.endpoint, {
+      const response = await fetch(config.endpoint, {
         method: "POST",
         headers: { authorization: "Bearer " + config.apiKey, "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({ model: config.model, messages, temperature: 0.2, max_tokens: config.maxOutputTokens }),
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(config.timeoutMs)]) : AbortSignal.timeout(config.timeoutMs),
       });
-    } catch {
+      if (!response.ok) throw new BadGatewayException("The configured ULMS AI provider rejected the request.");
+      const declaredLength = Number(response.headers.get("content-length") ?? 0);
+      if (Number.isFinite(declaredLength) && declaredLength > 1_048_576) {
+        throw new BadGatewayException("The ULMS AI provider response exceeded the size limit.");
+      }
+      let raw: string;
+      try { raw = await response.text(); } catch { throw new BadGatewayException("The ULMS AI provider response could not be read."); }
+      if (raw.length > 1_048_576) throw new BadGatewayException("The ULMS AI provider response exceeded the size limit.");
+      let payload: unknown;
+      try { payload = JSON.parse(raw); } catch { throw new BadGatewayException("The ULMS AI provider returned invalid JSON."); }
+      if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+        throw new BadGatewayException("The ULMS AI provider returned an invalid response.");
+      }
+      const record = payload as Record<string, unknown>;
+      const choices = record.choices;
+      const first = Array.isArray(choices) ? choices[0] : undefined;
+      const message = first && typeof first === "object" ? (first as Record<string, unknown>).message : undefined;
+      const content = message && typeof message === "object" ? (message as Record<string, unknown>).content : undefined;
+      if (typeof content !== "string" || !content.trim() || content.length > 16_000) {
+        throw new BadGatewayException("The ULMS AI provider did not return a valid assistant response.");
+      }
+      const rawUsage = record.usage && typeof record.usage === "object" ? record.usage as Record<string, unknown> : {};
+      const inputTokens = boundedPositiveInteger(rawUsage.prompt_tokens);
+      const outputTokens = boundedPositiveInteger(rawUsage.completion_tokens);
+      const totalTokens = boundedPositiveInteger(rawUsage.total_tokens);
+      const usage = inputTokens === undefined && outputTokens === undefined && totalTokens === undefined
+        ? undefined
+        : { ...(inputTokens === undefined ? {} : { inputTokens }), ...(outputTokens === undefined ? {} : { outputTokens }), ...(totalTokens === undefined ? {} : { totalTokens }) };
+      this.recordSuccess();
+      return { content: content.trim(), provider: "openai-compatible", model: config.model, ...(usage ? { usage } : {}) };
+    } catch (error) {
+      if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+        this.recordNeutralAbort(isProbe);
+        throw new ServiceUnavailableException("The ULMS AI provider request was cancelled.");
+      }
+      this.recordFailure();
+      if (error instanceof BadGatewayException || error instanceof ServiceUnavailableException) throw error;
       throw new ServiceUnavailableException("The configured ULMS AI provider could not be reached.");
     }
-    if (!response.ok) throw new BadGatewayException("The configured ULMS AI provider rejected the request.");
-    const declaredLength = Number(response.headers.get("content-length") ?? 0);
-    if (Number.isFinite(declaredLength) && declaredLength > 1_048_576) {
-      throw new BadGatewayException("The ULMS AI provider response exceeded the size limit.");
-    }
-    let raw: string;
-    try { raw = await response.text(); } catch { throw new BadGatewayException("The ULMS AI provider response could not be read."); }
-    if (raw.length > 1_048_576) throw new BadGatewayException("The ULMS AI provider response exceeded the size limit.");
-    let payload: unknown;
-    try { payload = JSON.parse(raw); } catch { throw new BadGatewayException("The ULMS AI provider returned invalid JSON."); }
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-      throw new BadGatewayException("The ULMS AI provider returned an invalid response.");
-    }
-    const record = payload as Record<string, unknown>;
-    const choices = record.choices;
-    const first = Array.isArray(choices) ? choices[0] : undefined;
-    const message = first && typeof first === "object" ? (first as Record<string, unknown>).message : undefined;
-    const content = message && typeof message === "object" ? (message as Record<string, unknown>).content : undefined;
-    if (typeof content !== "string" || !content.trim() || content.length > 16_000) {
-      throw new BadGatewayException("The ULMS AI provider did not return a valid assistant response.");
-    }
-    const rawUsage = record.usage && typeof record.usage === "object" ? record.usage as Record<string, unknown> : {};
-    const inputTokens = boundedPositiveInteger(rawUsage.prompt_tokens);
-    const outputTokens = boundedPositiveInteger(rawUsage.completion_tokens);
-    const totalTokens = boundedPositiveInteger(rawUsage.total_tokens);
-    const usage = inputTokens === undefined && outputTokens === undefined && totalTokens === undefined
-      ? undefined
-      : { ...(inputTokens === undefined ? {} : { inputTokens }), ...(outputTokens === undefined ? {} : { outputTokens }), ...(totalTokens === undefined ? {} : { totalTokens }) };
-    return { content: content.trim(), provider: "openai-compatible", model: config.model, ...(usage ? { usage } : {}) };
   }
 }
