@@ -115,6 +115,23 @@ describe("AgentService", () => {
     expect((await f.service.listMessages(conversation.id, "100")).length).toBe(2);
   });
 
+  it("cancels an active provider request and does not persist a late assistant response", async () => {
+    const f = fixture();
+    let release: (() => void) | undefined;
+    f.provider.complete.mockImplementation(() => new Promise(resolve => { release = () => resolve({ content: "late", provider: "openai-compatible", model: "test-model", usage: { totalTokens: 1 } }); }));
+    const conversation = await f.service.createConversation({});
+    const pending = f.service.submitMessage(conversation.id, { content: "Please cancel." });
+    await Promise.resolve();
+    await Promise.resolve();
+    const message = f.stores.agent_messages.rows.find(item => item.role === "user");
+    expect(message).toBeDefined();
+    const cancelled = await f.service.cancelMessage(conversation.id, String(message?._id));
+    expect(cancelled.status).toBe("cancelled");
+    release?.();
+    expect((await pending).status).toBe("cancelled");
+    expect(f.stores.agent_messages.rows.filter(item => item.role === "assistant")).toHaveLength(0);
+  });
+
   it("keeps conversations and saved memory private to the verified subject", async () => {
     const f = fixture();
     const conversation = await f.service.createConversation({});
