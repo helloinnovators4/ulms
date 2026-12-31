@@ -5,18 +5,18 @@ import { AuditEventService } from "../security/audit-event.service";
 import { AgentProviderGateway } from "./agent-provider.gateway";
 
 class MemoryCollection {
-  rows: Array<Record<string, any>> = [];
-  async insertOne(value: Record<string, any>) { this.rows.push({ ...value }); return { acknowledged: true }; }
-  async findOne(filter: Record<string, any>) { return this.rows.find(row => matches(row, filter)) ?? null; }
-  find(filter: Record<string, any>) {
+  rows: Array<Record<string, unknown>> = [];
+  async insertOne(value: Record<string, unknown>) { this.rows.push({ ...value }); return { acknowledged: true }; }
+  async findOne(filter: Record<string, unknown>) { return this.rows.find(row => matches(row, filter)) ?? null; }
+  find(filter: Record<string, unknown>) {
     let rows = this.rows.filter(row => matches(row, filter));
     const cursor = {
       sort: (spec: Record<string, number>) => {
         const entries = Object.entries(spec);
         rows = [...rows].sort((a, b) => {
           for (const [key, direction] of entries) {
-            const left = a[key] instanceof Date ? a[key].getTime() : a[key];
-            const right = b[key] instanceof Date ? b[key].getTime() : b[key];
+            const left = a[key] instanceof Date ? a[key].toISOString() : String(a[key] ?? "");
+            const right = b[key] instanceof Date ? b[key].toISOString() : String(b[key] ?? "");
             if (left < right) return direction < 0 ? 1 : -1;
             if (left > right) return direction < 0 ? -1 : 1;
           }
@@ -29,23 +29,25 @@ class MemoryCollection {
     };
     return cursor;
   }
-  async updateOne(filter: Record<string, any>, update: Record<string, any>) {
+  async updateOne(filter: Record<string, unknown>, update: Record<string, unknown>) {
     const row = this.rows.find(item => matches(item, filter));
     if (!row) return { matchedCount: 0 };
-    Object.assign(row, update.$set ?? {});
-    for (const [key, amount] of Object.entries(update.$inc ?? {})) row[key] = (row[key] ?? 0) + Number(amount);
+    const set = update.$set && typeof update.$set === "object" ? update.$set as Record<string, unknown> : {};
+    Object.assign(row, set);
+    const increments = update.$inc && typeof update.$inc === "object" ? update.$inc as Record<string, unknown> : {};
+    for (const [key, amount] of Object.entries(increments)) row[key] = (typeof row[key] === "number" ? row[key] : 0) + (typeof amount === "number" ? amount : 0);
     return { matchedCount: 1 };
   }
-  async deleteOne(filter: Record<string, any>) {
+  async deleteOne(filter: Record<string, unknown>) {
     const index = this.rows.findIndex(row => matches(row, filter));
     if (index < 0) return { deletedCount: 0 };
     this.rows.splice(index, 1);
     return { deletedCount: 1 };
   }
 }
-function matches(row: Record<string, any>, filter: Record<string, any>): boolean {
+function matches(row: Record<string, unknown>, filter: Record<string, unknown>): boolean {
   return Object.entries(filter).every(([key, value]) => {
-    if (value && typeof value === "object" && "$exists" in value) return (row[key] !== undefined) === value.$exists;
+    if (value && typeof value === "object" && "$exists" in value) return (row[key] !== undefined) === (value as Record<string, unknown>).$exists;
     if (value instanceof Date && row[key] instanceof Date) return value.getTime() === row[key].getTime();
     return row[key] === value;
   });
@@ -62,11 +64,11 @@ function fixture() {
     tenantCollection(name: string, context: TenantRequestContext) {
       const store = stores[name];
       return {
-        insertOne: (doc: Record<string, any>, _options?: unknown) => store.insertOne({ ...doc, tenantId: context.tenantId }),
-        findOne: (filter: Record<string, any>) => store.findOne({ ...filter, tenantId: context.tenantId }),
-        find: (filter: Record<string, any>) => store.find({ ...filter, tenantId: context.tenantId }),
-        updateOne: (filter: Record<string, any>, update: Record<string, any>, _options?: unknown) => store.updateOne({ ...filter, tenantId: context.tenantId }, update),
-        deleteOne: (filter: Record<string, any>) => store.deleteOne({ ...filter, tenantId: context.tenantId }),
+        insertOne: (doc: Record<string, unknown>, _options?: unknown) => store.insertOne({ ...doc, tenantId: context.tenantId }),
+        findOne: (filter: Record<string, unknown>) => store.findOne({ ...filter, tenantId: context.tenantId }),
+        find: (filter: Record<string, unknown>) => store.find({ ...filter, tenantId: context.tenantId }),
+        updateOne: (filter: Record<string, unknown>, update: Record<string, unknown>, _options?: unknown) => store.updateOne({ ...filter, tenantId: context.tenantId }, update),
+        deleteOne: (filter: Record<string, unknown>) => store.deleteOne({ ...filter, tenantId: context.tenantId }),
       };
     },
     async withTenantTransaction(operation: (session: object) => Promise<unknown>) { return operation({}); },
