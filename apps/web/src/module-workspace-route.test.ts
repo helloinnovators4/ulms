@@ -6,7 +6,7 @@ import { getModuleWorkspaceRoute } from "./module-workspace-route.mjs";
 describe("module catalogue route integrity", () => {
   it("maps all 91 modules to views declared by the authenticated application shell", () => {
     expect(MODULE_CATALOG).toHaveLength(91);
-    const app = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
+    const app = readFileSync("src/App.tsx", "utf8");
     const declaration = app.match(/type View = ([^;]+);/);
     expect(declaration, "Application View union must be present").not.toBeNull();
     const supportedViews = new Set(
