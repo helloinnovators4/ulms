@@ -56,8 +56,8 @@ describe("AI education product workspace", () => {
   it("carries a stable product id into the authenticated agent conversation", () => {
     expect(workspace).toMatch(/type AgentProductId =/);
     expect(workspace).toMatch(/id: selected\.id, title: selected\.name/);
-    expect(workspace).toMatch(/Specialist product identity is carried into the authenticated agent conversation/);
-    expect(workspace).toMatch(/server-side product profiles, validated domain connectors, evaluations and production acceptance remain separate integration work/);
+    expect(workspace).toMatch(/Server-owned specialist prompts and product-scoped conversation isolation are active/);
+    expect(workspace).toMatch(/Validated domain connectors, specialist evaluations and production acceptance remain outstanding/);
   });
 
   it("routes the product suite through the authenticated app and workspace navigation", () => {
