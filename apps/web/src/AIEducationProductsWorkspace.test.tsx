@@ -73,6 +73,20 @@ describe("AI education product workspace", () => {
     expect(app).toContain("if (dataBytes > maxEventBytes) throw new Error('STREAM')");
     expect(navigation).toContain("'ai-education'");
   });
+  it("surfaces authenticated provider configuration without claiming reachability", () => {
+    expect(workspace).toContain('request<unknown>("/agent/status")');
+    expect(workspace).toContain("function isProviderStatus(value: unknown)");
+    expect(workspace).toContain("typeof (value as Record<string, unknown>).configured === \"boolean\"");
+    expect(workspace).toContain('aria-label="AI provider configuration status"');
+    expect(workspace).toContain("Checking server configuration");
+    expect(workspace).toContain("Status unavailable");
+    expect(workspace).toContain("Not configured · AI execution is unavailable");
+    expect(workspace).toContain("Configured · provider reachability not verified");
+    expect(workspace).toContain("does not verify provider reachability, worker health, product connectors or production readiness");
+    expect(workspace).toContain("window.setInterval(refresh, 15000)");
+    expect(workspace).toContain("window.clearInterval(timer)");
+  });
+
   it("supports accessible search across product metadata and an explicit empty state", () => {
     expect(workspace).toContain('id="ai-product-search"');
     expect(workspace).toContain('type="search"');

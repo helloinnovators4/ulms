@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ChatAgentWorkspace from "./ChatAgentWorkspace";
 import "./AIEducationProductsWorkspace.css";
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 type AgentProductId = "lecturer" | "curriculum" | "assessment" | "admissions" | "matching" | "essay" | "career" | "support" | "research" | "institutional";
 type Stream = (path: string, signal: AbortSignal, onEvent: (id: string, data: unknown) => void) => Promise<void>;
+type ProviderStatus = { configured: boolean };
+function isProviderStatus(value: unknown): value is ProviderStatus {
+  return !!value && typeof value === "object" &&
+    typeof (value as Record<string, unknown>).configured === "boolean";
+}
 type Product = {
   id: AgentProductId;
   name: string;
@@ -78,7 +83,24 @@ const products: Product[] = [
 
 export default function AIEducationProductsWorkspace({ request, stream }: { request: Request; stream?: Stream }) {
   const [selected, setSelected] = useState<Product | null>(null);
+  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
+  const [providerStatusError, setProviderStatusError] = useState("");
+  const [providerStatusLoading, setProviderStatusLoading] = useState(true);
   const [query, setQuery] = useState("");
+  useEffect(() => {
+    let current = true;
+    const refresh = () => void request<unknown>("/agent/status").then(result => {
+      if (!current) return;
+      if (!isProviderStatus(result)) throw new Error("The AI provider status response failed integrity validation.");
+      setProviderStatus(result);
+      setProviderStatusError("");
+    }).catch(reason => {
+      if (current) setProviderStatusError(reason instanceof Error ? reason.message : "AI provider status is unavailable.");
+    }).finally(() => { if (current) setProviderStatusLoading(false); });
+    refresh();
+    const timer = window.setInterval(refresh, 15000);
+    return () => { current = false; window.clearInterval(timer); };
+  }, [request]);
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const visibleProducts = normalizedQuery
     ? products.filter(product => [product.name, product.category, product.summary, ...product.outcomes]
@@ -99,6 +121,14 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
     <header className="ai-products-header"><p className="eyebrow">ULMS AI EDUCATION ECOSYSTEM</p>
       <h2>AI product suite</h2>
       <p>Ten focused education products, each with a defined workflow and human-governed boundaries, using the shared authenticated ULMS agent foundation.</p>
+      <div className="ai-provider-status" role="status" aria-live="polite" aria-label="AI provider configuration status">
+        <strong>AI provider configuration</strong>
+        {providerStatusLoading ? <span>Checking server configuration…</span>
+          : providerStatusError ? <span className="ai-provider-status-unknown">Status unavailable: {providerStatusError}</span>
+          : providerStatus?.configured ? <span className="ai-provider-status-configured">Configured · provider reachability not verified</span>
+          : <span className="ai-provider-status-unconfigured">Not configured · AI execution is unavailable</span>}
+        <small>This reports server-side configuration only; it does not verify provider reachability, worker health, product connectors or production readiness.</small>
+      </div>
     </header>
     <div className="ai-product-discovery">
       <label htmlFor="ai-product-search">Find an AI product</label>
