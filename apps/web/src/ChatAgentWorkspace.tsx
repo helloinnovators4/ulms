@@ -158,6 +158,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
   const [myApprovalLoading, setMyApprovalLoading] = useState(true);
   const [approvalAccessError, setApprovalAccessError] = useState("");
   const [approvalQueueLoading, setApprovalQueueLoading] = useState(true);
+  const [approvalQueueStale, setApprovalQueueStale] = useState(false);
   const [approvalBusyId, setApprovalBusyId] = useState<string | null>(null);
   const [approvalNotice, setApprovalNotice] = useState("");
   const [memoryEnabled, setMemoryEnabled] = useState(false);
@@ -276,9 +277,11 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       if (!isApprovalList(result)) throw new Error("The approval queue response failed integrity validation.");
       setApprovals(result);
       setApprovalAccessError("");
+      setApprovalQueueStale(false);
     }).catch(reason => {
       if (current) {
-        setApprovals([]);
+        // Keep the last verified queue visible; a network failure is not an empty queue.
+        setApprovalQueueStale(true);
         setApprovalAccessError(reason instanceof Error ? reason.message : "Approval review is unavailable for this account or institution.");
       }
     }).finally(() => { if (current) setApprovalQueueLoading(false); });
@@ -603,17 +606,18 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
       <div className="agent-approval-heading"><div><h3 id="agent-approval-heading">Pending action approvals</h3><p>Independent review is required before approved actions can be consumed by a worker.</p></div><span className="pill">MFA required</span></div>
       {approvalQueueLoading
         ? <p className="muted" role="status">Loading pending approvals…</p>
-        : approvalAccessError
-          ? <p className="muted" role="status">{approvalAccessError}</p>
-          : approvals.length === 0
-            ? <p className="muted">No pending approvals are assigned to your current review permissions.</p>
+        : <>
+          {approvalAccessError && <p className="muted" role="status">{approvalAccessError}{approvalQueueStale ? " Previously loaded results are retained; refresh before taking action." : ""}</p>}
+          {approvals.length === 0
+            ? !approvalAccessError && <p className="muted">No pending approvals are assigned to your current review permissions.</p>
             : <div className="agent-approval-list">{approvals.map(approval => <article className="agent-approval-card" key={approval.id}>
-            <div><b>{approval.summary}</b><small>{approval.toolId} · Requested by {approval.requesterId}</small><small>Requested {new Date(approval.createdAt).toLocaleString()}</small><small>Expires {new Date(approval.expiresAt).toLocaleString()}</small></div>
-            <div className="agent-approval-actions">
-              <button type="button" className="btn primary" disabled={approvalBusyId !== null} onClick={() => void decideApproval(approval, "APPROVED")}>{approvalBusyId === approval.id ? "Saving…" : "Approve"}</button>
-              <button type="button" className="btn" disabled={approvalBusyId !== null} onClick={() => void decideApproval(approval, "REJECTED")}>Reject</button>
-            </div>
-          </article>)}</div>}
+              <div><b>{approval.summary}</b><small>{approval.toolId} · Requested by {approval.requesterId}</small><small>Requested {new Date(approval.createdAt).toLocaleString()}</small><small>Expires {new Date(approval.expiresAt).toLocaleString()}</small></div>
+              <div className="agent-approval-actions">
+                <button type="button" className="btn primary" disabled={approvalBusyId !== null || approvalQueueStale} onClick={() => void decideApproval(approval, "APPROVED")}>{approvalBusyId === approval.id ? "Saving…" : "Approve"}</button>
+                <button type="button" className="btn" disabled={approvalBusyId !== null || approvalQueueStale} onClick={() => void decideApproval(approval, "REJECTED")}>Reject</button>
+              </div>
+            </article>)}</div>}
+        </>}
       {approvalNotice && <p className="success-note" role="status">{approvalNotice}</p>}
     </section>
     {notice && <p className="success-note" role="status">{notice}</p>}
