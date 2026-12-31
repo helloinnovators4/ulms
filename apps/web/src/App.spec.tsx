@@ -245,7 +245,7 @@ describe('workspace navigation catalogue integrity', () => {
     const items = workspaceGroups.flatMap(group => group.items);
     const ids = items.map(item => item.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(42);
+    expect(ids.length).toBe(43);
     for (const item of items) {
       expect(findWorkspace(item.id)).toBe(item);
       expect(item.label.trim().length).toBeGreaterThan(0);
