@@ -79,6 +79,8 @@ function decodeCursor(value?: string): string | undefined {
 
 @Injectable()
 export class AgentService {
+  private readonly activeRequests = new Map<string, AbortController>();
+
   constructor(
     private readonly mongo: MongoDatabaseService,
     private readonly tenant: TenantRequestContext,
@@ -179,6 +181,8 @@ export class AgentService {
         resourceId: conversationId, outcome: "SUCCESS", requestId }, session);
     });
 
+    const controller = new AbortController();
+    this.activeRequests.set(userMessage._id, controller);
     try {
       const profile = getAgentProductProfile(conversation.productId);
       const history = await this.messages.find({ conversationId, ownerId }).sort({ createdAt: -1, _id: -1 }).limit(21).toArray();
@@ -200,15 +204,16 @@ export class AgentService {
           modelMessages.push({ role: item.role, content: item.content });
         }
       }
-      const result = await this.provider.complete(modelMessages);
+      const result = await this.provider.complete(modelMessages, controller.signal);
       const assistantMessage: AgentMessage = {
         _id: randomUUID(), tenantId, conversationId, ownerId, role: "assistant",
         content: result.content.slice(0, 16_000), status: "completed", createdAt: new Date(),
       };
       userMessage.status = "completed";
-      await this.mongo.withTenantTransaction(async session => {
-        await this.messages.updateOne({ _id: userMessage._id, ownerId, status: "processing" },
+      const committed = await this.mongo.withTenantTransaction(async session => {
+        const update = await this.messages.updateOne({ _id: userMessage._id, ownerId, status: "processing" },
           { $set: { status: "completed" } }, { session });
+        if (update.matchedCount !== 1) return false;
         await this.messages.insertOne(assistantMessage, { session });
         await this.conversations.updateOne({ _id: conversationId, ownerId, status: "active" },
           { $inc: { messageCount: 1 }, $set: { updatedAt: assistantMessage.createdAt } }, { session });
@@ -221,9 +226,18 @@ export class AgentService {
         }
         await this.audit.append({ action: "agent.message.completed", resourceType: "agent_conversation",
           resourceId: conversationId, outcome: "SUCCESS", requestId }, session);
+        return true;
       });
+      if (!committed) {
+        const current = await this.messages.findOne({ _id: userMessage._id, ownerId });
+        return messageView(current ?? userMessage);
+      }
       return messageView(userMessage);
     } catch (error) {
+      if (controller.signal.aborted) {
+        const current = await this.messages.findOne({ _id: userMessage._id, ownerId });
+        if (current?.status === "cancelled") return messageView(current);
+      }
       userMessage.status = "failed";
       await this.messages.updateOne({ _id: userMessage._id, ownerId, status: "processing" }, { $set: { status: "failed" } }).catch(() => undefined);
       await this.audit.append({ action: "agent.message.failed", resourceType: "agent_conversation",
@@ -231,6 +245,8 @@ export class AgentService {
       if (error instanceof BadRequestException || error instanceof ForbiddenException || error instanceof NotFoundException ||
           error instanceof ServiceUnavailableException) throw error;
       throw new ServiceUnavailableException("The ULMS AI request could not be completed.");
+    } finally {
+      this.activeRequests.delete(userMessage._id);
     }
   }
 
@@ -242,10 +258,12 @@ export class AgentService {
     if (!current) throw new NotFoundException("Message is unavailable.");
     if (current.role !== "user" || (current.status !== "received" && current.status !== "processing")) return messageView(current);
     await this.mongo.withTenantTransaction(async session => {
-      await this.messages.updateOne({ _id: messageId, conversationId, ownerId }, { $set: { status: "cancelled" } }, { session });
+      await this.messages.updateOne({ _id: messageId, conversationId, ownerId, status: current.status }, { $set: { status: "cancelled" } }, { session });
       await this.audit.append({ action: "agent.message.cancelled", resourceType: "agent_conversation", resourceId: conversationId, outcome: "SUCCESS" }, session);
     });
-    return messageView({ ...current, status: "cancelled" });
+    this.activeRequests.get(messageId)?.abort();
+    const cancelled = await this.messages.findOne({ _id: messageId, conversationId, ownerId });
+    return messageView(cancelled ?? { ...current, status: "cancelled" });
   }
 
   async listMyUsage(limit?: unknown) {
