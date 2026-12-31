@@ -85,11 +85,12 @@ describe("canonical 91-module catalog integrity", () => {
     expect(matrixRows.filter(row => row[3] === "In progress")).toHaveLength(91);
     expect(matrixRows.filter(row => row[3] === "Planned")).toHaveLength(0);
   });
+
   it("keeps the live-acceptance register synchronized with the actual workspace registry", () => {
     const register = readFileSync("../../DOCS/ULMS-91-Module-Live-Acceptance-Register.md", "utf8");
     const table = register.split("## Per-module traceability")[1]?.split("## Required acceptance evidence for every module")[0] ?? "";
-    const liveRows = table.split("\\n")
-      .filter(line => /^\\|\\s*[A-Z]{3}-\\d{3}\\s*\\|/.test(line))
+    const liveRows = table.split("\n")
+      .filter(line => /^\|\s*[A-Z]{3}-\d{3}\s*\|/.test(line))
       .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
     expect(liveRows).toHaveLength(91);
     for (const [id, , workstream, route] of liveRows) {
