@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const workspace = await readFile(new URL("./AIEducationProductsWorkspace.tsx", import.meta.url), "utf8");
+const backend = await readFile(new URL("../../../services/api/src/agent/agent-product-profiles.ts", import.meta.url), "utf8");
+
+test("AI product discovery reports the server-side provider configuration state", () => {
+  assert.match(workspace, /request<unknown>\("\/agent\/status"\)/);
+  assert.match(workspace, /isProviderStatus\(result\)/);
+  assert.match(workspace, /AI provider configuration/);
+  assert.match(workspace, /Checking server configuration/);
+  assert.match(workspace, /Not configured · AI execution is unavailable/);
+  assert.match(workspace, /Status unavailable:/);
+  assert.match(workspace, /does not verify provider reachability, worker health, product connectors or production readiness/);
+  assert.match(workspace, /window\.setInterval\(refresh, 15000\)/);
+  assert.match(workspace, /window\.clearInterval\(timer\)/);
+});
+
+test("frontend product IDs remain aligned with server-enforced AI product profiles", () => {
+  for (const id of ["lecturer", "curriculum", "assessment", "admissions", "matching", "essay", "career", "support", "research", "institutional"]) {
+    assert.match(workspace, new RegExp('id: "' + id + '"'));
+    assert.match(backend, new RegExp('id: "' + id + '"'));
+  }
+  assert.match(backend, /allowedToolIds:/);
+  assert.match(backend, /export function getAgentProductProfile/);
+});
