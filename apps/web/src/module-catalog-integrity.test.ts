@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { getModuleWorkspaceRoute } from "./module-workspace-route.mjs";
 
 const catalog = readFileSync("../../DOCS/ULMS-91-Module-Catalog.md", "utf8");
 const rows = catalog.split("\n")
