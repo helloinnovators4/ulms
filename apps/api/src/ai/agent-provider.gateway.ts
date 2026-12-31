@@ -62,7 +62,7 @@ export class AgentProviderGateway {
       }
       apiKey = requiredSetting(process.env.ULMS_AGENT_API_KEY, "provider API key", 8192);
       model = requiredSetting(process.env.ULMS_AGENT_MODEL, "model identifier", 128);
-      base = requiredSetting(process.env.ULMS_AGENT_BASE_URL, "HTTPS base URL", 2048).replace(/\\/+$/, "");
+      base = requiredSetting(process.env.ULMS_AGENT_BASE_URL, "HTTPS base URL", 2048).replace(new RegExp("/+$"), "");
       timeoutMs = Number(process.env.ULMS_AGENT_TIMEOUT_MS ?? 30_000);
       maxOutputTokens = Number(process.env.ULMS_AGENT_MAX_OUTPUT_TOKENS ?? 2_048);
       if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 120_000) {
@@ -76,7 +76,7 @@ export class AgentProviderGateway {
       // whenever any supported ULMS_AGENT_* process setting is supplied.
       apiKey = process.env.ULMS_AI_API_KEY?.trim() ?? "";
       model = process.env.ULMS_AI_MODEL?.trim() ?? "";
-      base = (process.env.ULMS_AI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(/\\/+$/, "");
+      base = (process.env.ULMS_AI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(new RegExp("/+$"), "");
       if (!apiKey || !model || apiKey.length > 4096 || model.length > 256) {
         throw new ServiceUnavailableException("The ULMS AI provider is not configured.");
       }
