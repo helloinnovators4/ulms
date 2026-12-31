@@ -24,7 +24,7 @@ describe("AI education product workspace", () => {
       expect(workspace.split(`name: "${name}"`).length - 1, name).toBe(1);
     }
     expect(workspace).toContain("const products: Product[] = [");
-    expect(workspace).toContain("products.map((product, index)");
+    expect(workspace).toContain("visibleProducts.map((product, index)");
   });
 
   it("provides each product with a workflow prompt and defined outcomes", () => {
@@ -72,5 +72,14 @@ describe("AI education product workspace", () => {
     expect(app).toContain("new TextEncoder().encode(buffer).byteLength > maxEventBytes");
     expect(app).toContain("if (dataBytes > maxEventBytes) throw new Error('STREAM')");
     expect(navigation).toContain("'ai-education'");
+  });
+  it("supports accessible search across product metadata and an explicit empty state", () => {
+    expect(workspace).toContain('id="ai-product-search"');
+    expect(workspace).toContain('type="search"');
+    expect(workspace).toContain("value={query} onChange={event => setQuery(event.target.value)}");
+    expect(workspace).toContain("[product.name, product.category, product.summary, ...product.outcomes]");
+    expect(workspace).toContain("Showing {visibleProducts.length} of {products.length} AI products");
+    expect(workspace).toContain("No AI products match");
+    expect(workspace).toContain('role="status"');
   });
 });
