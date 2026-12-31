@@ -3,9 +3,10 @@ import ChatAgentWorkspace from "./ChatAgentWorkspace";
 import "./AIEducationProductsWorkspace.css";
 
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
+type AgentProductId = "lecturer" | "curriculum" | "assessment" | "admissions" | "matching" | "essay" | "career" | "support" | "research" | "institutional";
 type Stream = (path: string, signal: AbortSignal, onEvent: (id: string, data: unknown) => void) => Promise<void>;
 type Product = {
-  id: string;
+  id: AgentProductId;
   name: string;
   category: string;
   summary: string;
@@ -86,7 +87,7 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
       <p className="ai-product-boundary">This product uses the authenticated, tenant-scoped ULMS agent runtime. Review the starter prompt before sending it. Outputs are assistance, not institutional decisions or published records.</p>
     </div>
     <ChatAgentWorkspace key={selected.id} request={request} stream={stream}
-      product={{ title: selected.name, subtitle: selected.summary, initialPrompt: selected.prompt }}/>
+      product={{ id: selected.id, title: selected.name, subtitle: selected.summary, initialPrompt: selected.prompt }}/>
   </section>;
   return <section className="ai-products-workspace" aria-label="ULMS AI education products">
     <header className="ai-products-header"><p className="eyebrow">ULMS AI EDUCATION ECOSYSTEM</p>
@@ -101,6 +102,6 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
         <button className="btn primary" type="button" onClick={() => setSelected(product)}>Open product workspace <span aria-hidden="true">→</span></button>
       </article>)}
     </div>
-    <p className="ai-product-boundary">Product-specific model orchestration, validated institutional data connectors and dedicated acceptance tests remain separate integration work. This interface does not claim that all ten specialist backends are independently deployed.</p>
+    <p className="ai-product-boundary">Specialist product identity is carried into the authenticated agent conversation. Dedicated server-side product profiles, validated domain connectors, evaluations and production acceptance remain separate integration work.</p>
   </section>;
 }
