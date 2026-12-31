@@ -16,6 +16,7 @@ import { WorkspaceTabs } from './WorkspaceTabs';
 import { ModuleCatalogWorkspace } from './ModuleCatalogWorkspace';
 import { StudentPortalWorkspace } from './StudentPortalWorkspace';
 import FinanceWorkspace from './FinanceWorkspace';
+import FacultyWorkspace from './FacultyWorkspace';
 
 const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
 const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
@@ -204,6 +205,7 @@ function AuthenticatedApp() {
     case 'gradebook': activeWorkspace = <GradebookWorkspace accessToken={session.accessToken} />; break;
     case 'student-results': activeWorkspace = <StudentReleasedResultsWorkspace accessToken={session.accessToken} />; break;
     case 'student-portal': activeWorkspace = <StudentPortalWorkspace onNavigate={selectWorkspace} />; break;
+    case 'faculty-portal': activeWorkspace = <FacultyWorkspace onNavigate={(view) => selectWorkspace(view === 'learning' ? 'learning-content' : view === 'assessment' ? 'assessments' : view === 'calendar' || view === 'organizations' ? 'academic-structure' : view === 'students' ? 'student-records' : view === 'records' ? 'transcripts' : view)} />; break;
     case 'finance': activeWorkspace = <FinanceWorkspace request={request} />; break;
     case 'notifications': activeWorkspace = <AuthenticatedNotificationsWorkspace request={request} />; break;
     case 'ai-education': activeWorkspace = <AIEducationProductsWorkspace request={request} stream={streamAgentEvents} />; break;
