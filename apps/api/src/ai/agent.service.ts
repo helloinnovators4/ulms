@@ -303,6 +303,8 @@ export class AgentService {
     }
     const preference = await this.preferences.findOne({ ownerId });
     if (!preference?.enabled) throw new ForbiddenException("Explicit saved-memory consent is required.");
+    const existingMemories = await this.memories.find({ ownerId }).limit(50).toArray();
+    if (existingMemories.length >= 50) throw new BadRequestException("Saved memory is limited to 50 active entries.");
     const now = new Date();
     const item: AgentMemoryRecord = { _id: randomUUID(), tenantId, ownerId, content: body.content.trim(),
       category: body.category as AgentMemoryRecord["category"], createdAt: now, expiresAt: new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000) };
