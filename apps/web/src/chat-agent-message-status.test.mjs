@@ -13,3 +13,14 @@ describe("AI agent message execution status", () => {
     expect(workspace).not.toContain("Your message is saved and the configured ULMS AI provider has processed the request.");
   });
 });
+
+
+describe("AI provider circuit status wording", () => {
+  it("validates and displays circuit recovery without implying provider reachability", () => {
+    expect(workspace).toContain('state: "closed" | "open" | "half-open"');
+    expect(workspace).toContain("circuit recovering · one recovery probe may proceed");
+    expect(workspace).toContain("circuit open · retry in ");
+    expect(workspace).toContain("provider reachability not verified");
+    expect(workspace).toContain("consecutive failures");
+  });
+});
