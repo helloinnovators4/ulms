@@ -24,7 +24,7 @@ type Message = {
 };
 type MemoryCategory = "preference" | "profile" | "project" | "other";
 type AgentMemory = { id: string; content: string; category: MemoryCategory; createdAt: string; expiresAt: string };
-type AgentRuntimeStatus = { configured: boolean };
+type AgentRuntimeStatus = { configured: boolean; circuit: { state: "closed" | "open" | "half-open"; consecutiveFailures: number; retryAfterMs: number } };
 type UsageItem = {
   id: string;
   provider: string;
@@ -99,8 +99,13 @@ function isMemoryState(value: unknown): value is { enabled: boolean; items: Agen
   return typeof item.enabled === "boolean" && Array.isArray(item.items) && item.items.every(isMemory);
 }
 function isAgentRuntimeStatus(value: unknown): value is AgentRuntimeStatus {
-  return !!value && typeof value === "object" &&
-    typeof (value as Record<string, unknown>).configured === "boolean";
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  if (typeof item.configured !== "boolean" || !item.circuit || typeof item.circuit !== "object") return false;
+  const circuit = item.circuit as Record<string, unknown>;
+  return ["closed", "open", "half-open"].includes(String(circuit.state)) &&
+    Number.isSafeInteger(circuit.consecutiveFailures) && Number(circuit.consecutiveFailures) >= 0 &&
+    Number.isSafeInteger(circuit.retryAfterMs) && Number(circuit.retryAfterMs) >= 0;
 }
 function isUsageSummary(value: unknown): value is UsageSummary {
   if (!value || typeof value !== "object") return false;
@@ -587,7 +592,7 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
         </>}
       {usageError && <p className="muted" role="status">{usageError}</p>}
     </section>
-    <div className="agent-runtime-notice"><b>{messages.some(item => item.role === "assistant") ? "Runtime status: assistant response received." : "Runtime status: conversation storage active · agent execution depends on provider and worker configuration."}</b><p>Provider configuration: {runtimeStatus ? runtimeStatus.configured ? "configured" : "not configured" : "checking"}.</p><p>Configuration status does not verify provider reachability, model-request success or worker health.</p>{runtimeStatusError && <small>{runtimeStatusError}</small>}<p>Cancellation is cooperative: the worker checks before each model round, tool call and final commit. Provider token deltas are checkpointed and displayed while the worker is active; reconnect restores the latest saved partial response. Authenticated persisted-message replay is available; full multi-message plan orchestration remains a subsequent delivery gate. Persistent memory is opt-in, and sensitive writes remain disabled until approval consumption is connected to registered write adapters. The interface does not simulate an AI response.</p></div>
+    <div className="agent-runtime-notice"><b>{messages.some(item => item.role === "assistant") ? "Runtime status: assistant response received." : "Runtime status: conversation storage active · agent execution depends on provider and worker configuration."}</b><p>Provider configuration: {runtimeStatus ? !runtimeStatus.configured ? "not configured" : runtimeStatus.circuit.state === "open" ? "configured · circuit open · retry in " + Math.ceil(runtimeStatus.circuit.retryAfterMs / 1000) + "s" : runtimeStatus.circuit.state === "half-open" ? "configured · circuit recovering · one recovery probe may proceed" : "configured · circuit closed (provider reachability not verified)" : "checking"}{runtimeStatus?.configured && runtimeStatus.circuit.consecutiveFailures > 0 ? " · " + runtimeStatus.circuit.consecutiveFailures + " consecutive failures" : ""}.</p><p>Configuration status does not verify provider reachability, model-request success or worker health.</p>{runtimeStatusError && <small>{runtimeStatusError}</small>}<p>Cancellation is cooperative: the worker checks before each model round, tool call and final commit. Provider token deltas are checkpointed and displayed while the worker is active; reconnect restores the latest saved partial response. Authenticated persisted-message replay is available; full multi-message plan orchestration remains a subsequent delivery gate. Persistent memory is opt-in, and sensitive writes remain disabled until approval consumption is connected to registered write adapters. The interface does not simulate an AI response.</p></div>
     <section className="agent-approval-review" aria-labelledby="agent-my-approval-heading">
       <div className="agent-approval-heading"><div><h3 id="agent-my-approval-heading">My action requests</h3><p>Request status refreshes automatically. Approval authorizes a future registered worker action; it does not confirm execution.</p></div></div>
       {myApprovalLoading
