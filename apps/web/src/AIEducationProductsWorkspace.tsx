@@ -5,10 +5,17 @@ import "./AIEducationProductsWorkspace.css";
 type Request = <T>(path: string, init?: RequestInit) => Promise<T>;
 type AgentProductId = "lecturer" | "curriculum" | "assessment" | "admissions" | "matching" | "essay" | "career" | "support" | "research" | "institutional";
 type Stream = (path: string, signal: AbortSignal, onEvent: (id: string, data: unknown) => void) => Promise<void>;
-type ProviderStatus = { configured: boolean };
+type ProviderStatus = { configured: boolean; circuit: { state: "closed" | "open" | "half-open"; consecutiveFailures: number; retryAfterMs: number } };
 function isProviderStatus(value: unknown): value is ProviderStatus {
-  return !!value && typeof value === "object" &&
-    typeof (value as Record<string, unknown>).configured === "boolean";
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  const circuit = item.circuit;
+  if (!circuit || typeof circuit !== "object") return false;
+  const state = circuit as Record<string, unknown>;
+  return typeof item.configured === "boolean" &&
+    ["closed", "open", "half-open"].includes(String(state.state)) &&
+    Number.isSafeInteger(state.consecutiveFailures) && Number(state.consecutiveFailures) >= 0 &&
+    Number.isSafeInteger(state.retryAfterMs) && Number(state.retryAfterMs) >= 0;
 }
 type Product = {
   id: AgentProductId;
@@ -125,7 +132,7 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
         <strong>AI provider configuration</strong>
         {providerStatusLoading ? <span>Checking server configuration…</span>
           : providerStatusError ? <span className="ai-provider-status-unknown">Status unavailable: {providerStatusError}</span>
-          : providerStatus?.configured ? <span className="ai-provider-status-configured">Configured · provider reachability not verified</span>
+          : providerStatus?.configured ? <span className="ai-provider-status-configured">Configured · provider circuit {providerStatus.circuit.state}{providerStatus.circuit.consecutiveFailures > 0 ? ` · ${providerStatus.circuit.consecutiveFailures} consecutive failure${providerStatus.circuit.consecutiveFailures === 1 ? "" : "s"}` : ""}{providerStatus.circuit.retryAfterMs > 0 ? ` · retry in ${Math.ceil(providerStatus.circuit.retryAfterMs / 1000)}s` : providerStatus.circuit.state === "half-open" ? " · recovery probe available" : ""}</span>
           : <span className="ai-provider-status-unconfigured">Not configured · AI execution is unavailable</span>}
         <small>This reports server-side configuration only; it does not verify provider reachability, worker health, product connectors or production readiness.</small>
       </div>

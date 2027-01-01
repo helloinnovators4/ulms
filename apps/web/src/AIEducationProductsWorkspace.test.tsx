@@ -76,12 +76,16 @@ describe("AI education product workspace", () => {
   it("surfaces authenticated provider configuration without claiming reachability", () => {
     expect(workspace).toContain('request<unknown>("/agent/status")');
     expect(workspace).toContain("function isProviderStatus(value: unknown)");
-    expect(workspace).toContain("typeof (value as Record<string, unknown>).configured === \"boolean\"");
+    expect(workspace).toContain("[\"closed\", \"open\", \"half-open\"].includes(String(state.state))");
+    expect(workspace).toContain("Number.isSafeInteger(state.retryAfterMs)");
     expect(workspace).toContain('aria-label="AI provider configuration status"');
     expect(workspace).toContain("Checking server configuration");
     expect(workspace).toContain("Status unavailable");
     expect(workspace).toContain("Not configured · AI execution is unavailable");
-    expect(workspace).toContain("Configured · provider reachability not verified");
+    expect(workspace).toContain("Configured · provider circuit {providerStatus.circuit.state}");
+    expect(workspace).toContain("consecutive failure");
+    expect(workspace).toContain("retry in");
+    expect(workspace).toContain("recovery probe available");
     expect(workspace).toContain("does not verify provider reachability, worker health, product connectors or production readiness");
     expect(workspace).toContain("window.setInterval(refresh, 15000)");
     expect(workspace).toContain("window.clearInterval(timer)");
