@@ -27,7 +27,7 @@ type Product = {
 };
 const products: Product[] = [
   {
-    id: "lecturer", name: "ULMS AI Lecturer", category: "Teaching & learning",
+    id: "lecturer", name: "Autonomous ULMS Lecturer", category: "Teaching & learning",
     summary: "Plan teaching, explain concepts and prepare course-aligned learning experiences.",
     outcomes: ["Lesson and lecture plans", "Learning objectives and activities", "Accessible explanations and study guides"],
     prompt: "Act as ULMS AI Lecturer. Help me design a course-aligned teaching session. First ask for any missing course level, topic, learning outcomes, duration, learner context and institutional constraints. Produce a structured lesson plan, teaching sequence, formative checks, accessible learning resources and differentiation suggestions. Distinguish evidence from assumptions; do not invent institutional policy or claim to publish content."
