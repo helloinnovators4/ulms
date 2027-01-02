@@ -120,3 +120,16 @@ describe("AI education product workspace", () => {
     expect(workspace).toContain('onClick={() => setQuery("")}');
   });
 });
+
+
+  it("refreshes provider configuration on demand and when the page becomes visible", () => {
+    expect(workspace).toContain("const [statusRevision, setStatusRevision] = useState(0)");
+    expect(workspace).toContain("setStatusRevision(value => value + 1)");
+    expect(workspace).toContain("Refresh status");
+    expect(workspace).toContain('window.addEventListener("focus", refresh)');
+    expect(workspace).toContain('document.addEventListener("visibilitychange", refreshWhenVisible)');
+    expect(workspace).toContain('document.visibilityState === "visible"');
+    expect(workspace).toContain('window.removeEventListener("focus", refresh)');
+    expect(workspace).toContain('document.removeEventListener("visibilitychange", refreshWhenVisible)');
+    expect(workspace).toContain("Status refreshes every 15 seconds");
+  });
