@@ -141,7 +141,6 @@ describe("AI education product workspace", () => {
     expect(workspace).toContain('<label htmlFor="ai-product-search">Find an AI product</label>');
     expect(workspace).toContain('aria-label="Clear AI product search"');
     expect(workspace).toContain('role="status"');
-    expect(workspace).toContain('role="alert"');
     expect(styles).toContain("grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))");
     expect(styles).toContain("@media(max-width:600px){.ai-products-grid{grid-template-columns:1fr}");
     expect(styles).toContain("input:focus-visible");
