@@ -97,3 +97,86 @@ A recursive Git tree inspection was completed for both current default-branch he
 The latest observed workflow states are recorded in the parity register. Development CI and CodeQL were still running on its inspected head; original CI, dependency audit and governance succeeded while CodeQL remained in progress. No final all-checks-green claim is made for either inspected head.
 
 This inspection is structural only. It does not execute either frontend, verify every route against live APIs, or prove module lifecycle acceptance. The route-to-module map, per-workspace API/auth/tenant/authorization checks, accessibility and responsive acceptance, cross-tenant negative tests, replica-set persistence acceptance, end-to-end institutional journeys and live deployment smoke tests remain required. Do not mark any of the 91 atomic modules complete based on file presence, route presence or this inventory.
+
+
+## Whole-ecosystem frontend programme — live re-baseline (2026-12-29)
+
+**Objective:** deliver a fully operational ULMS frontend across all 91 atomic modules and 16 workstreams. This is a parallel engineering programme, not a navigation-only or single-workspace exercise.
+
+### Live source baseline
+
+- `developulms/ulms` main: `b87ecbba5c246d6eb40dfd31b787b322020df873` (1,406 recursive tree entries; not truncated).
+- `helloinnovators4/ulms` main: `7f155d4bf49438940ddc1cab184f8661616feddd` (616 recursive tree entries; not truncated).
+- Primary `apps/web/src/App.tsx` declares a 55-value view type, broad workspace navigation, and direct components including academic, admissions, curriculum, learning, gradebook, library, devices, MAC/MAD, and `ChatAgentWorkspace`. The `agents` route mounts the chat agent. This is not proof that all ten AI product domains or the Autonomous ULMS Lecturer lifecycle are delivered.
+- Companion frontend has a distinct application shell and 40-workspace navigation assertion. It has no matching ChatAgentWorkspace, AI-agent backend, or canonical AI ecosystem implementation in the inspected default-branch tree.
+- Primary contains the ULMS WordPress plugin source; companion has WordPress strategy documentation but no equivalent plugin source.
+
+### Confirmed delivery gaps
+
+1. A route/view can still resolve to a planned-workspace fallback. Navigation breadth is not operational feature coverage.
+2. The two app shells, route IDs, API client patterns, auth/session providers, and component boundaries differ. Reconcile contracts and preserve native architecture; do not wholesale-copy either shell.
+3. First-class workspaces are required for all ten AI products: Autonomous ULMS Lecturer, AI Curriculum & Discovery, AI Exams & Assessment, AI Admissions, AI Programme Matching, AI Essay Coach, AI Career Intelligence, AI Student Support, AI Research Intelligence, and AI Institutional Intelligence.
+4. The Lecturer must connect to governed agent execution and real academic/learning services. A chat panel alone is not autonomous teaching. Consequential official academic decisions remain institution-governed with appropriate human oversight.
+5. Complete role journeys are required for students, lecturers/faculty, academic administrators, institutional management, finance, library, admissions, support, and privileged platform operators.
+6. Each workspace requires authenticated API wiring, tenant context, server-enforced authorization, complete required lifecycle actions, validation, loading/empty/error/unauthorized states, accessible responsive interaction, audit, and asynchronous recovery.
+7. PWA/offline requires tenant-bound local persistence, trust/encryption boundaries, durable sync, conflict handling, session invalidation, and user-visible recovery—not install/update affordances alone.
+8. MAC is the privileged platform control plane; MAD is operational visibility and monitoring. Ordinary institutional roles must not gain privileged infrastructure controls.
+
+### Parallel engineering lanes
+
+- **FE-01 Application shell & design system:** navigation, responsive layout, tabs/history, typography, accessibility, shared UI primitives, role-aware composition.
+- **FE-02 Identity & tenant experience:** OIDC/session lifecycle, active tenant context, permission-aware routes, session expiry and safe sign-out.
+- **FE-03 Academic lifecycle:** organizations, academic years/terms, curriculum, courses/offerings, registration, enrolment, timetable, attendance, gradebook, review, publication, progression and transcripts.
+- **FE-04 Teaching & learning:** course spaces, content, activities, assignments, discussions, assessment, learner progress and faculty workflows.
+- **FE-05 Student & people services:** profiles, staff/faculty, admissions, student support, communications and notifications.
+- **FE-06 Finance, library & institutional services:** fees, invoices, payment status, ledger/reconciliation, library catalogue/circulation/digital resources, facilities and records.
+- **FE-07 AI Education Ecosystem:** all ten product workspaces first; shared orchestration, knowledge/RAG, learner intelligence, model gateway/metering, consent, safety/governance and evaluation.
+- **FE-08 Platform ecosystem & governance:** MAC, MAD, tenants, integrations, developer portal, marketplace, hosting/deployment, billing, audit and operational tooling.
+- **FE-09 PWA & device operations:** installation, offline-first journeys, local storage boundaries, sync, conflict resolution and device lifecycle.
+- **FE-10 WordPress and external channels:** preserve the primary plugin and establish companion parity through native integration contracts and packaging/installation verification.
+
+### Mandatory acceptance record
+
+For each of 91 modules, map canonical module ID, workspace/route, roles, tenant scope, dependencies, component, API contract, authorization policy, lifecycle actions, audit requirements, accessibility/responsive/PWA behavior, tests, and evidence. Test actual authenticated journeys, including cross-tenant negative cases and persistence/replica-set acceptance where applicable. File presence, route presence, mock data, or compilation alone is not acceptance.
+
+### Execution and reporting rules
+
+- Work in parallel across lanes while respecting dependencies and preserving existing branch/PR work.
+- Reconcile both repositories by module contracts and verified behavior; maintain a gap register and do not silently discard unique functionality.
+- Distinguish planned, UI-present, API-integrated, tested, operationally accepted, and live-deployment verified states.
+- Build/test each repository and run end-to-end smoke tests against a configured environment before claiming live operation.
+- Do not fabricate production credentials, real financial transactions, irreversible institutional decisions, or external deployment cutovers.
+
+**Verification boundary:** this 2026-12-29 baseline is a GitHub tree/source inspection. It does not claim either frontend was built or browser-tested in this execution, that the live authenticated lifecycle works, or that any additional module has achieved acceptance.
+
+
+## Frontend parallel-delivery checkpoint — 2026-12-29 22:14 UTC+3
+
+### Development-repository frontend increments
+
+The following independently reviewable changes are open against `developulms/ulms` main and remain draft:
+
+| PR | Lane | Current scope | Exact-head workflow evidence |
+|---|---|---|---|
+| #1342 | Student records | Authenticated tenant-scoped student profile read/update; optimistic version checks and request identifiers | CI, CodeQL, dependency review and governance: all successful |
+| #1343 | Communications | Authenticated audience-segment create/list and aggregate-only preview | CI, CodeQL, dependency review and governance: all successful |
+| #1344 | Notifications | Authenticated user's own channel/category preferences with mandatory system/security in-app delivery | CI, CodeQL, dependency review and governance: all successful |
+| #1345 | Attendance | Tenant-scoped attendance sessions, open/close/cancel, record entry and reasoned revision-aware correction | CI, CodeQL, dependency review and governance: all successful |
+
+The umbrella frontend programme is tracked in PR #1341. All five PRs (#1341–#1345) were inspected on their exact current heads; 20 workflow runs were observed and all completed successfully. These PRs remain draft/unmerged. The PR descriptions identify browser acceptance as pending. Workflow success is not a substitute for browser journeys, authenticated staging verification, tenant-isolation negative tests, or institutional acceptance. No module is promoted to complete.
+
+### Companion-repository parity disposition
+
+The companion default-branch frontend already contains native `StudentRecordsWorkspace`, `AuthenticatedNotificationsWorkspace`, and `CommunicationPreferencesPanel` sources and tests. Their existence is not proof of semantic parity with the new primary PRs: compare endpoint contracts, authorization, tenant/session invalidation, concurrency behavior, and lifecycle coverage before declaring parity or replacing native code.
+
+The inspected companion frontend source inventory did not show dedicated counterparts for the new primary communication-audience segmentation or attendance-operations workspaces. Confirm backend endpoint availability and native application integration before starting those ports; do not copy primary components into a different shell or invent endpoints.
+
+### Next execution order
+
+1. Complete browser and authenticated staging acceptance for #1342–#1345, then promote only changes whose full required gates pass.
+2. Run a field-by-field semantic comparison for companion student-record and notification-preference journeys.
+3. Build companion-native audience and attendance increments only after verifying their API/security contracts.
+4. Continue parallel delivery across finance, library, transcripts/records, institutional reporting, AI product workspaces, MAC/MAD, PWA/device and integration/developer lanes.
+5. Keep the 91-module and 16-workstream traceability register authoritative; distinguish UI-present, API-integrated, tested, operationally accepted and live-deployment-verified states.
+
+**Evidence boundary:** this checkpoint records GitHub PR metadata, exact-head workflow results and source-tree inventory. No local browser execution, staging deployment, or live institutional journey was performed in this checkpoint.
