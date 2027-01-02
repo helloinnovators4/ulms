@@ -35,6 +35,8 @@ function FinanceFeeScheduleContent({ request }: { request: ApiRequest }) {
 
   const load = useCallback(async () => {
     const current = ++sequence.current;
+    // Do not leave an older institution's financial snapshot visible during revalidation.
+    setRows([]);
     setState("loading");
     try {
       const params = new URLSearchParams({ limit: "100", status });
@@ -66,13 +68,20 @@ function FinanceFeeScheduleContent({ request }: { request: ApiRequest }) {
       setRows([]); setFormOpen(false); setBusy(false); setState("unauthorized");
       setMessage("Your session expired. Sign in again to access finance records.");
     };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
     window.addEventListener("ulms:tenant-context-changed", clear);
     window.addEventListener("ulms:session-expired", expired);
+    window.addEventListener("focus", load);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
     void load();
     return () => {
       sequence.current += 1; mutation.current += 1;
       window.removeEventListener("ulms:tenant-context-changed", clear);
       window.removeEventListener("ulms:session-expired", expired);
+      window.removeEventListener("focus", load);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [load]);
 
