@@ -12,8 +12,8 @@ function identityMap(source, pattern) {
 }
 
 test("all ten approved AI product identities match between frontend and backend", () => {
-  const frontend = identityMap(ui, /id:\\s*"([^"]+)"\\s*,\\s*name:\\s*"([^"]+)"/g);
-  const backend = identityMap(api, /id:\\s*"([^"]+)"\\s*,\\s*title:\\s*"([^"]+)"/g);
+  const frontend = identityMap(ui, /id:\s*"([^"]+)"\s*,\s*name:\s*"([^"]+)"/g);
+  const backend = identityMap(api, /id:\s*"([^"]+)"\s*,\s*title:\s*"([^"]+)"/g);
   const expected = [
     "lecturer", "curriculum", "assessment", "admissions", "matching",
     "essay", "career", "support", "research", "institutional"
@@ -24,6 +24,6 @@ test("all ten approved AI product identities match between frontend and backend"
 });
 
 test("Autonomous ULMS Lecturer remains the canonical first AI product", () => {
-  assert.match(ui, /id:\\s*"lecturer",\\s*name:\\s*"Autonomous ULMS Lecturer"/);
-  assert.match(api, /id:\\s*"lecturer",\\s*title:\\s*"Autonomous ULMS Lecturer"/);
+  assert.match(ui, /id:\s*"lecturer",\s*name:\s*"Autonomous ULMS Lecturer"/);
+  assert.match(api, /id:\s*"lecturer",\s*title:\s*"Autonomous ULMS Lecturer"/);
 });
