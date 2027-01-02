@@ -96,14 +96,24 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
   const [query, setQuery] = useState("");
   useEffect(() => {
     let current = true;
-    const refresh = () => void request<unknown>("/agent/status").then(result => {
-      if (!current) return;
-      if (!isProviderStatus(result)) throw new Error("The AI provider status response failed integrity validation.");
-      setProviderStatus(result);
-      setProviderStatusError("");
-    }).catch(reason => {
-      if (current) setProviderStatusError(reason instanceof Error ? reason.message : "AI provider status is unavailable.");
-    }).finally(() => { if (current) setProviderStatusLoading(false); });
+    let latestRequest = 0;
+    const refresh = () => {
+      const requestId = ++latestRequest;
+      void request<unknown>("/agent/status").then(result => {
+        if (!current || requestId !== latestRequest) return;
+        if (!isProviderStatus(result)) throw new Error("The AI provider status response failed integrity validation.");
+        setProviderStatus(result);
+        setProviderStatusError("");
+      }).catch(reason => {
+        if (current && requestId === latestRequest) {
+          // A failed refresh must not leave an older healthy provider status visible.
+          setProviderStatus(null);
+          setProviderStatusError(reason instanceof Error ? reason.message : "AI provider status is unavailable.");
+        }
+      }).finally(() => {
+        if (current && requestId === latestRequest) setProviderStatusLoading(false);
+      });
+    };
     refresh();
     const timer = window.setInterval(refresh, 15000);
     return () => { current = false; window.clearInterval(timer); };
