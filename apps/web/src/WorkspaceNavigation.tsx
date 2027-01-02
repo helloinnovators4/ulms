@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 export type WorkspaceId =
-  | 'mac' | 'policies' | 'audit' | 'grants' | 'tenant' | 'mad' | 'tenant-management' | 'identity-access' | 'gradebook' | 'student-results'
+  | 'home' | 'mac' | 'policies' | 'audit' | 'grants' | 'tenant' | 'mad' | 'tenant-management' | 'identity-access' | 'gradebook' | 'student-results'
   | 'admissions' | 'student-records' | 'academic-structure' | 'courses' | 'learning-content'
   | 'assessments' | 'transcripts' | 'timetable-attendance' | 'communications' | 'notifications'
   | 'finance' | 'staff' | 'library' | 'student-services' | 'research' | 'quality'
@@ -17,6 +17,9 @@ export type WorkspaceItem = {
 };
 
 export const workspaceGroups: Array<{ label: string; items: WorkspaceItem[] }> = [
+  { label: 'University overview', items: [
+    { id: 'home', label: 'University dashboard', code: 'ULMS HOME', status: 'FOUNDATION ONLY', description: 'Unified overview of module delivery, core workspaces, institutional announcements, activity and platform status.' },
+  ]},
   { label: 'Platform control', items: [
     { id: 'module-catalog', label: '91-module catalogue', code: 'CATALOG v0.1.0', status: 'FOUNDATION ONLY', description: 'Canonical atomic module inventory, dependencies, workstream ownership, delivery status and acceptance criteria.' },
     { id: 'tenant-management', label: 'Institutional identity & tenants', code: 'DOC-049', status: 'FOUNDATION ONLY', description: 'Institutional identity, tenant registration, verified membership context and tenant lifecycle governance.' },
