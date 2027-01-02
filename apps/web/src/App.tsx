@@ -18,6 +18,7 @@ import { StudentPortalWorkspace } from './StudentPortalWorkspace';
 import FinanceWorkspace from './FinanceWorkspace';
 import LibraryWorkspace from './LibraryWorkspace';
 import FacultyWorkspace from './FacultyWorkspace';
+import { UniversityDashboard } from './UniversityDashboard';
 
 const AdmissionsWorkspace = lazy(() => import('./AdmissionsWorkspace'));
 const AcademicStructureWorkspace = lazy(() => import('./AcademicStructureWorkspace'));
@@ -34,7 +35,7 @@ function workspaceFromLocation(): WorkspaceId {
   const requested = new URLSearchParams(window.location.search).get('workspace');
   return workspaceGroups.flatMap(group => group.items).some(item => item.id === requested)
     ? requested as WorkspaceId
-    : 'mac';
+    : 'home';
 }
 
 function AuthenticatedApp() {
@@ -192,6 +193,7 @@ function AuthenticatedApp() {
 
   let activeWorkspace;
   switch (workspace) {
+    case 'home': activeWorkspace = <UniversityDashboard onNavigate={selectWorkspace} />; break;
     case 'module-catalog': activeWorkspace = <ModuleCatalogWorkspace onNavigate={selectWorkspace} />; break;
     case 'mac': activeWorkspace = <MacDemoDataConsole accessToken={session.accessToken} />; break;
     case 'policies': activeWorkspace = <MacAuthorizationPolicyConsole accessToken={session.accessToken} />; break;
