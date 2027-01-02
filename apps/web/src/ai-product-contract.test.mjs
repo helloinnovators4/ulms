@@ -1,9 +1,9 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-const ui = readFileSync("src/AIEducationProductsWorkspace.tsx", "utf8");
-const api = readFileSync("../api/src/ai/agent-product-profiles.ts", "utf8");
+const ui = readFileSync(resolve(process.cwd(), "src", "AIEducationProductsWorkspace.tsx"), "utf8");
+const api = readFileSync(resolve(process.cwd(), "../api/src/ai/agent-product-profiles.ts"), "utf8");
 
 function identities(source, labelKey) {
   const values = new Map();
@@ -12,19 +12,21 @@ function identities(source, labelKey) {
   return values;
 }
 
-test("all ten approved AI product identities match between frontend and backend", () => {
-  const frontend = identities(ui, "name");
-  const backend = identities(api, "title");
-  const expected = [
-    "lecturer", "curriculum", "assessment", "admissions", "matching",
-    "essay", "career", "support", "research", "institutional"
-  ];
-  assert.deepEqual([...frontend.keys()].sort(), [...expected].sort());
-  assert.deepEqual([...backend.keys()].sort(), [...expected].sort());
-  assert.deepEqual([...frontend.entries()].sort(), [...backend.entries()].sort());
-});
+describe("AI frontend/backend product contract", () => {
+  it("keeps all ten approved AI product identities aligned", () => {
+    const frontend = identities(ui, "name");
+    const backend = identities(api, "title");
+    const expected = [
+      "lecturer", "curriculum", "assessment", "admissions", "matching",
+      "essay", "career", "support", "research", "institutional"
+    ];
+    expect([...frontend.keys()].sort()).toEqual([...expected].sort());
+    expect([...backend.keys()].sort()).toEqual([...expected].sort());
+    expect([...frontend.entries()].sort()).toEqual([...backend.entries()].sort());
+  });
 
-test("Autonomous ULMS Lecturer remains the canonical lecturer identity", () => {
-  assert.equal(identities(ui, "name").get("lecturer"), "Autonomous ULMS Lecturer");
-  assert.equal(identities(api, "title").get("lecturer"), "Autonomous ULMS Lecturer");
+  it("retains Autonomous ULMS Lecturer as the canonical lecturer identity", () => {
+    expect(identities(ui, "name").get("lecturer")).toBe("Autonomous ULMS Lecturer");
+    expect(identities(api, "title").get("lecturer")).toBe("Autonomous ULMS Lecturer");
+  });
 });
