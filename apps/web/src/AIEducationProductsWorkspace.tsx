@@ -93,12 +93,14 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
   const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
   const [providerStatusError, setProviderStatusError] = useState("");
   const [providerStatusLoading, setProviderStatusLoading] = useState(true);
+  const [statusRevision, setStatusRevision] = useState(0);
   const [query, setQuery] = useState("");
   useEffect(() => {
     let current = true;
     let latestRequest = 0;
     const refresh = () => {
       const requestId = ++latestRequest;
+      setProviderStatusLoading(true);
       void request<unknown>("/agent/status").then(result => {
         if (!current || requestId !== latestRequest) return;
         if (!isProviderStatus(result)) throw new Error("The AI provider status response failed integrity validation.");
@@ -106,7 +108,7 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
         setProviderStatusError("");
       }).catch(reason => {
         if (current && requestId === latestRequest) {
-          // A failed refresh must not leave an older healthy provider status visible.
+          // A failed refresh must not leave an older provider state visible as current.
           setProviderStatus(null);
           setProviderStatusError(reason instanceof Error ? reason.message : "AI provider status is unavailable.");
         }
@@ -114,10 +116,20 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
         if (current && requestId === latestRequest) setProviderStatusLoading(false);
       });
     };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
     refresh();
     const timer = window.setInterval(refresh, 15000);
-    return () => { current = false; window.clearInterval(timer); };
-  }, [request]);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      current = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [request, statusRevision]);
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const visibleProducts = normalizedQuery
     ? products.filter(product => [product.name, product.category, product.summary, ...product.outcomes]
@@ -144,7 +156,9 @@ export default function AIEducationProductsWorkspace({ request, stream }: { requ
           : providerStatusError ? <span className="ai-provider-status-unknown">Status unavailable: {providerStatusError}</span>
           : providerStatus?.configured ? <span className="ai-provider-status-configured">Configured · provider circuit {providerStatus.circuit.state}{providerStatus.circuit.consecutiveFailures > 0 ? ` · ${providerStatus.circuit.consecutiveFailures} consecutive failure${providerStatus.circuit.consecutiveFailures === 1 ? "" : "s"}` : ""}{providerStatus.circuit.retryAfterMs > 0 ? ` · retry in ${Math.ceil(providerStatus.circuit.retryAfterMs / 1000)}s` : providerStatus.circuit.state === "half-open" ? " · recovery probe available" : ""}</span>
           : <span className="ai-provider-status-unconfigured">Not configured · AI execution is unavailable</span>}
-        <small>This reports server-side configuration only; it does not verify provider reachability, worker health, product connectors or production readiness.</small>
+        <button className="btn secondary" type="button" onClick={() => setStatusRevision(value => value + 1)}
+          disabled={providerStatusLoading}>{providerStatusLoading ? "Refreshing status…" : "Refresh status"}</button>
+        <small>This reports server-side configuration only; it does not verify provider reachability, worker health, product connectors or production readiness. Status refreshes every 15 seconds and when this window regains focus.</small>
       </div>
     </header>
     <div className="ai-product-discovery">
