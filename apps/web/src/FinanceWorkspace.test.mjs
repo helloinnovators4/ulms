@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const workspace = await readFile(new URL("./FinanceWorkspace.tsx", import.meta.url), "utf8");
+const workspace = await readFile("src/FinanceWorkspace.tsx", "utf8");
 
 test("finance records are cleared while the tenant-scoped API snapshot is revalidated", () => {
   assert.match(workspace, /const current = \+\+sequence\.current;\s*\/\/ Do not leave an older institution's financial snapshot visible during revalidation\.\s*setRows\(\[\]\);\s*setState\("loading"\)/);
