@@ -39,6 +39,18 @@ describe("AI education product workspace", () => {
     expect(workspace).toContain("Outputs are assistance, not institutional decisions or published records");
   });
 
+  it("grounds all ten product starter prompts in authenticated tenant-scoped ULMS records", () => {
+    for (const phrase of [
+      "available authenticated, tenant-scoped read-only ULMS tools",
+      "cite retrieved institutional records",
+      "state clearly when a relevant tool or record is unavailable",
+      "current learner's own enrolment context where authorized",
+      "institutional library catalogue"
+    ]) expect(workspace).toContain(phrase);
+    expect(workspace).toContain("Act as the Autonomous ULMS Lecturer.");
+    expect(workspace).not.toContain("using only the source material I provide");
+  });
+
   it("preserves human governance and prohibits fabricated institutional evidence", () => {
     for (const phrase of [
       "leave approval and curriculum publication to authorized academic reviewers",
