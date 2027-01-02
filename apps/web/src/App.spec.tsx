@@ -38,13 +38,14 @@ describe('ULMS application shell', () => {
     expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
   });
 
-  it('closes the active tab to its adjacent workspace and preserves one open tab', () => {
+  it('closes the active tab to its adjacent workspace and preserves the remaining open tabs', () => {
     render(<App />);
     within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin console/i }).click();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Dashboard' }));
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(screen.getByRole('tab', { name: 'University dashboard' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
   });
 
