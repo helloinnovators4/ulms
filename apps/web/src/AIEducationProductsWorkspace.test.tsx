@@ -41,11 +41,11 @@ describe("AI education product workspace", () => {
 
   it("grounds all ten product starter prompts in authenticated tenant-scoped ULMS records", () => {
     for (const phrase of [
-      "available authenticated, tenant-scoped read-only ULMS tools",
-      "cite retrieved institutional records",
-      "state clearly when a relevant tool or record is unavailable",
-      "current learner's own enrolment context where authorized",
-      "institutional library catalogue"
+      "authenticated institutional context actually supplied by trusted ULMS services",
+      "cite only records actually returned",
+      "Do not claim access to records, tools or services that have not actually returned data",
+      "Ask for missing context that trusted services cannot supply",
+      "trusted ULMS services"
     ]) expect(workspace.toLowerCase()).toContain(phrase.toLowerCase());
     expect(workspace).toContain("Act as the Autonomous ULMS Lecturer.");
     expect(workspace).not.toContain("using only the source material I provide");
