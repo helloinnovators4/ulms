@@ -75,6 +75,11 @@ describe("AI education product workspace", () => {
   });
   it("surfaces authenticated provider configuration without claiming reachability", () => {
     expect(workspace).toContain('request<unknown>("/agent/status")');
+    expect(workspace).toContain("let latestRequest = 0");
+    expect(workspace).toContain("const requestId = ++latestRequest;");
+    expect(workspace).toContain("requestId !== latestRequest");
+    expect(workspace).toContain("requestId === latestRequest");
+    expect(workspace).toContain("setProviderStatus(null)");
     expect(workspace).toContain("function isProviderStatus(value: unknown)");
     expect(workspace).toContain("[\"closed\", \"open\", \"half-open\"].includes(String(state.state))");
     expect(workspace).toContain("Number.isSafeInteger(state.retryAfterMs)");
