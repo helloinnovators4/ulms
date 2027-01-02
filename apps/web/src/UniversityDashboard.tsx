@@ -27,7 +27,7 @@ export function UniversityDashboard({ onNavigate }: { onNavigate: (id: Workspace
     </section>
     <div className="dashboard-columns">
       <section className="mac-panel"><div className="mac-section-heading"><div><p className="eyebrow">Delivery overview</p><h2>Module readiness classification</h2></div></div>
-        <div className="dashboard-readiness"><div className="dashboard-ring" role="img" aria-label={`${foundation} foundation and ${planned} planned workspaces`}><strong>{all.length}</strong><span>workspaces</span></div>
+        <div className="dashboard-readiness"><div className="dashboard-ring" style={{ background: `conic-gradient(#4b739e 0 ${all.length ? (foundation / all.length) * 100 : 0}%, #d4dfeb ${all.length ? (foundation / all.length) * 100 : 0}% 100%)` }} role="img" aria-label={`${foundation} foundation and ${planned} planned workspaces`}><strong>{all.length}</strong><span>workspaces</span></div>
           <div className="dashboard-legend"><p><i className="foundation-dot"/>Foundation classified <strong>{foundation}</strong></p><p><i className="planned-dot"/>Planned <strong>{planned}</strong></p><p><i className="pending-dot"/>Live accepted <strong>0</strong></p></div></div>
         <p className="mac-footnote">These are catalogue classifications, not claims of functional completion. Acceptance requires verified end-to-end evidence.</p>
       </section>
