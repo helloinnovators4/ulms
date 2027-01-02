@@ -133,3 +133,16 @@ describe("AI education product workspace", () => {
     expect(workspace).toContain('document.removeEventListener("visibilitychange", refreshWhenVisible)');
     expect(workspace).toContain("Status refreshes every 15 seconds");
   });
+
+
+  it("keeps the AI product discovery controls accessible and responsive", () => {
+    const styles = readFileSync(resolve(process.cwd(), "src", "AIEducationProductsWorkspace.css"), "utf8");
+    expect(workspace).toContain('aria-label="ULMS AI education products"');
+    expect(workspace).toContain('<label htmlFor="ai-product-search">Find an AI product</label>');
+    expect(workspace).toContain('aria-label="Clear AI product search"');
+    expect(workspace).toContain('role="status"');
+    expect(styles).toContain("grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))");
+    expect(styles).toContain("@media(max-width:600px){.ai-products-grid{grid-template-columns:1fr}");
+    expect(styles).toContain("input:focus-visible");
+    expect(styles).toContain("min-width:0");
+  });
