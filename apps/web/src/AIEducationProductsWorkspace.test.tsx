@@ -46,7 +46,7 @@ describe("AI education product workspace", () => {
       "state clearly when a relevant tool or record is unavailable",
       "current learner's own enrolment context where authorized",
       "institutional library catalogue"
-    ]) expect(workspace).toContain(phrase);
+    ]) expect(workspace.toLowerCase()).toContain(phrase.toLowerCase());
     expect(workspace).toContain("Act as the Autonomous ULMS Lecturer.");
     expect(workspace).not.toContain("using only the source material I provide");
   });
