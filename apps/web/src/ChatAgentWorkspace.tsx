@@ -210,14 +210,22 @@ export default function ChatAgentWorkspace({ request, stream, product }: { reque
 
   useEffect(() => {
     let current = true;
-    const refresh = () => void request<unknown>("/agent/status").then(result => {
-      if (!current) return;
-      if (!isAgentRuntimeStatus(result)) throw new Error("Agent provider status failed integrity validation.");
-      setRuntimeStatus(result);
-      setRuntimeStatusError("");
-    }).catch(reason => {
-      if (current) setRuntimeStatusError(reason instanceof Error ? reason.message : "Unable to load agent provider status.");
-    });
+    let latestRequest = 0;
+    const refresh = () => {
+      const requestId = ++latestRequest;
+      void request<unknown>("/agent/status").then(result => {
+        if (!current || requestId !== latestRequest) return;
+        if (!isAgentRuntimeStatus(result)) throw new Error("Agent provider status failed integrity validation.");
+        setRuntimeStatus(result);
+        setRuntimeStatusError("");
+      }).catch(reason => {
+        if (current && requestId === latestRequest) {
+          // A failed refresh must not leave an older healthy status looking current.
+          setRuntimeStatus(null);
+          setRuntimeStatusError(reason instanceof Error ? reason.message : "Unable to load agent provider status.");
+        }
+      });
+    };
     refresh();
     const timer = window.setInterval(refresh, 15000);
     return () => { current = false; window.clearInterval(timer); };
