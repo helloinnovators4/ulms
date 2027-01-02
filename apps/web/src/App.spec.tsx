@@ -19,6 +19,7 @@ describe('ULMS application shell', () => {
 
   it('opens multiple workspaces as tabs and switches between them', () => {
     render(<App />);
+    within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: 'Master Admin Console' }).click();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('false');
     expect(screen.getByRole('tab', { name: 'Master Admin Dashboard' }).getAttribute('aria-selected')).toBe('true');
@@ -29,6 +30,7 @@ describe('ULMS application shell', () => {
 
   it('closes an inactive workspace tab without changing the active workspace', () => {
     render(<App />);
+    within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: 'Master Admin Console' }).click();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Console' }));
     expect(screen.queryByRole('tab', { name: 'Master Admin Console' })).toBeNull();
@@ -38,6 +40,7 @@ describe('ULMS application shell', () => {
 
   it('closes the active tab to its adjacent workspace and preserves one open tab', () => {
     render(<App />);
+    within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: 'Master Admin Console' }).click();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Dashboard' }));
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('true');
@@ -47,6 +50,7 @@ describe('ULMS application shell', () => {
 
   it('navigates between MAC, tenant fixtures and the read-only MAD overview', () => {
     render(<App />);
+    within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: 'Master Admin Console' }).click();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /tenant test workspace/i }));
     expect(screen.getByRole('heading', { name: 'Tenant test fixtures' })).toBeTruthy();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
