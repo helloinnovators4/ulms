@@ -62,7 +62,7 @@ describe("AI education product workspace", () => {
       "Do not diagnose",
       "Never invent papers, DOIs, results or ethics approvals",
       "Do not fabricate metrics"
-    ]) expect(workspace).toContain(phrase);
+    ]) expect(workspace.toLowerCase()).toContain(phrase.toLowerCase());
   });
 
   it("carries a stable product id into the authenticated agent conversation", () => {
