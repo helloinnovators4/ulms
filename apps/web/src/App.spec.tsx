@@ -10,6 +10,7 @@ afterEach(() => cleanup());
 describe('ULMS application shell', () => {
   it('renders the MAC demo-data console and requires a verified session', () => {
     render(<App />);
+    within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: 'Master Admin Console' }).click();
     expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
     expect(screen.getByText(/OIDC is not configured/i)).toBeTruthy();
     expect(screen.getByText(/Sign-in integration required/i)).toBeTruthy();
@@ -18,7 +19,7 @@ describe('ULMS application shell', () => {
 
   it('opens multiple workspaces as tabs and switches between them', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('false');
     expect(screen.getByRole('tab', { name: 'Master Admin Dashboard' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: 'Master Admin Console' }));
@@ -28,7 +29,7 @@ describe('ULMS application shell', () => {
 
   it('closes an inactive workspace tab without changing the active workspace', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Console' }));
     expect(screen.queryByRole('tab', { name: 'Master Admin Console' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'Master Admin Dashboard' }).getAttribute('aria-selected')).toBe('true');
@@ -37,7 +38,7 @@ describe('ULMS application shell', () => {
 
   it('closes the active tab to its adjacent workspace and preserves one open tab', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Dashboard' }));
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Close Master Admin Console' })).toBeNull();
@@ -46,9 +47,9 @@ describe('ULMS application shell', () => {
 
   it('navigates between MAC, tenant fixtures and the read-only MAD overview', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /tenant test workspace/i }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /tenant test workspace/i }));
     expect(screen.getByRole('heading', { name: 'Tenant test fixtures' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /master admin dashboard/i }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     expect(screen.getByRole('heading', { name: 'Platform operations overview' })).toBeTruthy();
     expect(screen.getByText(/active grant and recent MFA/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Master Admin Console' }));
@@ -66,7 +67,7 @@ describe('ULMS application shell', () => {
   it('keeps every workspace destination uniquely addressable in the navigation catalogue', () => {
     const items = workspaceGroups.flatMap(group => group.items);
     const ids = items.map(item => item.id);
-    expect(items).toHaveLength(43);
+    expect(items).toHaveLength(44);
     expect(new Set(ids).size).toBe(ids.length);
     for (const item of items) {
       expect(findWorkspace(item.id)).toBe(item);
@@ -124,7 +125,7 @@ describe('ULMS application shell', () => {
     fireEvent.change(search, { target: { value: 'weighted results' } });
     expect(screen.getByRole('button', { name: /grades & results workspace/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
-    expect(screen.getByText(/1 of 43 workspaces/)).toBeTruthy();
+    expect(screen.getByText(/1 of 44 workspaces/)).toBeTruthy();
     fireEvent.keyDown(search, { key: 'Escape' });
     expect(screen.getByRole('button', { name: /library & digital resources/i })).toBeTruthy();
   });
@@ -136,7 +137,7 @@ describe('ULMS application shell', () => {
     fireEvent.change(search, { target: { value: 'student-results' } });
     expect(screen.getByRole('button', { name: /my released results/i })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /library & digital resources/i })).toBeNull();
-    expect(screen.getByText(/1 of 43 workspaces/)).toBeTruthy();
+    expect(screen.getByText(/1 of 44 workspaces/)).toBeTruthy();
   });
 
   it('filters workspace navigation and restores the full catalogue', () => {
@@ -161,7 +162,7 @@ describe('shareable ULMS workspace routes', () => {
   it('falls back safely when a URL contains an unknown workspace', () => {
     window.history.replaceState({}, '', '/?workspace=not-a-real-workspace');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'University dashboard' })).toBeTruthy();
   });
 
   it('updates the URL when a workspace is selected and restores browser history navigation', () => {
@@ -260,7 +261,7 @@ describe('workspace navigation catalogue integrity', () => {
     const items = workspaceGroups.flatMap(group => group.items);
     const ids = items.map(item => item.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(43);
+    expect(ids.length).toBe(44);
     for (const item of items) {
       expect(findWorkspace(item.id)).toBe(item);
       expect(item.label.trim().length).toBeGreaterThan(0);
