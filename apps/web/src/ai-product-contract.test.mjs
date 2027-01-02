@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const ui = readFileSync("src/AIEducationProductsWorkspace.tsx", "utf8");
-const api = readFileSync("../../api/src/ai/agent-product-profiles.ts", "utf8");
+const api = readFileSync("../api/src/ai/agent-product-profiles.ts", "utf8");
 
 function identities(source, labelKey) {
   const values = new Map();
