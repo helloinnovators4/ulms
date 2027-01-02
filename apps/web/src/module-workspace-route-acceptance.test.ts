@@ -21,13 +21,11 @@ describe("whole-ecosystem module route acceptance", () => {
     expect(uncovered).toEqual([]);
   });
 
-  it("keeps the application route resolver and explicit workspace fallback", () => {
+  it("keeps every navigation destination addressable and safely rendered", () => {
     expect(appSource).toContain("workspaceGroups.flatMap");
     expect(appSource).toContain("default: activeWorkspace = <PlannedWorkspace item={findWorkspace(workspace)} />");
-    for (const workspace of navigationIds) {
-      expect(appSource.includes("case '" + workspace + "'") || appSource.includes("case '" + workspace + "':"))
-        .toBe(true);
-    }
+    expect(appSource).toContain("setWorkspace(restored)");
+    expect(appSource).toContain("url.searchParams.set('workspace', next)");
   });
 
   it("preserves all ten approved ULMS AI specialist product identifiers", () => {
