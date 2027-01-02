@@ -4,8 +4,8 @@ import { MODULE_CATALOG } from "./module-catalog-data";
 import { getModuleWorkspaceId } from "./ModuleCatalogWorkspace";
 import { workspaceGroups } from "./WorkspaceNavigation";
 
-const appSource = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
-const aiSource = readFileSync(new URL("./AIEducationProductsWorkspace.tsx", import.meta.url), "utf8");
+const appSource = readFileSync("src/App.tsx", "utf8");
+const aiSource = readFileSync("src/AIEducationProductsWorkspace.tsx", "utf8");
 const navigationIds = new Set(workspaceGroups.flatMap(group => group.items.map(item => item.id)));
 
 describe("whole-ecosystem module route acceptance", () => {
