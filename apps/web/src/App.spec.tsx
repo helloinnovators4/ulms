@@ -10,7 +10,7 @@ afterEach(() => cleanup());
 describe('ULMS application shell', () => {
   it('renders the MAC demo-data console and requires a verified session', () => {
     render(<App />);
-    within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin console/i }).click();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin console/i }));
     expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
     expect(screen.getByText(/OIDC is not configured/i)).toBeTruthy();
     expect(screen.getByText(/Sign-in integration required/i)).toBeTruthy();
@@ -44,7 +44,7 @@ describe('ULMS application shell', () => {
     fireEvent.click(within(screen.getByRole('navigation', { name: 'All ULMS workspaces' })).getByRole('button', { name: /master admin dashboard/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Close Master Admin Dashboard' }));
     expect(screen.getByRole('tab', { name: 'Master Admin Console' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.queryByRole('button', { name: 'Close Master Admin Console' })).toBeNull();
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Master Admin Console' })).toBeTruthy();
   });
 
