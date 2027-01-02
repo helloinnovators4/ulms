@@ -52,9 +52,9 @@ function matches(row: Record<string, unknown>, filter: Record<string, unknown>):
     return row[key] === value;
   });
 }
-function fixture() {
+function fixture(roleIds: string[] = ["student"]) {
   const tenant = new TenantRequestContext();
-  tenant.establishVerifiedMembership({ actorId: "user-a", tenantId: "tenant-a", membershipId: "membership-a", roleIds: ["student"] });
+  tenant.establishVerifiedMembership({ actorId: "user-a", tenantId: "tenant-a", membershipId: "membership-a", roleIds });
   const stores: Record<string, MemoryCollection> = {
     ulms_ai_conversations: new MemoryCollection(), ulms_ai_messages: new MemoryCollection(),
     ulms_ai_usage_records: new MemoryCollection(), ulms_ai_memory_preferences: new MemoryCollection(),
@@ -154,6 +154,15 @@ describe("AgentService", () => {
     expect(context.content).toContain('"grade":"A"');
     expect(context.content).not.toContain("private-student-id");
     expect(context.content).not.toContain("private-source-hash");
+  });
+
+  it("does not retrieve student results for a non-student tenant role", async () => {
+    const f = fixture(["lecturer"]);
+    const conversation = await f.service.createConversation({ productId: "support" });
+    await f.service.submitMessage(conversation.id, { content: "Can you explain my grades?" });
+    expect(f.gradebook.listMyStudentReleasedResultHistory).not.toHaveBeenCalled();
+    expect(f.provider.complete.mock.calls[0][0].some((item: { content: string }) =>
+      item.content.includes("Authorized self-only academic results"))).toBe(false);
   });
 
   it("retrieves only the authenticated applicant's own admission applications and omits contact identity", async () => {
