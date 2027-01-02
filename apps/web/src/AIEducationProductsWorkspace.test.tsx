@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 const workspace = readFileSync(resolve(process.cwd(), "src", "AIEducationProductsWorkspace.tsx"), "utf8");
 
 const expectedProducts = [
-  ["lecturer", "ULMS AI Lecturer"],
+  ["lecturer", "Autonomous ULMS Lecturer"],
   ["curriculum", "AI Curriculum & Discovery"],
   ["assessment", "AI Exams & Assessment"],
   ["admissions", "AI Admissions"],
